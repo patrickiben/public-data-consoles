@@ -137,7 +137,13 @@ try{
   await run(1280,true);
   const p=await browser.newPage();
   let hasForecast=true;
+  const noticeId='urn:oid:2.49.0.1.840.0.'+'abc123'.repeat(10)+'.001.1';
   await p.route(/^https?:/,route=>{
+    if(route.request().url().startsWith('https://api.weather.gov/alerts/active?')){
+      const properties={id:noticeId,status:'Actual',messageType:'Alert',severity:'Severe',event:'Flood Watch',
+        sent:new Date(Date.now()-60000).toISOString(),expires:new Date(Date.now()+3600000).toISOString()};
+      return route.fulfill({json:{features:[{properties}]},headers:{'Access-Control-Allow-Origin':'*'}});
+    }
     if(hasForecast&&route.request().url().includes('product=ofs_water_level')){
       const t=new Date(Date.now()+2*3600000).toISOString().slice(0,16).replace('T',' ');
       return route.fulfill({json:{data:[{t,v:'5.430'}]},headers:{'Access-Control-Allow-Origin':'*'}});
@@ -148,6 +154,17 @@ try{
   await p.waitForFunction(()=>CWR.FEEDS.ofs.state==='live'&&CWR.exportPriorities().analysis.status==='ok');
   await compare(p,'city',5430);
   assert.ok(await p.isVisible('#dp-stations'));
+  await p.click('#tab-monitor');
+  await p.waitForSelector('#nws .al');
+  assert.ok((await p.innerText('#nws')).includes(noticeId));
+  for(const width of [1440,1024,768,390,320]){
+    await p.setViewportSize({width,height:884});
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth&&
+      [...document.querySelectorAll('#nws .al .m')].every(el=>el.scrollWidth<=el.clientWidth)),
+      'long NWS identifiers must fit the notice and page at '+width+'px');
+  }
+  console.log('PASS Monitor wraps the entire NWS notice identifier at five widths');
+  await p.click('#tab-priorities');
   hasForecast=false;
   await p.click('#refresh');
   await p.waitForFunction(()=>CWR.FEEDS.ofs.retained&&document.querySelector('#dp-results').hidden);
