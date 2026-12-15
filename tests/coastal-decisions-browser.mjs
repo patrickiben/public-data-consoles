@@ -45,10 +45,21 @@ async function run(width,bad=false){
   await page.goto(bad?fake:file.href);
   await page.waitForFunction(()=>window.CWR&&CWR.FEEDS.ofs.state==='unavailable'&&!document.querySelector('#dp-history').textContent.includes('Checking'));
   if(!bad){
+    const labels=async selector=>(await page.locator(selector).allTextContents()).map(x=>x.trim());
+    await page.waitForFunction(()=>Object.values(CWR.FEEDS).every(feed=>feed.state==='unavailable'));
+    assert.deepEqual(await labels('#strip .chip'),
+      ['Water Level','Tide Predictions','OFS Forecast','NHC','NWS Alerts'].map(name=>name+' Unavailable'));
+    assert.equal(await page.innerText('#c-public-inventory .legend b'),'County Zones');
+    assert.deepEqual(await labels('#public-station-detail > dl dt'),['County Zone','Basin','Ownership','Ground Height','Terrain Acquired']);
+    assert.equal(await page.innerText('#public-station-detail summary'),'Agency IDs and Survey Dates');
+    assert.equal(await page.innerText('#c-public-station-detail > details > summary'),'Sources and Zone Totals');
+    assert.equal(await page.innerText('#inventory-priorities').then(s=>s.split('→')[0].trim()),'Compare Station Priorities');
+    assert.match(await page.innerText('#public-station-detail'),/ft NAVD88/);
+    assert.match(await page.innerText('#public-station-detail'),/Equipment height is unknown\./);
     await page.locator('#theme').press('Enter');
     assert.equal(await page.getAttribute('#theme','aria-pressed'),'true');
     await page.locator('#feed-detail').press('Space');
-    assert.match(await page.innerText('#feed-list'),/NHC .*unavailable/);
+    assert.match(await page.innerText('#feed-list'),/NHC .*Unavailable/);
     await page.click('#feed-detail');
     await page.locator('#tab-inventory').press('ArrowRight');
     assert.equal(await page.getAttribute('#tab-priorities','aria-selected'),'true');
@@ -76,7 +87,7 @@ async function run(width,bad=false){
   await page.waitForFunction(()=>CWR.exportPriorities().archive?.total===4121);
   assert.match((await page.innerText('#dp-history')).replaceAll(',',''),/1403 of 1585/);
   const city=await compare(page,'city',6000);
-  assert.ok((await page.innerText('#dp-first')).includes('Check first'));
+  assert.ok((await page.innerText('#dp-first')).includes('Check First'));
   if(evidence){
     await page.evaluate(()=>scrollTo(0,0));
     await page.screenshot({path:evidence+'/priorities-'+width+'.png',fullPage:true});

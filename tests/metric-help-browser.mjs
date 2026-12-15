@@ -95,7 +95,7 @@ const coastalReasonPatterns = {
 };
 const coastalRow = (page, phase, id) => page.locator('#timeline [data-timeline-phase="' + phase + '"] [data-timeline-metric="' + id + '"]');
 const coastalButton = (page, phase, id) => coastalRow(page, phase, id).locator('[data-metric-help="' + id + '"]');
-const timelineReason = row => row.locator(':scope > p').evaluate(el => el.textContent.replace(/^Why now:\s*/, '').trim());
+const timelineReason = row => row.locator(':scope > p').evaluate(el => el.textContent.replace(/^Why Now:\s*/, '').trim());
 async function coastalPlan(page, {selected = true} = {}) {
   await page.evaluate(() => CWR.setPage('plan'));
   if (selected) await page.locator('#plan-water-source').selectOption('selected');
@@ -104,7 +104,7 @@ async function phaseHelp(page, phase, id, scopePattern, audiencePattern) {
   await shown(page, id, scopePattern);
   const row = coastalRow(page, phase, id), reason = await timelineReason(row);
   const heading = (await page.locator('#timeline [data-timeline-phase="' + phase + '"] h3').textContent())
-    .replace(/Selected phase|Suggested phase/g, '').trim();
+    .replace(/Selected Phase|Suggested Phase/g, '').trim();
   const text = await popup(page).textContent();
   assert.ok(text.includes('Why at ' + heading + ': ' + reason), 'help belongs to ' + phase + '/#' + id + ' and repeats its visible reason');
   const button = coastalButton(page, phase, id);
@@ -258,7 +258,7 @@ try {
         const row = coastalRow(page, phase, id), metric = plan.metrics.find(metric => metric.metricId === id);
         assert.equal(await row.isVisible(), true);
         assert.equal(await row.locator('.cmh-term > span').textContent(), '#' + id + ' ' + metric.name, 'the full visible name, not a symbol-only pill');
-        const expectedStatus = {unknown: 'Not assessable', review: 'Planning review', context: 'Descriptive context'}[metric.status];
+        const expectedStatus = {unknown: 'Not Assessable', review: 'Planning Review', context: 'Descriptive Context'}[metric.status];
         assert.equal(await row.locator('.timeline-status').textContent(), expectedStatus);
         const reason = await timelineReason(row);
         assert.match(reason, coastalReasonPatterns[phase + ':' + id]);
@@ -267,8 +267,8 @@ try {
       }
     }
     assert.equal(new Set(reasons).size, 17, 'each link explains its own planning decision');
-    for (const phase of ['pre', 'land', 'post']) assert.equal(await coastalRow(page, phase, 10).locator('.timeline-status').textContent(), 'Not assessable');
-    assert.equal(await coastalRow(page, 'rec', 7).locator('.timeline-status').textContent(), 'Not assessable');
+    for (const phase of ['pre', 'land', 'post']) assert.equal(await coastalRow(page, phase, 10).locator('.timeline-status').textContent(), 'Not Assessable');
+    assert.equal(await coastalRow(page, 'rec', 7).locator('.timeline-status').textContent(), 'Not Assessable');
     assert.equal(await page.locator('#timeline [data-timeline-metric="3"]').count(), 0, 'current mapping retained');
     assert.match(await page.locator('#timeline').textContent(), /Density Symmetry \(#3\).*across phases/);
     assert.match(await page.locator('#c-timeline').textContent(), /illustrative review windows, not forecast deadlines/);
@@ -365,8 +365,8 @@ try {
     assert.doesNotMatch(operatorHelp, /Public \/ local review:/);
     await close(page);
     await page.locator('#plan-data-scope').selectOption('all');
-    assert.equal(await coastalRow(page, 'rec', 7).locator('.timeline-status').textContent(), 'Not assessable');
-    assert.equal(await coastalRow(page, 'post', 10).locator('.timeline-status').textContent(), 'Not assessable');
+    assert.equal(await coastalRow(page, 'rec', 7).locator('.timeline-status').textContent(), 'Not Assessable');
+    assert.equal(await coastalRow(page, 'post', 10).locator('.timeline-status').textContent(), 'Not Assessable');
     await coastalButton(page, 'post', 10).focus();
     const realHelp = await phaseHelp(page, 'post', 10, /Real public station planning screen/, /Operator review:/);
     assert.doesNotMatch(realHelp, /Fictional calibration exercise/);
@@ -376,15 +376,15 @@ try {
   await scenario('Coastal timeline: unavailable forecast shows missing evidence rather than an all-clear', {slug: 'coastal-water-resilience'}, async page => {
     await coastalPlan(page, {selected: false});
     assert.equal(await page.locator('#plan-water-source').inputValue(), 'ofs');
-    assert.equal(await coastalRow(page, 'pre', 5).locator('.timeline-status').textContent(), 'Not assessable');
-    assert.equal(await coastalRow(page, 't72', 6).locator('.timeline-status').textContent(), 'Not assessable');
-    assert.equal(await coastalRow(page, 't72', 8).locator('.timeline-status').textContent(), 'Descriptive context', 'whole-level-range integral does not substitute a current forecast');
+    assert.equal(await coastalRow(page, 'pre', 5).locator('.timeline-status').textContent(), 'Not Assessable');
+    assert.equal(await coastalRow(page, 't72', 6).locator('.timeline-status').textContent(), 'Not Assessable');
+    assert.equal(await coastalRow(page, 't72', 8).locator('.timeline-status').textContent(), 'Descriptive Context', 'whole-level-range integral does not substitute a current forecast');
     await coastalButton(page, 't72', 6).focus();
     await phaseHelp(page, 't72', 6, /Currently not assessable/);
     await close(page);
     await page.locator('#plan-water-source').selectOption('selected');
-    assert.notEqual(await coastalRow(page, 't72', 6).locator('.timeline-status').textContent(), 'Not assessable', 'an explicit scenario supplies the missing level, without manufacturing a forecast');
-    assert.equal(await coastalRow(page, 'pre', 10).locator('.timeline-status').textContent(), 'Not assessable');
+    assert.notEqual(await coastalRow(page, 't72', 6).locator('.timeline-status').textContent(), 'Not Assessable', 'an explicit scenario supplies the missing level, without manufacturing a forecast');
+    assert.equal(await coastalRow(page, 'pre', 10).locator('.timeline-status').textContent(), 'Not Assessable');
   });
 
   await scenario('Coastal timeline: all seventeen tap targets and phase explanations fit 320px', {slug: 'coastal-water-resilience', width: 320, touch: true}, async page => {
