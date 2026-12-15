@@ -122,8 +122,8 @@
   return {kind,direction:kind==='binary'?'higher':direction,values,threshold,band,worseStep,ladder,ladderGiven:spec.ladder!=null,ladderOffset,label:text(spec.label)||'screen',unit:text(spec.unit)||'',source:spec.source||null,dataDate:spec.dataDate||null,conflicts:[...conflicts]};
  }
  function exposedBy(screen){const t=screen.threshold;return screen.direction==='lower'?v=>v<=t:v=>v>=t;}
- function inBand(screen){const t=screen.threshold,b=screen.band;if(screen.kind==='continuous')return v=>Math.abs(v-t)<=b;return screen.direction==='lower'?v=>v>t-b&&v<=t+b:v=>v>=t-b&&v<t+b;}
- function worse(screen){const t=screen.threshold,s=screen.worseStep;return screen.direction==='lower'?v=>v<=t+s:v=>v>=t-s;}
+ function inBand(screen){const t=screen.threshold,b=screen.band;if(screen.coastalFeet)return v=>Math.abs(coastalMinus(v,t))<=b;if(screen.kind==='continuous')return v=>Math.abs(v-t)<=b;return screen.direction==='lower'?v=>v>t-b&&v<=t+b:v=>v>=t-b&&v<t+b;}
+ function worse(screen){const t=screen.threshold,s=screen.worseStep;if(screen.coastalFeet)return v=>coastalMinus(v,t)<=s;return screen.direction==='lower'?v=>v<=t+s:v=>v>=t-s;}
  function ladderAuc(screen,rows){const levels=screen.ladder,span=levels.at(-1)-levels[0],off=screen.ladderOffset;return screen.direction==='lower'?mean(rows.map(r=>clamp((levels.at(-1)-(r.value+off))/span))):mean(rows.map(r=>clamp(((r.value+off)-levels[0])/span)));}
 
  /* ---------- ten metrics (hazard-neutral adaptation of public-data-runtime/coastal-planning.js) ---------- */
@@ -204,11 +204,18 @@
  }
 
  /* ---------- Coastal reproduction (St. Petersburg local tier) ---------- */
+ // Decimal gauge and survey feeds have at most six fractional digits.
+ // Work in integer millionths for those readings. Preserve finer input as supplied.
+ function coastalMinus(a,b){
+  const x=Math.round(a*1e6),y=Math.round(b*1e6);
+  return x/1e6===a&&y/1e6===b&&Number.isSafeInteger(x)&&Number.isSafeInteger(y)&&Number.isSafeInteger(x-y)?(x-y)/1e6:a-b;
+ }
  const terrain=s=>finite(s.groundElevationFt)&&s.groundElevationFt!==-9999&&(s.elevationVerticalDatum||s.verticalDatum||s.datum)==='NAVD88';
  function coastalScope(stations,scope){return (Array.isArray(stations)?stations:[]).filter(s=>scope!=='city'||s?.isCityOwned===true||(s?.isCityOwned==null&&s?.owner==='City of St. Petersburg'));}
  function coastalLevelScreen({stations,context,levelMllwFt,offsetFt,ladder,scope,now}={}){
-  const list=coastalScope(stations,scope),plane=finite(levelMllwFt)&&levelMllwFt!==-9999&&finite(offsetFt)&&offsetFt!==-9999?levelMllwFt-offsetFt:null;
+  const list=coastalScope(stations,scope),plane=finite(levelMllwFt)&&levelMllwFt!==-9999&&finite(offsetFt)&&offsetFt!==-9999?coastalMinus(levelMllwFt,offsetFt):null;
   const screen=screenFrom({kind:'continuous',direction:'lower',values:list.map(s=>({id:s?.id,value:terrain(s||{})?s.groundElevationFt:null})),threshold:plane,band:1,worseStep:2,ladder,ladderOffset:finite(offsetFt)?offsetFt:NaN,label:'ground elevation',unit:'ft NAVD88',source:'Coastal console published register and USGS 3DEP terrain'});
+  screen.coastalFeet=true;
   const result=computeMetrics({assets:list.map(s=>({id:s?.id,lat:s?.lat,lon:s?.lon,areaId:s?.basin})),screen,config:{componentRadiusKm:1.5,frontierRadiusKm:[.5,5]},areas:context?.areas,blocks:context?.populationBlocks,now});
   return {...result,levelFtMLLW:finite(levelMllwFt)&&levelMllwFt!==-9999?levelMllwFt:null,planeFtNAVD88:plane,scope:scope==='city'?'city':'all'};
  }
@@ -225,9 +232,9 @@
   const ordered=[...byTime].sort((a,b)=>a[0]-b[0]);if(!ordered.length)return fail('No remaining next 48 h forecast sample; no scenario or zero is substituted');
   const valid=stations.filter(r=>r.terrainValid),unknown=stations.length-valid.length;
   if(!valid.length)return fail('No compatible NAVD88 terrain is available');
-  const sets=ordered.map(([t,v])=>new Set(valid.filter(s=>s.groundElevationFt<=v-offset).map(s=>s.id))),ever=new Set(sets.flatMap(s=>[...s])),always=[...sets[0]].filter(id=>sets.every(s=>s.has(id))),switching=[...ever].filter(id=>!always.includes(id));
+  const sets=ordered.map(([t,v])=>new Set(valid.filter(s=>s.groundElevationFt<=coastalMinus(v,offset)).map(s=>s.id))),ever=new Set(sets.flatMap(s=>[...s])),always=[...sets[0]].filter(id=>sets.every(s=>s.has(id))),switching=[...ever].filter(id=>!always.includes(id));
   const peak=ordered.reduce((a,b)=>b[1]>a[1]?b:a),gaps=ordered.slice(1).map((r,i)=>(r[0]-ordered[i][0])/3600000);
-  return {status:unknown?'unknown':'context',partial:!!unknown,terrainKnown:valid.length,terrainUnknown:unknown,sampleCount:ordered.length,start:new Date(ordered[0][0]).toISOString(),end:new Date(ordered.at(-1)[0]).toISOString(),maxGapHours:gaps.length?Math.max(...gaps):null,peak:{at:new Date(peak[0]).toISOString(),levelFtMLLW:peak[1]},samples:ordered.map(([t,v],i)=>({at:new Date(t).toISOString(),levelFtMLLW:v,planeFtNAVD88:v-offset,screenedCount:sets[i].size,terrainUnknown:unknown})),everScreenedIds:[...ever],alwaysScreenedIds:always,switchingIds:switching,method:'Independent terrain classification at each available future NOAA model sample. Gaps and sample spacing are explicit; no interpolation, flooded hours, continuous exceedance duration, outages or hydraulic routing is inferred. Caller must verify the official model source/run; valid sample times alone do not prove current issue time.'};
+  return {status:unknown?'unknown':'context',partial:!!unknown,terrainKnown:valid.length,terrainUnknown:unknown,sampleCount:ordered.length,start:new Date(ordered[0][0]).toISOString(),end:new Date(ordered.at(-1)[0]).toISOString(),maxGapHours:gaps.length?Math.max(...gaps):null,peak:{at:new Date(peak[0]).toISOString(),levelFtMLLW:peak[1]},samples:ordered.map(([t,v],i)=>({at:new Date(t).toISOString(),levelFtMLLW:v,planeFtNAVD88:coastalMinus(v,offset),screenedCount:sets[i].size,terrainUnknown:unknown})),everScreenedIds:[...ever],alwaysScreenedIds:always,switchingIds:switching,method:'Independent terrain classification at each available future NOAA model sample. Gaps and sample spacing are explicit; no interpolation, flooded hours, continuous exceedance duration, outages or hydraulic routing is inferred. Caller must verify the official model source/run; valid sample times alone do not prove current issue time.'};
  }
  /* Window and peak exactly as the Coastal page's usableOFSWindow(), then forecast() on that window. */
  function ofsPeak(rows,stations,offsetFt,now){

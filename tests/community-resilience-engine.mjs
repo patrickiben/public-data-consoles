@@ -171,6 +171,21 @@ check('coastal equality holds for missing level, sentinels, missing terrain, bad
 const html=await read('../consoles/coastal-water-resilience/index.html'),windowSource=html.match(/function usableOFSWindow\(at\)\{[\s\S]*?\n\}/)[0];
 function pageWindow(rows,at){const ctx={OFS:{rows},FEEDS:{ofs:{retained:false}}};vm.createContext(ctx);vm.runInContext(windowSource+';this.result=usableOFSWindow('+at+');',ctx);return ctx.result;}
 const hour=3600000,ofsRows=[[-2,7.9],[-1,9.4],[1,2.1],[2,4.6],[3,5.8],[4,7.2],[5,6.9],[6,5.0],[9,3.3],[30,6.1],[47,2.0],[49,12]].map(([h,v])=>({t:NOW+h*hour,v}));
+check('St. Petersburg decimal cutoffs include equality and reject the next millionth of a foot',()=>{
+ const stations=[3.12,3.120001,4.12,5.12,5.120001].map((groundElevationFt,i)=>({...scoped('all')[0],id:'boundary-'+i,groundElevationFt,elevationVerticalDatum:'NAVD88'}));
+ const level=4.60,rows=[{t:NOW+hour,v:level}];
+ const a=analyze({stations,levelFtMLLW:level,datumOffsetFt:OFFSET,levels:LADDER,now:NOW,forecastRows:rows.map(r=>({...r,unit:'ft',datum:'MLLW'}))});
+ const b=E.coastalLevelScreen({stations,levelMllwFt:level,offsetFt:OFFSET,ladder:LADDER,scope:'all',now:NOW});
+ same(a,b,'decimal boundaries');
+ assert.equal(b.planeFtNAVD88,3.12);
+ assert.equal(b.screenSummary.exposed,1);
+ assert.equal(b.metrics.find(m=>m.id===5).value,3);
+ assert.equal(b.metrics.find(m=>m.id===6).value,3);
+ const forecast=E.ofsPeak(rows,stations,OFFSET,NOW).exposure;
+ assert.deepEqual(plain(forecast),plain(a.forecastExposure));
+ assert.equal(forecast.samples[0].screenedCount,1);
+ assert.equal(forecast.samples[0].planeFtNAVD88,3.12);
+});
 check('ofsPeak reproduces the Coastal OFS window and forecast() exactly',()=>{
  for(const scope of ['city','all']){const stations=scoped(scope),mine=E.ofsPeak(ofsRows,stations,OFFSET,NOW),page=pageWindow(ofsRows,NOW);
   assert.equal(JSON.stringify(mine.window),JSON.stringify(page));assert.equal(mine.levelFtMLLW,7.2);assert.equal(mine.peakAt,new Date(NOW+4*hour).toISOString());

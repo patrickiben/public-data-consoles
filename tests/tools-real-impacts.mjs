@@ -81,10 +81,14 @@ function integrate(slug){
  return htmls[slug].replace(/<!-- CONSOLE_RESPONSE_HEAD_START -->[\s\S]*?<!-- CONSOLE_RESPONSE_HEAD_END -->/,head).replace(/<!-- CONSOLE_RESPONSE_ADAPTER_START -->[\s\S]*?<!-- CONSOLE_RESPONSE_ADAPTER_END -->/,'<script>'+adapters[slug]+'</script>');
 }
 const browser=await chromium.launch({headless:true,channel:process.env.CHROME_CHANNEL||undefined});
-async function pageCase(name,slug,route,verify){
+// Replay the offline EIA capture while it is fresh, then after its 48 h capture
+// and 72 h measurement windows. The latest file can be weeks old in a checkout.
+const gridSnapshot=JSON.parse(htmls['us-grid-strain'].match(/<script type="application\/json" id="grid-snapshot">(.*?)<\/script>/s)[1]);
+const gridCapture=Date.parse(gridSnapshot.capturedAt);
+async function pageCase(name,slug,route,verify,time=now){
  const context=await browser.newContext({serviceWorkers:'block',viewport:{width:1280,height:900}}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await context.route('**/*',route||((r)=>r.abort()));
- try{await page.clock.install({time:new Date(now)});await page.setContent(integrate(slug),{waitUntil:'load'});await page.waitForFunction(()=>typeof window.toolsRead==='function');
+ try{await page.clock.install({time:new Date(time)});await page.setContent(integrate(slug),{waitUntil:'load'});await page.waitForFunction(()=>typeof window.toolsRead==='function');
   if(slug==='resilience-telemetry')await page.waitForFunction(()=>document.getElementById('splash').style.display==='none',null,{timeout:60000});
   await page.evaluate(()=>ConsoleResponse.set(toolsRead()));await verify(page);assert.deepEqual(errors,[]);pass(name);
  }finally{await context.close();}
@@ -101,7 +105,16 @@ try{
   if(slug==='usaid-consequence')assert.equal(metric(p,5).status,'triggered','Actual supported fiscal-period review must survive shared evidence validation');
   await page.locator('#cr-open-impacts').click();assert.equal(await page.locator('[data-cr-metric]').count(),10);
   await page.setViewportSize({width:390,height:844});assert.equal(await page.locator('#console-response').evaluate(e=>e.scrollWidth<=e.clientWidth),true,'response panel fits mobile');
- });
+ },slug==='us-grid-strain'?gridCapture+2*3600000:now);
+ await pageCase('expired grid reports cannot provide current impacts','us-grid-strain',null,async page=>{
+  const p=await page.evaluate(()=>ConsoleResponse.exportPlan().plan);
+  assert.equal(p.slug,'us-grid-strain');
+  assert.equal(await page.evaluate(()=>STATE.capturedAt),gridSnapshot.capturedAt);
+  for(const rows of [p.impacts.items,p.impacts.records]){
+   assert.ok(rows.length>0);
+   assert.ok(rows.every(row=>row.status==='unknown'));
+  }
+ },gridCapture+96*3600000);
  let mode='valid';
  const raw=()=>({agency_data_by_year:[{fiscal_year:2027,agency_total_obligated:null,agency_budgetary_resources:null,agency_total_outlayed:null,agency_obligation_by_period:[]},...agency.publicFinance.records.map(x=>({fiscal_year:x.fy,agency_total_obligated:0,agency_budgetary_resources:0,agency_total_outlayed:0,agency_obligation_by_period:[{period:x.lastPeriod,obligated:0}]}))]});
  const route=async r=>{const url=r.request().url();if(url.includes('/agency/072/budgetary_resources/')){const body=raw();if(mode==='empty')body.agency_data_by_year=[];if(mode==='duplicate')body.agency_data_by_year.push(body.agency_data_by_year[1]);if(mode==='older')body.agency_data_by_year.at(-1).agency_obligation_by_period[0].period=10;if(mode==='missing')body.agency_data_by_year.at(-1).agency_budgetary_resources=null;await r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(body)});}else if(url.includes('/references/toptier_agencies/'))await r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({results:[{abbreviation:'USAID',active_fy:'2026',active_fq:'4',obligated_amount:0,budget_authority_amount:0,outlay_amount:0}]})});else await r.abort();};
