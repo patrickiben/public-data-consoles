@@ -74,8 +74,8 @@
     },
     {
       "id": "layer-11",
-      "name": "Flood \u00b7 Active tropical systems (NHC)",
-      "url": "https://services9.arcgis.com/RHVPKKiFTONKtxq3/arcgis/rest/services/Active_Hurricanes_v1/FeatureServer/1/query?where=1%3D1&outFields=*&returnGeometry=true&f=json",
+      "name": "Flood \u00b7 Past positions of active systems (NOAA NHC)",
+      "url": "https://mapservices.weather.noaa.gov/tropical/rest/services/tropical/NHC_tropical_weather_summary/MapServer/10/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&f=json",
       "kind": "arc",
       "note": "Official public context layer. Bounded query; record date and completeness must be checked. Inventory/geometry is not live operability or an evacuation order."
     },

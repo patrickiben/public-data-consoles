@@ -24,10 +24,16 @@ coverage is complete; probabilistic free-energy and hydraulic leakage remain unk
 combine the remaining NOAA forecast, public terrain, source-defined sewer basins, Census block populations
 and published annual treatment flows; population is geographic context, and throughput remains a
 whole-facility historical reference. Public context layers (flood zones, wastewater facilities, river
-gauges, red-tide samples and others) load onto a street map with the tide gauge marked. The backtest
+gauges, red-tide samples and others) load onto a map with the tide gauge marked. The backtest
 replays Idalia, Helene and Milton from recorded NOAA gauge data, the NHC best track and archived NWS
 alerts, and shows which gauge's surge led the others. Terrain screening does not establish flooding,
 pump failure or service loss.
+
+The coastal monitor reads forecast and past positions from NOAA’s
+[Tropical Weather Summary](https://mapservices.weather.noaa.gov/tropical/rest/services/tropical/NHC_tropical_weather_summary/MapServer)
+(layers 5 and 10). The optional local track layer uses the same NOAA past positions.
+Coverage follows NHC and Central Pacific products. Track proximity and phase suggestions
+are local calculations. Consult [official advisories](https://www.nhc.noaa.gov/) for warnings.
 
 [Resilience Telemetry](https://patrickiben.github.io/public-data-consoles/consoles/resilience-telemetry/)
 has a [guide](https://patrickiben.github.io/public-data-consoles/consoles/resilience-telemetry/wiki.html)
@@ -284,6 +290,60 @@ payloads are [public-stations.json](consoles/coastal-water-resilience/data/publi
 for a deliberate full USGS resampling; ordinary refreshes preserve unchanged valid samples. Collectors
 use Python's standard library; no spreadsheet or GIS package is required on the runner.
 
+## St. Petersburg station priorities
+
+The [operator guide](consoles/coastal-water-resilience/St_Pete_Operator_Wiki.html) explains the controls and limits for each view.
+
+In [Station priorities](consoles/coastal-water-resilience/index.html#priorities), choose a forecast
+peak or a total water level in feet above mean lower low water (MLLW). For a first comparison,
+choose City-owned, 6 ft and ±0.45 ft. The three counts use the published ground heights.
+Choose a station name to see its public record. The scope and central level follow you into
+Projected impact and Response plan. A missing forecast leaves the comparison unavailable until
+you choose a scenario.
+
+**Terrain and ordering.** For each station, subtract the water plane from the ground elevation.
+The plane is the total gauge level minus 1.48 ft, using the [St. Petersburg gauge datums](https://tidesandcurrents.noaa.gov/datums.html?id=8726520).
+A margin at or below zero puts the station on the screened list. A positive margin up to and
+including 1 ft puts it on watch. The console compares decimal readings in integer millionths of
+a foot when representable. A lower margin ranks earlier, with station ID deciding ties.
+Rank extremes put that station and its peers at opposite ends of their respective height ranges.
+The ±0.20 ft height scenario uses the stated nonvegetated accuracy from the 2018–19 survey
+period. The acquisition date is a proxy for survey membership. No site-specific error limit is
+known. Heights without a comparable statistic stay fixed, which can narrow the displayed range.
+
+**What to check first.** Low, chosen and high water each give a set of attainable station lists.
+At each water level the program varies eligible heights independently down, unchanged or up.
+It counts distinct joint classifications by taking products of per-station choices and
+subtracting overlaps between water levels using inclusion-exclusion. It repeats that count
+with each possible answer fixed. Checks that can change screened membership take precedence,
+then changes in watch membership, then the smallest worst-case number of lists left. Water
+wins exact ties, followed by terrain rank. The counts give no probability to any outcome.
+
+**Geography and assignments.** Each side's distance summary integrates the share with an
+opposite-group station within a radius, uniformly over 0.5 to 5 km. The pooled value weights by
+group size. Entering a resource type creates one hypothetical need of that type per centrally
+screened site. For each type, flow optimization first minimizes gaps at consistently screened
+sites, then total gaps. Among those solutions it finds both distance extremes using straight-line
+distances rounded to 0.0001 km. Exclusions remove edges. The limit per type is 130 nodes including
+two endpoints and 4,096 eligible depot–station edges. Confirm actual needs, roads and routes
+separately. Depot data and solutions stay out of downloads.
+
+**Historical comparison.** The [retained peak pairs](consoles/coastal-water-resilience/data/peak-pairs.json)
+contain UTC start day as YYYYMMDD, adjusted TBOFS model peak and observed NOAA 8726520 peak,
+both in feet MLLW. The hourly observation window starts one hour after the model window.
+Runs overlap. Use these data for sensitivity analysis only. The app displays the measured share
+inside the selected band separately from the unrounded 90th percentile.
+
+Maintain the four calculation modules in `public-data-runtime/coastal-*.js`. Run
+`python3 scripts/embed_coastal_runtime.py` after changes and add `--check` to verify the page.
+To regenerate the fixed 2015–2026 comparison, `node scripts/coastal_peak_pairs.mjs /absolute/archive /absolute/new.json`
+requires the separately retained manifest, CO-OPS hourly height JSON under `raw/`, TBOFS
+`step7/run_list.json` and dated station extracts under `step7/raw/`. The script verifies the
+pinned edition and refuses an existing output. A different edition requires review of inputs,
+checksums, dates, scenario settings and tests. The weekly register refresh leaves this archive fixed.
+Run `node --test --test-concurrency=1 tests/coastal-*.mjs` after installing the locked dependencies
+and Playwright Chromium. Run `python3 -m unittest discover -s tests -p 'test_coastal*.py'` for source checks.
+
 ## Automatic NHS Scotland reports
 
 [NHS Scotland](https://patrickiben.github.io/public-data-consoles/consoles/nhs-scotland-strain/)
@@ -371,9 +431,19 @@ return-density comparisons and matched-period CDC scale checks. Missing or incom
 comparisons remain unknown; none supplies a causal effect or an operational clearance.
 
 Coastal now opens on its **real public station map** and defaults its checklist to
-City-owned public terrain. Online OpenStreetMap street tiles need no visitor key;
-public-domain Natural Earth 5.1.1 land geometry is embedded for offline orientation.
-The generalized coastline is not a local survey.
+City-owned public terrain. The station and layer maps include a generalized local
+basemap derived from [U.S. Census Bureau 2025 TIGER/Line files](https://www2.census.gov/geo/tiger/TIGER2025/).
+Select Streets online to switch on OpenStreetMap tiles. The shaded water and road lines
+are for orientation only. They have no effect on calculated station results.
+
+To reproduce the basemap, obtain the seven pinned ZIP files in
+[scripts/coastal_basemap.py](scripts/coastal_basemap.py) from the STATE, AREAWATER
+and ROADS directories. Run the script with the archive directory and a fresh output
+filename. It subtracts water polygons from Florida, simplifies the coast, and draws
+roads in the Tampa Bay area, with local streets around St. Petersburg. The stored
+paths use relative Web Mercator coordinates. Compare the result with
+`consoles/coastal-water-resilience/data/basemap-land.json` and its inline copy in the
+console. The browser tests cover both as well as land and water control points.
 Map points are official published locations; no real pipe connections are inferred.
 
 Real station review links connect the map, impact screen and ten-parameter plan. Each future NOAA

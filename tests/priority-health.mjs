@@ -120,13 +120,19 @@ function respiratory() {return input('us-respiratory-surveillance',[
   cdcFact('impact-state-Alpha',2,'Alpha · Influenza wastewater category','ordinal site-category mean'),
   cdcFact('impact-state-Beta',null,'Beta · Influenza wastewater category','ordinal site-category mean')
 ], 'Influenza · each signal retains its own week and reporting population');}
+// These cases need a current completed period. The expiry test advances
+// the same clock beyond the adapter's own limit on the unchanged payload.
+function completedMonth(ago) {
+  const clock = new Date(now);
+  return new Date(Date.UTC(clock.getUTCFullYear(), clock.getUTCMonth()-ago, 1)).toISOString().slice(0,7);
+}
 function overdose() {return input('us-overdose-surveillance',[
-  cdcFact('selected-total',10000,'Predicted 12-month overdose deaths · All-drug overdoses','deaths in rolling 12 months ending','2026-03'),
-  cdcFact('year-change',-10,'Same ending-month year-on-year change','%','2026-03'),
-  cdcFact('impact-jurisdiction-NY',1000,'New York excluding NYC · All-drug predicted deaths','deaths','2026-03'),
-  cdcFact('impact-jurisdiction-YC',500,'New York City · All-drug predicted deaths','deaths','2026-03'),
-  cdcFact('scale-coverage',2,'Matched jurisdictions','paired jurisdictions of 2 downloaded','2026-03'),
-  cdcFact('scale-disagreement',50,'Direction disagreement','%','2026-03')
+  cdcFact('selected-total',10000,'Predicted 12-month overdose deaths · All-drug overdoses','deaths in rolling 12 months ending',completedMonth(1)),
+  cdcFact('year-change',-10,'Same ending-month year-on-year change','%',completedMonth(1)),
+  cdcFact('impact-jurisdiction-NY',1000,'New York excluding NYC · All-drug predicted deaths','deaths',completedMonth(1)),
+  cdcFact('impact-jurisdiction-YC',500,'New York City · All-drug predicted deaths','deaths',completedMonth(1)),
+  cdcFact('scale-coverage',2,'Matched jurisdictions','paired jurisdictions of 2 downloaded',completedMonth(1)),
+  cdcFact('scale-disagreement',50,'Direction disagreement','%',completedMonth(1))
 ], 'United States · All-drug overdoses · rolling 12-month periods');}
 check('CDC selected-condition current trend is a next source review, never clinical triage or immediate',()=>{
   const a=audience(respiratory()),trend=a.find(x=>x.id.includes('selected-trend'));
@@ -146,7 +152,7 @@ check('CDC missing exact-week state is named; ordinal categories are not ranked 
 check('overdose same-category/count/window ordering changes with jurisdiction values, not stale display records',()=>{
   const p=overdose();assert.match(has(p,'jurisdiction-workload').target,/New York excluding NYC/);
   p.evidence.find(x=>x.id==='impact-jurisdiction-YC').value=2000;assert.match(has(p,'jurisdiction-workload').target,/New York City/);
-  p.evidence.find(x=>x.id==='impact-jurisdiction-YC').measuredAt='2026-02';assert.match(has(p,'jurisdiction-workload').target,/excluding NYC/);
+  p.evidence.find(x=>x.id==='impact-jurisdiction-YC').measuredAt=completedMonth(2);assert.match(has(p,'jurisdiction-workload').target,/excluding NYC/);
   assert.match(has(p,'geographic-coverage').target,/New York City/);assert.match(has(p,'selected-trend').reason,/not future deaths/);
 });
 check('selected condition change updates target; mismatched change periods are excluded',()=>{

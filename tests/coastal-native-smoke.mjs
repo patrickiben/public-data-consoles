@@ -44,10 +44,22 @@ async function scenario(slug,options,verify){
 try{
  await scenario('coastal-water-resilience',{publicMap:true},async page=>{
   assert.equal(await page.evaluate(()=>location.hash),'#inventory');assert.equal(await page.locator('#plan-data-scope').inputValue(),'city');
-  assert.ok(await page.locator('#public-coastline path').count()>0);assert.equal(await page.locator('#public-station-map circle').count(),cityStations.length);
+  assert.ok(await page.locator('#public-coastline use[href="#coast-land"]').count()>0);assert.equal(await page.locator('#public-station-map circle').count(),cityStations.length);
+  assert.equal(await page.locator('#public-station-map image').count(),0,'no tiles before visitor requests them');
+  assert.equal(await page.locator('#public-coastline use[href="#coast-local"]').count(),1);
+  // Test the displayed land path in world coordinates, independent of the encoder.
+  const land=await page.evaluate(()=>{
+    const outline=document.querySelector('#coast-land'),shape=new Path2D(outline.getAttribute('d'));
+    const ctx=document.createElement('canvas').getContext('2d');
+    const north=lat=>180/Math.PI*Math.log(Math.tan(Math.PI*(90+lat)/360));
+    return [[-82.64,27.772],[-82.75027,27.740193],[-82.744,27.74],[-82.55,27.76],[-82.655,27.735]].map(([x,y])=>
+      ctx.isPointInPath(shape,(x+83.05)*40000,(north(28.14)-north(y))*40000,'evenodd'));
+  });
+  assert.deepEqual(land,[true,true,false,false,false]);
+  await page.click('#street-switch');
   await page.waitForFunction(()=>document.querySelector('#public-map-status').textContent.includes('unavailable'));
   assert.equal(await page.locator('#public-station-map image').count(),0,'failed map images removed, coastline retained');
-  assert.ok(await page.locator('#public-coastline path').count()>0);
+  assert.ok(await page.locator('#public-coastline use[href="#coast-land"]').count()>0);
   const point=page.locator('#public-station-map circle').nth(Math.min(10,cityStations.length-1)),id=await point.getAttribute('data-city-id');await point.press('Enter');assert.equal(await page.locator('#public-station-pick').inputValue(),id);
   await page.locator('#public-map-in').click();const center=await page.locator('#public-station-map circle').last().evaluate(el=>[Number(el.getAttribute('cx')),Number(el.getAttribute('cy'))]);assert.deepEqual(center,[360,260]);assert.equal(await page.locator('#public-station-map circle').evaluateAll(points=>points.filter(p=>p.getAttribute('tabindex')==='0').every(p=>+p.getAttribute('cx')>=0&&+p.getAttribute('cx')<=720&&+p.getAttribute('cy')>=0&&+p.getAttribute('cy')<=520)),true);
   await page.locator('#public-map-reset').click();assert.equal(await page.locator('#public-map-out').isDisabled(),true);
@@ -57,11 +69,19 @@ try{
   if(process.env.DIMENSION_QA){await page.locator('#public-station-map').screenshot({path:process.env.DIMENSION_QA+'/coastal-offline-map.png'});}
  });
  await scenario('coastal-water-resilience',{mapTiles:true},async page=>{
+  await page.click('#street-switch');
   await page.waitForFunction(()=>document.querySelector('#public-map-status').textContent.includes('Street map loaded'));
   assert.equal(await page.locator('#public-map-place-labels').isVisible(),false);assert.ok(await page.locator('#public-station-map image').count()>0);const urls=await page.locator('#public-station-map image').evaluateAll(images=>images.map(img=>img.getAttribute('href')));assert.ok(urls.every(url=>/^https:\/\/tile\.openstreetmap\.org\/\d+\/\d+\/\d+\.png$/.test(url)));
   const expected=JSON.parse(await readFile(new URL('consoles/coastal-water-resilience/data/basemap-land.json',root),'utf8'));assert.deepEqual(await page.locator('#coastal-basemap-land').evaluate(el=>JSON.parse(el.textContent)),expected);
+  await page.click('#street-switch');assert.equal(await page.locator('#public-station-map image').count(),0);
+  await page.click('#tab-context');
+  const coast=page.locator('#context-coastline'),initial=await coast.getAttribute('transform');
+  await page.click('#layer-in');assert.notEqual(await coast.getAttribute('transform'),initial);
+  await page.click('#layer-fit');assert.equal(await coast.getAttribute('transform'),initial);
+  await page.click('#layer-streets');assert.ok(await page.locator('#context-map image').count()>0);
+  await page.click('#layer-streets');assert.equal(await page.locator('#context-map image').count(),0);
  });
- await scenario('coastal-water-resilience',{file:true},async page=>{assert.equal(await page.locator('#public-station-map image').count(),0);assert.ok(await page.locator('#public-coastline path').count()>0);assert.match(await page.locator('#public-map-status').textContent(),/Embedded regional coastline/);});
+ await scenario('coastal-water-resilience',{file:true},async page=>{assert.equal(await page.locator('#public-station-map image').count(),0);assert.ok(await page.locator('#public-coastline use[href="#coast-land"]').count()>0);assert.match(await page.locator('#public-map-status').textContent(),/Embedded regional coastline/);});
  await scenario('coastal-water-resilience',{},async page=>{
   await page.evaluate(()=>CWR.setPage('plan'));assert.equal(await page.locator('#console-response').count(),0);
   assert.equal(await page.locator('#plan-data-scope option[value="synthetic"]').count(),0,'no synthetic dataset choice');assert.equal(await page.locator('#impact-scope option[value="synthetic"]').count(),0,'no synthetic impact scope');

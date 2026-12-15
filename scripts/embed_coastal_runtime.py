@@ -12,8 +12,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
-    source = (ROOT / 'public-data-runtime/coastal-planning.js').read_text().strip()
-    block = START + '\n<script>\n' + source + '\n</script>\n' + END
+    modules = ['planning', 'frozen-rules', 'allocation', 'decisions']
+    source = '\n'.join((ROOT / f'public-data-runtime/coastal-{name}.js').read_text().strip()
+                       for name in modules)
+    pairs = (TARGET.parent / 'data/peak-pairs.json').read_text().strip()
+    if '</script' in pairs.lower():
+        raise ValueError('Unexpected markup in archive')
+    archive = '<script type="application/json" id="dp-archive">' + pairs + '</script>'
+    block = START + '\n' + archive + '\n<script>\n' + source + '\n</script>\n' + END
     html = TARGET.read_text()
     if START not in html:
         if args.check:

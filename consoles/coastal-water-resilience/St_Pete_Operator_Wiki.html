@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>St. Petersburg • Coastal water field guide</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f1b2a;color:#eaf1f8;font:16px/1.55 system-ui,sans-serif}main{max-width:68rem;padding:clamp(1rem,4vw,3rem);margin:auto}
+a{color:#92d6ff;text-underline-offset:3px}a:focus-visible{outline:3px solid #ffda86;outline-offset:4px}h1,h2{line-height:1.15;margin:.6rem 0 1rem}h1{font-size:clamp(1.85rem,5vw,3rem)}h2{font-size:1.23rem}
+header>span{color:#ffda86;letter-spacing:.12em;font-size:.8rem;font-weight:700}header p,footer p{max-width:75ch}
+article{padding:1.15rem;background:#16273d;border-radius:.8rem;border-top:2px solid #528aba}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,23rem),1fr));gap:1rem;margin:2rem 0}p{margin:.6rem 0}
+b{font-size:.85rem;color:#bce5ff;background:#204261;border-radius:.35rem;padding:.08rem .32rem}p+p b{background:#45391d;color:#ffda86}
+@media screen{
+ body{background:radial-gradient(65% 55% at 12% 8%,#eae5fa,transparent),radial-gradient(60% 50% at 87% 14%,#d9f3eb,transparent),#faf8f4;background-attachment:fixed;color:#1a1e2e;font-family:"Avenir Next","Helvetica Neue",system-ui,sans-serif}
+ header>span,a{color:#5944bd}h1,h2{font-weight:550;letter-spacing:-.035em}
+ article{background:#fffefbc9;backdrop-filter:blur(20px);border:1px solid #22263820;border-radius:22px;box-shadow:0 12px 34px #2a2e4c11}
+ b{color:#086e62;background:#14988918}p+p b{color:#8a5005;background:#f4bd5824}
+}
+@media screen and (prefers-color-scheme:dark){
+ body{background:#131827;color:#f1effa}article{background:#191f32;border-color:#c4c8ec26}header>span,a{color:#b8b7ff}b{color:#68dfd0}p+p b{color:#f4c26e}
+}
+@media print{body,article,a,b,p+p b,header>span{color:black;background:white}article{break-inside:avoid}}
+</style></head>
+<body><main>
+<header><span>ST. PETERSBURG • OPERATOR GUIDE</span>
+<h1>Which station should I review first?</h1>
+<p>Start with the <a href="index.html#monitor">monitor</a> to check source times. Then open <a href="index.html#priorities">Station priorities</a>. Try City-owned, 6 ft and ±0.45 ft as a practice scenario. For an actual review, use the current NOAA peak when available or explicitly choose a scenario. Each link opens a fresh view. Use the console tabs to keep your inputs.</p>
+<p>For official guidance, follow the <a href="https://www.weather.gov/tbw/">National Weather Service</a> and local emergency management. Call 911 in an emergency.</p>
+</header>
+<section aria-label="Reading each panel">
+<article><h2><a href="index.html#inventory">Stations</a></h2>
+<p><b>Read it</b> Select City only or all public records. Search the name or public ID. Check the owner, County zone match, ground height, survey date and map point together.</p>
+<p><b>Limit</b> A listing cannot establish that a pump works. An unmatched zone needs a separate County lookup.</p></article>
+<article><h2><a href="index.html#monitor">Monitor</a></h2>
+<p><b>Read it</b> Distinguish the gauge observation from tide predictions and the remaining forecast peak. Check UTC timestamps, alerts and stale flags.</p>
+<p><b>Limit</b> A missing feed leaves conditions unknown. One gauge cannot represent every local water level.</p></article>
+<article><h2><a href="index.html#priorities">Priorities</a></h2>
+<p><b>Read it</b> Choose total water in feet above mean lower low water. The console subtracts 1.48 ft for comparison with local NAVD88 terrain. Watch stations lie up to a foot above the plane.</p>
+<p><b>Limit</b> A shared water plane ignores barriers, drainage and equipment height. The chart holds ground heights fixed.</p></article>
+<article><h2>Check first and review order</h2>
+<p><b>Read it</b> Look for stations that change groups. The highlighted check can narrow the possible lists. The rank range also varies eligible heights by ±0.20 ft. Select a name to open the map record.</p>
+<p><b>Limit</b> Unknown survey accuracy keeps a height fixed. The count of lists gives no likelihood. Distance to another station cannot establish a pipe connection.</p></article>
+<article><h2>Archived peaks</h2>
+<p><b>Read it</b> Gauge only counts runs where the observed peak reached the threshold and the adjusted model peak stayed below it. Model only means the reverse.</p>
+<p><b>Limit</b> Comparison windows overlap. The observed share within the selected range describes past runs. It gives no guarantee for the current peak.</p></article>
+<article><h2>Resource assignments</h2>
+<p><b>Read it</b> Add a row for each depot and resource type. Supply a whole quantity and decimal coordinates. Exclude infeasible pairings. Compare gaps and both distance endpoints. Clear the inventory afterward.</p>
+<p><b>Limit</b> The exercise assumes one unit per site per entered type. It cannot establish actual demand, safe access, travel time or dispatch authority. Downloads exclude depot inputs and assignments.</p></article>
+<article><h2><a href="index.html#context">Layers</a></h2>
+<p><b>Read it</b> Pick a source. Check its coverage, timestamps, geographic extent and any truncation message before using a record.</p>
+<p><b>Limit</b> A nearby record alone cannot identify the cause of a station problem. An unavailable layer cannot rule out a hazard.</p></article>
+<article><h2><a href="index.html#impact">Projected impact</a></h2>
+<p><b>Read it</b> Follow the selected station scope into the basin and Census footprint. Use treatment flow as whole-facility context. Enter a local assumption only when its basis is known.</p>
+<p><b>Limit</b> Basin populations cannot establish customer outages. Annual flow cannot establish a spill volume.</p></article>
+<article><h2><a href="index.html#plan">Response plan</a></h2>
+<p><b>Read it</b> Check the level, scope, audience and phase. Examine the evidence for each dimension, acknowledge review and export the plan before closing the tab.</p>
+<p><b>Limit</b> A checked box records review only. Missing network data leave hydraulic conclusions unavailable.</p></article>
+<article><h2><a href="index.html#backtest">Backtest</a></h2>
+<p><b>Read it</b> Compare historical events and five-gauge patterns with the reported records. Check time windows before comparing storms.</p>
+<p><b>Limit</b> A historical lead between gauges cannot tell you which station is going to fail.</p></article>
+</section>
+<footer><h2>What to add locally</h2>
+<p>Use the public station ID to join separately verified inspection dates, equipment heights and access restrictions in your own records. Keep private records out of public files. Use the resource form for a temporary comparison and the <a href="index.html#about">source guide</a> for data definitions.</p></footer>
+</main></body></html>
