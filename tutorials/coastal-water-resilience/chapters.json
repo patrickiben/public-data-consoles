@@ -1,0 +1,100 @@
+[
+  {
+    "chapter": "Welcome and Navigation",
+    "frame": 0,
+    "start": 0.0,
+    "number": 1,
+    "timestamp": "00:00"
+  },
+  {
+    "chapter": "Stations • Find a Public Record",
+    "frame": 2484,
+    "start": 82.8,
+    "number": 5,
+    "timestamp": "01:22"
+  },
+  {
+    "chapter": "Monitor • Water, Weather and Time",
+    "frame": 8095,
+    "start": 269.8333333333333,
+    "number": 14,
+    "timestamp": "04:29"
+  },
+  {
+    "chapter": "Layers • Explore Public Maps",
+    "frame": 13781,
+    "start": 459.3666666666667,
+    "number": 23,
+    "timestamp": "07:39"
+  },
+  {
+    "chapter": "Priorities • Compare Station Groups",
+    "frame": 18203,
+    "start": 606.7666666666667,
+    "number": 30,
+    "timestamp": "10:06"
+  },
+  {
+    "chapter": "Priorities • Test a Threshold",
+    "frame": 24013,
+    "start": 800.4333333333333,
+    "number": 39,
+    "timestamp": "13:20"
+  },
+  {
+    "chapter": "Priorities • History and Resources",
+    "frame": 31088,
+    "start": 1036.2666666666667,
+    "number": 50,
+    "timestamp": "17:16"
+  },
+  {
+    "chapter": "Impact • Public Context",
+    "frame": 35800,
+    "start": 1193.3333333333333,
+    "number": 57,
+    "timestamp": "19:53"
+  },
+  {
+    "chapter": "Impact • Local Scenarios",
+    "frame": 41237,
+    "start": 1374.5666666666666,
+    "number": 65,
+    "timestamp": "22:54"
+  },
+  {
+    "chapter": "Plan • Settings and Audiences",
+    "frame": 46738,
+    "start": 1557.9333333333334,
+    "number": 73,
+    "timestamp": "25:57"
+  },
+  {
+    "chapter": "Plan • Ten Measures and Review",
+    "frame": 50074,
+    "start": 1669.1333333333334,
+    "number": 78,
+    "timestamp": "27:49"
+  },
+  {
+    "chapter": "Backtest • Storms and Gauges",
+    "frame": 55298,
+    "start": 1843.2666666666667,
+    "number": 86,
+    "timestamp": "30:43"
+  },
+  {
+    "chapter": "About • Methods and Sources",
+    "frame": 60714,
+    "start": 2023.8,
+    "number": 94,
+    "timestamp": "33:43"
+  },
+  {
+    "chapter": "Practice and Downloads",
+    "frame": 62606,
+    "start": 2086.866666666667,
+    "number": 97,
+    "timestamp": "34:46"
+  }
+]

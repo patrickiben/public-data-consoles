@@ -1,0 +1,61 @@
+{
+  "exportedAt": "2026-12-16T08:04:35.171Z",
+  "projectedImpact": {
+    "scope": "city",
+    "scenario": "power",
+    "assetsInScope": 82,
+    "basis": "dated public asset/terrain snapshot with modeled screening",
+    "assumptions": {
+      "mode": "manual",
+      "scope": "city",
+      "scenario": "power",
+      "waterSource": "selected",
+      "sensitivity": 0,
+      "affectedCount": 3,
+      "hours": 12,
+      "population": 1200,
+      "perAsset": null,
+      "flowLow": 50,
+      "flowHigh": 70,
+      "costLow": 10000,
+      "costHigh": 15000,
+      "eligible": 80,
+      "share": 50
+    },
+    "sourceCapturedAt": "2026-12-15T20:05:17Z",
+    "levelFtMLLW": null,
+    "planeFtNAVD88": null,
+    "levelSource": null,
+    "forecastValidAt": null,
+    "datumOffsetFt": 1.48,
+    "datumSource": "https://tidesandcurrents.noaa.gov/datums.html?id=8726520",
+    "topology": null,
+    "terrainKnown": null,
+    "terrainUnknown": null,
+    "directCount": 3,
+    "screenRange": null,
+    "upstreamCount": null,
+    "population": 1200,
+    "wastewaterGallons": [
+      30000,
+      42000
+    ],
+    "grossRepairUSD": [
+      30000,
+      45000
+    ],
+    "hypotheticalLocalUSD": [
+      18000,
+      27000
+    ],
+    "limitations": [
+      "No public operating telemetry, pressure-zone or real dependency model establishes affected assets; any count is a user assumption.",
+      "Screening does not establish outage or damage. Population/flow arithmetic is conditional on treating the screened or assumed assets as affected. Uniform per-asset population factors can double-count overlapping catchments; no verified service graph deduplicates them.",
+      "Repair allowances assume every screened or assumed asset requires the entered repair amount; they are not evidence of damage.",
+      "No surveyed equipment elevations, flood hydraulics, current pump/power status, measured service catchments or verified real-station flow dependencies are inferred.",
+      "Sensitivity bands and example factors are scenario inputs, not confidence or prediction intervals.",
+      "No actual spill, illness, casualty, fine, repair liability or grant reimbursement is predicted."
+    ]
+  },
+  "note": "Planning arithmetic, not observed losses or completed operations."
+}

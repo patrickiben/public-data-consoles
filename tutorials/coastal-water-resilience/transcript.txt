@@ -1,0 +1,328 @@
+Coastal Water Resilience • Patrick Iben
+Planning only. This is not an official forecast. Follow the National Weather Service and local officials. In an emergency, call 911.
+Synthetic narration • Andrew Multilingual Neural at −3%
+
+00:00   Welcome and Navigation
+
+00:00   Coastal Water Resilience
+Welcome to Coastal Water Resilience. This is a guide to the public planning console for St. Petersburg, Florida. You can check water conditions around Tampa Bay, explore public maps, and see how different assumptions affect wastewater planning. We'll visit all eight tabs, from the station register to the evidence behind the results.
+
+00:23   Where Should You Start?
+If you want to check a water reading or an alert, start in Monitor. If you have a location in mind, try Stations or Layers. For a planning meeting, use Priorities, Impact, and Plan. Backtest and About help you check the evidence. You can go straight to the chapter you need.
+
+00:42   Find Your Way Around
+At the top of the console, the highlighted tab tells you where you are. The row underneath shows the status of the public feeds. At the right, you can change the color scheme. Guide opens a short field guide in a separate tab. You'll keep your place in the console.
+
+00:59   Read the Evidence Labels
+Look for the small labels on each panel. Measured tells you a value comes from a record or an observation. Modeled means a calculation sits between the source and the number you see. Interpretive text explains how to read it. One page can contain all three. For current instructions, follow the National Weather Service and local officials.
+
+01:22   Stations • Find a Public Record
+
+01:22   Stations and the Public Register
+Start with Stations when you want to identify a facility. A wastewater lift station helps move wastewater where gravity alone can't carry it onward. The map gives you a location, the card gives you a record, and the table below gives you a second way to check what you've selected.
+
+01:42   Who Is in the Count?
+Start on Stations. Just beside Lift Stations, the page gives us two counts and a date. There are 82 city-owned stations in this snapshot, out of 131 published records. Click Ownership and choose All Public Records. The map fills in because we've changed who belongs in the group.
+
+02:04   Navigate the Station Map
+Select a station on the map. Its name appears beside the marker and on the card. Now try the Streets control. Watch the background change while the selected facility stays the same. If you lose track of the city as you zoom, Fit Stations brings the whole group back into view.
+
+02:23   Find One Record Without Losing the Group
+Switch back to City Only. In the search box, type Causeway. There's one match, but keep an eye on that count at the top. 82 stations are still in scope. Search helps you find a record on the map. Ownership decides which records go into the comparison when you move on.
+
+02:41   Read the Station Card
+Look at the card on the right. Causeway Isle has a ground height of 4.96 feet. Open Agency IDs and Survey Dates. The survey is older than the date at the top of the map. Those dates tell you different things. One dates the terrain, and the other tells you when the register was captured.
+
+03:03   Match the Agency Record
+Scroll down to Station Register and County Zones. When someone gives you a station number, check which identifier they mean. The facility number and the local lift station number can look quite different. Compare the name, the owner, and the identifiers on the card before you combine information from two sources.
+
+03:22   Read the County Legend
+Clear the search, zoom in once, and watch the map center on the selected station. Fit Stations takes us back out. The colors show county planning zones. If a point has no zone match, there's a gap in the lookup. You can't use that gap to conclude that a location is outside an evacuation zone.
+
+03:44   Check the Source of a Map Color
+Open Sources and Zone Totals. Notice how the city records, the county overlay, and the terrain estimates come from different places. For an address, use the county lookup linked here. For actual decisions, follow the National Weather Service and your local officials. This console is a planning tool.
+
+04:05   Move Between Views
+The station card has three shortcuts. Compare Station Priorities opens the terrain comparison. Projected Impact brings up public context and local assumptions. Response Plan opens the checklist. Follow one, then check the group at the destination. Selecting a marker on the map doesn't limit the next calculation to that facility.
+
+04:29   Monitor • Water, Weather and Time
+
+04:29   Monitor and Current Conditions
+Open Monitor to check conditions at the St. Petersburg gauge. Start with Details beside the feed indicators. The water observation, tide prediction, forecast, tropical systems, and weather alerts each have their own timing. Check the source time before copying a value. Your screen will change as new information arrives.
+
+04:53   Check When a Feed Updated
+The circular arrow requests a refresh. Look at the check time, then compare it with the time on the observation. Those can differ even after a successful request. If an alert feed is marked stale, check the issuing agency directly. Don't interpret an old collection as a current list of warnings.
+
+05:16   Read the Time on a Reading
+Here are two times worth keeping separate. The observation has a time when the water was measured. A forecast peak has a time when the model expects that height. The letter Z means both are on the universal clock. Copy the day and the time together so someone else can match your reading.
+
+05:35   Read the Gauge, Tide and Forecast
+Now choose Monitor. Find the observed water level and the predicted tide for the same time. Subtract the tide prediction from the observation. That's the anomaly the console calls surge. For our exercise we want the total water level. Adding the tide again would count it twice.
+
+05:55   Read a Negative Anomaly
+Try the numbers from this recording. The measured level is 1.19 feet above the tidal reference. The prediction is 1.30. Subtract, and you get −0.11 ft. The water is below the predicted tide, even though it's still above the gauge reference.
+
+06:16   Trace the Time Axis
+Follow the chart from left to right. The observations show what the gauge recorded. The forecast extends into the next two days. Find the forecast peak and read its time. A peak near the end of that window and one in the next hour could have the same height, but you'd put very different times on your notes.
+
+06:36   Read the Hourly Tables
+Below the chart, expand Hourly Data Table in Gauge Now. Pick a row and follow its time across the columns. Now expand the table under the forecast. Check the date as well as the hour. If you're reading the tables on different sides of midnight, the same hour can refer to different days.
+
+06:57   Which Number Goes into Planning?
+Look at the peak in this recording, just over two feet. The nearest button says three. The console offers a few convenient choices for practice. When you pick the forecast itself, the calculation uses the actual peak. To repeat the result later, keep that value and the time it was valid.
+
+07:17   Tropical Systems and Alerts
+Read the tropical systems panel separately from the weather alerts. A listed system can have observed positions and a forecast track. The console estimates the closest approach. The alerts panel asks what notices cover the gauge point. Neither panel can answer whether a particular property is safe.
+
+07:39   Layers • Explore Public Maps
+
+07:39   Choose a Map for the Question
+Layers brings in public records on demand. Start by deciding what you want to see. The city boundary helps with orientation. A rain observation needs a date and a location. A flood zone has a different purpose from a reported road closure. Choose the source that answers your question, then inspect what it returned.
+
+08:00   Match a Layer to Its Use
+Try matching each question to a layer. For rainfall, find the observation time at a particular sensor. For a road closure, check whether the city or the county reported it. For a flood zone, look up the designation from the map authority. A zone boundary by itself can't tell you where the water is today.
+
+08:21   Load a Second Source
+Open Layers and start with the city limit. Choose Refresh, then read the status beside the source before you interpret the map. The base coastline can appear while the request is still in progress. Look for a completed response and a record count. That distinction matters when data take time to arrive.
+
+08:43   Explore the Returned Geography
+Zoom in on the loaded records. Try the street overlay to orient yourself, then use Fit Records to bring the returned features back into view. The scale and background can change without a new download. Check the source label and the table below the map to see which features you're actually looking at.
+
+09:04   Recognize an Unavailable Layer
+Now switch from the city boundary to drainage basins. Give the new request time to finish. In this recording the request failed. Look at Records. It says zero, but the service never gave us a usable answer. Read the status first. You can open the source's own page to investigate.
+
+09:24   How to Interpret a Blank Map
+You can change the source here and inspect the records below the map. Try a different layer and watch the status change. A failed request and a successful request with no matching records are different results. In either case, an empty map alone can't tell us whether a road is open or a pump is working.
+
+09:46   What If the Source Is Unavailable?
+Open the list of input statuses under the source controls. Some questions need information the public feeds don't supply. If a request fails, look for a label indicating an earlier retrieval. Record its date if you use it. A map can remain visible after a later request fails.
+
+10:06   Priorities • Compare Station Groups
+
+10:06   Choose a Comparison
+Use Priorities when you want to compare a group of sites. Start with Station Register, then choose the water input. The forecast button uses an available model peak. The numbered buttons set a level you choose. Vary Level By controls how far the lower and higher comparisons sit from that center.
+
+10:28   A Forecast or a Scenario?
+Choose the forecast peak and read the status beneath the controls. Look for a valid time. A model peak can fall between the numbered buttons, or even below the first one. If no usable forecast is available, you can still explore a selected level. Label that choice as a scenario in your notes.
+
+10:49   Read the Comparison Before the Counts
+Start a comparison by writing down three things. Which records are included? Where did the water level come from? How far did you vary it? Now decide what you want to use. The chart counts points. The table identifies them. The resource section lets you test an inventory of your own.
+
+11:10   Choose a Level You Can Repeat
+Go to Priorities. Check that the register says city-owned, then choose six feet. You've just switched from a changing forecast to a level you set yourself. Look for Selected Scenario, and keep the variation at its starting value for now. That's how someone else can follow along even if tomorrow's forecast is different.
+
+11:32   Two Rulers for One Height
+Here's the easy mistake. The water gauge and the terrain map use different zeros. At this gauge, the zero for the land elevations sits 1.48 feet above the tidal zero. To put six feet of water level on the land scale, subtract that offset. Now our comparison line is 4.52 feet.
+
+11:54   Check the Inequality by Hand
+Bring back the ground height at Causeway Isle. 4.96 minus 4.52 leaves 0.44 ft above the line. That puts the station on watch. Points right on the line or below it enter the screen. Watch covers the next foot above it, including the top edge.
+
+12:16   What the Nine and Seven Mean
+Read the result under the controls. Nine points meet the cutoff, and another seven are on watch. These are two separate groups. The line we've drawn is flat across the map. It leaves out barriers, paths the water might take, and the heights of electrical equipment. Nine is a count of locations to review.
+
+12:38   Nine or Seventeen?
+Suppose a colleague runs the same six feet and sends you a count of seventeen. Before checking the formula, check the denominator. Change Station Register to All Public Records. Seventeen of 131 appears. Switch back to city-owned, and we're back to nine of 82. Same water, different inventory.
+
+13:00   Choose a Review List
+Under Show Stations, try the watch list, then look at the full register. Notice which rows come back. You're choosing what to inspect in the table. The register and water controls at the top still determine the calculation. Follow a name back to Stations whenever you want to check the original record.
+
+13:20   Priorities • Test a Threshold
+
+13:20   Find the Next Step
+Look at the staircase. Every time a new ground height reaches the line, the count steps up. Just below Check First, find the next threshold at fixed terrain. It names the park bathrooms. Let's predict that step ourselves. The ground there is 4.74 feet. Add the offset back to get 6.22 at the gauge.
+
+13:42   Make the Boundary Visible
+In Custom Level, enter 6.21 and press Use Level. Count the stations. Now change only the last digit to a two, and apply it again. We went from nine to ten. That last point counts because equality is included. This gives you a simple way to test the rule with your own hands.
+
+14:03   Trace the Record Back to the Map
+Return to six feet. Scroll to Station Review Order and find the row for the park bathrooms. Follow the station name back to its map card. There's the ground height we used, with its survey date. In a meeting, this is where I'd ask whether anyone has a more recent survey for that location.
+
+14:23   Change One Input at a Time
+Choose Compare Station Priorities again. With the preset variation, the three water levels are just over five and a half feet, six feet, and just under six and a half. Across those columns the count moves from eight to nine to eleven. Ground heights stay fixed throughout that chart. Only the water moves.
+
+14:45   Hold the Water Still
+Now choose Fixed Water Level. All three columns agree. So why might some stations still change in the table below? Open the explanation under the chart. There's a second test. It lets some terrain heights move up or down by 0.20 ft, even when the water stays still.
+
+15:05   Read Across a Row
+Restore the original variation. Look at Lewis Isle in the review table. It stays on watch in all three water columns, yet the last column says it can change. A slightly lower ground estimate together with the higher water setting can put it across the line. That's why those columns can disagree.
+
+15:26   Where the Height Test Applies
+Compare the Height Test entries. The newer survey has a published accuracy statistic that the console uses for a practice adjustment. Some older records say Held Fixed. That means we lack a comparable number for this test. It would be a mistake to give those heights extra trust just because their rows don't move.
+
+15:47   Which Measurement Helps Most?
+Check First points us back to Causeway Isle. Here's the question it asks. If we could settle one measurement, which one would leave us with the fewest possible lists, even in the worst case? The console gives priority to changes in who crosses the line, then to changes in who stays on watch.
+
+16:08   Counting Distinct Lists
+Picture writing each possible list on a sheet of paper. If two combinations give you the same screened and watch groups, keep just one copy. Now suppose we know the height of the station we just picked. Even in the worst case, the number of distinct lists drops from over a thousand to 656. We've assigned no probabilities here.
+
+16:31   Read the Rank Range
+In Show Stations, choose Screened at Chosen Level. The table now answers a different question. It lists the nine that qualify at six feet. Look at rank and range together. When nearby heights can trade places, a single rank hides that uncertainty. Switch back to Screen Can Change to see the shorter review list.
+
+16:54   What Distance Can Tell You
+Open Distance to the Other Group. Start with a screened station and ask how close the nearest point above the line is. Then reverse the question. The two directions use different denominators. Nearby points may be worth reviewing together, but proximity alone tells us very little about how wastewater moves between them.
+
+17:16   Priorities • History and Resources
+
+17:16   Four Outcomes for Every Run
+Scroll down to the historical comparison. Keep six feet selected. Each model run gets paired with the gauge record over a similar time window. Did the model reach six feet? Did the gauge? Those two yes or no questions create four boxes, and every usable run belongs in just one.
+
+17:38   Why Two Runs Can Mean One Event
+In the archive shown here, the gauge reached six feet twice across the paired windows. The model also reached it in one of those runs. Notice that the windows can overlap. The same high water can appear in consecutive comparisons. Counting those as two separate storms would give us a misleading score.
+
+17:59   Where the Preset Comes From
+Open Archived Runs and Limits. For the preset, the console looks at runs where either peak reached three feet. It sorts the absolute differences and rounds the value near the 90th percentile to the nearest twentieth of a foot. That's where the 0.45 comes from. It's a historical comparison, with no guarantee for the next forecast.
+
+18:24   Three Practice Units
+Let's try a resource exercise. Choose Add Inventory. Leave the type on Pump and enter three units. Use the fictional depot coordinates shown here, including the minus sign on longitude. Assume one unit per screened station. Before you compare, how many of the nine requests will have to go unfilled?
+
+18:46   What Gets Priority?
+Click Compare Assignments. Three units cover three requests, leaving six unmet. The comparison first favors locations that stay screened throughout the test. Next it tries to place as many units as possible. Only then does it use straight-line distance to choose among assignments with the same coverage.
+
+19:09   Change the Available Choices
+Here's a useful check. Select one of the assigned stations in the exclusion list, and compare again. Check that its assignment has disappeared. Look at who took its place and whether the total distance changed. A short line on this table tells you nothing about road access, equipment capacity, or whether a trip is safe.
+
+19:30   What the Export Leaves Out
+Scroll back up and choose Export Analysis. The download records the station scope, the level, the comparison, and the historical counts. The depot entries and assignments stay out of this file. If you're repeating the exercise, keep those fictional inputs separately. We'll clear the inventory before moving on.
+
+19:53   Impact • Public Context
+
+19:53   Impact and Public Context
+Open Impact to see what a water comparison can tell you about the surrounding area. Start in Automatic. Check Asset Scope and Water-Level Input. Choose the latest usable forecast peak. A small peak may leave the screen empty. An unavailable forecast leaves the question unanswered. Look at the explanation beside the result.
+
+20:17   Check Published Public Data
+Choose Check Published Public Data. This checks for an updated set of public background records. Read the status that comes back. Then open Sources, Dates, Formulas and Limits. Find a date for the population figures and another for the treatment reports. Neither one changes every time a new water reading arrives.
+
+20:39   Read a Forecast Window
+Open Forecast-Sample Terrain Screening when future samples are available. Look along the times. One count tells you how many stations ever meet the terrain test. Another counts those that change groups as the model level moves. A series of matches at separate times can't establish continuous flooding or the length of an outage.
+
+21:02   From a Daily Rate to a Window
+Here the forecast covers a little over 45 hours. To scale a daily rate to that window, divide the hours by 24. That's just under two days. Multiply by the historical daily flow to get about 66 million gallons. This is a way of expressing scale. It tells us nothing about actual lost treatment.
+
+21:25   Trace a Row to Its Record
+Now try a selected level. Use the city group and six feet for this example. In Real Station Review, read a margin, then look across to the county zone and basin. Follow a station name. That takes you back to the public record. Check the survey information there before you return to Impact.
+
+21:46   What the Population Figure Counts
+Under Geographic Population Context, we see just over 14,000 residents. Here's how to read that. The nine screened records point to seven distinct basin labels. The console gathers the census blocks associated with those areas, counts each block once, and adds its residents. We don't know which households would lose service.
+
+22:10   Catch the Duplicate
+Take a closer look at the basin labels. Two pairs repeat. If you add a basin's population once for each station, you'd get over 22,000 people. That's almost 8,000 extra. Count the 386 distinct blocks just once, and you get the figure on screen. Neither calculation tells us who's flooded.
+
+22:33   Check Units and Dates
+Now look at treatment throughput. The units here are millions of gallons per day. Check the reporting period and the three facilities behind that average. Choosing six feet gives us a height, but it doesn't tell us how long anything lasts. That's why a volume over the forecast sample span can stay blank.
+
+22:54   Impact • Local Scenarios
+
+22:54   Choose a Local Exercise
+Open the local overrides and look at Planning Exercise. For the elevation screen, try a half-foot sensitivity band. Check the actual input. In this version, the label rounds it to one foot. The half-foot calculation gives 8 to 12 sites. A full foot would give 4 to 16. Switch to an outage, water main, treatment capacity, or power exercise and the count becomes an assumption you enter.
+
+23:24   Set Up a Separate Exercise
+Let's build a separate example with made-up inputs. Change Impact Basis to Local Scenario Overrides and choose the Power-Loss Exercise. Assume three affected assets and an outage lasting twelve hours. The three is our assumption. It doesn't come from the nine stations on the terrain screen.
+
+23:45   Try a Value Outside the Register
+Here's a quick error check. Change the assumed count to 83 while the register has only 82. Scroll to the result and read the limit. The count can't be assessed. Bring it back to three. Before adding anything else, notice which results are still blank. The tool needs more information from us.
+
+24:07   Calculate Half a Day of Flow
+Expand Population, Flow and Cost Assumptions. Enter 1,200 people in total. Leave the per-asset box empty. For daily wastewater per person, use fifty gallons at the low end and seventy at the high end. How much would that group generate in half a day? Try the lower end first.
+
+24:28   Check the Units by Hand
+1,200 people times fifty gallons gives 60,000 gallons in a day. Twelve hours is half a day, so the lower result is 30,000 gallons. Repeat with seventy and you get 42,000. Those are volumes that would need service or containment. We have no measured spill in this exercise.
+
+24:51   Keep Gross and Local Costs Separate
+Try $10,000 to $15,000 per asset. For three assumed repairs, that gives $30,000 to $45,000. Now enter 80% eligible and a 50% outside share. The second percentage applies only to the eligible part. What fraction of the whole bill would remain local?
+
+25:14   Check the Two Percentages
+Take the lower bill. 80% of $30,000 is $24,000. Half of that would be $12,000 from outside, leaving $18,000 locally. On the upper bill, the same arithmetic leaves $27,000. We've tested a funding assumption. Actual eligibility still needs its own evidence.
+
+25:37   Save the Inputs Before Clearing
+Choose Export Local Impact Assumptions and Results before you clear the form. The download pairs the numbers you typed with the resulting ranges. Now clear the local assumptions. Notice the missing estimates. Switch back to automatic and check that your selected water level and the nine terrain points are still there.
+
+25:57   Plan • Settings and Audiences
+
+25:57   Start a Plan from Any Tab
+You can open Plan directly. Choose the dataset first. If you're reviewing all published owners, check the size of the group before you continue. Now choose between a usable forecast and a selected level. For this walkthrough, return to the city group and choose six feet. Look for that choice in the station summary.
+
+26:20   Trace the Checklist Inputs
+Under the settings, use the station link to check the underlying register. The priorities link lets you test a different comparison. The public context link takes you to Impact. When you get back to Plan, read the settings again. Changing the shared water level on another tab can change the checklist.
+
+26:40   Choose the Review Window
+Open Plan. Across the top you'll see a row of phases. A suggestion can come from a forecast track, but you can pick a different stage for practice. Choose 48 hours before arrival. The letter T stands for the assumed arrival time. These are windows for reviewing a plan, not official deadlines.
+
+27:02   Read the Two Audience Views
+Compare Public and Local Decision Makers with Professional Operators. The same scenario gives each audience a different set of questions. Changing the audience doesn't supply measurements from the utility. An operator would still need current operating data and an approved procedure. Switch back to the public view for the rest of this example.
+
+27:26   Read the Ten Dimensions
+Open All Ten Dimensions. Start with the condition and read across to the action. A planning review means there's a question to follow up. Descriptive context gives you a comparison without an operating cutoff. And when the tool says Not Assessable, look for the evidence it says is missing. That's a useful result in its own right.
+
+27:49   Plan • Ten Measures and Review
+
+27:49   Population, Elevation and Spacing
+Read the first three rows as comparisons between groups. The first compares a share of residents with a share of basins. The second compares ground heights. Since we split the groups by elevation, some separation is expected. The third compares distances between neighboring stations within each group. It says nothing about how crowded a neighborhood is.
+
+28:14   Groups, Sensitivity and Missing Inputs
+At number four, look for the distance used to group nearby points. A different radius could join two groups. Five asks how many heights are close to the line. Six raises the water by two feet and counts the additional points. Seven needs a calibrated model. Without one, leave that question open.
+
+28:35   Read the Last Three Dimensions
+Eight averages the fraction of points that meet the test across a range of water levels. Despite the label, there's no contaminant measurement here. Nine averages proximity across a range of distances. Ten asks about movement through a network. For that, knowing where the stations are is only a start. We need verified connections.
+
+28:58   Two Different One-Foot Counts
+Remember the seven stations on watch? The checklist shows twelve points within one foot of the line. That's a different question. Watch only looks above the line. The checklist looks a foot in both directions. In this example, five of those twelve are already on the screened side. Add the seven above it and the counts agree.
+
+29:20   Use the Timeline Help
+Find the same phase on the timeline and look for Why Now. Open the question mark beside the persistence measure. The explanation connects a near miss on the map with a reason to verify the height. Close it and look at the two-foot test. That's a separate check of how much the list could grow.
+
+29:39   Identify a Missing Connection
+Scroll to Verify Missing Evidence. Take the item about network connections. Nearby sites and a shared basin label don't identify the direction of flow through a pipe. A verified network and operating observations would change what we can say. Until then, keep that question open in your meeting notes.
+
+30:02   See What Resets a Check
+Check one item to record that you've reviewed it. Now change the level from six feet to seven. Come back to that same item and notice the check is gone. The evidence has changed. You wouldn't want a review of yesterday's assumptions to carry over automatically into a different scenario.
+
+30:21   Save the Review Record
+Restore six feet, review the item again, then choose Export Local Plan. Keep this download beside the priority analysis and the practice budget. They answer three different questions. Which points crossed the line? What costs did we assume? And which items did someone actually review? A check mark records review only.
+
+30:43   Backtest • Storms and Gauges
+
+30:43   Choose the Historical Evidence
+If you want to see what happened in a past storm, open Backtest. The first table gives you peak conditions. The accounts underneath describe reported events. The curves let you compare gauges over time. The last table tests whether one gauge can help anticipate another. Each section needs its own kind of evidence.
+
+31:05   A Test Against the Record
+Open Backtest. Look at the three columns for peak level, anomaly, and plane. These start from the same gauge record but use different references. To get the plane, subtract the local height offset. To get the anomaly, subtract the tide prediction at the relevant time. Don't substitute one column for the other.
+
+31:28   A Lower Peak and a Larger Reported Release
+Compare Helene and Milton. Helene had the higher gauge peak. Milton shows an anomaly of 1.07 feet. Now read the reported wastewater volumes. Milton had the larger reported release, with rain and power loss in the account. The City reported no storm surge. Keep that statement separate from the gauge reading. The measured anomaly was above zero.
+
+31:55   Can We Score Individual Stations?
+Look at the units in those reports. One entry describes a treatment plant. Another groups releases from manholes. Our list contains lift stations. Trying to calculate a station hit rate from those totals would mix different things. We'd need verified outcomes tied to the same station identifiers and time periods.
+
+32:18   Compare the Five Gauges
+In What the Gauges Recorded, select Helene and follow a curve through the peak. Switch to Milton, then try the calm week. Compare the time labels and the height scale before judging the shapes. The hourly curves can miss a short peak that shows up in the finer readings used in the summary above.
+
+32:39   Read the Storm Timeline
+Select Helene again and move below the curves. Compare the time of closest approach to St. Petersburg with the landfall time and the peak at the local gauge. Those are three different events. Open Show the Alerts. Pick one notice and check whether its issue and expiration times bracket the peak you're studying.
+
+33:01   Does a Lead Improve the Forecast?
+Below the curves, open What the Columns Mean. One column asks which gauge led the others in the fitted comparison. Another asks whether using that signal improved a forecast on hours held out of the fit. Look at Milton. The leading gauge can still do worse than the comparison. Those are two different tests.
+
+33:22   How Stable Was the Lead?
+Look at How Sure. The analysis draws blocks of hours from the record and repeats the comparison. That percentage tells us how often the same gauge led. Now read across to the forecast column. A repeatable lead and a better prediction are separate findings. Read the verdict with the conditions in the column guide.
+
+33:43   About • Methods and Sources
+
+33:43   About and the Operator Guide
+Use About as a reference whenever a result is hard to explain. The operator guide describes the order of the checks. Method describes how the console groups its measures. Pick a result you plan to quote and find the method that produced it. Which part came directly from an agency, and which part did the console calculate?
+
+34:05   Find the Source Behind a Claim
+Try two lookups in Data Sources. For a water reading, find the St. Petersburg gauge number and the product. For an alert, look for the National Weather Service and the location queried. If you need a past release volume, look for the reporting agency. The water gauge can't measure a wastewater release.
+
+34:26   Check What the Records Leave Out
+Now read What Is Withheld and Why, followed by Caveats. A location on the map doesn't give us a live pump reading. A height from the terrain survey doesn't tell us where the electrical equipment sits. When you share a finding, include the missing evidence someone would need before making that decision.
+
+34:46   Practice and Downloads
+
+34:46   Save the Right Record
+Which file belongs with your notes? Use Export Analysis for the terrain comparison. Use the Impact download for local assumptions and the resulting ranges. Use Export Local Plan for the review checklist. If you need a current observation or a map record, keep the source and time separately. These files serve different purposes.
+
+35:09   Three Ways to Use the Console
+Here are three ways to practice. Give a water update with the source, units, and time. Explain what a public map returned, including any gaps. Or prepare a review note with your assumptions, one checklist item, and the evidence still needed. Each task calls for a different part of the console.
+
+35:30   Coastal Water Resilience
+You can return to any chapter as you work. The user's guide has instructions for each tab, and the workbook lets you check your answers. You'll find the link to Coastal Water Resilience in the description. For current warnings and instructions, use the National Weather Service and local officials.

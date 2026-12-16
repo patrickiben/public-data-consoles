@@ -29,6 +29,11 @@ replays Idalia, Helene and Milton from recorded NOAA gauge data, the NHC best tr
 alerts, and shows which gauge's surge led the others. Terrain screening does not establish flooding,
 pump failure or service loss.
 
+[Watch the full tutorial on YouTube](https://www.youtube.com/watch?v=gxUPbaMbeeY) or
+[open the complete user’s guide](https://patrickiben.github.io/public-data-consoles/tutorials/coastal-water-resilience/).
+The companion covers all eight tabs and includes a searchable transcript, practice lab,
+workbook, slides, example exports and a one-page reference.
+
 The coastal monitor reads forecast and past positions from NOAA’s
 [Tropical Weather Summary](https://mapservices.weather.noaa.gov/tropical/rest/services/tropical/NHC_tropical_weather_summary/MapServer)
 (layers 5 and 10). The optional local track layer uses the same NOAA past positions.

@@ -1,0 +1,34 @@
+exercise,input,value,units_or_note
+Monitor,observation,1.19,ft MLLW on 2026-12-16 at 08:42 UTC
+Monitor,tide,1.30,ft MLLW on 2026-12-16 at 08:42 UTC
+Monitor,peak,2.09,ft MLLW valid 2026-12-18 at 01:12 UTC
+Layers,city_limit,8,downloaded records
+Layers,drainage_basins,,unavailable
+Layers,past_positions,0,downloaded records
+Impact,forecast_samples,452,6 minute steps
+Impact,sample_span,45.10,hours
+Impact,reference_flow,35.18,million gallons per day
+Impact,sensitivity,0.5,ft either side in separate surge exercise
+Priorities,register,2026-12-15T20:05:17Z,UTC
+Priorities,scope,city,82 records
+Priorities,water,6,ft MLLW selected
+Priorities,variation,0.45,ft
+Priorities,boundary_low,6.21,ft MLLW
+Priorities,boundary_high,6.22,ft MLLW
+Inventory,fictional_latitude,27.77,degrees
+Inventory,fictional_longitude,-82.64,degrees
+Inventory,pumps,3,units
+Inventory,second_run_exclusion,Little Driftwood,first run unrestricted
+Impact,scenario,power,hypothetical
+Impact,affected_assets,3,assumption
+Impact,duration,12,hours
+Impact,people_total,1200,leave per asset blank
+Impact,flow_low,50,gallons per person per day
+Impact,flow_high,70,gallons per person per day
+Impact,cost_low,10000,USD per asset
+Impact,cost_high,15000,USD per asset
+Impact,eligible,80,percent of gross
+Impact,outside,50,percent of eligible
+Plan,context,automatic,selected 6 ft city
+Plan,phase,t48,public audience
+Plan,reviewed,5,review only
