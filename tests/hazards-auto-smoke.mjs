@@ -42,6 +42,7 @@ async function scenario(slug,options,verify){
     const lid=u.pathname.match(/\/gauges\/([^/]+)/)?.[1],g=rows.find(g=>g.lid.toLowerCase()===lid?.toLowerCase());
     if(state.fail&&slug!=='us-local-hazards')return route.fulfill({status:503,body:'refresh failed'});
     if(u.pathname.endsWith('/stageflow/observed')){const call=++state.observedCalls;if(state.failObserved)return route.fulfill({status:503,body:'observations failed'});if(options.historyRace&&call===1){state.holdStarted=true;await new Promise(resolve=>state.release=resolve);}if(!options.observedHistory)return json({data:[]});const data=Array.from({length:72},(_,i)=>({validTime:iso(NOW-(72-i)*3600000),primary:i<48?10:options.historyRace&&call>1?30:20}));if(options.observedHistory==='gap')data.splice(60,1);if(options.observedHistory==='future')data.push({validTime:iso(NOW+3600000),primary:20});return json({primaryUnits:options.observedHistory==='units'?'kcfs':'ft',data});}
+    if(options.noIssue&&u.pathname.endsWith('/stageflow/forecast'))return json({issuedTime:'0001-01-01T00:00:00Z',primaryUnits:'ft',data:[{primary:25,validTime:iso(NOW+3600000)}]});
     if(u.pathname.endsWith('/stageflow/forecast'))return options.forecastFailure?route.fulfill({status:503,body:'forecast unavailable'}):json({issuedTime:iso(NOW),primaryUnits:g?.status.observed.primaryUnit||'ft',data:[{primary:99,validTime:iso(NOW-3600000)},{primary:options.zero&&g?.lid==='TST0'?0:25,validTime:iso(NOW+4*3600000)}]});
     return json(g||{gauges:rows});
    }
@@ -60,6 +61,18 @@ async function scenario(slug,options,verify){
    }
    if(u.hostname==='files.airnowtech.org')return state.fail?route.fulfill({status:503,body:'air failure'}):route.fulfill({contentType:'text/plain',body:'10/23/26|10/23/26|12:00|EDT|0|O|Y|Test Area|FL|27.77|-82.64|PM2.5|55|Moderate|No||EPA'});
    if(u.hostname==='www.spc.noaa.gov')return json({type:'FeatureCollection',features:[{properties:{DN:4,LABEL:'SLGT',LABEL2:'Slight Risk',ISSUE:'202610231500',EXPIRE:'202610241200'},geometry:{type:'Polygon',coordinates:[[[-180,-90],[180,-90],[180,90],[-180,90],[-180,-90]]]}}]});
+   if(u.pathname.includes('US_Drought_Intensity_v1/FeatureServer/1/query')){
+    const a={admin_fips:'12103',name:'Pinellas County',state_abbr:'FL',period:'20261020',ddate:Date.parse('2026-10-20T00:00:00Z'),
+     d0:10,d1:15,d2:5,d3:0,d4:0,D0_D4:30,D1_D4:20,D2_D4:5,D3_D4:0};
+    if(options.county==='wrong')a.admin_fips='12086';
+    if(options.county==='missing')a.D2_D4=null;
+    if(options.county==='reversed')a.D2_D4=25;
+    if(options.county==='stale'){a.period='20260901';a.ddate=Date.parse('2026-09-01T00:00:00Z');}
+    if(options.county==='zero')for(const key of ['d0','d1','d2','D0_D4','D1_D4','D2_D4'])a[key]=0;
+    const features=[{attributes:a}];
+    if(options.county==='duplicate')features.push({attributes:a});
+    return json({features,exceededTransferLimit:options.county==='truncated'});
+   }
    if(u.hostname==='services9.arcgis.com'){
     if(state.fail)return json({error:{code:503,message:'ArcGIS soft error'}});
     if(u.pathname.includes('USA_Wildfires')){const features=[{properties:{IncidentName:'Official fire fixture',DailyAcres:100,PercentContained:null,ModifiedOnDateTime:NOW},geometry:{type:'Point',coordinates:[-82.64,27.77]}}];if(options.mixedFire)features.push({properties:{IncidentName:'Old incident fixture',DailyAcres:50,PercentContained:null,ModifiedOnDateTime:NOW-10*86400000},geometry:{type:'Point',coordinates:[-82.64,27.77]}});return json({features});}
@@ -70,6 +83,7 @@ async function scenario(slug,options,verify){
    if(u.hostname==='hazards.fema.gov')return json({features:u.searchParams.get('returnGeometry')==='true'?[]:[{attributes:{FLD_ZONE:'AE',SFHA_TF:'T',ZONE_SUBTY:'Source subtype'}}]});
    if(u.hostname==='api.tidesandcurrents.noaa.gov')return json({stations:[]});
    if(u.hostname==='geo.fcc.gov')return json({results:[{county_fips:'12103'}]});
+   if(options.county&&u.hostname==='usdmdataservices.unl.edu')return route.abort();
    if(u.hostname==='usdmdataservices.unl.edu')return json([{county:'Pinellas',state:'FL',mapDate:'2026-10-20',d0:20,d1:10,d2:5,d3:0,d4:0}]);
    if(u.hostname==='earthquake.usgs.gov'){
     if(u.pathname.endsWith('exposures.json'))return json({population_exposure:{mmi:[4,6,7,8],aggregated_exposure:options.badPopulation?[100,20,null,5]:options.zeroPopulation?[100,20,0,0]:state.fail?[100,20,null,5]:[100,20,0,5],country_exposures:options.badCountries?[{country_code:'AA',exposure:[100,0,0,0]}]:[{country_code:'AA',exposure:[100,0,0,0]},{country_code:'BB',exposure:options.zeroPopulation?[0,20,0,0]:[0,20,0,5]}]}});
@@ -93,6 +107,30 @@ async function scenario(slug,options,verify){
 }
 const plan=page=>page.evaluate(()=>ConsoleResponse.exportPlan().plan);
 try{
+ await scenario('river-flood-propagation',{noIssue:true},async page=>{
+  const n=await page.evaluate(()=>RiverPropagationResponse.nodes[0]);
+  assert.equal(n.forecastAt,null);assert.equal(n.crest,null);assert.equal(n.stage,12);
+  assert.match(await page.locator('#chain').innerText(),/forecast issue time unavailable/);
+  assert.doesNotMatch(JSON.stringify(await plan(page)),/0001-01-01/);
+ });
+ for(const county of ['backup','zero','wrong','missing','reversed','duplicate','stale','truncated']){
+  await scenario('us-local-hazards',{county},async(page,state)=>{
+   const layer=new URL(state.requests.find(x=>x.includes('US_Drought_Intensity_v1')));
+   assert.match(layer.searchParams.get('where'),/admin_fips='12103'.*ddate/);
+   const row=await page.evaluate(()=>LocalHazardsResponse.drought);
+   const text=await page.locator('#drought').innerText();
+   if(county==='backup'||county==='zero'){
+    assert.equal(row.label,county==='backup'?'D2':'None designated');
+    assert.equal(row.percent,county==='backup'?5:0);
+    assert.equal(row.observedAt,'2026-10-20T00:00:00.000Z');
+    assert.match(text,/U.S. Drought Monitor via Esri/);
+   }else{
+    assert.equal(row,null);
+    assert.match(text,/unavailable/);
+    assert.doesNotMatch(text,/None designated/);
+   }
+  });
+ }
  for(const slug of ['river-flood-propagation','river-flood-network']){
   await scenario(slug,{observedHistory:'complete'},async(page,state)=>{const p=await plan(page),metric=id=>p.diagnostics.find(d=>d.id==='metric-'+id);assert.equal(metric(2).value,10);assert.equal(metric(2).status,'triggered');assert.equal(metric(8).value,50);assert.equal(metric(8).status,'triggered');assert.match(p.evidence.find(e=>e.id==='focus-history-8').note,/not flooded area/);if(slug.endsWith('network'))assert.equal(metric(5).value,100);const focusBefore=await page.evaluate(slug=>slug.endsWith('network')?RiverNetworkResponse.focus.history:RiverPropagationResponse.nodes.find(n=>n.lid===RiverPropagationResponse.focusLid).history,slug);state.failObserved=true;await page.clock.fastForward((slug.endsWith('network')?10:5)*60000+1);await page.waitForFunction(slug=>(slug.endsWith('network')?RiverNetworkResponse.focus?.history:RiverPropagationResponse.nodes.find(n=>n.lid===RiverPropagationResponse.focusLid)?.history)?.retainedAfterFailure===true,slug);await page.waitForFunction(()=>ConsoleResponse.exportPlan().plan.diagnostics.find(d=>d.id==='metric-2')?.value===10);const p2=await plan(page);assert.equal(p2.evidence.find(e=>e.id==='focus-history-2').measuredAt,focusBefore.latestAt,'failed refresh does not invent newer observations');await page.clock.fastForward(7*3600000);await page.waitForFunction(()=>ConsoleResponse.exportPlan().plan.diagnostics.find(d=>d.id==='metric-2')?.status==='unknown');assert.equal((await plan(page)).diagnostics.find(d=>d.id==='metric-8').status,'unknown','retained observations age out despite repeated metadata checks');});
   await scenario(slug,{observedHistory:'complete',historyRace:true},async page=>{await page.waitForFunction(()=>ConsoleResponse.exportPlan().plan.diagnostics.find(d=>d.id==='metric-2')?.value===20);const s=await page.evaluate(slug=>slug.endsWith('network')?RiverNetworkResponse:RiverPropagationResponse,slug);assert.match(s.context,/Latest town/);assert.equal((await plan(page)).diagnostics.find(d=>d.id==='metric-2').value,20,'older held history cannot replace the newest selected-location run');});

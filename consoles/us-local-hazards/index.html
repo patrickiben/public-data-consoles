@@ -1722,15 +1722,54 @@ async function loadQuake(lat,lon,runId){const el=$('quake');try{const t=new Date
  el.innerHTML='<p>'+fs.length+' events returned (maximum8) at M2.5+ within300km over30days. This recent-event query is not a future earthquake forecast.</p>'+fs.slice(0,4).map(f=>'<p><b>M'+airEscape(f.properties.mag)+'</b> '+airEscape(f.properties.place)+' · '+new Date(f.properties.time).toISOString()+'</p>').join('')+sourceNote('USGS event query',j.metadata?.generated?new Date(j.metadata.generated).toISOString():null);
  }catch(e){if(sameLocation(lat,lon,runId))feedFailure('quake','Earthquake source unavailable.');}}
 
+function countyDroughtReport(rows,fips){
+ if(!Array.isArray(rows)||!rows.length)throw Error('No county reports');
+ const dates=new Set();
+ for(const row of rows){
+  const day=row?.mapDate?.slice(0,10);
+  if(!day||!/^\d{4}-\d{2}-\d{2}$/.test(day)||new Date(day).toISOString().slice(0,10)!==day||
+     dates.has(day)||(row.fips!=null&&row.fips!==fips)||!row.county||!row.state)throw Error('Ambiguous county or date');
+  dates.add(day);
+ }
+ const r=rows.slice().sort((a,b)=>Date.parse(b.mapDate)-Date.parse(a.mapDate))[0];
+ const p=[r.d0,r.d1,r.d2,r.d3,r.d4];
+ if(!recent(r.mapDate,15*24)||p.some((v,i)=>!Number.isFinite(v)||v<0||v>100||(i&&v>p[i-1])))throw Error('Invalid county percentages');
+ return r;
+}
+async function droughtLayer(fips){
+ // USDM cumulative area at each category or worse. Lowercase d0–d3 here are exclusive.
+ const first=new Date(Date.now()-14*864e5).toISOString().slice(0,10);
+ const params=new URLSearchParams({
+  where:"admin_fips='"+fips+"' AND ddate >= DATE '"+first+"'",
+  outFields:'admin_fips,name,state_abbr,period,ddate,D0_D4,D1_D4,D2_D4,D3_D4,d4',
+  orderByFields:'ddate DESC',returnGeometry:'false',f:'json'
+ });
+ const data=await sourceJSON('https://services9.arcgis.com/RHVPKKiFTONKtxq3/arcgis/rest/services/US_Drought_Intensity_v1/FeatureServer/1/query?'+params);
+ const rows=data.features.map(({attributes:a})=>{
+  if(a?.admin_fips!==fips||!Number.isSafeInteger(a.ddate)||a.ddate%86400000!==0)throw Error('Invalid reporting area or time');
+  const mapDate=new Date(a.ddate).toISOString();
+  if(a.period!==mapDate.slice(0,10).replace(/-/g,''))throw Error('County reporting dates disagree');
+  return {fips,mapDate,county:a.name,state:a.state_abbr,d0:a.D0_D4,d1:a.D1_D4,d2:a.D2_D4,d3:a.D3_D4,d4:a.d4};
+ });
+ return countyDroughtReport(rows,fips);
+}
 async function loadDrought(lat,lon,runId){const el=$('drought');try{
  const c=await sourceJSON('https://geo.fcc.gov/api/census/area?lat='+lat+'&lon='+lon+'&format=json');if(!sameLocation(lat,lon,runId))return;const fips=c.results?.[0]?.county_fips;if(!/^\d{5}$/.test(fips||''))throw new Error('No county match');
  const mdy=value=>{const d=new Date(value);return(d.getMonth()+1)+'/'+d.getDate()+'/'+d.getFullYear();};
- const j=await sourceJSON('https://usdmdataservices.unl.edu/api/CountyStatistics/GetDroughtSeverityStatisticsByAreaPercent?aoi='+fips+'&startdate='+mdy(Date.now()-14*864e5)+'&enddate='+mdy(Date.now())+'&statisticsType=1',{headers:{Accept:'application/json'}});if(!sameLocation(lat,lon,runId))return;if(!Array.isArray(j))throw new Error('Missing drought rows');
- const r=j.slice().sort((a,b)=>Date.parse(b.mapDate)-Date.parse(a.mapDate))[0],stamp=r?.mapDate;
- if(!r||!recent(stamp,15*24)||['d0','d1','d2','d3','d4'].some(k=>number(r[k])==null||number(r[k])<0||number(r[k])>100))throw new Error('Invalid/stale drought percentages');
+ let r,source='U.S. Drought Monitor county geography';
+ try{
+  const j=await sourceJSON('https://usdmdataservices.unl.edu/api/CountyStatistics/GetDroughtSeverityStatisticsByAreaPercent?aoi='+fips+'&startdate='+mdy(Date.now()-14*864e5)+'&enddate='+mdy(Date.now())+'&statisticsType=1',{headers:{Accept:'application/json'}});
+  r=countyDroughtReport(j,fips);
+ }catch(error){
+  if(!sameLocation(lat,lon,runId))return;
+  r=await droughtLayer(fips);
+  source='U.S. Drought Monitor via Esri';
+ }
+ if(!sameLocation(lat,lon,runId))return;
+ const stamp=r.mapDate;
  let worst=null;for(const k of ['d4','d3','d2','d1','d0'])if(number(r[k])>0){worst={key:k,percent:number(r[k])};break;}
  responseState.drought={label:worst?worst.key.toUpperCase():'None designated',severity:worst?+worst.key.slice(1):-1,percent:worst?.percent??0,observedAt:new Date(stamp).toISOString(),checkedAt:new Date().toISOString(),quality:'historical',county:r.county,state:r.state};
- lvl('drought',worst?worst.key.toUpperCase():'none designated',worst?C.watch:C.dim);el.innerHTML='<p><b>'+airEscape(responseState.drought.label)+'</b> '+(worst?'over '+worst.percent+'% of the county at that category or worse.':'in this county source report.')+' '+airEscape(r.county)+', '+airEscape(r.state)+'. Weekly regional planning context, not current water-service loss.</p>'+sourceNote('U.S. Drought Monitor county geography',responseState.drought.observedAt);
+ lvl('drought',worst?worst.key.toUpperCase():'none designated',worst?C.watch:C.dim);el.innerHTML='<p><b>'+airEscape(responseState.drought.label)+'</b> '+(worst?'over '+worst.percent+'% of the county at that category or worse.':'in this county source report.')+' '+airEscape(r.county)+', '+airEscape(r.state)+'. Weekly regional planning context, not current water-service loss.</p>'+sourceNote(source,responseState.drought.observedAt);
  }catch(e){if(!sameLocation(lat,lon,runId))return;responseState.drought=null;feedFailure('drought','Drought source unavailable or stale.');}}
 
 async function loadVolcano(lat,lon,runId){const el=$('volcano');try{
