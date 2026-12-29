@@ -1,5 +1,7 @@
 # Public-Data Consoles
 
+**[Open the console catalog](https://patrickiben.github.io/public-data-consoles/)** · [Browse by topic](#consoles) · [Response plan guide](https://patrickiben.github.io/public-data-consoles/response-plans/guide.html)
+
 A collection of **36 self-contained, browser-only dashboards** built on **public data feeds and dated snapshots**.
 Every console is a single HTML file: open it (or visit the GitHub Pages URL) and it runs — no install,
 no account, no build step or server setup for visitors. Grid, Coastal, NHS Scotland and Resilience Telemetry also check published data files for
@@ -13,6 +15,8 @@ no unsupported outcome forecast is inferred. Each console labels its data as
 placeholder data). Nothing in this repository contains protected health information or proprietary data.
 
 ## Featured
+
+**[Watch the Coastal Water Resilience tutorial · 35:50](https://youtu.be/gxUPbaMbeeY)** · [User’s guide](https://patrickiben.github.io/public-data-consoles/tutorials/coastal-water-resilience/) · [Transcript](https://patrickiben.github.io/public-data-consoles/tutorials/coastal-water-resilience/transcript.html) · [Practice lab](https://patrickiben.github.io/public-data-consoles/tutorials/coastal-water-resilience/practice.html)
 
 **[Coastal Water Resilience — open the console](https://patrickiben.github.io/public-data-consoles/consoles/coastal-water-resilience/)**
 follows the St. Petersburg tide gauge, the NOAA water-level forecast, NHC storms and NWS alerts, and
@@ -29,10 +33,7 @@ replays Idalia, Helene and Milton from recorded NOAA gauge data, the NHC best tr
 alerts, and shows which gauge's surge led the others. Terrain screening does not establish flooding,
 pump failure or service loss.
 
-[Watch the full tutorial on YouTube](https://www.youtube.com/watch?v=gxUPbaMbeeY) or
-[open the complete user’s guide](https://patrickiben.github.io/public-data-consoles/tutorials/coastal-water-resilience/).
-The companion covers all eight tabs and includes a searchable transcript, practice lab,
-workbook, slides, example exports and a one-page reference.
+**Coastal downloads** · [Quick reference (PDF)](https://patrickiben.github.io/public-data-consoles/tutorials/coastal-water-resilience/Quick_Reference.pdf) · [User’s guide (PDF)](https://patrickiben.github.io/public-data-consoles/tutorials/coastal-water-resilience/Users_Guide.pdf) · [Workbook (PDF)](https://patrickiben.github.io/public-data-consoles/tutorials/coastal-water-resilience/Workbook.pdf)
 
 The coastal monitor reads forecast and past positions from NOAA’s
 [Tropical Weather Summary](https://mapservices.weather.noaa.gov/tropical/rest/services/tropical/NHC_tropical_weather_summary/MapServer)
@@ -46,7 +47,7 @@ that explains its methods.
 
 ## Live demo
 
-[Open the console catalog](https://patrickiben.github.io/public-data-consoles/).
+[Open the Coastal practice lab](https://patrickiben.github.io/public-data-consoles/tutorials/coastal-water-resilience/practice.html) to work through an example alongside the [console](https://patrickiben.github.io/public-data-consoles/consoles/coastal-water-resilience/).
 
 ## Ten-parameter response plans
 
@@ -80,76 +81,78 @@ See the [field guide](https://patrickiben.github.io/public-data-consoles/respons
 
 ## Consoles
 
+Select a console name to open it in your browser. The source link opens its files on GitHub.
+
 **Hazards & Early Warning**
 
 | Console | Data | Sources |
 |---|---|---|
-| [Earthquake Consequence](consoles/quake-consequence/) | Live, global | USGS PAGER / ShakeMap / ground-failure / DYFI, OSM/Overpass lifelines |
-| [River Flood Propagation](consoles/river-flood-propagation/) | Live, U.S. | NOAA National Water Prediction Service (NWPS) |
-| [River Flood Network](consoles/river-flood-network/) | Live, U.S. | USGS NLDI (network-linked data index) |
-| [Hazards Near You](consoles/us-local-hazards/) | Live, U.S. | NWS, NOAA SPC/NHC/Tides, USGS, FEMA NFHL, keyless EPA AirNow observations, U.S. Drought Monitor |
-| [Coastal Water Resilience](consoles/coastal-water-resilience/) | Live feeds + dated real-station register + modeled exercises | NOAA/NHC/NWS; City public wastewater GIS; County evacuation zones; USGS 3DEP terrain |
-| [Community Resilience](consoles/community-resilience/) | Live feeds + dated federal inventories, U.S. and Puerto Rico | FEMA NRI / OpenFEMA / NFHL / NSS, NWS (alerts, experimental HeatRisk), NOAA SPC/NHC/CO-OPS/NWPS, USGS, NIFC, AirNow, Census TIGERweb / ACS, CDC/ATSDR SVI, EPA SDWIS, ORNL ODIN, EIA, CMS, HRSA, BTS NBI; Nominatim for street addresses |
-| [U.S. Grid Strain](consoles/us-grid-strain/) | Automatically updated public reports, U.S. | Official keyless EIA-930 downloads; source timestamps and offline fallback |
-| [Global Outbreak & Emerging-Threat Tracker](consoles/global-outbreak-tracker/) | Live + snapshot | OWID (mpox), CDC (measles), disease.sh, curated WHO / Africa CDC watch |
+| [Earthquake Consequence](https://patrickiben.github.io/public-data-consoles/consoles/quake-consequence/) · [Source](consoles/quake-consequence/) | Live, global | USGS PAGER / ShakeMap / ground-failure / DYFI, OSM/Overpass lifelines |
+| [River Flood Propagation](https://patrickiben.github.io/public-data-consoles/consoles/river-flood-propagation/) · [Source](consoles/river-flood-propagation/) | Live, U.S. | NOAA National Water Prediction Service (NWPS) |
+| [River Flood Network](https://patrickiben.github.io/public-data-consoles/consoles/river-flood-network/) · [Source](consoles/river-flood-network/) | Live, U.S. | USGS NLDI (network-linked data index) |
+| [Hazards Near You](https://patrickiben.github.io/public-data-consoles/consoles/us-local-hazards/) · [Source](consoles/us-local-hazards/) | Live, U.S. | NWS, NOAA SPC/NHC/Tides, USGS, FEMA NFHL, keyless EPA AirNow observations, U.S. Drought Monitor |
+| [Coastal Water Resilience](https://patrickiben.github.io/public-data-consoles/consoles/coastal-water-resilience/) · [Source](consoles/coastal-water-resilience/) | Live feeds + dated real-station register + modeled exercises | NOAA/NHC/NWS; City public wastewater GIS; County evacuation zones; USGS 3DEP terrain |
+| [Community Resilience](https://patrickiben.github.io/public-data-consoles/consoles/community-resilience/) · [Source](consoles/community-resilience/) | Live feeds + dated federal inventories, U.S. and Puerto Rico | FEMA NRI / OpenFEMA / NFHL / NSS, NWS (alerts, experimental HeatRisk), NOAA SPC/NHC/CO-OPS/NWPS, USGS, NIFC, AirNow, Census TIGERweb / ACS, CDC/ATSDR SVI, EPA SDWIS, ORNL ODIN, EIA, CMS, HRSA, BTS NBI; Nominatim for street addresses |
+| [U.S. Grid Strain](https://patrickiben.github.io/public-data-consoles/consoles/us-grid-strain/) · [Source](consoles/us-grid-strain/) | Automatically updated public reports, U.S. | Official keyless EIA-930 downloads; source timestamps and offline fallback |
+| [Global Outbreak & Emerging-Threat Tracker](https://patrickiben.github.io/public-data-consoles/consoles/global-outbreak-tracker/) · [Source](consoles/global-outbreak-tracker/) | Live + snapshot | OWID (mpox), CDC (measles), disease.sh, curated WHO / Africa CDC watch |
 
 **Health-System Strain & Consequence**
 
 | Console | Data | Sources |
 |---|---|---|
-| [NHS Scotland — Hospital Strain](consoles/nhs-scotland-strain/) | Automatically updated reports + what-if, Scotland | Public Health Scotland reports, with separate reporting periods |
-| [USAID Withdrawal — Consequence](consoles/usaid-consequence/) | Agency reports + dated scenarios | USAspending API + cited published estimates |
-| [VA Medical Center — Strain](consoles/va-strain/) | Demo template | Labeled demo data + hooks for internal feeds |
+| [NHS Scotland — Hospital Strain](https://patrickiben.github.io/public-data-consoles/consoles/nhs-scotland-strain/) · [Source](consoles/nhs-scotland-strain/) | Automatically updated reports + what-if, Scotland | Public Health Scotland reports, with separate reporting periods |
+| [USAID Withdrawal — Consequence](https://patrickiben.github.io/public-data-consoles/consoles/usaid-consequence/) · [Source](consoles/usaid-consequence/) | Agency reports + dated scenarios | USAspending API + cited published estimates |
+| [VA Medical Center — Strain](https://patrickiben.github.io/public-data-consoles/consoles/va-strain/) · [Source](consoles/va-strain/) | Demo template | Labeled demo data + hooks for internal feeds |
 
 **U.S. Public Health**
 
 | Console | Data | Sources |
 |---|---|---|
-| [U.S. Overdose Surveillance](consoles/us-overdose-surveillance/) | Provisional reports + snapshot, U.S. | CDC VSRR provisional overdose counts |
-| [U.S. Respiratory Virus Surveillance](consoles/us-respiratory-surveillance/) | Weekly surveillance + snapshot, U.S. | CDC NSSP / RESP-NET / NWSS wastewater |
+| [U.S. Overdose Surveillance](https://patrickiben.github.io/public-data-consoles/consoles/us-overdose-surveillance/) · [Source](consoles/us-overdose-surveillance/) | Provisional reports + snapshot, U.S. | CDC VSRR provisional overdose counts |
+| [U.S. Respiratory Virus Surveillance](https://patrickiben.github.io/public-data-consoles/consoles/us-respiratory-surveillance/) · [Source](consoles/us-respiratory-surveillance/) | Weekly surveillance + snapshot, U.S. | CDC NSSP / RESP-NET / NWSS wastewater |
 
 **Global Health Atlas**
 
 | Console | Data | Sources |
 |---|---|---|
-| [Global Health Atlas](consoles/global-health-atlas/) | Annual public data + snapshot | World Bank Indicators API |
-| [Global Cancer Burden](consoles/global-cancer/) | Modeled | IARC GLOBOCAN 2022 |
-| [HIV, TB & Malaria](consoles/global-hiv-tb-malaria/) | Annual public data + snapshot | World Bank Open Data |
-| [Global NCD Burden & Risk Factors](consoles/global-ncd-burden/) | Annual public data + snapshot | World Bank Indicators API |
-| [Global Mental Health & Suicide](consoles/global-mental-health/) | Annual public data + snapshot | World Bank Indicators API |
-| [Global Nutrition & Food Security](consoles/global-nutrition/) | Annual public data + snapshot | World Bank Open Data |
-| [Global Immunization & Vaccine Coverage](consoles/global-immunization/) | Annual public data + snapshot | World Bank (WHO/UNICEF WUENIC) |
-| [Maternal, Newborn & Child Health](consoles/global-maternal-child-health/) | Annual public data + snapshot | World Bank Indicators API |
-| [Neglected Tropical Diseases](consoles/global-ntds/) | Modeled | WHO NTD programme |
-| [Global Demographic Transition & Aging](consoles/global-demographic-transition/) | Annual public data + snapshot | World Bank Indicators API |
-| [Global Health Systems & Financing](consoles/global-health-systems/) | Annual public data + snapshot | World Bank Indicators API |
-| [Global Road Safety & Injury](consoles/global-road-safety/) | Annual public data + snapshot | World Bank / WHO comparable estimates |
-| [Air Pollution & Environmental Health](consoles/global-air-pollution/) | Annual public data + snapshot | World Bank Indicators API |
-| [Global WASH](consoles/global-wash/) | Annual public data + snapshot | World Bank / WHO-UNICEF JMP |
-| [Antimicrobial Resistance](consoles/antimicrobial-resistance/) | Modeled | GRAM/IHME + CDC AR Threats |
+| [Global Health Atlas](https://patrickiben.github.io/public-data-consoles/consoles/global-health-atlas/) · [Source](consoles/global-health-atlas/) | Annual public data + snapshot | World Bank Indicators API |
+| [Global Cancer Burden](https://patrickiben.github.io/public-data-consoles/consoles/global-cancer/) · [Source](consoles/global-cancer/) | Modeled | IARC GLOBOCAN 2022 |
+| [HIV, TB & Malaria](https://patrickiben.github.io/public-data-consoles/consoles/global-hiv-tb-malaria/) · [Source](consoles/global-hiv-tb-malaria/) | Annual public data + snapshot | World Bank Open Data |
+| [Global NCD Burden & Risk Factors](https://patrickiben.github.io/public-data-consoles/consoles/global-ncd-burden/) · [Source](consoles/global-ncd-burden/) | Annual public data + snapshot | World Bank Indicators API |
+| [Global Mental Health & Suicide](https://patrickiben.github.io/public-data-consoles/consoles/global-mental-health/) · [Source](consoles/global-mental-health/) | Annual public data + snapshot | World Bank Indicators API |
+| [Global Nutrition & Food Security](https://patrickiben.github.io/public-data-consoles/consoles/global-nutrition/) · [Source](consoles/global-nutrition/) | Annual public data + snapshot | World Bank Open Data |
+| [Global Immunization & Vaccine Coverage](https://patrickiben.github.io/public-data-consoles/consoles/global-immunization/) · [Source](consoles/global-immunization/) | Annual public data + snapshot | World Bank (WHO/UNICEF WUENIC) |
+| [Maternal, Newborn & Child Health](https://patrickiben.github.io/public-data-consoles/consoles/global-maternal-child-health/) · [Source](consoles/global-maternal-child-health/) | Annual public data + snapshot | World Bank Indicators API |
+| [Neglected Tropical Diseases](https://patrickiben.github.io/public-data-consoles/consoles/global-ntds/) · [Source](consoles/global-ntds/) | Modeled | WHO NTD programme |
+| [Global Demographic Transition & Aging](https://patrickiben.github.io/public-data-consoles/consoles/global-demographic-transition/) · [Source](consoles/global-demographic-transition/) | Annual public data + snapshot | World Bank Indicators API |
+| [Global Health Systems & Financing](https://patrickiben.github.io/public-data-consoles/consoles/global-health-systems/) · [Source](consoles/global-health-systems/) | Annual public data + snapshot | World Bank Indicators API |
+| [Global Road Safety & Injury](https://patrickiben.github.io/public-data-consoles/consoles/global-road-safety/) · [Source](consoles/global-road-safety/) | Annual public data + snapshot | World Bank / WHO comparable estimates |
+| [Air Pollution & Environmental Health](https://patrickiben.github.io/public-data-consoles/consoles/global-air-pollution/) · [Source](consoles/global-air-pollution/) | Annual public data + snapshot | World Bank Indicators API |
+| [Global WASH](https://patrickiben.github.io/public-data-consoles/consoles/global-wash/) · [Source](consoles/global-wash/) | Annual public data + snapshot | World Bank / WHO-UNICEF JMP |
+| [Antimicrobial Resistance](https://patrickiben.github.io/public-data-consoles/consoles/antimicrobial-resistance/) · [Source](consoles/antimicrobial-resistance/) | Modeled | GRAM/IHME + CDC AR Threats |
 
 **Markets**
 
 | Console | Data | Sources |
 |---|---|---|
-| [Resilience Telemetry](consoles/resilience-telemetry/) | Live + automatically updated macro reports + snapshot | Binance.US, Frankfurter FX, official FRED downloads and equity fallback |
+| [Resilience Telemetry](https://patrickiben.github.io/public-data-consoles/consoles/resilience-telemetry/) · [Source](consoles/resilience-telemetry/) | Live + automatically updated macro reports + snapshot | Binance.US, Frankfurter FX, official FRED downloads and equity fallback |
 
 **Affording Care**
 
 | Console | Data | Sources |
 |---|---|---|
-| [Prescription Savings Finder](consoles/prescription-savings/) | Current-release references | CMS NADAC acquisition-cost records and referenced assistance options |
-| [Medical Cost Abroad](consoles/medical-cost-abroad/) | Illustrative planning ranges | Procedure, flight and lodging ranges; verify actual provider/travel quotes |
-| [Medical Debt Assistant](consoles/medical-debt-assistant/) | Reference | FDCPA / FCRA rights and nonprofit-hospital charity-care guidance |
+| [Prescription Savings Finder](https://patrickiben.github.io/public-data-consoles/consoles/prescription-savings/) · [Source](consoles/prescription-savings/) | Current-release references | CMS NADAC acquisition-cost records and referenced assistance options |
+| [Medical Cost Abroad](https://patrickiben.github.io/public-data-consoles/consoles/medical-cost-abroad/) · [Source](consoles/medical-cost-abroad/) | Illustrative planning ranges | Procedure, flight and lodging ranges; verify actual provider/travel quotes |
+| [Medical Debt Assistant](https://patrickiben.github.io/public-data-consoles/consoles/medical-debt-assistant/) · [Source](consoles/medical-debt-assistant/) | Reference | FDCPA / FCRA rights and nonprofit-hospital charity-care guidance |
 
 **Get Help**
 
 | Console | Data | Sources |
 |---|---|---|
-| [Free Clinic Finder](consoles/free-clinic-finder/) | Live listings | HRSA health center sites (sliding fee, not necessarily free, with the HRSA data load date), OpenStreetMap clinics via Overpass (a very small, unverified set shown as possibly free; no clinic is labeled free outright), plus a link to the free and charitable clinic locator |
-| [Human Trafficking — Get Help](consoles/human-trafficking/) | Reference | Verified hotlines + Polaris / UNODC / ILO–Walk Free / CTDC (badge-framed) |
-| [Food Desert Oases](consoles/food-desert-oases/) | Live listings + dated tract atlas | USDA ERS Food Access Research Atlas tract flags (2025 SNAP-authorized Retailer Access Map, released July 2026, on 2020 census tracts), USDA FNA SNAP retailer locator data (SNAP-authorized stores and SNAP-authorized farmers markets, with the list's data date), USDA Local Food Directories farmers market directory (a dated copy in this repository, built with `scripts/build_farmers_markets.py` from USDA's own download), OpenStreetMap-tagged food banks (partial coverage) |
-| [Free Public Bathroom Finder](consoles/public-bathroom-finder/) | Live listings | Refuge Restrooms (crowd-sourced listings, each with its date), OpenStreetMap amenity=toilets via Overpass (partial coverage; "free" only where tagged fee=no and not customers only) |
+| [Free Clinic Finder](https://patrickiben.github.io/public-data-consoles/consoles/free-clinic-finder/) · [Source](consoles/free-clinic-finder/) | Live listings | HRSA health center sites (sliding fee, not necessarily free, with the HRSA data load date), OpenStreetMap clinics via Overpass (a very small, unverified set shown as possibly free; no clinic is labeled free outright), plus a link to the free and charitable clinic locator |
+| [Human Trafficking — Get Help](https://patrickiben.github.io/public-data-consoles/consoles/human-trafficking/) · [Source](consoles/human-trafficking/) | Reference | Verified hotlines + Polaris / UNODC / ILO–Walk Free / CTDC (badge-framed) |
+| [Food Desert Oases](https://patrickiben.github.io/public-data-consoles/consoles/food-desert-oases/) · [Source](consoles/food-desert-oases/) | Live listings + dated tract atlas | USDA ERS Food Access Research Atlas tract flags (2025 SNAP-authorized Retailer Access Map, released July 2026, on 2020 census tracts), USDA FNA SNAP retailer locator data (SNAP-authorized stores and SNAP-authorized farmers markets, with the list's data date), USDA Local Food Directories farmers market directory (a dated copy in this repository, built with `scripts/build_farmers_markets.py` from USDA's own download), OpenStreetMap-tagged food banks (partial coverage) |
+| [Free Public Bathroom Finder](https://patrickiben.github.io/public-data-consoles/consoles/public-bathroom-finder/) · [Source](consoles/public-bathroom-finder/) | Live listings | Refuge Restrooms (crowd-sourced listings, each with its date), OpenStreetMap amenity=toilets via Overpass (partial coverage; "free" only where tagged fee=no and not customers only) |
 
 ## No visitor API keys
 
@@ -297,9 +300,9 @@ use Python's standard library; no spreadsheet or GIS package is required on the 
 
 ## St. Petersburg station priorities
 
-The [operator guide](consoles/coastal-water-resilience/St_Pete_Operator_Wiki.html) explains the controls and limits for each view.
+The [operator guide](https://patrickiben.github.io/public-data-consoles/consoles/coastal-water-resilience/St_Pete_Operator_Wiki.html) explains the controls and limits for each view.
 
-In [Station priorities](consoles/coastal-water-resilience/index.html#priorities), choose a forecast
+In [Station priorities](https://patrickiben.github.io/public-data-consoles/consoles/coastal-water-resilience/index.html#priorities), choose a forecast
 peak or a total water level in feet above mean lower low water (MLLW). For a first comparison,
 choose City-owned, 6 ft and ±0.45 ft. The three counts use the published ground heights.
 Choose a station name to see its public record. The scope and central level follow you into
@@ -366,7 +369,7 @@ planning reference for the Type-1 subset, not an assessment of the full A&E acce
 composite score and what-if adjustments remain interpretive; no mortality or live-bed estimate is inferred.
 
 Run `python3 scripts/refresh_nhs.py` to collect and `python3 scripts/refresh_nhs.py --check` to verify
-portable/embedded agreement. [Source definitions and operator guide](consoles/nhs-scotland-strain/wiki.html).
+portable/embedded agreement. [Source definitions and operator guide](https://patrickiben.github.io/public-data-consoles/consoles/nhs-scotland-strain/wiki.html).
 
 ## Automatic public indicators across the other consoles
 
@@ -429,7 +432,7 @@ script updates the FRED data/vintage labels and portable provenance, never marke
 
 ### Additional public-data dimensions
 
-The [response-plan field guide](response-plans/guide.html) documents the new supported
+The [response-plan field guide](https://patrickiben.github.io/public-data-consoles/response-plans/guide.html) documents the new supported
 calculations: population/land-area comparisons, NHS residence-to-treatment stays,
 river observation histories, grid demand windows, PAGER country exposure, market
 return-density comparisons and matched-period CDC scale checks. Missing or incomplete
