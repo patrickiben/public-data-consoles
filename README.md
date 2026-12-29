@@ -2,12 +2,15 @@
 
 **[Open the console catalog](https://patrickiben.github.io/public-data-consoles/)** · [Browse by topic](#consoles) · [Response plan guide](https://patrickiben.github.io/public-data-consoles/response-plans/guide.html)
 
-A collection of **36 self-contained, browser-only dashboards** built on **public data feeds and dated snapshots**.
-Every console is a single HTML file: open it (or visit the GitHub Pages URL) and it runs — no install,
-no account, no build step or server setup for visitors. Grid, Coastal, NHS Scotland and Resilience Telemetry also check published data files for
-automatic updates; embedded measurements remain available offline. See the
-[dashboard update guide](https://patrickiben.github.io/public-data-consoles/data-updates.html)
-for what each console can populate automatically and which inputs remain personal or modeled.
+**Replay Hurricane Helene at the St. Petersburg tide gauge.** Compare water levels with ground elevations at 131 published wastewater lift-station locations. Open [Station priorities](https://patrickiben.github.io/public-data-consoles/consoles/coastal-water-resilience/index.html#priorities) and inspect why a site appears on the list. The comparison screens for exposure. Actual flooding, pump failure and service loss remain unknown.
+
+The **36 browser dashboards** also let you compare electricity demand with forecasts, explore hospital waits in Scotland, follow market stress and find local services. Each console runs from a single HTML file with no installation or account.
+
+**[Watch the Coastal Water Resilience tutorial · 35:50](https://youtu.be/gxUPbaMbeeY)** · [User’s guide](https://patrickiben.github.io/public-data-consoles/tutorials/coastal-water-resilience/) · [Transcript](https://patrickiben.github.io/public-data-consoles/tutorials/coastal-water-resilience/transcript.html) · [Practice lab](https://patrickiben.github.io/public-data-consoles/tutorials/coastal-water-resilience/practice.html)
+
+## Where the data come from
+
+The consoles use public feeds and dated snapshots. Grid, Coastal, NHS Scotland and Resilience Telemetry also check for published updates. Embedded measurements remain available offline. See the [dashboard update guide](https://patrickiben.github.io/public-data-consoles/data-updates.html) for what each console can populate automatically and which inputs remain personal or modeled.
 
 These are **descriptive decision-support** tools. Official forecasts retain their source scope and validity;
 no unsupported outcome forecast is inferred. Each console labels its data as
@@ -15,8 +18,6 @@ no unsupported outcome forecast is inferred. Each console labels its data as
 placeholder data). Nothing in this repository contains protected health information or proprietary data.
 
 ## Featured
-
-**[Watch the Coastal Water Resilience tutorial · 35:50](https://youtu.be/gxUPbaMbeeY)** · [User’s guide](https://patrickiben.github.io/public-data-consoles/tutorials/coastal-water-resilience/) · [Transcript](https://patrickiben.github.io/public-data-consoles/tutorials/coastal-water-resilience/transcript.html) · [Practice lab](https://patrickiben.github.io/public-data-consoles/tutorials/coastal-water-resilience/practice.html)
 
 **[Coastal Water Resilience — open the console](https://patrickiben.github.io/public-data-consoles/consoles/coastal-water-resilience/)**
 follows the St. Petersburg tide gauge, the NOAA water-level forecast, NHC storms and NWS alerts, and
