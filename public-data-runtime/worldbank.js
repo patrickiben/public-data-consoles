@@ -8,24 +8,39 @@
  async function fetchRows(options){
   const codes=options.codes,indicator=options.indicator,start=options.startYear??2000,end=options.endYear??new Date().getUTCFullYear();
   if(!Array.isArray(codes)||!codes.length||!Number.isInteger(start)||!Number.isInteger(end)||start>end||end>new Date().getUTCFullYear())throw Error('Invalid public annual-data request');
-  const expected=new Set(codes),rows=[],seen=new Set();let total=null,pages=null,updated=null;
+  // The API can return a two-character income group ID for a requested
+  // three-character aggregate. Use the page's explicit mapping for both
+  // coverage and uniqueness. Country requests never receive this mapping.
+  const aliases=options.aggregateRemap||{};
+  const canonical=code=>Object.hasOwn(aliases,code)?aliases[code]:code;
+  const expected=new Set(codes.map(canonical)),rows=[],seen=new Set(),covered=new Set();
+  if(expected.size!==codes.length)throw Error('Duplicate World Bank request identity');
+  let total=null,pages=null,updated=null;
   for(let page=1;page<=(pages??1);page++){
    const u=new URL(BASE+'/country/'+codes.join(';')+'/indicator/'+indicator);u.searchParams.set('format','json');u.searchParams.set('date',start+':'+end);u.searchParams.set('per_page','20000');u.searchParams.set('page',String(page));
    const d=await json(u),m=Array.isArray(d)&&d[0],items=Array.isArray(d)&&d[1];
    if(!m||!Array.isArray(items)||!Number.isInteger(+m.pages)||+m.pages<1||+m.pages>MAX_PAGES||+m.page!==page||!Number.isInteger(+m.total)||+m.total<1)throw Error('Incomplete World Bank response');
    if(total!=null&&(total!==+m.total||pages!==+m.pages||updated!==m.lastupdated))throw Error('World Bank pagination changed during retrieval');total=+m.total;pages=+m.pages;updated=m.lastupdated;if(typeof updated!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(updated)||!Number.isFinite(Date.parse(updated+'T00:00:00Z'))||new Date(updated+'T00:00:00Z').toISOString().slice(0,10)!==updated||Date.parse(updated+'T00:00:00Z')>Date.now()+864e5)throw Error('Invalid World Bank source-update date');
-   for(const row of items){const code=row.countryiso3code||row.country?.id,y=String(row.date),key=code+'|'+y;
-    if(!expected.has(code)||row.indicator?.id!==indicator||!/^\d{4}$/.test(y)||+y<start||+y>end||seen.has(key)||(row.value!==null&&!finite(row.value)))throw Error('Invalid World Bank country/indicator/year/value');seen.add(key);rows.push(row);
+   for(const row of items){const code=canonical(row.countryiso3code||row.country?.id),y=String(row.date),key=code+'|'+y;
+    if(!expected.has(code)||row.indicator?.id!==indicator||!/^\d{4}$/.test(y)||+y<start||+y>end||seen.has(key)||(row.value!==null&&!finite(row.value)))throw Error('Invalid World Bank country/indicator/year/value');seen.add(key);covered.add(code);rows.push(row);
    }
   }
-  if(rows.length!==total||!rows.some(r=>finite(r.value)))throw Error('World Bank series is empty or truncated');
-  for(const code of codes)if(!rows.some(r=>(r.countryiso3code||r.country?.id)===code))throw Error('World Bank country coverage missing');
+  if(rows.length!==total||(!options.allowNullAggregate&&!rows.some(r=>finite(r.value))))throw Error('World Bank series is empty or truncated');
+  for(const code of expected)if(!covered.has(code))throw Error('World Bank country coverage missing');
   return {rows,sourceUpdatedAt:updated,checkedAt:new Date().toISOString()};
  }
  async function pool(tasks,limit){let next=0,failed=false;const out=[],results=await Promise.allSettled(Array.from({length:Math.min(limit,tasks.length)},async()=>{while(!failed&&next<tasks.length){const i=next++;try{out[i]=await tasks[i]();}catch(error){failed=true;throw error;}}}));const bad=results.find(r=>r.status==='rejected');if(bad)throw bad.reason;return out;}
  async function refreshSnapshot(options){
   const current=options.snapshot,start=Math.min(...current.years.map(Number)),end=new Date().getUTCFullYear(),years=yearRange(start,end),index=Object.fromEntries(years.map((y,i)=>[y,i])),map=options.indicatorMap,keys=Object.keys(map),tasks=[];
-  for(const indicator of keys){tasks.push(()=>fetchRows({codes:options.aggregateCodes,indicator,startYear:start,endYear:end}));tasks.push(()=>fetchRows({codes:options.countryCodes,indicator,startYear:start,endYear:end}));}
+  for(const indicator of keys){
+   // Some nutrition indicators have country observations but no published
+   // aggregates. Keep those cells null. Never erase a previous observation.
+   const allowNullAggregate=['SH.STA.STNT.ZS','SH.STA.OWGH.ZS','SN.ITK.SVFI.ZS'].includes(indicator)
+    && Object.values(current.agg).every(group=>!(group.s[map[indicator]]||[]).some(finite));
+   tasks.push(()=>fetchRows({codes:options.aggregateCodes,aggregateRemap:options.aggregateRemap,allowNullAggregate,indicator,startYear:start,endYear:end}));
+   // Country observations are mandatory even if the aggregate series is blank.
+   tasks.push(()=>fetchRows({codes:options.countryCodes,indicator,startYear:start,endYear:end}));
+  }
   const replies=await pool(tasks,4),agg={},cty={},sourceUpdates={};
   for(const code of options.aggregateCodes){const id=options.aggregateRemap?.[code]||code;agg[id]={...current.agg[id],s:{}};}
   for(const code of options.countryCodes){cty[code]={...current.cty[code],latest:{}};for(const field of Object.values(options.seriesFields))cty[code][field]=years.map(()=>null);}

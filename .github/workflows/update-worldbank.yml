@@ -15,10 +15,17 @@ concurrency:
 jobs:
   refresh:
     if: github.ref == 'refs/heads/main'
+    # Keep the feeds independent. Each job checks out main after the other finishes.
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        feed: [cdc, worldbank]
     runs-on: ubuntu-latest
     timeout-minutes: 100
     env:
       CHROME_CHANNEL: chrome
+      FEED: ${{ matrix.feed }}
     permissions:
       contents: write
       actions: write
@@ -40,12 +47,15 @@ jobs:
         timeout-minutes: 5
       - run: google-chrome --version
       - name: Reacquire official WDI population and land denominators
+        if: matrix.feed == 'worldbank'
         run: python scripts/refresh_worldbank_context.py
         timeout-minutes: 10
       - name: Reacquire public CDC aggregate snapshot fallbacks
+        if: matrix.feed == 'cdc'
         run: node scripts/refresh_health_snapshots.mjs
         timeout-minutes: 10
       - name: Update standalone population context and maintained response blocks
+        if: matrix.feed == 'worldbank'
         run: |
           python scripts/embed_worldbank_runtime.py
           python scripts/embed_response_plans.py
@@ -61,7 +71,7 @@ jobs:
       - run: python scripts/refresh_fred.py --check
       - run: npm test
         timeout-minutes: 20
-      - name: Commit only validated global and CDC context
+      - name: Commit the validated feed
         id: target
         env:
           BASE_SHA: ${{ steps.base.outputs.sha }}
@@ -73,22 +83,50 @@ jobs:
             echo 'Main advanced during validation; refusing to overwrite or rebase. Run again from current main.' >&2
             exit 1
           fi
-          git add -- consoles/global-health-atlas/data/population-area.json consoles/us-respiratory-surveillance/data/cdc-context.json consoles/us-overdose-surveillance/data/cdc-context.json consoles/global-air-pollution/index.html consoles/global-demographic-transition/index.html consoles/global-health-atlas/index.html consoles/global-health-systems/index.html consoles/global-hiv-tb-malaria/index.html consoles/global-immunization/index.html consoles/global-maternal-child-health/index.html consoles/global-mental-health/index.html consoles/global-ncd-burden/index.html consoles/global-nutrition/index.html consoles/global-road-safety/index.html consoles/global-wash/index.html consoles/us-respiratory-surveillance/index.html consoles/us-overdose-surveillance/index.html
+          case "$FEED" in
+            cdc)
+              git add -- consoles/us-respiratory-surveillance/data/cdc-context.json \
+                consoles/us-overdose-surveillance/data/cdc-context.json \
+                consoles/us-respiratory-surveillance/index.html \
+                consoles/us-overdose-surveillance/index.html
+              ;;
+            worldbank)
+              git add -- consoles/global-health-atlas/data/population-area.json \
+                consoles/global-air-pollution/index.html \
+                consoles/global-demographic-transition/index.html \
+                consoles/global-health-atlas/index.html \
+                consoles/global-health-systems/index.html \
+                consoles/global-hiv-tb-malaria/index.html \
+                consoles/global-immunization/index.html \
+                consoles/global-maternal-child-health/index.html \
+                consoles/global-mental-health/index.html \
+                consoles/global-ncd-burden/index.html \
+                consoles/global-nutrition/index.html \
+                consoles/global-road-safety/index.html \
+                consoles/global-wash/index.html
+              ;;
+            *) exit 1 ;;
+          esac
+          # Never publish a partial refresh if a generator touched another tracked file.
+          git diff --exit-code --stat
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git commit -m 'data: refresh public global and CDC context'
+            git commit -m "data: refresh $FEED public context"
             git push origin HEAD:refs/heads/main
           else
-            echo 'Public global and CDC context is unchanged; no data commit.'
+            echo "No changes for $FEED."
           fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - name: Publish or recover Pages and verify the global/CDC payloads
+      - name: Publish and verify the refreshed payloads
         env:
           GITHUB_TOKEN: ${{ github.token }}
           TARGET_SHA: ${{ steps.target.outputs.sha }}
         run: |
-          python scripts/publish_grid_pages.py --repository "$GITHUB_REPOSITORY" --commit "$TARGET_SHA" --data-path consoles/global-health-atlas/data/population-area.json --timeout-seconds 2400
-          python scripts/publish_grid_pages.py --repository "$GITHUB_REPOSITORY" --commit "$TARGET_SHA" --data-path consoles/us-respiratory-surveillance/data/cdc-context.json --timeout-seconds 2400
-          python scripts/publish_grid_pages.py --repository "$GITHUB_REPOSITORY" --commit "$TARGET_SHA" --data-path consoles/us-overdose-surveillance/data/cdc-context.json --timeout-seconds 2400
+          if [ "$FEED" = worldbank ]; then
+            python scripts/publish_grid_pages.py --repository "$GITHUB_REPOSITORY" --commit "$TARGET_SHA" --data-path consoles/global-health-atlas/data/population-area.json --timeout-seconds 2400
+          else
+            python scripts/publish_grid_pages.py --repository "$GITHUB_REPOSITORY" --commit "$TARGET_SHA" --data-path consoles/us-respiratory-surveillance/data/cdc-context.json --timeout-seconds 2400
+            python scripts/publish_grid_pages.py --repository "$GITHUB_REPOSITORY" --commit "$TARGET_SHA" --data-path consoles/us-overdose-surveillance/data/cdc-context.json --timeout-seconds 2400
+          fi
         timeout-minutes: 50

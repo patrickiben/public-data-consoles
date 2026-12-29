@@ -1,26 +1,26 @@
 {
   "schemaVersion": 1,
-  "capturedAt": "2026-11-10T20:36:26.380655+00:00",
+  "capturedAt": "2026-12-29T21:50:24.434071+00:00",
   "refreshEveryHours": 168,
   "sources": [
     {
       "id": "ae",
       "resourceId": "a5f7ca94-c810-41b5-a7c9-25c18d43e5a4",
-      "url": "https://www.opendata.nhs.scot/dataset/0d57311a-db66-4eaa-bd6d-cc622b6cbdfa/resource/a5f7ca94-c810-41b5-a7c9-25c18d43e5a4/download/weekly_ae_activity_20261101.csv",
+      "url": "https://www.opendata.nhs.scot/dataset/0d57311a-db66-4eaa-bd6d-cc622b6cbdfa/resource/a5f7ca94-c810-41b5-a7c9-25c18d43e5a4/download/weekly_ae_activity_20261213.csv",
       "metadataUrl": "https://www.opendata.nhs.scot/api/3/action/resource_show?id=a5f7ca94-c810-41b5-a7c9-25c18d43e5a4",
-      "retrievedAt": "2026-11-10T20:36:26.380655+00:00",
-      "sourceModified": "2026-11-10T09:31:50.998170",
-      "sha256": "c187f6ac241a4db7ce7164e0cab43cdf12f6cad156cf79f981ba49681c4f886c",
-      "rows": 43454,
+      "retrievedAt": "2026-12-29T21:50:24.434071+00:00",
+      "sourceModified": "2026-12-22T09:31:54.639402",
+      "sha256": "ba76372d5c6e0cf8806f4f106118499d6a30df6fb74a5b221554cad07d0c0c42",
+      "rows": 43994,
       "countUrl": "https://www.opendata.nhs.scot/api/3/action/datastore_search?resource_id=a5f7ca94-c810-41b5-a7c9-25c18d43e5a4&limit=1",
-      "verifiedRecordCount": 43454
+      "verifiedRecordCount": 43994
     },
     {
       "id": "sites",
       "resourceId": "1a4e3f48-3d9b-4769-80e9-3ef6d27852fe",
       "url": "https://www.opendata.nhs.scot/dataset/a877470a-06a9-492f-b9e8-992f758894d0/resource/1a4e3f48-3d9b-4769-80e9-3ef6d27852fe/download/ae_hospital_site_list_09_09_2025.csv",
       "metadataUrl": "https://www.opendata.nhs.scot/api/3/action/resource_show?id=1a4e3f48-3d9b-4769-80e9-3ef6d27852fe",
-      "retrievedAt": "2026-11-10T20:36:26.380655+00:00",
+      "retrievedAt": "2026-12-29T21:50:24.434071+00:00",
       "sourceModified": "2025-09-10T08:18:46.495090",
       "sha256": "daf58bb958f48543eabe3dd83e7e165ca89a2ecc72acca0f60988611c67c9bee",
       "rows": 102,
@@ -32,44 +32,44 @@
       "resourceId": "f272bb7d-5320-4491-84c1-614a2c064007",
       "url": "https://www.opendata.nhs.scot/dataset/554b0e7a-ccac-4bb6-82db-1a8b306fcb36/resource/f272bb7d-5320-4491-84c1-614a2c064007/download/beds_by_nhs_board_of_treatment_and_specialty.csv",
       "metadataUrl": "https://www.opendata.nhs.scot/api/3/action/resource_show?id=f272bb7d-5320-4491-84c1-614a2c064007",
-      "retrievedAt": "2026-11-10T20:36:26.380655+00:00",
-      "sourceModified": "2026-05-26T08:16:35.883994",
-      "sha256": "b29512791555a09640c54818c78097fa41542d3fccafb84ee5574b83f00d0d4a",
-      "rows": 29930,
+      "retrievedAt": "2026-12-29T21:50:24.434071+00:00",
+      "sourceModified": "2026-11-24T09:55:46.641430",
+      "sha256": "53da66fd2ebabab2e5dcb0a55d30b04ff8107aa752eac32096b43ef9207ad86e",
+      "rows": 29960,
       "countUrl": "https://www.opendata.nhs.scot/api/3/action/datastore_search?resource_id=f272bb7d-5320-4491-84c1-614a2c064007&limit=1",
-      "verifiedRecordCount": 29930
+      "verifiedRecordCount": 29960
     },
     {
       "id": "dd",
       "resourceId": "49ca8a39-7f01-4e2b-acd6-205bc9827852",
-      "url": "https://www.opendata.nhs.scot/dataset/52591cba-fd71-48b2-bac3-e71ac108dfee/resource/49ca8a39-7f01-4e2b-acd6-205bc9827852/download/2026-09_delayed-discharge-census-health-board.csv",
+      "url": "https://www.opendata.nhs.scot/dataset/52591cba-fd71-48b2-bac3-e71ac108dfee/resource/49ca8a39-7f01-4e2b-acd6-205bc9827852/download/2026-10_delayed-discharge-census-health-board.csv",
       "metadataUrl": "https://www.opendata.nhs.scot/api/3/action/resource_show?id=49ca8a39-7f01-4e2b-acd6-205bc9827852",
-      "retrievedAt": "2026-11-10T20:36:26.380655+00:00",
-      "sourceModified": "2026-11-03T09:33:01.013397",
-      "sha256": "523f1c5a39231ed21039082018ebe3f261af4d214e8cc03cfa403c3bef3b0443",
-      "rows": 27675,
+      "retrievedAt": "2026-12-29T21:50:24.434071+00:00",
+      "sourceModified": "2026-12-03T09:51:06.737771",
+      "sha256": "4bb960429f9bb8994a5b30cec6c454921679b6064654e5ee161b55a4a5719936",
+      "rows": 27900,
       "countUrl": "https://www.opendata.nhs.scot/api/3/action/datastore_search?resource_id=49ca8a39-7f01-4e2b-acd6-205bc9827852&limit=1",
-      "verifiedRecordCount": 27675
+      "verifiedRecordCount": 27900
     },
     {
       "id": "flow",
       "resourceId": "083ee176-4729-474b-958a-328954b72a5a",
       "url": "https://www.opendata.nhs.scot/dataset/d73b93ab-b09f-4d39-9cfb-0e5e34085803/resource/083ee176-4729-474b-958a-328954b72a5a/download/inpatient_and_daycase_cross_boundary_flow.csv",
       "metadataUrl": "https://www.opendata.nhs.scot/api/3/action/resource_show?id=083ee176-4729-474b-958a-328954b72a5a",
-      "retrievedAt": "2026-11-10T20:36:26.380655+00:00",
-      "sourceModified": "2026-05-26T08:18:30.535497",
-      "sha256": "20c63c7c6a70d0afb3897faa18ce67e7fac637e5b8e20cc53da8e648b32b7367",
-      "rows": 4800,
+      "retrievedAt": "2026-12-29T21:50:24.434071+00:00",
+      "sourceModified": "2026-11-24T09:57:59.970936",
+      "sha256": "b6cee77f08e6ea490d4c02776418a9cd82083f86395129366bc417052c4bb33b",
+      "rows": 4609,
       "countUrl": "https://www.opendata.nhs.scot/api/3/action/datastore_search?resource_id=083ee176-4729-474b-958a-328954b72a5a&limit=1",
-      "verifiedRecordCount": 4800
+      "verifiedRecordCount": 4609
     }
   ],
   "meta": {
     "source": "Public Health Scotland — official CKAN downloads",
-    "fetched": "2026-11-10",
-    "aeWeek": 20261101,
-    "bedsQuarter": "2025Q4",
-    "ddMonth": 202609,
+    "fetched": "2026-12-29",
+    "aeWeek": 20261213,
+    "bedsQuarter": "2026Q2",
+    "ddMonth": 202610,
     "res": {
       "ae": "a5f7ca94-c810-41b5-a7c9-25c18d43e5a4",
       "sites": "1a4e3f48-3d9b-4769-80e9-3ef6d27852fe",
@@ -84,350 +84,290 @@
   },
   "sites": [
     {
+      "code": "S314H",
+      "name": "Royal Infirmary of Edinburgh",
+      "hb": "S08000024",
+      "board": "NHS Lothian",
+      "att": 2379,
+      "pct4": 38.0,
+      "o8": 618,
+      "pct8": 26.0,
+      "o12": 299,
+      "pct12": 12.6
+    },
+    {
       "code": "L302H",
       "name": "University Hospital Hairmyres",
       "hb": "S08000032",
       "board": "NHS Lanarkshire",
-      "att": 1281,
-      "pct4": 41.3,
-      "o8": 411,
-      "pct8": 32.1,
-      "o12": 199,
-      "pct12": 15.5
-    },
-    {
-      "code": "G405H",
-      "name": "Queen Elizabeth University Hospital",
-      "hb": "S08000031",
-      "board": "NHS Greater Glasgow & Clyde",
-      "att": 2042,
-      "pct4": 41.4,
-      "o8": 595,
-      "pct8": 29.1,
-      "o12": 275,
-      "pct12": 13.5
-    },
-    {
-      "code": "V217H",
-      "name": "Forth Valley Royal Hospital",
-      "hb": "S08000019",
-      "board": "NHS Forth Valley",
-      "att": 1312,
-      "pct4": 43.0,
-      "o8": 331,
-      "pct8": 25.2,
-      "o12": 143,
-      "pct12": 10.9
+      "att": 1225,
+      "pct4": 40.5,
+      "o8": 383,
+      "pct8": 31.3,
+      "o12": 205,
+      "pct12": 16.7
     },
     {
       "code": "G107H",
       "name": "Glasgow Royal Infirmary",
       "hb": "S08000031",
       "board": "NHS Greater Glasgow & Clyde",
-      "att": 1787,
-      "pct4": 44.1,
-      "o8": 537,
-      "pct8": 30.1,
-      "o12": 178,
-      "pct12": 10.0
+      "att": 1713,
+      "pct4": 42.5,
+      "o8": 495,
+      "pct8": 28.9,
+      "o12": 156,
+      "pct12": 9.1
     },
     {
       "code": "L106H",
       "name": "University Hospital Monklands",
       "hb": "S08000032",
       "board": "NHS Lanarkshire",
-      "att": 1281,
-      "pct4": 45.8,
-      "o8": 366,
-      "pct8": 28.6,
-      "o12": 191,
-      "pct12": 14.9
+      "att": 1268,
+      "pct4": 42.7,
+      "o8": 401,
+      "pct8": 31.6,
+      "o12": 245,
+      "pct12": 19.3
     },
     {
       "code": "N101H",
       "name": "Aberdeen Royal Infirmary",
       "hb": "S08000020",
       "board": "NHS Grampian",
-      "att": 1310,
-      "pct4": 47.0,
-      "o8": 340,
-      "pct8": 26.0,
-      "o12": 152,
-      "pct12": 11.6
-    },
-    {
-      "code": "S314H",
-      "name": "Royal Infirmary of Edinburgh",
-      "hb": "S08000024",
-      "board": "NHS Lothian",
-      "att": 2667,
-      "pct4": 47.1,
-      "o8": 489,
-      "pct8": 18.3,
-      "o12": 286,
-      "pct12": 10.7
-    },
-    {
-      "code": "L308H",
-      "name": "University Hospital Wishaw",
-      "hb": "S08000032",
-      "board": "NHS Lanarkshire",
-      "att": 1348,
-      "pct4": 51.6,
-      "o8": 378,
-      "pct8": 28.0,
-      "o12": 189,
-      "pct12": 14.0
-    },
-    {
-      "code": "F704H",
-      "name": "Victoria Hospital (NHS Fife)",
-      "hb": "S08000029",
-      "board": "NHS Fife",
-      "att": 1463,
-      "pct4": 51.7,
-      "o8": 290,
-      "pct8": 19.8,
-      "o12": 102,
-      "pct12": 7.0
+      "att": 1181,
+      "pct4": 43.6,
+      "o8": 396,
+      "pct8": 33.5,
+      "o12": 178,
+      "pct12": 15.1
     },
     {
       "code": "A210H",
       "name": "University Hospital Ayr",
       "hb": "S08000015",
       "board": "NHS Ayrshire & Arran",
-      "att": 694,
-      "pct4": 52.0,
-      "o8": 155,
-      "pct8": 22.3,
-      "o12": 117,
-      "pct12": 16.9
-    },
-    {
-      "code": "S308H",
-      "name": "St John's Hospital",
-      "hb": "S08000024",
-      "board": "NHS Lothian",
-      "att": 1338,
-      "pct4": 52.2,
-      "o8": 207,
-      "pct8": 15.5,
-      "o12": 123,
-      "pct12": 9.2
+      "att": 670,
+      "pct4": 49.9,
+      "o8": 179,
+      "pct8": 26.7,
+      "o12": 115,
+      "pct12": 17.2
     },
     {
       "code": "C418H",
       "name": "Royal Alexandra Hospital",
       "hb": "S08000031",
       "board": "NHS Greater Glasgow & Clyde",
-      "att": 1227,
-      "pct4": 55.1,
-      "o8": 253,
-      "pct8": 20.6,
-      "o12": 108,
-      "pct12": 8.8
-    },
-    {
-      "code": "A111H",
-      "name": "University Hospital Crosshouse",
-      "hb": "S08000015",
-      "board": "NHS Ayrshire & Arran",
-      "att": 1245,
-      "pct4": 55.7,
-      "o8": 248,
-      "pct8": 19.9,
-      "o12": 148,
-      "pct12": 11.9
-    },
-    {
-      "code": "H202H",
-      "name": "Raigmore Hospital",
-      "hb": "S08000022",
-      "board": "NHS Highland",
-      "att": 803,
-      "pct4": 62.5,
-      "o8": 99,
-      "pct8": 12.3,
-      "o12": 45,
-      "pct12": 5.6
-    },
-    {
-      "code": "Y146H",
-      "name": "Dumfries & Galloway Royal Infirmary",
-      "hb": "S08000017",
-      "board": "NHS Dumfries & Galloway",
-      "att": 740,
-      "pct4": 63.6,
-      "o8": 89,
-      "pct8": 12.0,
-      "o12": 49,
-      "pct12": 6.6
-    },
-    {
-      "code": "B120H",
-      "name": "Borders General Hospital",
-      "hb": "S08000016",
-      "board": "NHS Borders",
-      "att": 702,
-      "pct4": 64.8,
-      "o8": 116,
-      "pct8": 16.5,
-      "o12": 90,
-      "pct12": 12.8
+      "att": 1146,
+      "pct4": 50.3,
+      "o8": 294,
+      "pct8": 25.7,
+      "o12": 139,
+      "pct12": 12.1
     },
     {
       "code": "N411H",
       "name": "Dr Gray's Hospital",
       "hb": "S08000020",
       "board": "NHS Grampian",
-      "att": 576,
-      "pct4": 65.6,
-      "o8": 55,
-      "pct8": 9.5,
-      "o12": 25,
-      "pct12": 4.3
+      "att": 549,
+      "pct4": 51.5,
+      "o8": 131,
+      "pct8": 23.9,
+      "o12": 69,
+      "pct12": 12.6
     },
     {
-      "code": "C313H",
-      "name": "Inverclyde Royal Hospital",
+      "code": "L308H",
+      "name": "University Hospital Wishaw",
+      "hb": "S08000032",
+      "board": "NHS Lanarkshire",
+      "att": 1219,
+      "pct4": 53.8,
+      "o8": 310,
+      "pct8": 25.4,
+      "o12": 177,
+      "pct12": 14.5
+    },
+    {
+      "code": "F704H",
+      "name": "Victoria Hospital (NHS Fife)",
+      "hb": "S08000029",
+      "board": "NHS Fife",
+      "att": 1355,
+      "pct4": 54.1,
+      "o8": 297,
+      "pct8": 21.9,
+      "o12": 139,
+      "pct12": 10.3
+    },
+    {
+      "code": "V217H",
+      "name": "Forth Valley Royal Hospital",
+      "hb": "S08000019",
+      "board": "NHS Forth Valley",
+      "att": 1267,
+      "pct4": 55.3,
+      "o8": 183,
+      "pct8": 14.4,
+      "o12": 57,
+      "pct12": 4.5
+    },
+    {
+      "code": "B120H",
+      "name": "Borders General Hospital",
+      "hb": "S08000016",
+      "board": "NHS Borders",
+      "att": 726,
+      "pct4": 55.5,
+      "o8": 151,
+      "pct8": 20.8,
+      "o12": 112,
+      "pct12": 15.4
+    },
+    {
+      "code": "A111H",
+      "name": "University Hospital Crosshouse",
+      "hb": "S08000015",
+      "board": "NHS Ayrshire & Arran",
+      "att": 1150,
+      "pct4": 55.8,
+      "o8": 223,
+      "pct8": 19.4,
+      "o12": 128,
+      "pct12": 11.1
+    },
+    {
+      "code": "G405H",
+      "name": "Queen Elizabeth University Hospital",
       "hb": "S08000031",
       "board": "NHS Greater Glasgow & Clyde",
-      "att": 562,
-      "pct4": 67.3,
-      "o8": 36,
-      "pct8": 6.4,
-      "o12": 13,
-      "pct12": 2.3
+      "att": 1918,
+      "pct4": 57.8,
+      "o8": 187,
+      "pct8": 9.7,
+      "o12": 58,
+      "pct12": 3.0
     },
     {
-      "code": "H103H",
-      "name": "Caithness General Hospital",
+      "code": "S308H",
+      "name": "St John's Hospital",
+      "hb": "S08000024",
+      "board": "NHS Lothian",
+      "att": 1295,
+      "pct4": 61.5,
+      "o8": 177,
+      "pct8": 13.7,
+      "o12": 99,
+      "pct12": 7.6
+    },
+    {
+      "code": "H202H",
+      "name": "Raigmore Hospital",
       "hb": "S08000022",
       "board": "NHS Highland",
-      "att": 208,
-      "pct4": 70.7,
-      "o8": 29,
-      "pct8": 13.9,
-      "o12": 18,
-      "pct12": 8.7
+      "att": 751,
+      "pct4": 62.1,
+      "o8": 97,
+      "pct8": 12.9,
+      "o12": 33,
+      "pct12": 4.4
+    },
+    {
+      "code": "Y146H",
+      "name": "Dumfries & Galloway Royal Infirmary",
+      "hb": "S08000017",
+      "board": "NHS Dumfries & Galloway",
+      "att": 723,
+      "pct4": 65.0,
+      "o8": 87,
+      "pct8": 12.0,
+      "o12": 47,
+      "pct12": 6.5
     },
     {
       "code": "H212H",
       "name": "Belford Hospital",
       "hb": "S08000022",
       "board": "NHS Highland",
-      "att": 195,
-      "pct4": 74.9,
+      "att": 172,
+      "pct4": 70.9,
       "o8": 18,
-      "pct8": 9.2,
-      "o12": 8,
-      "pct12": 4.1
+      "pct8": 10.5,
+      "o12": 10,
+      "pct12": 5.8
+    },
+    {
+      "code": "C313H",
+      "name": "Inverclyde Royal Hospital",
+      "hb": "S08000031",
+      "board": "NHS Greater Glasgow & Clyde",
+      "att": 605,
+      "pct4": 71.6,
+      "o8": 31,
+      "pct8": 5.1,
+      "o12": 7,
+      "pct12": 1.2
     },
     {
       "code": "T101H",
       "name": "Ninewells Hospital",
       "hb": "S08000030",
       "board": "NHS Tayside",
-      "att": 1332,
-      "pct4": 80.9,
-      "o8": 19,
-      "pct8": 1.4,
-      "o12": 0,
-      "pct12": 0.0
+      "att": 1267,
+      "pct4": 72.1,
+      "o8": 34,
+      "pct8": 2.7,
+      "o12": 2,
+      "pct12": 0.2
     },
     {
       "code": "G513H",
       "name": "Royal Hospital for Children Glasgow",
       "hb": "S08000031",
       "board": "NHS Greater Glasgow & Clyde",
-      "att": 1646,
-      "pct4": 82.1,
-      "o8": 8,
-      "pct8": 0.5,
-      "o12": 0,
-      "pct12": 0.0
+      "att": 1825,
+      "pct4": 72.6,
+      "o8": 50,
+      "pct8": 2.7,
+      "o12": 2,
+      "pct12": 0.1
     },
     {
-      "code": "C121H",
-      "name": "Lorn & Islands Hospital",
+      "code": "H103H",
+      "name": "Caithness General Hospital",
       "hb": "S08000022",
       "board": "NHS Highland",
-      "att": 176,
-      "pct4": 85.2,
-      "o8": 2,
-      "pct8": 1.1,
-      "o12": 0,
-      "pct12": 0.0
-    },
-    {
-      "code": "Y144H",
-      "name": "Galloway Community Hospital",
-      "hb": "S08000017",
-      "board": "NHS Dumfries & Galloway",
-      "att": 288,
-      "pct4": 86.5,
-      "o8": 9,
-      "pct8": 3.1,
-      "o12": 2,
-      "pct12": 0.7
+      "att": 202,
+      "pct4": 76.7,
+      "o8": 15,
+      "pct8": 7.4,
+      "o12": 4,
+      "pct12": 2.0
     },
     {
       "code": "N121H",
       "name": "Royal Aberdeen Children's Hospital",
       "hb": "S08000020",
       "board": "NHS Grampian",
-      "att": 367,
-      "pct4": 87.2,
-      "o8": 3,
-      "pct8": 0.8,
-      "o12": 0,
-      "pct12": 0.0
-    },
-    {
-      "code": "W107H",
-      "name": "Western Isles Hospital",
-      "hb": "S08000028",
-      "board": "NHS Western Isles",
-      "att": 124,
-      "pct4": 89.5,
-      "o8": 0,
-      "pct8": 0.0,
-      "o12": 0,
-      "pct12": 0.0
-    },
-    {
-      "code": "S319H",
-      "name": "Royal Hospital for Children and Young People (Edinburgh)",
-      "hb": "S08000024",
-      "board": "NHS Lothian",
-      "att": 1088,
-      "pct4": 92.3,
-      "o8": 4,
-      "pct8": 0.4,
-      "o12": 0,
-      "pct12": 0.0
-    },
-    {
-      "code": "T202H",
-      "name": "Perth Royal Infirmary",
-      "hb": "S08000030",
-      "board": "NHS Tayside",
-      "att": 464,
-      "pct4": 92.5,
-      "o8": 6,
-      "pct8": 1.3,
+      "att": 441,
+      "pct4": 78.0,
+      "o8": 9,
+      "pct8": 2.0,
       "o12": 2,
-      "pct12": 0.4
+      "pct12": 0.5
     },
     {
       "code": "Z102H",
       "name": "Gilbert Bain Hospital",
       "hb": "S08000026",
       "board": "NHS Shetland",
-      "att": 175,
-      "pct4": 92.6,
+      "att": 140,
+      "pct4": 82.9,
       "o8": 1,
-      "pct8": 0.6,
+      "pct8": 0.7,
       "o12": 0,
       "pct12": 0.0
     },
@@ -436,45 +376,75 @@
       "name": "Balfour Hospital",
       "hb": "S08000025",
       "board": "NHS Orkney",
-      "att": 135,
-      "pct4": 93.3,
+      "att": 176,
+      "pct4": 84.1,
+      "o8": 0,
+      "pct8": 0.0,
+      "o12": 0,
+      "pct12": 0.0
+    },
+    {
+      "code": "Y144H",
+      "name": "Galloway Community Hospital",
+      "hb": "S08000017",
+      "board": "NHS Dumfries & Galloway",
+      "att": 272,
+      "pct4": 85.7,
+      "o8": 8,
+      "pct8": 2.9,
+      "o12": 3,
+      "pct12": 1.1
+    },
+    {
+      "code": "C121H",
+      "name": "Lorn & Islands Hospital",
+      "hb": "S08000022",
+      "board": "NHS Highland",
+      "att": 181,
+      "pct4": 86.2,
+      "o8": 0,
+      "pct8": 0.0,
+      "o12": 0,
+      "pct12": 0.0
+    },
+    {
+      "code": "T202H",
+      "name": "Perth Royal Infirmary",
+      "hb": "S08000030",
+      "board": "NHS Tayside",
+      "att": 465,
+      "pct4": 86.5,
+      "o8": 10,
+      "pct8": 2.2,
+      "o12": 5,
+      "pct12": 1.1
+    },
+    {
+      "code": "S319H",
+      "name": "Royal Hospital for Children and Young People (Edinburgh)",
+      "hb": "S08000024",
+      "board": "NHS Lothian",
+      "att": 1378,
+      "pct4": 87.2,
+      "o8": 15,
+      "pct8": 1.1,
+      "o12": 0,
+      "pct12": 0.0
+    },
+    {
+      "code": "W107H",
+      "name": "Western Isles Hospital",
+      "hb": "S08000028",
+      "board": "NHS Western Isles",
+      "att": 128,
+      "pct4": 89.1,
       "o8": 1,
-      "pct8": 0.7,
-      "o12": 1,
-      "pct12": 0.7
+      "pct8": 0.8,
+      "o12": 0,
+      "pct12": 0.0
     }
   ],
   "national": [
-    {
-      "wk": 20260412,
-      "att": 27900,
-      "pct4": 62.5
-    },
-    {
-      "wk": 20260419,
-      "att": 27357,
-      "pct4": 64.5
-    },
-    {
-      "wk": 20260426,
-      "att": 28514,
-      "pct4": 66.4
-    },
-    {
-      "wk": 20260503,
-      "att": 29845,
-      "pct4": 65.9
-    },
-    {
-      "wk": 20260510,
-      "att": 28925,
-      "pct4": 64.9
-    },
-    {
-      "wk": 20260517,
-      "att": 28650,
-      "pct4": 64.4
-    },
     {
       "wk": 20260524,
       "att": 29542,
@@ -547,17 +517,17 @@
     },
     {
       "wk": 20260830,
-      "att": 30417,
+      "att": 30419,
       "pct4": 60.8
     },
     {
       "wk": 20260906,
-      "att": 29952,
+      "att": 29960,
       "pct4": 60.8
     },
     {
       "wk": 20260913,
-      "att": 29593,
+      "att": 29594,
       "pct4": 60.4
     },
     {
@@ -567,162 +537,192 @@
     },
     {
       "wk": 20260927,
-      "att": 29382,
+      "att": 29384,
       "pct4": 60.1
     },
     {
       "wk": 20261004,
-      "att": 29453,
+      "att": 29375,
       "pct4": 58.7
     },
     {
       "wk": 20261011,
-      "att": 29360,
-      "pct4": 59.5
+      "att": 29136,
+      "pct4": 59.7
     },
     {
       "wk": 20261018,
-      "att": 27909,
+      "att": 27676,
       "pct4": 60.6
     },
     {
       "wk": 20261025,
-      "att": 27767,
+      "att": 27594,
       "pct4": 58.9
     },
     {
       "wk": 20261101,
-      "att": 28576,
+      "att": 28463,
       "pct4": 57.8
+    },
+    {
+      "wk": 20261108,
+      "att": 28863,
+      "pct4": 59.2
+    },
+    {
+      "wk": 20261115,
+      "att": 28570,
+      "pct4": 59.1
+    },
+    {
+      "wk": 20261122,
+      "att": 28639,
+      "pct4": 55.9
+    },
+    {
+      "wk": 20261129,
+      "att": 28384,
+      "pct4": 56.6
+    },
+    {
+      "wk": 20261206,
+      "att": 28352,
+      "pct4": 55.0
+    },
+    {
+      "wk": 20261213,
+      "att": 27787,
+      "pct4": 57.6
     }
   ],
   "occupancy": [
     {
       "hb": "S08000015",
       "board": "NHS Ayrshire & Arran",
-      "occPct": 91.0
+      "occPct": 91.5
     },
     {
       "hb": "S08000020",
       "board": "NHS Grampian",
-      "occPct": 90.3
+      "occPct": 91.1
     },
     {
       "hb": "S08000031",
       "board": "NHS Greater Glasgow & Clyde",
-      "occPct": 88.3
-    },
-    {
-      "hb": "S08000016",
-      "board": "NHS Borders",
-      "occPct": 87.9
-    },
-    {
-      "hb": "S08000022",
-      "board": "NHS Highland",
-      "occPct": 87.6
-    },
-    {
-      "hb": "S08000029",
-      "board": "NHS Fife",
-      "occPct": 83.4
+      "occPct": 88.6
     },
     {
       "hb": "S08000032",
       "board": "NHS Lanarkshire",
-      "occPct": 83.4
+      "occPct": 88.1
+    },
+    {
+      "hb": "S08000022",
+      "board": "NHS Highland",
+      "occPct": 87.8
+    },
+    {
+      "hb": "S08000016",
+      "board": "NHS Borders",
+      "occPct": 86.9
     },
     {
       "hb": "S08000024",
       "board": "NHS Lothian",
-      "occPct": 82.7
+      "occPct": 83.8
     },
     {
       "hb": "S08000028",
       "board": "NHS Western Isles",
-      "occPct": 80.4
+      "occPct": 83.3
+    },
+    {
+      "hb": "S08000029",
+      "board": "NHS Fife",
+      "occPct": 82.0
     },
     {
       "hb": "S08000017",
       "board": "NHS Dumfries & Galloway",
-      "occPct": 79.0
-    },
-    {
-      "hb": "S08000025",
-      "board": "NHS Orkney",
       "occPct": 78.4
     },
     {
       "hb": "S08000030",
       "board": "NHS Tayside",
-      "occPct": 75.5
+      "occPct": 77.7
+    },
+    {
+      "hb": "S08000025",
+      "board": "NHS Orkney",
+      "occPct": 73.5
+    },
+    {
+      "hb": "S08000026",
+      "board": "NHS Shetland",
+      "occPct": 66.7
     },
     {
       "hb": "S08000019",
       "board": "NHS Forth Valley",
       "occPct": 66.4
-    },
-    {
-      "hb": "S08000026",
-      "board": "NHS Shetland",
-      "occPct": 62.7
     }
   ],
   "delayed": [
     {
       "hb": "S08000031",
       "board": "NHS Greater Glasgow & Clyde",
-      "n": 416
-    },
-    {
-      "hb": "S08000024",
-      "board": "NHS Lothian",
-      "n": 262
+      "n": 470
     },
     {
       "hb": "S08000015",
       "board": "NHS Ayrshire & Arran",
-      "n": 261
+      "n": 262
+    },
+    {
+      "hb": "S08000024",
+      "board": "NHS Lothian",
+      "n": 250
     },
     {
       "hb": "S08000022",
       "board": "NHS Highland",
-      "n": 249
-    },
-    {
-      "hb": "S08000032",
-      "board": "NHS Lanarkshire",
-      "n": 156
+      "n": 243
     },
     {
       "hb": "S08000020",
       "board": "NHS Grampian",
-      "n": 151
+      "n": 167
+    },
+    {
+      "hb": "S08000032",
+      "board": "NHS Lanarkshire",
+      "n": 139
     },
     {
       "hb": "S08000019",
       "board": "NHS Forth Valley",
-      "n": 111
+      "n": 104
     },
     {
       "hb": "S08000017",
       "board": "NHS Dumfries & Galloway",
-      "n": 103
+      "n": 100
     },
     {
       "hb": "S08000029",
       "board": "NHS Fife",
-      "n": 100
+      "n": 88
     },
     {
       "hb": "S08000030",
       "board": "NHS Tayside",
-      "n": 68
+      "n": 86
     },
     {
       "hb": "S08000016",
       "board": "NHS Borders",
-      "n": 50
+      "n": 53
     },
     {
       "hb": "S08000028",
@@ -737,11 +737,11 @@
     {
       "hb": "S08000026",
       "board": "NHS Shetland",
-      "n": 9
+      "n": 12
     }
   ],
   "careUse": {
-    "quarter": "2025Q4",
+    "quarter": "2026Q1",
     "quarterQualifier": [
       "p"
     ],
@@ -787,716 +787,116 @@
         "residence": "RA2701",
         "treatment": "S08000015",
         "stays": 1,
-        "episodes": 1,
+        "episodes": 2,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "RA2701",
         "treatment": "S08000017",
+        "stays": 2,
+        "episodes": 2,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "RA2701",
+        "treatment": "S08000022",
         "stays": 3,
-        "episodes": 4,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2701",
-        "treatment": "S08000019",
-        "stays": 1,
-        "episodes": 3,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2701",
-        "treatment": "S08000020",
-        "stays": 2,
-        "episodes": 2,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2701",
-        "treatment": "S08000022",
-        "stays": 2,
-        "episodes": 2,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2701",
-        "treatment": "S08000024",
-        "stays": 4,
-        "episodes": 12,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2701",
-        "treatment": "S08000029",
-        "stays": 1,
-        "episodes": 1,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2701",
-        "treatment": "S08000030",
-        "stays": 4,
-        "episodes": 7,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2701",
-        "treatment": "S08000031",
-        "stays": 1,
-        "episodes": 2,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2701",
-        "treatment": "S08000032",
-        "stays": 1,
-        "episodes": 2,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2702",
-        "treatment": "S08000015",
-        "stays": 36,
-        "episodes": 51,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2702",
-        "treatment": "S08000016",
-        "stays": 65,
-        "episodes": 98,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2702",
-        "treatment": "S08000017",
-        "stays": 41,
-        "episodes": 64,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2702",
-        "treatment": "S08000019",
-        "stays": 34,
-        "episodes": 60,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2702",
-        "treatment": "S08000020",
-        "stays": 36,
-        "episodes": 52,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2702",
-        "treatment": "S08000022",
-        "stays": 64,
-        "episodes": 111,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2702",
-        "treatment": "S08000024",
-        "stays": 126,
-        "episodes": 207,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2702",
-        "treatment": "S08000025",
-        "stays": 6,
-        "episodes": 6,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2702",
-        "treatment": "S08000026",
-        "stays": 5,
         "episodes": 5,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "RA2702",
-        "treatment": "S08000028",
-        "stays": 4,
+        "residence": "RA2701",
+        "treatment": "S08000024",
+        "stays": 3,
+        "episodes": 8,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "RA2701",
+        "treatment": "S08000029",
+        "stays": 2,
         "episodes": 4,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "RA2702",
-        "treatment": "S08000029",
-        "stays": 26,
-        "episodes": 37,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2702",
-        "treatment": "S08000030",
-        "stays": 57,
-        "episodes": 86,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2702",
+        "residence": "RA2701",
         "treatment": "S08000031",
-        "stays": 130,
-        "episodes": 242,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2702",
-        "treatment": "S08000032",
-        "stays": 27,
-        "episodes": 45,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2702",
-        "treatment": "SB0801",
         "stays": 0,
         "episodes": 1,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "RA2703",
+        "residence": "RA2701",
+        "treatment": "S08000032",
+        "stays": 0,
+        "episodes": 2,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "RA2702",
         "treatment": "S08000015",
-        "stays": 3,
-        "episodes": 6,
+        "stays": 27,
+        "episodes": 36,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "RA2703",
+        "residence": "RA2702",
+        "treatment": "S08000016",
+        "stays": 62,
+        "episodes": 77,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "RA2702",
         "treatment": "S08000017",
-        "stays": 5,
-        "episodes": 5,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2703",
-        "treatment": "S08000019",
-        "stays": 2,
-        "episodes": 7,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2703",
-        "treatment": "S08000020",
-        "stays": 12,
-        "episodes": 16,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2703",
-        "treatment": "S08000022",
         "stays": 31,
+        "episodes": 44,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "RA2702",
+        "treatment": "S08000019",
+        "stays": 30,
         "episodes": 53,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "RA2703",
-        "treatment": "S08000024",
-        "stays": 72,
-        "episodes": 103,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2703",
-        "treatment": "S08000025",
-        "stays": 5,
-        "episodes": 5,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2703",
-        "treatment": "S08000028",
-        "stays": 7,
-        "episodes": 10,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2703",
-        "treatment": "S08000029",
-        "stays": 5,
-        "episodes": 8,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2703",
-        "treatment": "S08000030",
-        "stays": 4,
-        "episodes": 4,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2703",
-        "treatment": "S08000031",
-        "stays": 37,
-        "episodes": 74,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2704",
-        "treatment": "S08000016",
-        "stays": 1,
-        "episodes": 3,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2704",
-        "treatment": "S08000019",
-        "stays": 12,
-        "episodes": 17,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2704",
+        "residence": "RA2702",
         "treatment": "S08000020",
-        "stays": 9,
-        "episodes": 11,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2704",
-        "treatment": "S08000022",
-        "stays": 1,
-        "episodes": 1,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2704",
-        "treatment": "S08000024",
-        "stays": 60,
-        "episodes": 96,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2704",
-        "treatment": "S08000026",
-        "stays": 5,
-        "episodes": 5,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2704",
-        "treatment": "S08000029",
-        "stays": 3,
-        "episodes": 3,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2704",
-        "treatment": "S08000030",
-        "stays": 16,
-        "episodes": 25,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2704",
-        "treatment": "S08000031",
-        "stays": 84,
-        "episodes": 166,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "RA2704",
-        "treatment": "S08000032",
-        "stays": 4,
-        "episodes": 4,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000015",
-        "treatment": "S08000015",
-        "stays": 18497,
-        "episodes": 24059,
-        "crossBoundary": false,
-        "sourceBoundaryFlag": 0
-      },
-      {
-        "residence": "S08000015",
-        "treatment": "S08000016",
-        "stays": 3,
-        "episodes": 5,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000015",
-        "treatment": "S08000017",
-        "stays": 10,
-        "episodes": 11,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000015",
-        "treatment": "S08000019",
-        "stays": 10,
-        "episodes": 10,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000015",
-        "treatment": "S08000020",
-        "stays": 8,
-        "episodes": 8,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000015",
-        "treatment": "S08000022",
-        "stays": 7,
-        "episodes": 13,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000015",
-        "treatment": "S08000024",
-        "stays": 39,
-        "episodes": 66,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000015",
-        "treatment": "S08000029",
-        "stays": 2,
-        "episodes": 3,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000015",
-        "treatment": "S08000030",
-        "stays": 8,
-        "episodes": 8,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000015",
-        "treatment": "S08000031",
-        "stays": 2264,
-        "episodes": 2818,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000015",
-        "treatment": "S08000032",
-        "stays": 152,
-        "episodes": 260,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000015",
-        "treatment": "S27000001",
-        "stays": 58,
-        "episodes": 73,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000015",
-        "treatment": "SB0801",
-        "stays": 451,
-        "episodes": 537,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000016",
-        "treatment": "S08000015",
-        "stays": 2,
-        "episodes": 3,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000016",
-        "treatment": "S08000016",
-        "stays": 5217,
-        "episodes": 6200,
-        "crossBoundary": false,
-        "sourceBoundaryFlag": 0
-      },
-      {
-        "residence": "S08000016",
-        "treatment": "S08000017",
-        "stays": 3,
-        "episodes": 6,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000016",
-        "treatment": "S08000019",
-        "stays": 3,
-        "episodes": 5,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000016",
-        "treatment": "S08000020",
-        "stays": 2,
-        "episodes": 2,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000016",
-        "treatment": "S08000022",
-        "stays": 1,
-        "episodes": 1,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000016",
-        "treatment": "S08000024",
-        "stays": 776,
-        "episodes": 1139,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000016",
-        "treatment": "S08000029",
-        "stays": 3,
-        "episodes": 4,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000016",
-        "treatment": "S08000030",
-        "stays": 3,
-        "episodes": 3,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000016",
-        "treatment": "S08000031",
-        "stays": 24,
+        "stays": 29,
         "episodes": 39,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000016",
-        "treatment": "S08000032",
-        "stays": 17,
-        "episodes": 31,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000016",
-        "treatment": "SB0801",
-        "stays": 76,
-        "episodes": 79,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000017",
-        "treatment": "S08000015",
-        "stays": 38,
-        "episodes": 51,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000017",
-        "treatment": "S08000016",
-        "stays": 1,
-        "episodes": 1,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000017",
-        "treatment": "S08000017",
-        "stays": 6973,
-        "episodes": 10021,
-        "crossBoundary": false,
-        "sourceBoundaryFlag": 0
-      },
-      {
-        "residence": "S08000017",
-        "treatment": "S08000019",
-        "stays": 4,
-        "episodes": 4,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000017",
-        "treatment": "S08000020",
-        "stays": 1,
-        "episodes": 1,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000017",
+        "residence": "RA2702",
         "treatment": "S08000022",
-        "stays": 1,
-        "episodes": 3,
+        "stays": 58,
+        "episodes": 89,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000017",
+        "residence": "RA2702",
         "treatment": "S08000024",
-        "stays": 200,
-        "episodes": 291,
+        "stays": 98,
+        "episodes": 155,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000017",
-        "treatment": "S08000030",
-        "stays": 4,
-        "episodes": 4,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000017",
-        "treatment": "S08000031",
-        "stays": 248,
-        "episodes": 319,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000017",
-        "treatment": "S08000032",
-        "stays": 68,
-        "episodes": 132,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000017",
-        "treatment": "SB0801",
-        "stays": 74,
-        "episodes": 122,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000019",
-        "treatment": "S08000015",
-        "stays": 9,
-        "episodes": 12,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000019",
-        "treatment": "S08000016",
-        "stays": 5,
-        "episodes": 8,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000019",
-        "treatment": "S08000017",
-        "stays": 3,
-        "episodes": 5,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000019",
-        "treatment": "S08000019",
-        "stays": 10761,
-        "episodes": 20187,
-        "crossBoundary": false,
-        "sourceBoundaryFlag": 0
-      },
-      {
-        "residence": "S08000019",
-        "treatment": "S08000020",
-        "stays": 2,
-        "episodes": 2,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000019",
-        "treatment": "S08000022",
-        "stays": 7,
-        "episodes": 7,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000019",
-        "treatment": "S08000024",
-        "stays": 409,
-        "episodes": 709,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000019",
+        "residence": "RA2702",
         "treatment": "S08000025",
         "stays": 1,
         "episodes": 1,
@@ -1504,223 +904,15 @@
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000019",
-        "treatment": "S08000028",
-        "stays": 1,
-        "episodes": 1,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000019",
-        "treatment": "S08000029",
-        "stays": 20,
-        "episodes": 21,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000019",
-        "treatment": "S08000030",
-        "stays": 29,
-        "episodes": 38,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000019",
-        "treatment": "S08000031",
-        "stays": 1303,
-        "episodes": 1585,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000019",
-        "treatment": "S08000032",
-        "stays": 22,
-        "episodes": 30,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000019",
-        "treatment": "S27000001",
-        "stays": 50,
-        "episodes": 65,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000019",
-        "treatment": "SB0801",
-        "stays": 59,
-        "episodes": 94,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000020",
-        "treatment": "S08000015",
-        "stays": 9,
-        "episodes": 19,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000020",
-        "treatment": "S08000016",
-        "stays": 1,
-        "episodes": 1,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000020",
-        "treatment": "S08000017",
-        "stays": 1,
-        "episodes": 1,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000020",
-        "treatment": "S08000019",
-        "stays": 5,
-        "episodes": 8,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000020",
-        "treatment": "S08000020",
-        "stays": 17284,
-        "episodes": 20459,
-        "crossBoundary": false,
-        "sourceBoundaryFlag": 0
-      },
-      {
-        "residence": "S08000020",
-        "treatment": "S08000022",
-        "stays": 749,
-        "episodes": 794,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000020",
-        "treatment": "S08000024",
-        "stays": 77,
-        "episodes": 139,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000020",
-        "treatment": "S08000025",
-        "stays": 3,
-        "episodes": 3,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000020",
+        "residence": "RA2702",
         "treatment": "S08000026",
-        "stays": 9,
-        "episodes": 9,
+        "stays": 3,
+        "episodes": 3,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000020",
-        "treatment": "S08000029",
-        "stays": 6,
-        "episodes": 9,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000020",
-        "treatment": "S08000030",
-        "stays": 436,
-        "episodes": 477,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000020",
-        "treatment": "S08000031",
-        "stays": 75,
-        "episodes": 113,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000020",
-        "treatment": "S08000032",
-        "stays": 9,
-        "episodes": 16,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000020",
-        "treatment": "SB0801",
-        "stays": 264,
-        "episodes": 268,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000022",
-        "treatment": "S08000015",
-        "stays": 8,
-        "episodes": 13,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000022",
-        "treatment": "S08000017",
-        "stays": 1,
-        "episodes": 1,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000022",
-        "treatment": "S08000019",
-        "stays": 17,
-        "episodes": 20,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000022",
-        "treatment": "S08000020",
-        "stays": 148,
-        "episodes": 215,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000022",
-        "treatment": "S08000022",
-        "stays": 10598,
-        "episodes": 14310,
-        "crossBoundary": false,
-        "sourceBoundaryFlag": 0
-      },
-      {
-        "residence": "S08000022",
-        "treatment": "S08000024",
-        "stays": 109,
-        "episodes": 195,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000022",
+        "residence": "RA2702",
         "treatment": "S08000028",
         "stays": 3,
         "episodes": 4,
@@ -1728,479 +920,823 @@
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000022",
+        "residence": "RA2702",
         "treatment": "S08000029",
-        "stays": 3,
-        "episodes": 4,
+        "stays": 17,
+        "episodes": 27,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000022",
-        "treatment": "S08000030",
-        "stays": 54,
-        "episodes": 73,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000022",
-        "treatment": "S08000031",
-        "stays": 3652,
-        "episodes": 5263,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000022",
-        "treatment": "S08000032",
-        "stays": 10,
-        "episodes": 18,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000022",
-        "treatment": "S27000001",
-        "stays": 33,
-        "episodes": 43,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000022",
-        "treatment": "SB0801",
-        "stays": 149,
-        "episodes": 178,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000024",
-        "treatment": "S08000015",
-        "stays": 8,
-        "episodes": 9,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000024",
-        "treatment": "S08000016",
-        "stays": 19,
-        "episodes": 25,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000024",
-        "treatment": "S08000017",
-        "stays": 2,
-        "episodes": 3,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000024",
-        "treatment": "S08000019",
-        "stays": 50,
-        "episodes": 82,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000024",
-        "treatment": "S08000020",
-        "stays": 16,
-        "episodes": 19,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000024",
-        "treatment": "S08000022",
-        "stays": 12,
-        "episodes": 13,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000024",
-        "treatment": "S08000024",
-        "stays": 35765,
-        "episodes": 49822,
-        "crossBoundary": false,
-        "sourceBoundaryFlag": 0
-      },
-      {
-        "residence": "S08000024",
-        "treatment": "S08000029",
-        "stays": 170,
-        "episodes": 176,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000024",
+        "residence": "RA2702",
         "treatment": "S08000030",
         "stays": 44,
-        "episodes": 62,
+        "episodes": 55,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000024",
+        "residence": "RA2702",
         "treatment": "S08000031",
-        "stays": 214,
-        "episodes": 289,
+        "stays": 120,
+        "episodes": 199,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000024",
+        "residence": "RA2702",
         "treatment": "S08000032",
-        "stays": 48,
-        "episodes": 78,
+        "stays": 20,
+        "episodes": 37,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000024",
-        "treatment": "S27000001",
-        "stays": 28,
-        "episodes": 28,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000024",
+        "residence": "RA2702",
         "treatment": "SB0801",
-        "stays": 777,
-        "episodes": 782,
+        "stays": 2,
+        "episodes": 9,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000025",
-        "treatment": "S08000017",
-        "stays": 1,
+        "residence": "RA2703",
+        "treatment": "S08000015",
+        "stays": 2,
         "episodes": 2,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000025",
+        "residence": "RA2703",
+        "treatment": "S08000017",
+        "stays": 2,
+        "episodes": 3,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "RA2703",
+        "treatment": "S08000019",
+        "stays": 6,
+        "episodes": 6,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "RA2703",
         "treatment": "S08000020",
-        "stays": 143,
-        "episodes": 213,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000025",
-        "treatment": "S08000022",
-        "stays": 10,
-        "episodes": 18,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000025",
-        "treatment": "S08000024",
-        "stays": 5,
+        "stays": 11,
         "episodes": 13,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000025",
-        "treatment": "S08000025",
-        "stays": 1168,
-        "episodes": 1236,
-        "crossBoundary": false,
-        "sourceBoundaryFlag": 0
-      },
-      {
-        "residence": "S08000025",
-        "treatment": "S08000030",
-        "stays": 4,
-        "episodes": 4,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000025",
-        "treatment": "S08000031",
-        "stays": 1,
-        "episodes": 1,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000025",
-        "treatment": "S08000032",
-        "stays": 1,
-        "episodes": 1,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000025",
-        "treatment": "SB0801",
-        "stays": 12,
-        "episodes": 12,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000026",
-        "treatment": "S08000019",
-        "stays": 1,
-        "episodes": 1,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000026",
-        "treatment": "S08000020",
-        "stays": 92,
-        "episodes": 138,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000026",
+        "residence": "RA2703",
         "treatment": "S08000022",
+        "stays": 16,
+        "episodes": 23,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "RA2703",
+        "treatment": "S08000024",
+        "stays": 45,
+        "episodes": 68,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "RA2703",
+        "treatment": "S08000025",
         "stays": 2,
         "episodes": 2,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000026",
-        "treatment": "S08000024",
-        "stays": 10,
-        "episodes": 11,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000026",
-        "treatment": "S08000025",
-        "stays": 1,
-        "episodes": 1,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000026",
-        "treatment": "S08000026",
-        "stays": 886,
-        "episodes": 955,
-        "crossBoundary": false,
-        "sourceBoundaryFlag": 0
-      },
-      {
-        "residence": "S08000026",
-        "treatment": "S08000031",
-        "stays": 1,
+        "residence": "RA2703",
+        "treatment": "S08000029",
+        "stays": 3,
         "episodes": 7,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000026",
-        "treatment": "SB0801",
-        "stays": 12,
-        "episodes": 12,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000028",
-        "treatment": "S08000015",
-        "stays": 2,
-        "episodes": 4,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000028",
-        "treatment": "S08000019",
-        "stays": 1,
-        "episodes": 2,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000028",
-        "treatment": "S08000020",
+        "residence": "RA2703",
+        "treatment": "S08000030",
         "stays": 3,
         "episodes": 6,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000028",
-        "treatment": "S08000022",
-        "stays": 124,
-        "episodes": 228,
+        "residence": "RA2703",
+        "treatment": "S08000031",
+        "stays": 32,
+        "episodes": 58,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000028",
-        "treatment": "S08000024",
+        "residence": "RA2704",
+        "treatment": "S08000016",
         "stays": 5,
-        "episodes": 11,
+        "episodes": 7,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000028",
-        "treatment": "S08000028",
-        "stays": 1182,
-        "episodes": 1386,
-        "crossBoundary": false,
-        "sourceBoundaryFlag": 0
+        "residence": "RA2704",
+        "treatment": "S08000019",
+        "stays": 8,
+        "episodes": 13,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000028",
-        "treatment": "S08000029",
+        "residence": "RA2704",
+        "treatment": "S08000020",
+        "stays": 7,
+        "episodes": 7,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "RA2704",
+        "treatment": "S08000022",
         "stays": 1,
         "episodes": 2,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000028",
+        "residence": "RA2704",
+        "treatment": "S08000024",
+        "stays": 64,
+        "episodes": 100,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "RA2704",
+        "treatment": "S08000026",
+        "stays": 1,
+        "episodes": 1,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "RA2704",
+        "treatment": "S08000029",
+        "stays": 2,
+        "episodes": 2,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "RA2704",
+        "treatment": "S08000030",
+        "stays": 12,
+        "episodes": 19,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "RA2704",
         "treatment": "S08000031",
-        "stays": 132,
-        "episodes": 226,
+        "stays": 93,
+        "episodes": 164,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000028",
-        "treatment": "S27000001",
-        "stays": 13,
-        "episodes": 15,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000028",
-        "treatment": "SB0801",
-        "stays": 16,
-        "episodes": 27,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000029",
-        "treatment": "S08000015",
-        "stays": 5,
-        "episodes": 7,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000029",
-        "treatment": "S08000016",
-        "stays": 6,
-        "episodes": 7,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000029",
-        "treatment": "S08000017",
+        "residence": "RA2704",
+        "treatment": "S08000032",
         "stays": 4,
-        "episodes": 5,
+        "episodes": 6,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000029",
-        "treatment": "S08000019",
-        "stays": 156,
-        "episodes": 285,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
+        "residence": "S08000015",
+        "treatment": "S08000015",
+        "stays": 18280,
+        "episodes": 23618,
+        "crossBoundary": false,
+        "sourceBoundaryFlag": 0
       },
       {
-        "residence": "S08000029",
-        "treatment": "S08000020",
+        "residence": "S08000015",
+        "treatment": "S08000017",
         "stays": 15,
         "episodes": 17,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000029",
+        "residence": "S08000015",
+        "treatment": "S08000019",
+        "stays": 10,
+        "episodes": 18,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000015",
+        "treatment": "S08000020",
+        "stays": 6,
+        "episodes": 9,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000015",
         "treatment": "S08000022",
-        "stays": 20,
-        "episodes": 26,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000029",
-        "treatment": "S08000024",
-        "stays": 1242,
-        "episodes": 1812,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000029",
-        "treatment": "S08000029",
-        "stays": 15130,
-        "episodes": 20704,
-        "crossBoundary": false,
-        "sourceBoundaryFlag": 0
-      },
-      {
-        "residence": "S08000029",
-        "treatment": "S08000030",
-        "stays": 1827,
-        "episodes": 2477,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000029",
-        "treatment": "S08000031",
-        "stays": 67,
-        "episodes": 96,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000029",
-        "treatment": "S08000032",
-        "stays": 3,
-        "episodes": 6,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000029",
-        "treatment": "S27000001",
-        "stays": 4,
-        "episodes": 5,
-        "crossBoundary": true,
-        "sourceBoundaryFlag": 1
-      },
-      {
-        "residence": "S08000029",
-        "treatment": "SB0801",
         "stays": 6,
         "episodes": 8,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000030",
+        "residence": "S08000015",
+        "treatment": "S08000024",
+        "stays": 37,
+        "episodes": 80,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000015",
+        "treatment": "S08000025",
+        "stays": 2,
+        "episodes": 2,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000015",
+        "treatment": "S08000029",
+        "stays": 2,
+        "episodes": 3,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000015",
+        "treatment": "S08000030",
+        "stays": 6,
+        "episodes": 9,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000015",
+        "treatment": "S08000031",
+        "stays": 2246,
+        "episodes": 2840,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000015",
+        "treatment": "S08000032",
+        "stays": 159,
+        "episodes": 284,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000015",
+        "treatment": "S27000001",
+        "stays": 63,
+        "episodes": 74,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000015",
+        "treatment": "SB0801",
+        "stays": 832,
+        "episodes": 1002,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000016",
+        "treatment": "S08000016",
+        "stays": 5045,
+        "episodes": 5893,
+        "crossBoundary": false,
+        "sourceBoundaryFlag": 0
+      },
+      {
+        "residence": "S08000016",
+        "treatment": "S08000017",
+        "stays": 6,
+        "episodes": 8,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000016",
+        "treatment": "S08000019",
+        "stays": 5,
+        "episodes": 5,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000016",
+        "treatment": "S08000024",
+        "stays": 815,
+        "episodes": 1204,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000016",
+        "treatment": "S08000028",
+        "stays": 1,
+        "episodes": 1,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000016",
+        "treatment": "S08000029",
+        "stays": 1,
+        "episodes": 1,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000016",
+        "treatment": "S08000030",
+        "stays": 4,
+        "episodes": 5,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000016",
+        "treatment": "S08000031",
+        "stays": 16,
+        "episodes": 27,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000016",
+        "treatment": "S08000032",
+        "stays": 15,
+        "episodes": 32,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000016",
+        "treatment": "SB0801",
+        "stays": 75,
+        "episodes": 75,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000017",
+        "treatment": "S08000015",
+        "stays": 43,
+        "episodes": 57,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000017",
+        "treatment": "S08000016",
+        "stays": 4,
+        "episodes": 10,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000017",
+        "treatment": "S08000017",
+        "stays": 6956,
+        "episodes": 9827,
+        "crossBoundary": false,
+        "sourceBoundaryFlag": 0
+      },
+      {
+        "residence": "S08000017",
+        "treatment": "S08000019",
+        "stays": 6,
+        "episodes": 11,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000017",
+        "treatment": "S08000020",
+        "stays": 3,
+        "episodes": 3,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000017",
+        "treatment": "S08000022",
+        "stays": 3,
+        "episodes": 3,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000017",
+        "treatment": "S08000024",
+        "stays": 209,
+        "episodes": 278,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000017",
+        "treatment": "S08000029",
+        "stays": 3,
+        "episodes": 5,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000017",
+        "treatment": "S08000030",
+        "stays": 6,
+        "episodes": 10,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000017",
+        "treatment": "S08000031",
+        "stays": 212,
+        "episodes": 283,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000017",
+        "treatment": "S08000032",
+        "stays": 52,
+        "episodes": 93,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000017",
+        "treatment": "S27000001",
+        "stays": 4,
+        "episodes": 4,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000017",
+        "treatment": "SB0801",
+        "stays": 194,
+        "episodes": 264,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000019",
+        "treatment": "S08000015",
+        "stays": 10,
+        "episodes": 11,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000019",
+        "treatment": "S08000017",
+        "stays": 2,
+        "episodes": 2,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000019",
+        "treatment": "S08000019",
+        "stays": 11304,
+        "episodes": 20309,
+        "crossBoundary": false,
+        "sourceBoundaryFlag": 0
+      },
+      {
+        "residence": "S08000019",
+        "treatment": "S08000020",
+        "stays": 7,
+        "episodes": 7,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000019",
+        "treatment": "S08000022",
+        "stays": 6,
+        "episodes": 7,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000019",
+        "treatment": "S08000024",
+        "stays": 435,
+        "episodes": 693,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000019",
+        "treatment": "S08000025",
+        "stays": 1,
+        "episodes": 1,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000019",
+        "treatment": "S08000028",
+        "stays": 1,
+        "episodes": 1,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000019",
+        "treatment": "S08000029",
+        "stays": 12,
+        "episodes": 15,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000019",
+        "treatment": "S08000030",
+        "stays": 25,
+        "episodes": 30,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000019",
+        "treatment": "S08000031",
+        "stays": 1317,
+        "episodes": 1565,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000019",
+        "treatment": "S08000032",
+        "stays": 14,
+        "episodes": 22,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000019",
+        "treatment": "S27000001",
+        "stays": 66,
+        "episodes": 84,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000019",
+        "treatment": "SB0801",
+        "stays": 85,
+        "episodes": 121,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000020",
+        "treatment": "S08000015",
+        "stays": 7,
+        "episodes": 8,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000020",
+        "treatment": "S08000019",
+        "stays": 4,
+        "episodes": 6,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000020",
+        "treatment": "S08000020",
+        "stays": 19345,
+        "episodes": 22811,
+        "crossBoundary": false,
+        "sourceBoundaryFlag": 0
+      },
+      {
+        "residence": "S08000020",
+        "treatment": "S08000022",
+        "stays": 705,
+        "episodes": 746,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000020",
+        "treatment": "S08000024",
+        "stays": 83,
+        "episodes": 182,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000020",
+        "treatment": "S08000025",
+        "stays": 2,
+        "episodes": 2,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000020",
+        "treatment": "S08000026",
+        "stays": 1,
+        "episodes": 2,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000020",
+        "treatment": "S08000028",
+        "stays": 2,
+        "episodes": 4,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000020",
+        "treatment": "S08000029",
+        "stays": 3,
+        "episodes": 4,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000020",
+        "treatment": "S08000030",
+        "stays": 454,
+        "episodes": 508,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000020",
+        "treatment": "S08000031",
+        "stays": 112,
+        "episodes": 160,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000020",
+        "treatment": "S08000032",
+        "stays": 4,
+        "episodes": 10,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000020",
+        "treatment": "SB0801",
+        "stays": 717,
+        "episodes": 725,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000022",
+        "treatment": "S08000015",
+        "stays": 5,
+        "episodes": 7,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000022",
+        "treatment": "S08000019",
+        "stays": 14,
+        "episodes": 19,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000022",
+        "treatment": "S08000020",
+        "stays": 206,
+        "episodes": 297,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000022",
+        "treatment": "S08000022",
+        "stays": 10561,
+        "episodes": 14774,
+        "crossBoundary": false,
+        "sourceBoundaryFlag": 0
+      },
+      {
+        "residence": "S08000022",
+        "treatment": "S08000024",
+        "stays": 130,
+        "episodes": 252,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000022",
+        "treatment": "S08000025",
+        "stays": 5,
+        "episodes": 6,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000022",
+        "treatment": "S08000026",
+        "stays": 1,
+        "episodes": 2,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000022",
+        "treatment": "S08000028",
+        "stays": 1,
+        "episodes": 1,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000022",
+        "treatment": "S08000029",
+        "stays": 11,
+        "episodes": 14,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000022",
+        "treatment": "S08000030",
+        "stays": 46,
+        "episodes": 88,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000022",
+        "treatment": "S08000031",
+        "stays": 3589,
+        "episodes": 5155,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000022",
+        "treatment": "S08000032",
+        "stays": 6,
+        "episodes": 12,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000022",
+        "treatment": "S27000001",
+        "stays": 51,
+        "episodes": 51,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000022",
+        "treatment": "SB0801",
+        "stays": 281,
+        "episodes": 323,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000024",
         "treatment": "S08000015",
         "stays": 8,
         "episodes": 11,
@@ -2208,56 +1744,488 @@
         "sourceBoundaryFlag": 1
       },
       {
-        "residence": "S08000030",
+        "residence": "S08000024",
         "treatment": "S08000016",
+        "stays": 21,
+        "episodes": 22,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000024",
+        "treatment": "S08000017",
+        "stays": 7,
+        "episodes": 9,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000024",
+        "treatment": "S08000019",
+        "stays": 65,
+        "episodes": 98,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000024",
+        "treatment": "S08000020",
+        "stays": 12,
+        "episodes": 12,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000024",
+        "treatment": "S08000022",
+        "stays": 14,
+        "episodes": 14,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000024",
+        "treatment": "S08000024",
+        "stays": 36399,
+        "episodes": 50777,
+        "crossBoundary": false,
+        "sourceBoundaryFlag": 0
+      },
+      {
+        "residence": "S08000024",
+        "treatment": "S08000026",
+        "stays": 1,
+        "episodes": 1,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000024",
+        "treatment": "S08000028",
+        "stays": 1,
+        "episodes": 2,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000024",
+        "treatment": "S08000029",
+        "stays": 209,
+        "episodes": 224,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000024",
+        "treatment": "S08000030",
+        "stays": 26,
+        "episodes": 33,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000024",
+        "treatment": "S08000031",
+        "stays": 192,
+        "episodes": 260,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000024",
+        "treatment": "S08000032",
+        "stays": 39,
+        "episodes": 69,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000024",
+        "treatment": "S27000001",
+        "stays": 6,
+        "episodes": 6,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000024",
+        "treatment": "SB0801",
+        "stays": 1185,
+        "episodes": 1197,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000025",
+        "treatment": "S08000020",
+        "stays": 146,
+        "episodes": 239,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000025",
+        "treatment": "S08000022",
+        "stays": 16,
+        "episodes": 18,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000025",
+        "treatment": "S08000024",
+        "stays": 8,
+        "episodes": 9,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000025",
+        "treatment": "S08000025",
+        "stays": 1233,
+        "episodes": 1350,
+        "crossBoundary": false,
+        "sourceBoundaryFlag": 0
+      },
+      {
+        "residence": "S08000025",
+        "treatment": "S08000031",
         "stays": 2,
         "episodes": 2,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
+        "residence": "S08000025",
+        "treatment": "SB0801",
+        "stays": 32,
+        "episodes": 41,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000026",
+        "treatment": "S08000016",
+        "stays": 1,
+        "episodes": 3,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000026",
+        "treatment": "S08000019",
+        "stays": 1,
+        "episodes": 1,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000026",
+        "treatment": "S08000020",
+        "stays": 98,
+        "episodes": 155,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000026",
+        "treatment": "S08000022",
+        "stays": 1,
+        "episodes": 3,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000026",
+        "treatment": "S08000024",
+        "stays": 8,
+        "episodes": 11,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000026",
+        "treatment": "S08000026",
+        "stays": 805,
+        "episodes": 881,
+        "crossBoundary": false,
+        "sourceBoundaryFlag": 0
+      },
+      {
+        "residence": "S08000026",
+        "treatment": "S08000031",
+        "stays": 5,
+        "episodes": 7,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000026",
+        "treatment": "SB0801",
+        "stays": 59,
+        "episodes": 59,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000028",
+        "treatment": "S08000019",
+        "stays": 3,
+        "episodes": 8,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000028",
+        "treatment": "S08000020",
+        "stays": 3,
+        "episodes": 8,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000028",
+        "treatment": "S08000022",
+        "stays": 106,
+        "episodes": 182,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000028",
+        "treatment": "S08000024",
+        "stays": 4,
+        "episodes": 5,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000028",
+        "treatment": "S08000028",
+        "stays": 1188,
+        "episodes": 1556,
+        "crossBoundary": false,
+        "sourceBoundaryFlag": 0
+      },
+      {
+        "residence": "S08000028",
+        "treatment": "S08000029",
+        "stays": 1,
+        "episodes": 1,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000028",
+        "treatment": "S08000030",
+        "stays": 0,
+        "episodes": 1,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000028",
+        "treatment": "S08000031",
+        "stays": 106,
+        "episodes": 187,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000028",
+        "treatment": "S27000001",
+        "stays": 3,
+        "episodes": 3,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000028",
+        "treatment": "SB0801",
+        "stays": 30,
+        "episodes": 58,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000029",
+        "treatment": "S08000015",
+        "stays": 2,
+        "episodes": 6,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000029",
+        "treatment": "S08000016",
+        "stays": 1,
+        "episodes": 1,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000029",
+        "treatment": "S08000017",
+        "stays": 2,
+        "episodes": 10,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000029",
+        "treatment": "S08000019",
+        "stays": 149,
+        "episodes": 275,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000029",
+        "treatment": "S08000020",
+        "stays": 9,
+        "episodes": 10,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000029",
+        "treatment": "S08000022",
+        "stays": 19,
+        "episodes": 20,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000029",
+        "treatment": "S08000024",
+        "stays": 1175,
+        "episodes": 1708,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000029",
+        "treatment": "S08000026",
+        "stays": 2,
+        "episodes": 2,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000029",
+        "treatment": "S08000028",
+        "stays": 1,
+        "episodes": 1,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000029",
+        "treatment": "S08000029",
+        "stays": 15348,
+        "episodes": 20930,
+        "crossBoundary": false,
+        "sourceBoundaryFlag": 0
+      },
+      {
+        "residence": "S08000029",
+        "treatment": "S08000030",
+        "stays": 1797,
+        "episodes": 2389,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000029",
+        "treatment": "S08000031",
+        "stays": 97,
+        "episodes": 131,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000029",
+        "treatment": "S08000032",
+        "stays": 3,
+        "episodes": 9,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000029",
+        "treatment": "S27000001",
+        "stays": 15,
+        "episodes": 15,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000029",
+        "treatment": "SB0801",
+        "stays": 23,
+        "episodes": 30,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000030",
+        "treatment": "S08000015",
+        "stays": 3,
+        "episodes": 5,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000030",
+        "treatment": "S08000016",
+        "stays": 1,
+        "episodes": 1,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
         "residence": "S08000030",
         "treatment": "S08000017",
-        "stays": 4,
-        "episodes": 10,
+        "stays": 1,
+        "episodes": 2,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000030",
         "treatment": "S08000019",
-        "stays": 82,
-        "episodes": 137,
+        "stays": 65,
+        "episodes": 146,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000030",
         "treatment": "S08000020",
-        "stays": 52,
-        "episodes": 65,
+        "stays": 62,
+        "episodes": 80,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000030",
         "treatment": "S08000022",
-        "stays": 225,
-        "episodes": 233,
+        "stays": 271,
+        "episodes": 283,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000030",
         "treatment": "S08000024",
-        "stays": 211,
-        "episodes": 505,
+        "stays": 267,
+        "episodes": 588,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000030",
-        "treatment": "S08000026",
+        "treatment": "S08000025",
         "stays": 1,
         "episodes": 1,
         "crossBoundary": true,
@@ -2266,16 +2234,16 @@
       {
         "residence": "S08000030",
         "treatment": "S08000029",
-        "stays": 135,
-        "episodes": 199,
+        "stays": 152,
+        "episodes": 205,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000030",
         "treatment": "S08000030",
-        "stays": 17394,
-        "episodes": 24616,
+        "stays": 18757,
+        "episodes": 26245,
         "crossBoundary": false,
         "sourceBoundaryFlag": 0
       },
@@ -2283,79 +2251,87 @@
         "residence": "S08000030",
         "treatment": "S08000031",
         "stays": 98,
-        "episodes": 152,
+        "episodes": 148,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000030",
         "treatment": "S08000032",
-        "stays": 6,
-        "episodes": 11,
+        "stays": 3,
+        "episodes": 3,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000030",
+        "treatment": "S27000001",
+        "stays": 3,
+        "episodes": 4,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000030",
         "treatment": "SB0801",
-        "stays": 68,
-        "episodes": 69,
+        "stays": 163,
+        "episodes": 170,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000031",
         "treatment": "S08000015",
-        "stays": 67,
-        "episodes": 86,
+        "stays": 60,
+        "episodes": 69,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000031",
         "treatment": "S08000016",
-        "stays": 5,
-        "episodes": 7,
+        "stays": 2,
+        "episodes": 3,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000031",
         "treatment": "S08000017",
-        "stays": 12,
-        "episodes": 16,
+        "stays": 10,
+        "episodes": 15,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000031",
         "treatment": "S08000019",
-        "stays": 28,
-        "episodes": 40,
+        "stays": 41,
+        "episodes": 51,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000031",
         "treatment": "S08000020",
-        "stays": 14,
-        "episodes": 20,
+        "stays": 7,
+        "episodes": 9,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000031",
         "treatment": "S08000022",
-        "stays": 17,
-        "episodes": 25,
+        "stays": 27,
+        "episodes": 35,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000031",
         "treatment": "S08000024",
-        "stays": 119,
-        "episodes": 211,
+        "stays": 126,
+        "episodes": 226,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
@@ -2370,8 +2346,16 @@
       {
         "residence": "S08000031",
         "treatment": "S08000026",
-        "stays": 1,
-        "episodes": 1,
+        "stays": 2,
+        "episodes": 2,
+        "crossBoundary": true,
+        "sourceBoundaryFlag": 1
+      },
+      {
+        "residence": "S08000031",
+        "treatment": "S08000028",
+        "stays": 2,
+        "episodes": 2,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
@@ -2379,55 +2363,55 @@
         "residence": "S08000031",
         "treatment": "S08000029",
         "stays": 13,
-        "episodes": 19,
+        "episodes": 13,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000031",
         "treatment": "S08000030",
-        "stays": 33,
-        "episodes": 45,
+        "stays": 39,
+        "episodes": 47,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000031",
         "treatment": "S08000031",
-        "stays": 61313,
-        "episodes": 95520,
+        "stays": 61133,
+        "episodes": 94952,
         "crossBoundary": false,
         "sourceBoundaryFlag": 0
       },
       {
         "residence": "S08000031",
         "treatment": "S08000032",
-        "stays": 343,
-        "episodes": 515,
+        "stays": 305,
+        "episodes": 467,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000031",
         "treatment": "S27000001",
-        "stays": 159,
-        "episodes": 177,
+        "stays": 740,
+        "episodes": 762,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000031",
         "treatment": "SB0801",
-        "stays": 1898,
-        "episodes": 2231,
+        "stays": 3554,
+        "episodes": 4099,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000032",
         "treatment": "S08000015",
-        "stays": 34,
-        "episodes": 39,
+        "stays": 20,
+        "episodes": 23,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
@@ -2435,7 +2419,7 @@
         "residence": "S08000032",
         "treatment": "S08000016",
         "stays": 10,
-        "episodes": 10,
+        "episodes": 11,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
@@ -2443,112 +2427,112 @@
         "residence": "S08000032",
         "treatment": "S08000017",
         "stays": 29,
-        "episodes": 44,
+        "episodes": 41,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000032",
         "treatment": "S08000019",
-        "stays": 309,
-        "episodes": 401,
+        "stays": 326,
+        "episodes": 423,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000032",
         "treatment": "S08000020",
-        "stays": 8,
-        "episodes": 9,
+        "stays": 7,
+        "episodes": 7,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000032",
         "treatment": "S08000022",
-        "stays": 4,
-        "episodes": 5,
+        "stays": 8,
+        "episodes": 13,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000032",
         "treatment": "S08000024",
-        "stays": 201,
-        "episodes": 319,
+        "stays": 219,
+        "episodes": 341,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000032",
-        "treatment": "S08000026",
+        "treatment": "S08000025",
         "stays": 1,
-        "episodes": 1,
+        "episodes": 4,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000032",
         "treatment": "S08000028",
-        "stays": 1,
-        "episodes": 1,
+        "stays": 2,
+        "episodes": 3,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000032",
         "treatment": "S08000029",
-        "stays": 11,
-        "episodes": 15,
+        "stays": 10,
+        "episodes": 12,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000032",
         "treatment": "S08000030",
-        "stays": 21,
-        "episodes": 29,
+        "stays": 10,
+        "episodes": 13,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000032",
         "treatment": "S08000031",
-        "stays": 7947,
-        "episodes": 10591,
+        "stays": 8121,
+        "episodes": 11039,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000032",
         "treatment": "S08000032",
-        "stays": 25630,
-        "episodes": 41615,
+        "stays": 26124,
+        "episodes": 40827,
         "crossBoundary": false,
         "sourceBoundaryFlag": 0
       },
       {
         "residence": "S08000032",
         "treatment": "S27000001",
-        "stays": 154,
-        "episodes": 172,
+        "stays": 348,
+        "episodes": 355,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       },
       {
         "residence": "S08000032",
         "treatment": "SB0801",
-        "stays": 1087,
-        "episodes": 1270,
+        "stays": 1723,
+        "episodes": 1961,
         "crossBoundary": true,
         "sourceBoundaryFlag": 1
       }
     ],
-    "publishedCellCount": 220,
-    "cohortCellCount": 174,
-    "unreportedCohortCells": 50,
-    "totalStays": 258866,
-    "outsideBoardStays": 31068,
+    "publishedCellCount": 218,
+    "cohortCellCount": 176,
+    "unreportedCohortCells": 48,
+    "totalStays": 268528,
+    "outsideBoardStays": 36050,
     "missingCellMeaning": "Unpublished cells remain unknown, not zero. Any nonnumeric/suppressed cell rejects refresh.",
     "boundaryMethod": "Compare paired HBR and HBT codes directly. Raw source flag is retained for audit; its dictionary wording contradicts the currently published values.",
     "limitations": "Repeated stays, not unique patients or interhospital transfers. Special provider codes retain source identities. Published counts may be disclosure-controlled; this is a reported numeric-stay share, not all care need or current capacity."

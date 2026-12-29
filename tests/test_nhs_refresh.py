@@ -115,6 +115,11 @@ class NHSRefreshTests(unittest.TestCase):
         self.assertEqual(flow['outsideBoardStays'],0)
         self.assertEqual(flow['unreportedCohortCells'],14*len(nhs.FLOW_PROVIDERS)-15)
         self.assertEqual(next(r for r in flow['cells'] if r['residence']==a and r['treatment']==b)['stays'],0)
+        # Omit an explicit zero while keeping all counts internally consistent.
+        missing = nhs.collect_care_use(raw[:-1])
+        nhs.validate_care_use(missing, self.now)
+        with self.assertRaisesRegex(ValueError, 'same-quarter care-use cells disappeared'):
+            nhs.validate_care_use(missing, self.now, flow)
         raw[-1]['Stays']='*'
         with self.assertRaises(ValueError):nhs.collect_care_use(raw)
 
@@ -130,8 +135,14 @@ class NHSRefreshTests(unittest.TestCase):
             f=copy.deepcopy(base);mutate(f)
             with self.subTest(mutate=mutate),self.assertRaises((ValueError,TypeError)):
                 nhs.validate_care_use(f,self.now)
-        old=copy.deepcopy(base);old['quarter']='2026Q1'
-        with self.assertRaisesRegex(ValueError,'regressed'):nhs.validate_care_use(base,self.now,old)
+        # The published quarter moves forward. Compare it to its actual predecessor.
+        year, quarter = map(int, base['quarter'].split('Q'))
+        earlier = copy.deepcopy(base)
+        earlier['quarter'] = f'{year - 1}Q4' if quarter == 1 else f'{year}Q{quarter - 1}'
+        nhs.validate_care_use(base, self.now, copy.deepcopy(base))
+        nhs.validate_care_use(base, self.now, earlier)
+        with self.assertRaisesRegex(ValueError, 'Care-use quarter regressed'):
+            nhs.validate_care_use(earlier, self.now, base)
         f=copy.deepcopy(base);f['cells'].pop();f['publishedCellCount']-=1
         # A same-quarter vanished cell cannot become an implicit zero.
         with self.assertRaises(ValueError):nhs.validate_care_use(f,self.now,base)

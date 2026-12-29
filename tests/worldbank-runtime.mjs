@@ -21,7 +21,37 @@ try{
  await rejects('excessive pagination',reply([row('USA',year-1,5)],1,999,999),/Incomplete/);
  await rejects('future source edition',[{page:1,pages:1,total:1,lastupdated:String(year+1)+'-01-01'},[row('USA',year-1,5)]],/source-update/);
  await rejects('impossible source date',[{page:1,pages:1,total:1,lastupdated:'2026-02-30'},[row('USA',year-1,5)]],/source-update/);
+ const aggregate={codes:['HIC','LMC'],indicator:ind,aggregateRemap:{XD:'HIC',XN:'LMC'}};
+ const feed=rows=>{globalThis.fetch=async()=>({ok:true,json:async()=>reply(rows)});};
+ const high={...row('XD',year-1,80),countryiso3code:''};
+ feed([high,row('LMC',year-1,61)]);
+ assert.equal((await W.fetchRows(aggregate)).rows.length,2);
+ // Both spellings of one income group denote the same observation.
+ feed([high,row('HIC',year-1,80),row('XN',year-1,61)]);
+ await assert.rejects(()=>W.fetchRows(aggregate),/Invalid/);
+ feed([high]);await assert.rejects(()=>W.fetchRows(aggregate),/coverage/);
+ feed([high,row('CAN',year-1,61)]);await assert.rejects(()=>W.fetchRows(aggregate),/Invalid/);
+ await assert.rejects(()=>W.fetchRows({...aggregate,codes:['HIC','XD']}),/Duplicate/);
+ feed([high]);await assert.rejects(()=>W.fetchRows({codes:['HIC'],indicator:ind}),/Invalid/);
+ passed+=6;
+ console.log('PASS aggregate aliases, duplicate and missing groups, strict country identities');
  const snapshot={years:['2000','2001'],vintage:'2001',embedded:'2026-06-27',agg:{WLD:{name:'World',s:{test:[1,2]}}},cty:{USA:{name:'US',income:'HIC',latest:{test:{v:2,y:'2001'}},test:[1,2]}}};
+ const child='SH.STA.STNT.ZS';
+ const countryOnly={...snapshot,agg:{WLD:{name:'World',s:{}}}};
+ const childQuery={snapshot:countryOnly,indicatorMap:{[child]:'test'},aggregateCodes:['WLD'],countryCodes:['USA'],seriesFields:{test:'test'}};
+ const childFeed=value=>{globalThis.fetch=async url=>{
+  const code=new URL(url).pathname.split('/country/')[1].split('/')[0];
+  return {ok:true,json:async()=>reply([{...row(code,year-1,code==='USA'?value:null),indicator:{id:child}}])};
+ };};
+ childFeed(4);
+ const result=await W.refreshSnapshot(childQuery);
+ assert.equal(result.cty.USA.latest.test.v,4);
+ assert.ok(result.agg.WLD.s.test.length>0&&result.agg.WLD.s.test.every(x=>x===null));
+ await assert.rejects(()=>W.refreshSnapshot({...childQuery,snapshot}),/empty/);
+ childFeed(null);
+ await assert.rejects(()=>W.refreshSnapshot(childQuery),/empty/);
+ passed+=3;
+ console.log('PASS country-only nutrition series, prior aggregate protection and missing country rejection');
  globalThis.fetch=async url=>{const u=new URL(url),code=u.pathname.split('/country/')[1].split('/')[0];assert.equal(u.searchParams.get('date'),'2000:'+year);return {ok:true,json:async()=>reply([row(code,year,null),row(code,year-1,8),row(code,2000,0)])};};
  const updated=await W.refreshSnapshot({snapshot,indicatorMap:{[ind]:'test'},aggregateCodes:['WLD'],countryCodes:['USA'],aggregateRemap:{},seriesFields:{test:'test'}});assert.equal(updated.vintage,String(year-1));assert.equal(updated.years.at(-1),String(year));assert.deepEqual(updated.cty.USA.latest.test,{v:8,y:String(year-1)});assert.equal(updated.cty.USA.test[0],0);assert.equal(updated.cty.USA.test.at(-1),null);assert.deepEqual(snapshot.cty.USA.test,[1,2]);passed++;
  const oldYear=String(year-1),prior={...snapshot,years:['2000',oldYear],vintage:oldYear,agg:{WLD:{name:'World',s:{test:[1,20]}}},cty:{USA:{name:'US',latest:{test:{v:25,y:oldYear}},test:[1,25]},CAN:{name:'Canada',latest:{test:{v:5,y:'2000'}},test:[5,null]}}};
