@@ -4,7 +4,7 @@
 
 **Replay Hurricane Helene at the St. Petersburg tide gauge.** Compare water levels with ground elevations at 131 published wastewater lift-station locations. Open [Station priorities](https://patrickiben.github.io/public-data-consoles/consoles/coastal-water-resilience/index.html#priorities) and inspect why a site appears on the list. The comparison screens for exposure. Actual flooding, pump failure and service loss remain unknown.
 
-The **36 browser dashboards** also let you compare electricity demand with forecasts, explore hospital waits in Scotland, follow market stress and find local services. Each console runs from a single HTML file with no installation or account.
+The **36 self-contained, browser-only dashboards** also let you compare electricity demand with forecasts, explore hospital waits in Scotland, follow market stress and find local services. Each console runs from a single HTML file with no installation or account.
 
 **[Watch the Coastal Water Resilience tutorial · 35:50](https://youtu.be/gxUPbaMbeeY)** · [User’s guide](https://patrickiben.github.io/public-data-consoles/tutorials/coastal-water-resilience/) · [Transcript](https://patrickiben.github.io/public-data-consoles/tutorials/coastal-water-resilience/transcript.html) · [Practice lab](https://patrickiben.github.io/public-data-consoles/tutorials/coastal-water-resilience/practice.html)
 
