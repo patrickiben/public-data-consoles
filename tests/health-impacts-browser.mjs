@@ -4,9 +4,14 @@ import {chromium} from 'playwright';
 const root=new URL('../',import.meta.url),wb=['global-air-pollution','global-demographic-transition','global-health-atlas','global-health-systems','global-hiv-tb-malaria','global-immunization','global-maternal-child-health','global-mental-health','global-ncd-burden','global-nutrition','global-road-safety','global-wash'];
 const slugs=[...wb,'antimicrobial-resistance','global-cancer','global-ntds','global-outbreak-tracker','us-respiratory-surveillance','us-overdose-surveillance','nhs-scotland-strain'];
 const sources=Object.fromEntries(await Promise.all(['response-plans/core.js','response-plans/domain-helpers.js','response-plans/observed-series.js','response-plans/style.css','public-data-runtime/worldbank.js'].map(async path=>[path,await readFile(new URL(path,root),'utf8')])));
-const captures=await Promise.all(['consoles/global-health-atlas/data/population-area.json','consoles/us-respiratory-surveillance/data/cdc-context.json','consoles/us-overdose-surveillance/data/cdc-context.json','consoles/nhs-scotland-strain/data/latest.json'].map(async p=>Date.parse(JSON.parse(await readFile(new URL(p,root),'utf8')).capturedAt)));
-const now=Math.max(Date.now(),...captures)+3600000,browser=await chromium.launch({headless:true,...(process.env.CHROME_CHANNEL?{channel:process.env.CHROME_CHANNEL}:{})});let passed=0;const coverage=[];
+const browser=await chromium.launch({headless:true,...(process.env.CHROME_CHANNEL?{channel:process.env.CHROME_CHANNEL}:{})});let passed=0;const coverage=[];
 try{for(const slug of slugs){
+ // Replay each offline feed just after capture. Neither the CI date nor a
+ // newer snapshot from another feed should expire its positive control.
+ const fixture = slug.startsWith('us-') ? 'consoles/'+slug+'/data/cdc-context.json'
+   : slug==='nhs-scotland-strain' ? 'consoles/nhs-scotland-strain/data/latest.json'
+   : 'consoles/global-health-atlas/data/population-area.json';
+ const now=Date.parse(JSON.parse(await readFile(new URL(fixture,root),'utf8')).capturedAt)+3600000;
  const context=await browser.newContext({serviceWorkers:'block'}),origin='https://health-impacts.invalid/'+slug+'/',adapter=await readFile(new URL('response-plans/adapters/'+slug+'.js',root),'utf8');let html=await readFile(new URL('consoles/'+slug+'/index.html',root),'utf8');
  // No production generated block is edited: tests exercise current canonical sources.
  const head='<style>'+sources['response-plans/style.css']+'</style><script>'+sources['response-plans/core.js']+'\n'+sources['response-plans/domain-helpers.js']+'\n'+sources['response-plans/observed-series.js']+'</script>';
@@ -52,7 +57,15 @@ try{for(const slug of slugs){
    for(const record of plan.impacts.records){const date=await page.evaluate(id=>SNAP.mpox.countries.find(c=>'mpox-'+c.iso===id).asof,record.id);assert.ok(record.sources.every(s=>s.measuredAt===date));}
    const id=await page.evaluate(()=>{const c=SNAP.mpox.countries[0];c.asof='2099-01-01';document.querySelector('#mpCases').textContent+=' · invalid future date';return 'mpox-'+c.iso;});await page.waitForFunction(id=>ConsoleResponse.exportPlan().plan.impacts.records.find(r=>r.id===id).status==='unknown',id);
   }
-  if(['us-respiratory-surveillance','us-overdose-surveillance'].includes(slug)){await page.clock.setSystemTime(new Date(now+400*86400000));await page.evaluate(()=>{document.querySelector('#srcchip').textContent+=' · fixture stale source dates';});await page.waitForFunction(()=>ConsoleResponse.exportPlan().plan.impacts.items.every(r=>r.status==='unknown'));}
+  if(['us-respiratory-surveillance','us-overdose-surveillance'].includes(slug)){
+   // Removing a state series must leave the national measure available until it ages out.
+   const id=slug==='us-respiratory-surveillance'?'wastewater-sites':'predicted-burden';
+   assert.equal((await read()).impacts.items.find(r=>r.id===id).status,'available',slug+' before expiry');
+   await page.clock.setSystemTime(new Date(now+400*86400000));
+   await page.evaluate(()=>{document.querySelector('#srcchip').textContent+=' · fixture stale source dates';});
+   await page.waitForFunction(()=>ConsoleResponse.exportPlan().plan.impacts.items.every(r=>r.status==='unknown'));
+   assert.equal((await read()).impacts.items.find(r=>r.id===id).status,'unknown',slug+' after expiry');
+  }
   await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),slug+' mobile overflow');
   await page.locator('#console-response-shortcut').click();await page.locator('[data-cr-section="impacts"] > summary').click();assert.ok(await page.locator('[data-cr-section="impacts"]').isVisible());
   if(process.env.HEALTH_IMPACT_QA&&['global-wash','nhs-scotland-strain'].includes(slug)){await mkdir(process.env.HEALTH_IMPACT_QA,{recursive:true});await page.screenshot({path:process.env.HEALTH_IMPACT_QA+'/'+slug+'-impacts-mobile.png',fullPage:true});}
