@@ -1,6 +1,137 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Response plans — field guide</title>
-<style>body{background:#081319;color:#e8f0f4;font:17px/1.65 system-ui,sans-serif;max-width:960px;margin:0 auto;padding:32px 20px}a{color:#80dce8}h1,h2{line-height:1.2}h2{margin-top:40px}.note{border-left:4px solid #e8bb69;padding:12px 18px;background:#13262f}table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:12px;text-align:left;border-bottom:1px solid #35505a;vertical-align:top}button{font:inherit}code{overflow-wrap:anywhere}@media print{body{background:white;color:black}a{color:inherit}.note{background:white}}</style><!-- CONSOLE_METRIC_HELP_START -->
+<style>
+:root:root {
+ --paper:#fffefa; --ink:#1a1e2e; --ink2:#454e65; --dim:#525b72; --line:#dddfe4; --line2:#bbc0cf;
+ --sea:#5944bd; --sea2:var(--sea); --ok:#086e62; --soft:#ece9fa; --mint:#e3f2ef; --watch:#854700; --alert:#9c322c;
+ --ground:#faf8f4; --flat:#fff; --info:var(--sea); --info-bg:var(--soft); --ok-bg:var(--mint);
+ --watch-bg:#fbefdb; --alert-bg:#fff0e9; --dim-bg:#eff0f5; --r:12px; --panel:var(--paper); --panel2:var(--flat); --panel-end:var(--paper);
+ --go-bg:#5944bd; --go-ink:white; --btn2-bg:var(--flat); --btn2-hover:var(--soft);
+ --sans:"Avenir Next",system-ui,sans-serif; --shadow:0 5px 20px #212a4510; --gutter:clamp(12px,3.5vw,52px);
+ color-scheme:light;
+}
+:root:root[data-theme=dark] {
+ --paper:#1d2435; --ground:#131827; --ink:#f7f7fc; --ink2:#ced4e2; --dim:#bec7dc; --line:#3c445a; --line2:#747f99;
+ --flat:#232d40; --sea:#c2baff; --ok:#7ee6ce; --soft:#343052; --mint:#153e3d; --watch:#ffd593; --alert:#ffb2a5;
+ --watch-bg:#463526; --alert-bg:#462e32; --dim-bg:#343b4f; color-scheme:dark
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:16px;background:var(--ground)}
+html body{margin:0;color:var(--ink);font:15px/1.5 var(--sans);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+body.library{background:linear-gradient(112deg,#887de30b,transparent 46%,#00af990b) fixed,var(--ground)}
+.library a,.service a{color:var(--sea);text-underline-offset:3px}
+button,summary{cursor:pointer}
+:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
+body [hidden]{display:none!important}
+.skiplink{position:absolute;top:-90px;left:10px;background:var(--paper);padding:10px;z-index:10050}
+.skiplink:focus{top:10px}
+.shell,.service main.fa-wrap,.service main.pb-wrap{margin:auto;max-width:1536px;padding:0 var(--gutter)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand,.links,.tools,.finderline,.choices,.pathways,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.brand{flex-wrap:nowrap;gap:10px}
+.brand>svg{width:34px;height:34px;flex-shrink:0}
+.top .brand h1{font:620 17px/1.3 var(--sans);letter-spacing:-.035em;color:var(--ink);margin:0}
+.brand small{font-size:11.5px;color:var(--dim);font-weight:500;display:block}
+.top a,.top button,.choices button,.reset,.pathways a,.actions a,.pdcButton{background:none;border:1px solid transparent;color:var(--ink2);font:550 13.5px/1.35 var(--sans);display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 12px;border-radius:8px;text-decoration:none}
+.top svg:not(.mark),.pathways svg,.actions svg,.finderline svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.top a:hover,.top button:hover,.choices button:hover,.pathways a:hover,.actions a:hover,.reset:hover,.pdcButton:hover{background:var(--soft);color:var(--sea)}
+.top [aria-current],.choices [aria-pressed=true]{background:var(--soft);color:var(--sea);font-weight:650}
+.tools{gap:2px}.top button{padding:8px;min-width:44px}
+[data-theme=light] .sun,[data-theme=dark] .moon{display:none}
+.box{background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:12px;padding:clamp(13px,2vw,24px);min-width:0}
+.library h2,.service main section>h2{color:var(--ink);font:620 20px/1.3 var(--sans);letter-spacing:-.03em;margin:0}
+.library h3{font-size:17px;line-height:1.35;letter-spacing:-.025em;margin:0}
+.library p{margin:.6em 0;color:var(--ink2)}
+.library main{padding-block:18px 34px}
+.summaryline{display:flex;gap:8px 22px;flex-wrap:wrap;align-items:center;font-size:12.5px;border-bottom:1px solid var(--line);padding:12px 0;color:var(--ink2)}
+.summaryline b,.badge{color:var(--ok);font-weight:650}
+.summaryline b:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:7px;box-shadow:0 0 0 3px var(--mint)}
+.badge{background:var(--mint);font-size:12px;display:inline-block;padding:4px 8px;border-radius:5px}
+.library label{font:640 14px/1.4 var(--sans);display:block;margin:0 0 6px}
+.finderline{gap:8px}
+.finderline input{flex:1;min-width:0;width:100%;height:46px;color:var(--ink);background:var(--flat);border:1px solid var(--line2);border-radius:8px;padding:8px 12px;font:500 16px var(--sans)}
+.finderline input::placeholder{color:var(--dim);opacity:1}
+.reset,.choices button,.pathways a,.actions a,.pdcButton{border-color:var(--line2);color:var(--ink);background:var(--flat)}
+.choices{margin:12px 0 0;gap:6px}
+.choices button{min-height:40px;padding:8px 11px}
+.choices button[aria-pressed=true]{border-color:var(--sea)}
+.choices button span{font-size:12px;opacity:.95}
+.empty{padding:20px;background:var(--soft);border-radius:10px;margin:12px 0}
+.guideText{max-width:75ch}
+@media(max-width:990px){
+ .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+ .links{grid-column:1/-1;grid-row:2;justify-content:flex-start;gap:3px}
+ .tools{grid-column:2;grid-row:1}
+}
+@media(max-width:660px){
+ :root:root{--gutter:12px}
+ .top{padding:10px 0}.top .brand h1{font-size:15px}.brand{gap:6px}.brand>svg{width:30px}
+ .top a,.choices button,.reset{font-size:12.5px;padding:8px;min-height:44px}
+ .top .links{justify-content:space-between}.top .links svg{display:none}
+ .top .tools a{padding:6px;gap:5px}.top button{padding:5px;min-width:40px}
+ .summaryline{padding:9px 0;gap:5px 13px}.summaryline b{font-size:12px}
+ .library main{padding-top:12px}.library h2{font-size:18px}
+ .finderline input{font-size:16px}
+}
+@media(max-width:365px){.top .tools a svg{display:none}.top .brand small{display:none}.top a{padding-inline:6px}.brand{gap:4px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media print{.top .links,.tools,.skiplink,.finderline,.choices,.printHide{display:none!important}html,body.library,.box{background:white!important;box-shadow:none;color:black!important}body *{color:black!important}}
+
+
+.top .brand h1,.top button,.top a,.finderline input,.library label,.choices button{font-variant-numeric:tabular-nums}
+@media(min-width:981px) and (max-width:1160px){.top .brand h1{font-size:16px}}
+@media(max-width:760px){.top .brand h1{font-size:15px}.top .brand small{font-size:11px}}
+@media(max-width:370px){.top .brand h1{font-size:14px}}
+@media(pointer:coarse){.service #emergency a{line-height:23px;padding-block:11px;margin-block:-11px}}
+.library .grid .actions .sourceLink{font-size:13px;padding-inline:10px}
+.info .scroll th a:target{background:var(--soft);outline:3px solid var(--sea);outline-offset:3px}
+.info .scroll tr:has(:target)>*{background:var(--soft)}
+
+
+.info{padding-bottom:56px}
+.info main{max-width:1320px}
+.info .intro{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:16px}
+.info h2{margin-bottom:6px}
+.info .intro p{font-size:14px}
+.note{border-left:3px solid var(--watch);background:var(--watch-bg);color:var(--ink);padding:12px 16px;border-radius:8px}
+.info .choices{margin-bottom:14px}.info .choices button{font-size:13px}
+.info table{width:100%;border-collapse:collapse;margin:10px 0 20px;font-size:14px;table-layout:fixed}
+.info th,.info td{text-align:left;padding:14px 13px;vertical-align:top;background:var(--paper);border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.info th{font-weight:630}.info thead th{background:var(--dim-bg)}
+.info tbody tr th a{display:inline-block;padding:4px 0}
+.info tbody tr:target>*{background:var(--soft)}
+.info .scroll{margin-top:14px;border-radius:12px;border:1px solid var(--line)}
+.info .scroll table{margin:0}
+.info .scroll th:first-child{width:20%}.info .scroll th:last-child{width:32%}
+.guide-layout{display:grid;grid-template-columns:minmax(215px,24%) minmax(0,1fr);gap:18px;align-items:start;margin-top:16px}
+.toc{display:grid;gap:4px;position:sticky;top:15px;padding:10px}
+.toc a{font-size:14px;color:var(--ink2);text-decoration:none;padding:11px;border-radius:7px}
+.toc a:hover,.toc a[aria-current]{color:var(--sea);background:var(--soft);font-weight:650}
+.chapters section+section{margin-top:14px}
+.chapters p,.chapters li{max-width:78ch}
+.chapters li{margin:6px 0}
+.info .assist{margin-bottom:16px;background:var(--mint);padding:13px 16px;color:var(--ink);border-radius:8px}
+.info .assist p{margin:3px 0}
+.info .assist b{color:var(--ok)}
+.info .chapters td:first-child{font-weight:620}
+.info .chapters li::marker{color:var(--sea);font-weight:650}
+@media(max-width:910px){
+.info .intro,.guide-layout{grid-template-columns:minmax(0,1fr)}
+.toc{position:static;grid-template-columns:repeat(2,1fr);font-size:13px}
+.toc a{padding:8px}
+.info table,.info tbody,.info tr,.info td,.info tbody th{display:block;width:100%!important;min-width:0}
+.info thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.info table{margin-bottom:0}
+.info tr{border-top:2px solid var(--line)}
+.info td,.info th{border:none;padding:9px 11px}
+.info td:before{display:block;content:attr(data-label);margin-bottom:3px;color:var(--dim);font-size:12px;font-weight:620}
+.info tbody th{background:var(--dim-bg)}
+}
+@media print{.guide-layout{display:block}.toc{display:none}.info tr{break-inside:avoid}.info .chapters *{max-width:none}}
+
+
+</style>
+<!-- CONSOLE_METRIC_HELP_START -->
 <style>
 .cmh-term{white-space:normal;overflow-wrap:anywhere}
 .cmh-term .cmh-button,#console-response .cmh-button{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;box-sizing:border-box;min-width:26px;min-height:26px;width:26px;height:26px;margin:0 0 0 6px;padding:0;border:1px solid #69bbd0;border-radius:50%;background:#15394a;color:#dcf8ff;font:700 14px/1 system-ui,sans-serif;cursor:help;flex:none;box-shadow:none}
@@ -156,20 +287,28 @@
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <!-- CONSOLE_METRIC_HELP_END -->
-</head><body>
-<p><a href="../">Console catalog</a> · <a href="../consoles/coastal-water-resilience/#plan">Coastal response plan</a></p>
-<h1>Read a response plan</h1>
+</head><body class="library info"><a class="skiplink" href="#content">Skip to content</a><div class="shell"><header><div class="top"><div class="brand">
+<svg class="mark" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path stroke="var(--sea)" d="M3 8H33M3 28H33M4 18h6l4-6 6 12 5-9 3 3h5"/><circle cx="28" cy="8" r="3.3" fill="#ed8a34" stroke="var(--paper)"/><circle cx="8" cy="28" r="3.3" fill="var(--ok)" stroke="var(--paper)"/></svg>
+<div><h1>Response plans</h1><small>Public Data Consoles</small></div></div><nav class="links" aria-label="Main"><a href="../index.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>All consoles</a><a href="../data-updates.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 0 2M12 6v6l4 2"/></svg>Data updates</a><a href="../response-plans/guide.html" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 5h-2v16h16V5h-2M8 3h8v5H8zM8 14l3 3 5-6"/></svg>Response plans</a></nav>
+<div class="tools"><a href="#questions"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4q5 -2 9 1 4 -3 9 -1v16q-5 -2 -9 0 -4 -2 -9 0ZM12 5v15"/></svg>Guide</a><button type="button" id="theme" aria-label="Switch to dark mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4a8.5 8.5 0 1 0 11 11Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button></div></div></header><main id="content"><div class="box intro"><div><h2>Next steps by evidence</h2><p>Choose the type of evidence shown beside a result. Follow the link to the checklist for a worked example.</p><a class="pdcButton" href="../consoles/coastal-water-resilience/index.html#plan">Open the Coastal plan</a></div>
+<div><div class="choices" role="group" aria-label="Evidence type">
+<button data-case="Check the source, place and observation time. For an active warning, open the current official notice and follow its instructions." aria-pressed="true">Current report</button>
+<button data-case="Use the original reporting period for planning. A recent download does not establish conditions today." aria-pressed="false">Older report</button>
+<button data-case="Check the scenario inputs, units and assumptions. A screening estimate does not establish actual damage or service loss." aria-pressed="false">Model</button>
+<button data-case="Find the missing input in the checklist. Verify it with the responsible source before drawing a conclusion. Unknown does not mean safe." aria-pressed="false">Missing data</button>
+<button data-case="Use the checklist for practice. Synthetic values do not describe current conditions at a facility." aria-pressed="false">Demo</button></div>
+<p id="caseText" class="assist" role="status">Check the source, place and observation time. For an active warning, open the current official notice and follow its instructions.</p></div></div><div class="guide-layout"><nav class="box toc" aria-label="Guide sections"><a href="#evidence">Evidence and actions</a><a href="#actions">Priority checklist</a><a href="#questions">Ten questions</a><a href="#impacts">Impacts and sources</a><a href="#labels">Evidence labels</a><a href="#coastal">Coastal example</a><a href="#updates">Update schedules</a><a href="#methods">Calculation details</a><a href="#export">Notes and export</a></nav><div class="chapters"><section class="box" id="evidence"><h2>Evidence and actions</h2>
 <p>Use the checklist to connect a diagnostic question to the evidence it needs and a practical next step. Open <strong>Response plan</strong> on a console, then choose the public or operator view. Coastal has a dedicated response-plan tab.</p>
 <p class="note"><strong>Descriptive decision support.</strong> These are adaptations of research questions. A numerical proxy does not establish a causal network effect or a validated operating threshold. Unknown means the evidence cannot assess the dimension; it does not mean safe.</p>
-<h2>Follow the evidence to an action</h2>
+
 <ol><li>Read the location, event, scenario and measurement dates. A fresh download can contain historical observations.</li><li>Check each numbered dimension: its condition or proxy, units, required inputs and analytical mitigation.</li><li>Read the selected phase and next step. Unknown dimensions produce input-verification steps. Historical data supports planning; demo inputs produce practice guidance.</li><li>Follow current official instructions for a real incident. Operators confirm local telemetry, authority and approved procedures before acting.</li></ol>
 <p>Public steps emphasize official information, preparedness and clear escalation contacts. Operator steps emphasize evidence verification, handoffs, documented criteria and review within the organization's own systems. The checklist does not authorize dispatch, electrical switching, evacuation, clinical treatment or trading.</p>
-<h2>Start with the prioritized checklist</h2>
+</section><section class="box" id="actions"><h2>Priority checklist</h2>
 <p>The <strong>Do next</strong> preview names the first action for your current selection. Choose <strong>View actions</strong> to see the ordered steps and switch between public and operator responsibilities. Every card gives a place or source record, why it was prioritized, when to review it, the next step, an escalation trigger and recipient, and a recheck condition.</p>
 <p>For rivers, current source categories and still-valid point forecasts guide verification. For the grid, comparisons use the same report hour. NHS long-wait counts are compared within the same reporting week; annual health service gaps require matching years and populations. Older reports prioritize planning reviews. Reference tools prioritize source checks and qualified review without reading your personal inputs.</p>
 <p><strong>Current official warning · check now</strong> means read the actual valid notice and follow its instructions. <strong>Next check</strong> is evidence verification or preparation; <strong>Planning review</strong> uses dated context; <strong>Follow-up</strong> maintains source and scope awareness. Timing is an interpretive planning prompt unless attributed to an official notice. It does not create an operational deadline. Expired evidence removes its dependent action, and changed evidence or priorities reset local review notes.</p>
 <p>Open <strong>Dimension-by-dimension follow-up</strong> for the full ten-question chain. Unknown inputs remain visible even when other evidence supports a specific action. Public-data priorities never replace current official instructions or an operator’s approved systems.</p>
-<h2>The ten questions</h2>
+</section><section class="box" id="questions"><h2>Ten questions</h2>
 <p>Hover over a parameter name or focus its <strong>?</strong> button for a short explanation. On a phone, tap <strong>?</strong>; press Escape or tap elsewhere to close. Each console also explains the actual measure used in that view.</p>
 <table><thead><tr><th>Dimension</th><th>Question to investigate</th><th>What a proxy does not establish</th></tr></thead><tbody>
 <tr><td data-metric-name="1">1. Population Balance</td><td>Do the comparison groups carry comparable exposure, population or service weights?</td><td>Equal counts do not imply equal populations or resources.</td></tr>
@@ -183,32 +322,128 @@
 <tr><td data-metric-name="9">9. Frontier Risk</td><td>How sensitive is a defined boundary to the chosen buffer depth?</td><td>Graph hops do not establish travel, onset or restoration time.</td></tr>
 <tr><td data-metric-name="10">10. Mobility Network Leakage</td><td>Which verified flows or labeled model links cross the comparison boundary?</td><td>Estimated associations and proximity links do not establish actual movement or causal transmission.</td></tr>
 </tbody></table>
-<h2>Public-data impacts in every response panel</h2>
+</section><section class="box" id="impacts"><h2>Impacts and sources</h2>
 <p>Choose <strong>View impacts and sources</strong> to see the quantities the selected public records can support. Each item gives its scope, source period, method and evidence links. <strong>Observed</strong> is a current reported quantity; <strong>forecast</strong> is a still-applicable official forecast; <strong>context</strong> includes dated reports and reference quantities; <strong>scenario</strong> is a planning exercise. A source model estimate also carries a modeled badge.</p>
 <p>These distinctions matter: a river stage statement is conditional on a threshold, a PAGER exposure estimate is not a confirmed loss, grid demand is not unavailable supply, and annual health statistics are not predictions for an individual. Population-based counts require the right denominator and the same year. Missing, stale, undated or unmatched inputs produce <strong>Not assessable</strong>, with the input gap shown.</p>
 <p>The ten-parameter checklist uses <strong>Review</strong> for a condition needing investigation and <strong>Context · condition not met</strong> when its declared test is not met. Neither label certifies safety. Source records and calculations change with the console selection; local review notes reset when that evidence changes.</p>
-<h2>Measured, modeled and interpretive</h2>
+</section><section class="box" id="labels"><h2>Evidence labels</h2>
 <p><strong>Measured</strong> identifies public observations or reported quantities, with dates and sources. <strong>Modeled</strong> identifies calculations or estimates and their assumptions. <strong>Interpretive</strong> identifies review criteria and actions. <strong>Demo</strong> identifies synthetic practice values. An old report stays historical after it is downloaded today.</p>
 <p>A missing graph remains missing. A console may have valid measurements for one dimension and insufficient data for another. Unsupported dimensions retain their required-input list. Operator “review needed” flags are self-reported notes; they do not change measured evidence or convert unknown to safe.</p>
-<h2>Coastal projected impacts and real stations</h2>
+</section><section class="box" id="coastal"><h2>Coastal example</h2>
 <p>Coastal opens on the real public-station map, and its response checklist defaults to the City-owned public terrain dataset. Street tiles load without a visitor API key; a bundled generalized Natural Earth coastline remains available offline. Map colors show County planning-zone classifications, not current inundation. The public-station tab contains a dated official GIS register and exact County parcel-zone intersections. A station with no intersecting evacuation parcel remains unknown; only an explicit source classification is shown as non-evacuation. Use the County's official address lookup and current emergency instructions.</p>
 <p>USGS terrain estimates describe bare-earth elevation at a published point, with acquisition vintage and NAVD88 provenance. They do not survey a pump, electrical panel, flood barrier or pipe invert. Comparing terrain with a water plane is a screening exercise; it does not establish hydraulic inundation, failure or an evacuation order.</p>
 <p>Projected impacts open in automatic public-data mode. The remaining NOAA forecast or a selected scenario level screens public terrain. Distinct official basin IDs select a union of Census blocks; each block population is counted once. These dated geographic estimates describe basin footprints, not customers, flooded residents or actual service loss. Published average annual treatment flows remain whole-facility reference values. Their equivalent volume over a real forecast-sample span is not an outage or spill forecast.</p><p>Sources, measurement years, formulas and coverage are shown. Public context refreshes automatically from a weekly validated publication, retaining last-good data if a check fails. Optional local scenarios expose population, duration, generation, repair and funding assumptions for quantities public data cannot establish.</p>
-<h2>Automatic inputs across the consoles</h2><p><a href="../data-updates.html">The dashboard update guide</a> explains each console’s public inputs, update behavior and remaining local or modeled quantities. River plans use source-provided stage impact statements; earthquake plans use official PAGER population exposure; NHS and macro reports update through validated public packages. Country health statistics retain their individual observation years. An automatic data fetch fills supported calculations and next steps; it does not supply missing operational topology, causal effects or private records.</p>
-<h2>Additional dimensions from public observations</h2>
+</section><section class="box" id="updates"><h2>Update schedules</h2><p><a href="../data-updates.html">The dashboard update guide</a> explains each console’s public inputs, update behavior and remaining local or modeled quantities. River plans use source-provided stage impact statements; earthquake plans use official PAGER population exposure; NHS and macro reports update through validated public packages. Country health statistics retain their individual observation years. An automatic data fetch fills supported calculations and next steps; it does not supply missing operational topology, causal effects or private records.</p>
+</section><section class="box" id="methods"><h2>Calculation details</h2>
 <p>These calculations fill a dimension only when its source coverage and comparison requirements are met. A supported method can still be unavailable for a particular country, year, river or event. Each result retains its observation period, source, units and required inputs.</p>
 <table><thead><tr><th>Console and dimensions</th><th>Calculation and interpretation</th></tr></thead><tbody>
 <tr><td>Country health: 1 and 3</td><td>Same-year population balance and people-per-land-area symmetry between the declared income groups, using exactly the countries included in the comparison. These national aggregates do not measure local service access or catchment equity.</td></tr>
 <tr><td>Air pollution: 8</td><td>Five consecutive annual population-weighted PM2.5 estimates integrated above the <a href="https://www.who.int/publications/i/item/9789240034228">WHO annual guideline of 5 µg/m³</a>. Historical concentration exposure in µg·year/m³ is not attributable illness or an intervention benefit.</td></tr>
 <tr><td>NHS Scotland: 4 and 10</td><td>Quarterly residence-to-treatment board stays establish positive care-use connections and the reported share treated outside the residence board. Missing cells remain unknown; repeated stays are not unique people, transfers or current bed capacity.</td></tr>
-<tr><td>Resilience Telemetry: 3</td><td>Total variation between return distributions in shared pooled-quantile bins, using at least 20 common-date observations. Ties merge bins. This is a probability-density comparison, not spatial density or portfolio exposure.</td></tr>
+<tr><td>Market Stress Telemetry: 3</td><td>Total variation between return distributions in shared pooled-quantile bins, using at least 20 common-date observations. Ties merge bins. This is a probability-density comparison, not spatial density or portfolio exposure.</td></tr>
 <tr><td>Rivers: 2, 5 and 8</td><td>Single-gauge distribution changes between complete observed hourly windows, persistence above the official action threshold and integrated exceedance over the action-to-major ladder. Units and datums remain gauge-specific; these are hydraulic-observation summaries, not property flooding or flood duration estimates.</td></tr>
 <tr><td>Grid: 2 and 6</td><td>Demand-distribution changes between complete 24-hour windows and sensitivity of the demand-to-recent-peak ratio to complete lookback windows. A historical demand peak is not rated capacity, reserve margin or dispatch guidance.</td></tr>
 <tr><td>Earthquakes: 1</td><td>Country population-share composition of USGS PAGER modeled MMI7+ exposure compared with its MMI4+ baseline. The exposure groups are nested; zero higher exposure cannot define a composition. Neither group establishes observed losses.</td></tr>
 <tr><td>Respiratory and overdose surveillance: 6</td><td>Directional sensitivity between a national series and jurisdictions with matching definitions and reporting periods. Available-jurisdiction coverage is stated; missing states do not imply an all-clear.</td></tr>
 </tbody></table>
 <p>Variational free energy remains unavailable without a specified probability model and its energy/entropy terms. Public data also cannot supply private service weights, verified pipes, current staffing, individual bills or personal portfolio holdings.</p>
-<h2>Notes, export and print</h2>
+</section><section class="box" id="export"><h2>Notes and export</h2>
 <p>Checkboxes record local planning review, not completed operations. Notes reset when the evidence or scenario changes. JSON export and printing run locally; the checklist does not transmit these notes or read private patient, debt, medication, wearable or portfolio inputs. Keep sensitive operational information in your approved systems.</p>
 <p>Maintainers: <a href="https://github.com/patrickiben/public-data-consoles/blob/main/response-plans/CONTRACT.md">Integration contract and supported-input rules</a>.</p>
-</body></html>
+</section></div></div></main></div>
+<script>
+(()=>{
+'use strict';
+const root=document.documentElement;
+const $=x=>document.querySelector(x), all=x=>Array.from(document.querySelectorAll(x));
+const theme=$('#theme');
+const finder=document.body.classList.contains('service');
+function use(t){
+ root.dataset.theme=t;
+ const verb=t==='light'?'Switch to dark mode':'Switch to light mode';
+ theme.setAttribute('aria-label',verb);
+ theme.title=verb+(finder?' for this page':'');
+}
+let t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+try{const old=localStorage.getItem('pdc-theme');if(old==='dark'||old==='light') t=old}catch{}
+use(t);
+theme.onclick=()=>{use(root.dataset.theme==='light'?'dark':'light');if(!finder)try{localStorage.setItem('pdc-theme',root.dataset.theme)}catch{}};
+if(location.protocol==='file:')all('a[href]').forEach(a=>{if(/^(?:\.\.\/|\.\/)?consoles\/[\w-]+\/$/.test(a.getAttribute('href')))a.href+='index.html'});
+if(finder){
+ const shortcuts=all('[data-plan]');
+ shortcuts.forEach(a=>a.addEventListener('click',e=>{const link=$('#console-response-shortcut');if(link){e.preventDefault();link.click()}}));
+ const states=$('#service-status'), strip=$('#status');
+ function paint(){
+   const rows=all('#status li[data-state]'),problem=rows.filter(x=>['failed','partial','invalid','notcovered'].includes(x.dataset.state)).length,waiting=rows.filter(x=>x.dataset.state==='loading').length;
+   const measure=rows.filter(x=>['ok','empty'].includes(x.dataset.state)&&x.id!=='status-map').length;
+   states.dataset.tone=problem?'warn':measure?'ok':'idle';
+   states.textContent=problem?(problem===1?'One source needs review':problem+' sources need review'):waiting?'Checking sources':measure?'Sources checked':'Ready to search';
+ }
+ new MutationObserver(paint).observe(strip,{childList:true,subtree:true,attributes:true,attributeFilter:['data-state']});paint();
+ const pane=$('#choice'),entries='.fa-results > li.fa-card,.pb-results > li.pb-card';
+ const add=(name,txt,cls)=>{const node=document.createElement(name);node.textContent=txt;if(cls)node.className=cls;pane.append(node);return node};
+ let current,src;
+ function annotate(){
+   const cards=all(entries);
+   if(!cards.includes(current)){current=null;pane.replaceChildren();pane.hidden=true}
+   cards.forEach(card=>{
+     if(card.querySelector('button[data-view]'))return;
+     const name=card.querySelector('h3,h4').textContent;
+     const b=document.createElement('button');b.type='button';b.className='pdcButton';b.dataset.view='';b.textContent='Review this place';
+     b.setAttribute('aria-label','Review this place, '+name);b.setAttribute('aria-pressed','false');b.setAttribute('aria-controls','choice');
+     b.onclick=()=>{
+       if(current===card){card.classList.remove('chosen');b.setAttribute('aria-pressed','false');current=null;pane.replaceChildren();pane.hidden=true;return}
+       current=card;src=b;
+       all(entries).forEach(x=>{x.classList.toggle('chosen',x===card);x.querySelector('[data-view]').setAttribute('aria-pressed',String(x===card))});
+       pane.replaceChildren();pane.hidden=false;
+       add('span','Selected place','badge');add('h3',name);
+       for(const part of ['.fa-dist,.pb-dist','.fa-line,.pb-line','.pb-tag','.fa-confirm,.pb-confirm']){
+         const n=card.querySelector(part);if(n)add('p',n.textContent,part.includes('confirm')?'reminder':'');
+       }
+       const links=Array.from(card.querySelectorAll('a')).filter(a=>a.protocol==='tel:'||a.hostname==='www.google.com'&&a.pathname.startsWith('/maps/dir/'));
+       for(const a of links){const d=add('a',a.protocol==='tel:'?'Call '+a.textContent:'Directions on Google Maps');d.href=a.href;if(a.protocol==='https:'){d.target='_blank';d.rel='noopener noreferrer'}}
+       const back=add('button','Back to listing','pdcButton');back.type='button';back.onclick=()=>src.focus();
+       pane.focus();pane.scrollIntoView({block:'nearest'});
+     };
+     card.append(b);
+   })
+ }
+ const obs=new MutationObserver(annotate);all('.fa-results,.pb-results').forEach(n=>obs.observe(n,{childList:true}));annotate();
+ return;
+}
+all('table').forEach(t=>{const labels=Array.from(t.tHead.rows[0].cells,c=>c.textContent);Array.from(t.tBodies[0].rows).forEach(row=>Array.from(row.cells).forEach((c,i)=>{c.dataset.label=labels[i]}))});
+all('[data-case]').forEach(btn=>btn.onclick=()=>{all('[data-case]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));$('#caseText').textContent=btn.dataset.case});
+if($('.toc')){
+ function mark(){all('.toc a').forEach(a=>{if(a.hash===(location.hash||'#evidence'))a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}
+ mark();window.addEventListener('hashchange',mark);return;
+}
+const catalog=!!$('.grid'),input=$('#find'), list=all(catalog?'.module':'tbody tr'),topics=all('.secthead');
+const fold=x=>x.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/\bu\.s\./g,'us').replace(/[^a-z0-9]+/g,' ').trim();
+let selected='all';
+const index=list.map((row,i)=>{
+ const group=catalog?String(topics.indexOf(row.parentElement.previousElementSibling)):row.dataset.mode;
+ const words=fold([row.textContent,row.dataset.words||'',...Array.from(row.querySelectorAll('a'),a=>a.getAttribute('href')),catalog?topics[+group].querySelector('h2').textContent:''].join(' '));
+ return {row,group,words}
+});
+function draw(){
+ const terms=fold(input.value).split(' ').filter(v=>!['my','to','the','in','i','a','near','me','need','find','for','where','can','get','is','an','and'].includes(v));
+ let n=0;
+ index.forEach(({row,group,words})=>{
+  row.hidden=(selected!=='all'&&group!==selected)||!terms.every(term=>words.includes(term));
+  if(!row.hidden)n+=catalog?1:row.querySelectorAll('th a').length;
+ });
+ topics.forEach(h=>{const grid=h.nextElementSibling,visible=grid.querySelectorAll('article:not([hidden])').length;h.hidden=grid.hidden=!visible;h.querySelector('.count').textContent=visible});
+ all('[data-filter-group]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filterGroup===selected)));
+ $('#matches').textContent=n+' of 36 consoles'+(catalog?'':' in '+list.filter(x=>!x.hidden).length+' source groups');
+ $('#empty').hidden=n>0;
+ if(!catalog)$('.scroll').hidden=!n;
+}
+all('[data-filter-group]').forEach(b=>b.onclick=()=>{selected=b.dataset.filterGroup;draw()});
+$('#clear').onclick=()=>{input.value='';selected='all';draw();input.focus()};
+input.addEventListener('input',draw);input.addEventListener('keydown',e=>{if(e.key==='Enter'){const a=list.find(x=>!x.hidden)?.querySelector('a');if(a)a.focus()}});
+draw();
+})();
+
+</script>
+</body>
+</html>

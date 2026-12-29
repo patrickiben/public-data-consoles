@@ -1,114 +1,303 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
-<title>Resilience Telemetry — Mastery Roadmap</title>
-<style>
-:root{--bg:#081319;--surf2:#0d1c24;--surf:#13262f;--tx:#e9eff3;--dim:#9fb2c0;--green:#1d9e75;--green2:#3cc28e;--amber:#c98a1a;--red:#e24b4a;--blue:#378add;--teal:#26c6da;--bd:rgba(255,255,255,.10);--bd2:rgba(255,255,255,.22);--r:10px}
+<title>Market Stress Telemetry — Learning path</title>
+<meta name="description" content="Six interactive lessons on market stress, forecast limits, risk and decision habits. Explore historical examples and compare your answers with the evidence.">
+<script>try{if(localStorage.getItem("pdc-theme")==="dark")document.documentElement.dataset.ui="night"}catch{}</script><style>
+html:root{
+ --bg:#f7f6f3;--paper:#fffefa;--text:#1a1e2e;--sub:#485268;--ac:#5944bd;--ok:#086e62;--rule:#dddee5;--tint:#ece9fb;--muted:#f3f2ef;--white:#fff;--warm:#92400d;--teal:var(--ac);--tx:var(--text);--dim:var(--sub);--surf:var(--paper);--surf2:var(--muted);--bd:var(--rule);--bd2:#aaaabe;--amber:var(--warm);--red:#b13743;--green:var(--ok);--blue:#2d56ad;--face:"Avenir Next",system-ui,sans-serif;
+ color-scheme:light;background:var(--bg)
+}
+html:root[data-ui=night]{color-scheme:dark;--bg:#131827;--paper:#1c2336;--text:#f5f6fd;--sub:#c1c9df;--ac:#c0b1ff;--ok:#6de4c5;--rule:#39445f;--tint:#342f58;--muted:#232c45;--white:#161c2b;--warm:#ffc37c;--bd2:#8592b4;--red:#ff9fa4;--blue:#97c3ff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding:0 0 60px}
-header{padding:22px 20px 14px;border-bottom:1px solid var(--bd);background:linear-gradient(180deg,#0a1820,transparent)}
-h1{margin:0;font-size:23px;letter-spacing:.4px}
-.sub{color:var(--dim);font-size:12.5px;margin-top:4px}
-.wrap{max-width:920px;margin:0 auto;padding:0 18px}
-.lede{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r);padding:15px 17px;margin:18px 0;font-size:13.5px;line-height:1.65}
-.lede b{color:var(--teal)}
-.prog{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 8px;border-bottom:1px solid var(--bd);margin-bottom:6px}
-.bar{height:9px;background:var(--surf2);border-radius:6px;overflow:hidden;border:1px solid var(--bd)}
-.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--teal));width:0;transition:width .3s}
-.proglab{font-size:11.5px;color:var(--dim);margin-top:5px;display:flex;justify-content:space-between}
-.stage{background:var(--surf);border:1px solid var(--bd);border-left:4px solid var(--accent,var(--teal));border-radius:var(--r);padding:15px 17px;margin:14px 0}
-.stage .h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
-.badge{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--bg);background:var(--accent,var(--teal));border-radius:5px;padding:2px 8px;letter-spacing:.3px}
-.stage h2{margin:0;font-size:16px;flex:1;min-width:0}
-.row{margin:9px 0 0;display:flex;gap:9px}
-.row .k{flex:0 0 118px;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--dim);padding-top:2px}
-.row .v{flex:1;font-size:13px}
-.v i.lib{color:var(--teal);font-style:normal}
-.mile{margin-top:13px;padding-top:11px;border-top:1px dashed var(--bd);display:flex;align-items:flex-start;gap:9px;cursor:pointer;user-select:none}
-.mile input{margin-top:3px;accent-color:var(--green);width:16px;height:16px;flex:0 0 auto}
-.mile .t{font-size:12.5px}
-.mile .t b{color:var(--green2)}
-.cap{background:var(--surf2);border:1px solid var(--bd2);border-radius:var(--r);padding:16px 18px;margin:20px 0}
-.cap h2{margin:0 0 7px;font-size:17px;color:var(--teal)}
-.cap p{margin:8px 0;font-size:13.5px}
-.cap .wall{border-left:3px solid var(--red);padding-left:10px;margin-top:12px;color:var(--tx)}
-.read{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r);padding:15px 17px;margin:16px 0}
-.read h2{margin:0 0 8px;font-size:16px}
-.read ul{margin:6px 0 0;padding-left:18px}
-.read li{margin:4px 0;font-size:12.5px}
-.read li b{color:var(--tx)}
-.read li span{color:var(--dim)}
-.foot{color:var(--dim);font-size:11px;text-align:center;margin-top:26px;line-height:1.6}
-nav.links{font-size:12px;margin-top:8px}nav.links a{color:var(--teal);margin-right:14px}
-.note{font-size:11.5px;color:var(--dim);margin:-6px 0 12px}
-@media(max-width:520px){.row{flex-direction:column;gap:2px}.row .k{flex:none}header{padding:16px 14px 12px}.wrap{padding:0 12px}}
-.reset{background:none;border:1px solid var(--bd);color:var(--dim);border-radius:5px;font-size:11px;padding:3px 9px;cursor:pointer}
-.tk{text-decoration:underline dotted;text-decoration-color:currentColor;text-underline-offset:2px;text-decoration-thickness:1px;cursor:help}
-.tk.on{background:rgba(255,255,255,.08);border-radius:2px}
-#deftip{position:fixed;z-index:60;max-width:min(320px,calc(100vw - 16px));background:var(--surf2);border:1px solid var(--bd2);border-radius:8px;padding:7px 10px;font-size:12.5px;line-height:1.45;color:var(--tx);box-shadow:0 4px 14px rgba(0,0,0,.45)}
-#deftip div{margin-top:3px;color:var(--dim)}
-#abbrlist dl{margin:6px 0 0;line-height:1.55;font-size:12.5px} #abbrlist dt{margin-top:5px} #abbrlist dd{margin:0 0 0 16px;color:var(--dim)}
-</style></head>
-<body>
-<header><div class="wrap"><h1>Resilience Telemetry — Mastery Roadmap</h1>
-<div class="sub">How to truly master this dashboard, and through it, how to succeed. Mastery here is mostly <b style="color:var(--teal)">unlearning</b>, then <b style="color:var(--teal)">discipline</b>.</div>
-<nav class="links"><a href="./">← Open the console</a><a href="wiki.html">Operator wiki</a></nav></div></header>
-<div class="wrap">
+html body{margin:0;padding:0;background:var(--bg);color:var(--text);font:15px/1.56 var(--face);-webkit-font-smoothing:antialiased;overflow-wrap:break-word}
+body a{color:var(--ac);text-underline-offset:.2em}
+button,input,select{font:inherit;color:inherit}
+button,summary,select{cursor:pointer}
+:focus-visible{outline:3px solid var(--ac)!important;outline-offset:3px}
+[hidden]{display:none!important}
+.m-notice{background:var(--paper);border-bottom:1px solid var(--rule);padding:6px 12px;text-align:center;color:var(--sub);font:500 12px/1.45 var(--face)}
+body header.mst,.m-body{margin:auto;width:min(1270px,94%);max-width:none}
+body header.mst{background:none;padding:14px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;border-bottom:1px solid var(--rule)}
+.m-brand,.mst nav,.m-utils,.m-tab,#m-light{display:flex;align-items:center;gap:7px}
+.m-brand{gap:10px}
+.m-brand svg{flex:none}
+body .mst .m-brand h1{font:620 17px/1.3 var(--face);letter-spacing:-.035em;color:var(--text);margin:0}
+.m-brand small{font-size:12px;color:var(--sub)}
+body .mst .m-brand h1{font-variant-numeric:tabular-nums}
+.mst nav{gap:4px;margin:0;padding:0;background:none}
+.mst a,.mst button{font:550 13.5px/1.2 var(--face);display:flex;align-items:center;color:var(--sub);text-decoration:none;border:0;background:none;border-radius:8px;margin:0;letter-spacing:normal}
+.mst .m-tab{gap:6px;min-height:38px;padding:11px clamp(8px,.85vw,14px);justify-content:center}
+.mst a[aria-current],.mst a:hover,.mst button:hover{background:var(--tint);color:var(--ac)}
+.mst .m-tab[aria-current]{font-weight:650}
+.m-utils a{min-height:42px;padding:7px}
+#m-light{width:42px;height:42px;justify-content:center}
+[data-ui=night] #m-light svg:first-child,html:not([data-ui=night]) #m-light svg+svg{display:none}
+.m-paper{background:var(--paper);border:1px solid var(--rule);box-shadow:0 5px 22px #29203908;border-radius:17px}
+.m-kicker{color:var(--ac);font:650 11.5px/1.4 var(--face);text-transform:uppercase;letter-spacing:.1em}
+body .m-primary{display:inline-flex;align-items:center;justify-content:center;gap:12px;font:600 14px/1.3 var(--face);text-decoration:none;border-radius:9px;padding:12px 17px;background:#5841bb;color:white;min-height:46px;border:0}
+body .m-primary:hover{background:#48339f}
+@media(min-width:981px) and (max-width:1160px){body .mst .m-brand h1{font-size:16px}}
+@media(max-width:980px){.mst .m-tab{font-size:12.5px;padding-inline:8px}}
+@media(max-width:850px){body header.mst{flex-wrap:wrap;padding:9px 0;gap:6px}.mst nav{order:3;flex-basis:100%;justify-content:space-between}.mst .m-tab{flex:1;padding:7px 2px;min-height:38px}.m-utils a{font-size:12px}.m-brand{gap:4px}}
+@media(max-width:760px){body .mst .m-brand h1{font-size:15px}body header.mst,.m-body{width:calc(100% - 24px)}.m-brand small{display:none}.m-notice{font-size:11.5px}.mst svg{width:15px;height:15px}.mst .m-brand svg{width:29px;height:29px}.mst .m-tab{white-space:nowrap}.m-utils{gap:0}}
+@media(max-width:440px){.m-tab svg{display:none}.m-utils a{padding-inline:4px}#m-light{width:34px}}
+@media(max-width:370px){.mst .m-brand svg{display:none}body .mst .m-brand h1{font-size:14px}.mst .m-tab{font-size:11px}#m-light{width:30px}.m-utils a{padding-inline:1px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+@media print{.m-utils,.mst nav{display:none!important}}
+@media(min-width:761px){.mst .m-tab{min-height:0;padding-block:11px}.mst .m-tab svg{width:17px;height:17px}}
+@media(min-width:981px) and (max-width:1160px){.mst .m-tab svg{display:none}}
+@media(max-width:760px){.mst .m-tab{padding:5px 1px;gap:4px}}
 
-<div class="lede">The paradox to hold from the start: <b>mastery of this dashboard looks like using it less.</b> You'll check it less often, act rarely, and feel calmer. This is a risk‑and‑behavior instrument — fully mastered, it produces <i>serenity, not activity</i>. Work through the six stages below; check off each milestone when you genuinely own it (your progress is saved on this device). The reading list and the capstone are at the bottom.</div>
+.m-body{padding-block:22px 50px}
+.m-body :is(h2,h3,p,ol,ul,dl){margin:0}
+.m-body :is(h2,h3){line-height:1.24;letter-spacing:-.025em}
+.m-body a{font-weight:600}
+.m-body button{color:var(--text);border:1px solid var(--rule);border-radius:9px;background:var(--paper);min-height:44px;padding:9px 13px;font-weight:600;font-size:14px}
+.m-body button:hover{border-color:var(--ac);color:var(--ac)}
+.r-top,.r-actions,.r-resources,.r-bottom,.r-track,.r-heading,.r-reset,.r-directions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.r-top,.r-bottom,.r-heading,.r-reset{justify-content:space-between}
+.r-top{margin-bottom:20px;gap:8px 20px}
+.r-top h2{font-size:clamp(24px,2.4vw,32px);letter-spacing:-.04em}
+.r-resources{gap:6px 19px}
+.r-resources a{display:inline-flex;align-items:center;min-height:40px;color:var(--sub);font-size:14px}
+.r-wrap{display:grid;grid-template-columns:minmax(280px,28%) minmax(0,1fr);background:var(--paper);border-radius:16px;border:1px solid var(--rule);box-shadow:0 6px 25px #29203907;align-items:stretch}
+.r-wrap>*{min-width:0}
+.r-map{padding:23px clamp(14px,1.7vw,25px);border-right:1px solid var(--rule);display:flex;flex-direction:column}
+.r-heading{gap:8px;font-size:14px}
+.r-heading b{font-size:15px;letter-spacing:-.01em}
+#plab{color:var(--ok);font-weight:650;font-variant-numeric:tabular-nums}
+#pbar{margin:10px 0 19px;display:flex;gap:4px}
+#pbar i{flex:1;height:5px;border-radius:2px;background:var(--rule)}
+#pbar i.checked{background:var(--ok)}
+.r-track{list-style:none;padding:0;gap:6px;align-items:stretch;flex-direction:column}
+.r-track li{position:relative}
+.r-track li:not(:last-child):after{position:absolute;content:"";width:2px;left:26px;top:calc(50% + 18px);height:calc(100% - 30px);background:var(--rule);pointer-events:none}
+.r-track .r-step{color:var(--sub);display:flex;gap:13px;align-items:center;min-height:62px;line-height:1.35;text-decoration:none;border-radius:9px;padding:9px 12px}
+.r-step .r-number{display:grid;place-items:center;flex:0 0 30px;aspect-ratio:1;border:1px solid var(--bd2);background:var(--paper);border-radius:50%;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
+.r-step[aria-current=step],.r-step:hover{background:var(--tint);color:var(--ac)}
+.r-step[aria-current=step] .r-number{background:var(--ac);color:var(--paper);border-color:var(--ac)}
+.r-step.finished .r-number{background:var(--ok);color:var(--paper);border-color:var(--ok)}
+.r-step svg{margin-left:auto;visibility:hidden;flex:none}
+.r-step[aria-current] svg{visibility:visible}
+.r-save{margin-top:auto;padding-top:20px;color:var(--sub);font-size:13px}
+.r-save #reset{background:none;color:var(--sub);text-decoration:underline;text-underline-offset:3px;padding:6px 0;border:0;font-weight:550;font-size:13px}
+.r-save #reset:disabled{text-decoration:none;cursor:default}
+.r-lesson{padding:clamp(22px,2.35vw,34px) clamp(22px,3.2vw,50px)}
+.r-lesson h2{font-size:clamp(23px,2.1vw,30px);margin:5px 0 10px;letter-spacing:-.036em}
+.r-lesson .intro{color:var(--sub);max-width:69ch;font-size:16px}
+.r-actions{margin:13px 0 17px;gap:7px 10px}
+.r-actions a,.r-bottom a{font-size:14px;display:inline-flex;align-items:center;gap:8px;justify-content:center;padding:10px 14px;min-height:44px;border:1px solid var(--rule);border-radius:9px;text-decoration:none}
+.r-actions a:hover,.r-bottom a:hover{background:var(--tint);border-color:var(--ac)}
+.r-practice{padding:16px 19px 17px;background:var(--muted);border-radius:11px}
+.r-practice h3{font-weight:620;font-size:17px;margin:5px 0 12px}
+.r-practice .m-kicker{color:var(--ok)}
+.r-choices{display:flex;flex-wrap:wrap;gap:9px}
+.r-choices button{display:flex;gap:9px;align-items:center;min-width:0;text-align:left;line-height:1.3;flex:1 1 210px}
+.r-choices button:before{content:"";flex:0 0 13px;width:13px;height:13px;border-radius:50%;border:1px solid var(--sub);box-sizing:border-box}
+.r-choices button[aria-pressed=true]{border-color:var(--ac);color:var(--ac);background:var(--tint)}
+.r-choices button[aria-pressed=true]:before{border:4px solid var(--ac)}
+.r-answer:not(:empty){font-size:14px;color:var(--text);padding:12px 0 0}
+.r-answer strong{color:var(--warm)}
+.r-answer.right strong{color:var(--ok)}
+.r-lesson details{border-bottom:1px solid var(--rule)}
+.r-lesson .r-notes{margin-top:10px}
+.r-lesson summary,.r-library summary{font-size:15px;line-height:1.4;font-weight:600;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 3px;list-style:none}
+summary::-webkit-details-marker{display:none}
+.r-lesson summary:after,.r-library summary:after{content:'+';color:var(--ac);font:500 23px/1 var(--face)}
+details[open]>summary:after{content:'−'}
+summary:hover{color:var(--ac)}
+.r-notes h3{font-size:18px;margin:4px 0 10px}
+.r-lesson details .v{padding:0 0 16px;max-width:73ch}
+.r-lesson .r-notes .v+.v{border-top:1px solid var(--rule);padding-top:12px}
+.r-notes .k{margin-bottom:5px;font-size:14px;font-weight:650;color:var(--ok)}
+.mile{display:flex;gap:12px;align-items:flex-start;cursor:pointer;margin:18px 0;padding:2px;min-height:44px;line-height:1.46;font-size:14px}
+.mile input{margin:0;flex:none;width:22px;height:22px;accent-color:var(--ok);cursor:pointer}
+.mile .t>b:first-child{color:var(--ok)}
+.r-bottom{gap:8px 12px}
+.r-bottom a.m-primary{background:#5841bb;color:white;min-height:46px;font-size:14px;border:0}
+.r-bottom a.m-primary:hover{background:#48339f}
+.r-bottom .back svg{transform:rotate(180deg)}
+.r-library{margin-top:22px;border-top:1px solid var(--rule)}
+.r-library details{border-bottom:1px solid var(--rule)}
+.r-library summary{font-size:17px;padding-block:14px}
+.r-library .inside{max-width:79ch;padding:0 0 25px}
+.inside p,.inside .lede{margin:12px 0}
+.inside li{margin-bottom:12px}.inside ul{padding-left:22px;list-style:decimal}
+.inside li span,.inside dd,.inside .foot{color:var(--sub)}
+.inside dt{font-weight:550;margin-top:10px}
+.inside dd{margin:3px 0 16px}
+.inside .backtop{display:inline-flex;align-items:center;min-height:44px}
+.wall{padding:15px 18px;border-left:3px solid var(--warm);background:var(--paper)}
+.tk{border-bottom:1px dotted currentColor;cursor:help}
+#deftip{position:fixed;width:min(315px,calc(100vw - 22px));z-index:90;color:var(--text);background:var(--paper);border:1px solid var(--bd2);padding:14px;border-radius:9px;font-size:14px;box-shadow:0 4px 28px #16142824}
+#deftip b{display:block;color:var(--ac)}
+.r-reset{padding-top:8px}
+.r-reset p{width:100%}
+.r-reset button{font-size:13px}
+:target{scroll-margin-top:15px}
+@media(max-width:1000px){.r-track .r-step{font-size:14px;gap:10px}.r-track .r-step svg{width:15px}.r-lesson .intro{font-size:15px}}
+@media(max-width:840px){
+.m-body{padding-top:14px}
+.r-map{border:0;border-bottom:1px solid var(--rule);padding:12px 15px}
+.r-wrap{display:flex;flex-direction:column}
+.r-top{margin-bottom:12px}
+.r-top h2{font-size:23px}
+.r-resources a{font-size:13px;min-height:34px}
+.r-track{flex-direction:row;justify-content:space-between;gap:4px}
+.r-track li{flex:1}
+.r-track li:not(:last-child):after{display:none}
+.r-step .r-name,.r-step svg{display:none}
+.r-track .r-step{padding:4px 0;justify-content:center;min-height:44px}
+.r-save{padding-top:4px;display:flex;align-items:center;justify-content:space-between;gap:0 12px;font-size:12px}
+.r-save #reset{flex:none;min-height:36px}
+.r-save .r-reset{width:100%;padding-bottom:8px}
+#pbar{margin:6px 0}
+.r-lesson{padding:17px}
+.r-lesson h2{font-size:23px}
+.r-actions a{padding:9px 11px;font-size:13px}
+.r-actions{margin:11px 0 14px}
+.r-practice{padding:14px}
+.r-practice h3{font-size:16px}
+.r-choices button{font-size:14px}
+}
+@media(max-width:540px){
+.r-top{display:block}
+.r-top h2{margin:0}
+.r-resources{justify-content:space-between;gap:4px}
+.r-lesson{padding:15px}
+.r-map{padding:11px 13px}
+.r-actions{gap:6px}
+.r-actions a{flex:1 1 auto;padding:9px 8px;gap:6px}
+.r-actions svg{display:none}
+.r-save #reset{font-size:12px}
+.r-save span{line-height:1.3}
+.r-bottom a{font-size:13px;gap:5px;padding-inline:11px}
+.r-bottom a svg{width:15px}
+}
+@media print{.r-map,.r-actions,.r-bottom,.r-resources,.r-choices,.backtop{display:none}.r-wrap{display:block}.r-lesson[hidden]{display:block!important}details>*{display:block!important}}
 
-<div class="prog"><div class="bar"><i id="pbar"></i></div><div class="proglab"><span id="plab">0 of 6 milestones reached</span><button class="reset" id="reset">reset progress</button></div></div>
+.r-step .r-number{position:relative}
+.r-step.finished .r-number:after{content:"✓";display:grid;place-items:center;position:absolute;background:var(--ok);border:2px solid var(--paper);color:var(--paper);border-radius:50%;width:13px;height:13px;right:-7px;top:-5px;font:700 10px/1 var(--face)}
+.r-notes .v a,.foot a{display:inline-flex;align-items:center;min-height:26px}
 
-<div class="stage" style="--accent:#9fb2c0">
-  <div class="h"><span class="badge">STAGE 0</span><h2>Unlearn prediction — the foundation</h2></div>
-  <div class="row"><div class="k">Internalize</div><div class="v">Direction is unforecastable from where you sit, and it's <b>structural</b>, not a tooling gap. Six lines of evidence point the same way. Four are on the console: direction R²≈0 (vol lab & meta layer); the cross‑sectional edge collapsing to zero net and the breadth lever <i>backfiring</i> (IC +0.021 → −0.003 as the universe grew from 85 to 589 names), both in the factor demo; and the canon's out‑of‑sample record (valuation card). Two come from off‑console analyses not reproduced here: a BDS test showing the apparent "chaos" is volatility clustering, and geopolitical/sentiment data adding ~0. Reflexivity makes it deeper than physics — the market contains its own forecaster, so the law changes the moment it's known.</div></div>
-  <div class="row"><div class="k">On the dashboard</div><div class="v">Read every caveat box and honesty badge on the console, and every "<b>Does NOT mean</b>" box in the <a href="wiki.html" style="color:var(--teal)">operator wiki</a>. Study the <b>Cross‑sectional factor demo</b> exhibit (Predictive tab) — your permanent proof that even doing exactly what quants do, honestly, returns nothing.</div></div>
-  <div class="row"><div class="k">Read</div><div class="v"><i class="lib">Malkiel — A Random Walk Down Wall Street.</i> Plus the console's "why it borrows the water dashboard's lenses but not its foresight" box.</div></div>
-  <label class="mile"><input type="checkbox" data-m="0"><span class="t"><b>Mastery sign:</b> the itch to find a signal is gone — you can explain <i>why</i> to someone without hedging.</span></label>
-</div>
 
-<div class="stage" style="--accent:#26c6da">
-  <div class="h"><span class="badge">STAGE 1</span><h2>Read the Diagnostic tab fluently — what <i>is</i></h2></div>
-  <div class="row"><div class="k">Internalize</div><div class="v">These are coincident thermometers — fragility, coupling, turbulence, Hawkes clustering, the directed network, the cascade. In the published record, stress measures like these rise <b>during</b> dislocations (2008/2020/2022), not before. The console's embedded data starts in 2016, so you can see 2018, 2020 and 2022 on it, but not 2008. Your 51 names (48 excluding crypto, the set the factor panel uses) collapse to ~4.8 effective bets, averaged over about ten years of shared history.</div></div>
-  <div class="row"><div class="k">On the dashboard</div><div class="v">Switch to <b>Backtest</b> and scrub through 2018 / COVID / 2022. Watch fragility, coupling, turbulence and Hawkes clustering <i>react</i>, not anticipate — confirm it with your own eyes. The directed network, cascade and network structure use only days all 51 markets share, and crypto starts 2023‑09‑21, so before late 2023 (about 2023‑10‑09) they say "not enough shared history at this date" instead of showing numbers; watch those in Live, or with the cursor from late 2023 on (for example the August 2024 carry‑unwind). Study the factor baskets.</div></div>
-  <div class="row"><div class="k">Read</div><div class="v"><i class="lib">Mandelbrot — The (Mis)behavior of Markets</i> (fat tails &amp; clustering). The operator‑wiki panel sections.</div></div>
-  <label class="mile"><input type="checkbox" data-m="1"><span class="t"><b>Mastery sign:</b> you can narrate the current stress regime accurately <i>and</i> state plainly what it does not imply about next week.</span></label>
-</div>
-
-<div class="stage" style="--accent:#378add">
-  <div class="h"><span class="badge">STAGE 2</span><h2>Know the Predictive tab's honest ceiling — what's <i>barely</i> knowable</h2></div>
-  <div class="row"><div class="k">Internalize</div><div class="v">The <b>horizon map</b>: sub‑second = microstructure (real, inaccessible); days = noise; months = harvested factor premia; years = valuation/discount rates (weak, OOS‑fragile). Volatility is learnable (5‑day R²≈0.41, 20‑day ≈0.22); direction isn't (R²≈0 at both).</div></div>
-  <div class="row"><div class="k">On the dashboard</div><div class="v">The vol lab + meta layer (vol forecastable, direction not, more so in high‑vol stretches); the valuation thermometer as a <i>decade</i> expected‑return gauge with huge error bars and the Goyal‑Welch failure badge — never a timing tool.</div></div>
-  <div class="row"><div class="k">Read</div><div class="v"><i class="lib">Cochrane — Discount Rates;</i> <i class="lib">Shiller — Irrational Exuberance;</i> <i class="lib">Goyal &amp; Welch</i> (the indispensable out‑of‑sample‑failure counterweight); <i class="lib">Ilmanen — Expected Returns.</i></div></div>
-  <label class="mile"><input type="checkbox" data-m="2"><span class="t"><b>Mastery sign:</b> you can state what's forecastable at each horizon and why — and never confuse "expected return over years" with "where it goes next."</span></label>
-</div>
-
-<div class="stage" style="--accent:#3cc28e">
-  <div class="h"><span class="badge">STAGE 3</span><h2>Master the Risk tab — where the controllable money lives</h2></div>
-  <div class="row"><div class="k">Internalize</div><div class="v">This is where you actually <b>act</b> — by sizing and diversifying, not predicting. Down‑sizing in high vol genuinely shallowed drawdowns (−34% → −20% on SPY at the default 15% band, on the snapshot). Diversification is fair‑weather: it collapses exactly when you need it.</div></div>
-  <div class="row"><div class="k">On the dashboard</div><div class="v">The vol‑sizing dial (down‑only), diversification reality (effective bets), crash‑context, the scenario stress‑test (FHS — synthetic bad months to stress‑test a size you already chose, never to set one), drift/rebalance as a <i>rule</i>, the ballast read (whether bonds diversified stocks over the <i>last quarter</i> — present tense, never a promise), and the crisis replay and premia allocator (your own weights through real past stress windows).</div></div>
-  <div class="row"><div class="k">Read</div><div class="v"><i class="lib">Pedersen — Efficiently Inefficient;</i> the vol‑targeting debate (Moreira‑Muir vs Cederburg, both sides).</div></div>
-  <label class="mile"><input type="checkbox" data-m="3"><span class="t"><b>Mastery sign:</b> you've written a one‑page <b>risk policy</b> — target‑vol band, rebalance rule, diversification target — and can defend each with its honest evidence <i>and</i> its caveat.</span></label>
-</div>
-
-<div class="stage" style="--accent:#26c6da">
-  <div class="h"><span class="badge">STAGE 4</span><h2>Master yourself — the behavioral guardrail, the only real edge</h2></div>
-  <div class="row"><div class="k">Internalize</div><div class="v">Your own behavior is the biggest determinant of your outcome. Kahneman/Tversky/Thaler: loss‑domain panic, <b>representativeness</b> (the bias behind the entire prediction quest — we are pattern‑seeking animals forecasting randomness), recency, FOMO. Thaler's fix: architect the defaults, don't argue with the wiring.</div></div>
-  <div class="row"><div class="k">On the dashboard</div><div class="v">Actually <b>use</b> the behavioral guardrail. Write your if‑then pre‑commitments. Log decisions. Let the friction pause catch you. And — counter‑intuitively — check the console <i>less</i>.</div></div>
-  <div class="row"><div class="k">Read</div><div class="v"><i class="lib">Kahneman — Thinking, Fast and Slow;</i> <i class="lib">Thaler — Nudge / Misbehaving;</i> <i class="lib">Barber &amp; Odean — Trading Is Hazardous to Your Wealth.</i></div></div>
-  <label class="mile"><input type="checkbox" data-m="4"><span class="t"><b>Mastery sign:</b> you have working pre‑commitments, you monitor less, and you can catch yourself <i>mid‑bias</i>. This is the stage that actually compounds.</span></label>
-</div>
-
-<div class="stage" style="--accent:#c98a1a">
-  <div class="h"><span class="badge">STAGE 5</span><h2>Integrate into a durable strategy — how to truly succeed</h2></div>
-  <div class="row"><div class="k">Internalize</div><div class="v">The synthesis: <b>own the premia</b> (be invested, broadly, cheaply), diversify across true factors, size to risk, rebalance on a rule, govern your behavior, and accept the martingale. Bogle + Ilmanen + Kahneman, operationalized. You win not by being right about the future, but by capturing the premia you're entitled to and not blowing up while compounding works.</div></div>
-  <div class="row"><div class="k">On the dashboard</div><div class="v">Every tab now serves the policy: Diagnostic for situational awareness, Predictive for honest expectations, Risk for sizing and behavior. The console informs the policy; it never overrides it.</div></div>
-  <div class="row"><div class="k">Read</div><div class="v"><i class="lib">Bogle — The Little Book of Common Sense Investing;</i> revisit <i class="lib">Ilmanen.</i> Methodology throughout: <i class="lib">López de Prado — Advances in Financial ML;</i> <i class="lib">Bouchaud et al. — Trades, Quotes and Prices.</i></div></div>
-  <label class="mile"><input type="checkbox" data-m="5"><span class="t"><b>Mastery sign:</b> you have a complete written <b>Investment Policy Statement</b>, and you measure success by <i>adherence, risk‑adjusted outcomes, and mistakes avoided</i> — never by predictions made.</span></label>
-</div>
-
-<div class="read">
-  <h2>The canon — the reading list, ranked</h2>
-  <ul>
+</style></head><body>
+<div class="m-notice">For historical analysis only. No trading signals or financial advice.</div><header class="mst"><div class="m-brand"><svg width="35" height="35" viewBox="0 0 36 36" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="22" cy="10" r="6" stroke="#d97a21"/><path d="M3 20h6l4-8 5 15 4-7h10" stroke="var(--ac)"/><path d="M5 28h7m11 0h7" stroke="var(--ok)"/></svg><div><h1>Market Stress Telemetry</h1><small>Cross-asset analysis</small></div></div><nav aria-label="Market tools"><a class="m-tab" href="index.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h7v7H3z M14 4h7v4h-7z M3 15h7v5H3z M14 12h7v8h-7z"/></svg>Dashboard</a><a class="m-tab" href="wiki.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg>Field guide</a><a class="m-tab" href="roadmap.html" aria-current="page"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h11a4 4 0 0 1 0 8H7a3 3 0 0 0 0 6h13 M7 3 4 6l3 3 M17 17l3 3-3 3"/></svg>Learning path</a></nav><div class="m-utils"><a href="../../index.html">All consoles</a><button type="button" id="m-light" aria-label="Dark theme"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/></svg><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1m0-14-1 1M6 18l-1 1 M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0"/></svg></button></div></header><main class="m-body">
+<div class="r-top"><h2>Learning path</h2>
+<nav class="r-resources" aria-label="Course resources"><a href="#reading">Reading list</a><a href="#capstone">Capstone</a><a href="#abbrlist">Glossary</a></nav></div>
+<div class="r-wrap" id="r-wrap">
+<aside class="r-map" aria-label="Course progress">
+<div class="r-heading"><b>Milestones</b><span id="plab" role="status">0 of 6 complete</span></div>
+<div id="pbar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<nav aria-label="Learning stages"><ol class="r-track"><li><a class="r-step" href="#stage-1"><span class="r-number" aria-hidden="true">1</span> <span class="r-name">Prediction limits</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></li>
+<li><a class="r-step" href="#stage-2"><span class="r-number" aria-hidden="true">2</span> <span class="r-name">Market stress</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></li>
+<li><a class="r-step" href="#stage-3"><span class="r-number" aria-hidden="true">3</span> <span class="r-name">Forecast horizons</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></li>
+<li><a class="r-step" href="#stage-4"><span class="r-number" aria-hidden="true">4</span> <span class="r-name">Risk controls</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></li>
+<li><a class="r-step" href="#stage-5"><span class="r-number" aria-hidden="true">5</span> <span class="r-name">Decision habits</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></li>
+<li><a class="r-step" href="#stage-6"><span class="r-number" aria-hidden="true">6</span> <span class="r-name">Policy review</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></li></ol></nav>
+<div class="r-save"><span id="r-storage">Saved in this browser</span> <button id="reset" type="button">Reset progress</button>
+<div class="r-reset" id="r-confirm" hidden><p>Clear all six milestone checks?</p><button type="button" id="r-cancel">Cancel</button><button type="button" id="r-erase">Clear checks</button></div></div>
+</aside>
+<div><section class="stage r-lesson" aria-labelledby="lesson-0" id="stage-1">
+<div class="m-kicker">Stage 1 of 6 · Prediction limits</div>
+<h2 tabindex="-1" id="lesson-0">Test a ranking model</h2>
+<p class="intro">Compare the same factor model across two stock universes. In the frozen backtest, rank correlation was +0.021 for 85 names and −0.003 for 589.</p>
+<div class="r-actions"><a href="index.html#xsdemocard"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h7v7H3z M14 4h7v4h-7z M3 15h7v5H3z M14 12h7v8h-7z"/></svg>Factor demo</a><a href="wiki.html#sxsdemo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg>Field notes</a></div>
+<section class="r-practice" aria-labelledby="question-0">
+<div class="m-kicker">Practice</div>
+<h3 id="question-0">What happened to the ranking signal in the larger sample?</h3>
+<div class="r-choices" role="group" aria-labelledby="question-0"><button type="button" data-correct="no" aria-pressed="false">It grew stronger</button><button type="button" data-correct="yes" aria-pressed="false">It stayed near zero</button></div>
+<p class="r-answer" data-reason="The broader test produced a small negative correlation. Neither result establishes a reliable way to rank next month’s returns." role="status"></p>
+</section>
+<details class="r-notes"><summary>Lesson and dashboard exercise</summary><h3>Unlearn prediction — the foundation</h3><div class="v"><div class="k">Internalize</div>Direction is unforecastable from where you sit, and it's <b>structural</b>, not a tooling gap. Six lines of evidence point the same way. Four are on the console: direction R²≈0 (vol lab & meta layer); the cross‑sectional edge collapsing to zero net and the breadth lever <i>backfiring</i> (IC +0.021 → −0.003 as the universe grew from 85 to 589 names), both in the factor demo; and the canon's out‑of‑sample record (valuation card). Two come from off‑console analyses not reproduced here: a BDS test showing the apparent "chaos" is volatility clustering, and geopolitical/sentiment data adding ~0. Reflexivity makes it deeper than physics — the market contains its own forecaster, so the law changes the moment it's known.</div><div class="v"><div class="k">On the dashboard</div>Read every caveat box and honesty badge on the console, and every "<b>Does NOT mean</b>" box in the <a href="wiki.html" style="color:var(--teal)">operator wiki</a>. Study the <b>Cross‑sectional factor demo</b> exhibit (Predictive tab) — your permanent proof that even doing exactly what quants do, honestly, returns nothing.</div></details>
+<details><summary>Stage reading</summary><div class="v"><i class="lib">Malkiel — A Random Walk Down Wall Street.</i> Plus the console's "why it borrows the water dashboard's lenses but not its foresight" box.</div></details>
+<label class="mile"><input type="checkbox" data-m="0"><span class="t"><b>Mastery sign:</b> the itch to find a signal is gone — you can explain <i>why</i> to someone without hedging.</span></label>
+<div class="r-bottom"><a href="#r-intro">Overview</a>
+<a href="#stage-2" class="m-primary">Next stage<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></section>
+<section class="stage r-lesson" aria-labelledby="lesson-1" id="stage-2">
+<div class="m-kicker">Stage 2 of 6 · Market stress</div>
+<h2 tabindex="-1" id="lesson-1">Read a network in context</h2>
+<p class="intro">Inspect the network and its shared dates. The 51-market calculation needs enough overlapping returns, including crypto data beginning in September 2023.</p>
+<div class="r-actions"><a href="index.html#netcard"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h7v7H3z M14 4h7v4h-7z M3 15h7v5H3z M14 12h7v8h-7z"/></svg>Spillover network</a><a href="wiki.html#s6"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg>Field notes</a></div>
+<section class="r-practice" aria-labelledby="question-1">
+<div class="m-kicker">Practice</div>
+<h3 id="question-1">Why can a 2020 replay show a stress reading but no network?</h3>
+<div class="r-choices" role="group" aria-labelledby="question-1"><button type="button" data-correct="yes" aria-pressed="false">Shared history is too short</button><button type="button" data-correct="no" aria-pressed="false">There was no market stress</button></div>
+<p class="r-answer" data-reason="Some stress indicators have longer histories. The full network needs overlapping observations for all 51 markets." role="status"></p>
+</section>
+<details class="r-notes"><summary>Lesson and dashboard exercise</summary><h3>Read the Diagnostic tab fluently — what <i>is</i></h3><div class="v"><div class="k">Internalize</div>These are coincident thermometers — fragility, coupling, turbulence, Hawkes clustering, the directed network, the cascade. In the published record, stress measures like these rise <b>during</b> dislocations (2008/2020/2022), not before. The console's embedded data starts in 2016, so you can see 2018, 2020 and 2022 on it, but not 2008. Your 51 names (48 excluding crypto, the set the factor panel uses) collapse to ~4.8 effective bets, averaged over about ten years of shared history.</div><div class="v"><div class="k">On the dashboard</div>Switch to <b>Backtest</b> and scrub through 2018 / COVID / 2022. Watch fragility, coupling, turbulence and Hawkes clustering <i>react</i>, not anticipate — confirm it with your own eyes. The directed network, cascade and network structure use only days all 51 markets share, and crypto starts 2023‑09‑21, so before late 2023 (about 2023‑10‑09) they say "not enough shared history at this date" instead of showing numbers; watch those in Live, or with the cursor from late 2023 on (for example the August 2024 carry‑unwind). Study the factor baskets.</div></details>
+<details><summary>Stage reading</summary><div class="v"><i class="lib">Mandelbrot — The (Mis)behavior of Markets</i> (fat tails &amp; clustering). The operator‑wiki panel sections.</div></details>
+<label class="mile"><input type="checkbox" data-m="1"><span class="t"><b>Mastery sign:</b> you can narrate the current stress regime accurately <i>and</i> state plainly what it does not imply about next week.</span></label>
+<div class="r-bottom"><a class="back" href="#stage-1"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>Previous</a>
+<a href="#stage-3" class="m-primary">Next stage<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></section>
+<section class="stage r-lesson" aria-labelledby="lesson-2" id="stage-3">
+<div class="m-kicker">Stage 3 of 6 · Forecast horizons</div>
+<h2 tabindex="-1" id="lesson-2">Compare two forecast targets</h2>
+<p class="intro">Use the volatility lab to compare the five-day and twenty-day windows. Read the scores for volatility and direction separately.</p>
+<div class="r-actions"><a href="index.html#vollab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h7v7H3z M14 4h7v4h-7z M3 15h7v5H3z M14 12h7v8h-7z"/></svg>Volatility lab</a><a href="wiki.html#svollab"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg>Field notes</a></div>
+<section class="r-practice" aria-labelledby="question-2">
+<div class="m-kicker">Practice</div>
+<h3 id="question-2">Which target had the higher five-day score in the lesson snapshot?</h3>
+<div class="r-choices" role="group" aria-labelledby="question-2"><button type="button" data-correct="no" aria-pressed="false">Market direction</button><button type="button" data-correct="yes" aria-pressed="false">Volatility</button></div>
+<p class="r-answer" data-reason="The lesson records about 0.41 for volatility and about zero for direction. A new data refresh can change the figures." role="status"></p>
+</section>
+<details class="r-notes"><summary>Lesson and dashboard exercise</summary><h3>Know the Predictive tab's honest ceiling — what's <i>barely</i> knowable</h3><div class="v"><div class="k">Internalize</div>The <b>horizon map</b>: sub‑second = microstructure (real, inaccessible); days = noise; months = harvested factor premia; years = valuation/discount rates (weak, OOS‑fragile). Volatility is learnable (5‑day R²≈0.41, 20‑day ≈0.22); direction isn't (R²≈0 at both).</div><div class="v"><div class="k">On the dashboard</div>The vol lab + meta layer (vol forecastable, direction not, more so in high‑vol stretches); the valuation thermometer as a <i>decade</i> expected‑return gauge with huge error bars and the Goyal‑Welch failure badge — never a timing tool.</div></details>
+<details><summary>Stage reading</summary><div class="v"><i class="lib">Cochrane — Discount Rates;</i> <i class="lib">Shiller — Irrational Exuberance;</i> <i class="lib">Goyal &amp; Welch</i> (the indispensable out‑of‑sample‑failure counterweight); <i class="lib">Ilmanen — Expected Returns.</i></div></details>
+<label class="mile"><input type="checkbox" data-m="2"><span class="t"><b>Mastery sign:</b> you can state what's forecastable at each horizon and why — and never confuse "expected return over years" with "where it goes next."</span></label>
+<div class="r-bottom"><a class="back" href="#stage-2"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>Previous</a>
+<a href="#stage-4" class="m-primary">Next stage<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></section>
+<section class="stage r-lesson" aria-labelledby="lesson-3" id="stage-4">
+<div class="m-kicker">Stage 4 of 6 · Risk controls</div>
+<h2 tabindex="-1" id="lesson-3">Inspect a sizing rule</h2>
+<p class="intro">In the sizing panel, note the default 15% volatility band. Change it in the historical example, compare drawdown and turnover, then restore the original setting.</p>
+<div class="r-actions"><a href="index.html#rc-sizingcard"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h7v7H3z M14 4h7v4h-7z M3 15h7v5H3z M14 12h7v8h-7z"/></svg>Sizing panel</a><a href="wiki.html#ssizing"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg>Field notes</a></div>
+<section class="r-practice" aria-labelledby="question-3">
+<div class="m-kicker">Practice</div>
+<h3 id="question-3">What does the band change in this example?</h3>
+<div class="r-choices" role="group" aria-labelledby="question-3"><button type="button" data-correct="yes" aria-pressed="false">Simulated exposure</button><button type="button" data-correct="no" aria-pressed="false">Forecast direction</button></div>
+<p class="r-answer" data-reason="The rule can reduce simulated exposure when measured volatility rises above the band. The model still has no directional input from that control." role="status"></p>
+</section>
+<details class="r-notes"><summary>Lesson and dashboard exercise</summary><h3>Master the Risk tab — where the controllable money lives</h3><div class="v"><div class="k">Internalize</div>This is where you actually <b>act</b> — by sizing and diversifying, not predicting. Down‑sizing in high vol genuinely shallowed drawdowns (−34% → −20% on SPY at the default 15% band, on the snapshot). Diversification is fair‑weather: it collapses exactly when you need it.</div><div class="v"><div class="k">On the dashboard</div>The vol‑sizing dial (down‑only), diversification reality (effective bets), crash‑context, the scenario stress‑test (FHS — synthetic bad months to stress‑test a size you already chose, never to set one), drift/rebalance as a <i>rule</i>, the ballast read (whether bonds diversified stocks over the <i>last quarter</i> — present tense, never a promise), and the crisis replay and premia allocator (your own weights through real past stress windows).</div></details>
+<details><summary>Stage reading</summary><div class="v"><i class="lib">Pedersen — Efficiently Inefficient;</i> the vol‑targeting debate (Moreira‑Muir vs Cederburg, both sides).</div></details>
+<label class="mile"><input type="checkbox" data-m="3"><span class="t"><b>Mastery sign:</b> you've written a one‑page <b>risk policy</b> — target‑vol band, rebalance rule, diversification target — and can defend each with its honest evidence <i>and</i> its caveat.</span></label>
+<div class="r-bottom"><a class="back" href="#stage-3"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>Previous</a>
+<a href="#stage-5" class="m-primary">Next stage<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></section>
+<section class="stage r-lesson" aria-labelledby="lesson-4" id="stage-5">
+<div class="m-kicker">Stage 5 of 6 · Decision habits</div>
+<h2 tabindex="-1" id="lesson-4">Describe a decision rule</h2>
+<p class="intro">Choose a hypothetical trigger and write one possible response on paper. Inspect the guardrail to see how it records a rule before a decision.</p>
+<div class="r-actions"><a href="index.html#rc-guardcard"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h7v7H3z M14 4h7v4h-7z M3 15h7v5H3z M14 12h7v8h-7z"/></svg>Decision guardrail</a><a href="wiki.html#sguard"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg>Field notes</a></div>
+<section class="r-practice" aria-labelledby="question-4">
+<div class="m-kicker">Practice</div>
+<h3 id="question-4">What can the decision journal document?</h3>
+<div class="r-choices" role="group" aria-labelledby="question-4"><button type="button" data-correct="no" aria-pressed="false">The next market move</button><button type="button" data-correct="yes" aria-pressed="false">Whether a rule was followed</button></div>
+<p class="r-answer" data-reason="A journal provides a record of decisions and rules. It cannot establish what prices will do next." role="status"></p>
+</section>
+<details class="r-notes"><summary>Lesson and dashboard exercise</summary><h3>Master yourself — the behavioral guardrail, the only real edge</h3><div class="v"><div class="k">Internalize</div>Your own behavior is the biggest determinant of your outcome. Kahneman/Tversky/Thaler: loss‑domain panic, <b>representativeness</b> (the bias behind the entire prediction quest — we are pattern‑seeking animals forecasting randomness), recency, FOMO. Thaler's fix: architect the defaults, don't argue with the wiring.</div><div class="v"><div class="k">On the dashboard</div>Actually <b>use</b> the behavioral guardrail. Write your if‑then pre‑commitments. Log decisions. Let the friction pause catch you. And — counter‑intuitively — check the console <i>less</i>.</div></details>
+<details><summary>Stage reading</summary><div class="v"><i class="lib">Kahneman — Thinking, Fast and Slow;</i> <i class="lib">Thaler — Nudge / Misbehaving;</i> <i class="lib">Barber &amp; Odean — Trading Is Hazardous to Your Wealth.</i></div></details>
+<label class="mile"><input type="checkbox" data-m="4"><span class="t"><b>Mastery sign:</b> you have working pre‑commitments, you monitor less, and you can catch yourself <i>mid‑bias</i>. This is the stage that actually compounds.</span></label>
+<div class="r-bottom"><a class="back" href="#stage-4"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>Previous</a>
+<a href="#stage-6" class="m-primary">Next stage<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></section>
+<section class="stage r-lesson" aria-labelledby="lesson-5" id="stage-6">
+<div class="m-kicker">Stage 6 of 6 · Policy review</div>
+<h2 tabindex="-1" id="lesson-5">Connect evidence to a policy</h2>
+<p class="intro">Compare the number of holdings with the effective number of bets. Describe how overlapping exposures affect the interpretation of a historical policy review.</p>
+<div class="r-actions"><a href="index.html#rc-divcard"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h7v7H3z M14 4h7v4h-7z M3 15h7v5H3z M14 12h7v8h-7z"/></svg>Diversification</a><a href="wiki.html#sdiv"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg>Field notes</a></div>
+<section class="r-practice" aria-labelledby="question-5">
+<div class="m-kicker">Practice</div>
+<h3 id="question-5">What could make the effective count smaller than the number of holdings?</h3>
+<div class="r-choices" role="group" aria-labelledby="question-5"><button type="button" data-correct="yes" aria-pressed="false">Holdings moving together</button><button type="button" data-correct="no" aria-pressed="false">Having more ticker labels</button></div>
+<p class="r-answer" data-reason="Highly correlated holdings can contribute similar sources of risk. The estimate depends on the period and mix of assets." role="status"></p>
+</section>
+<details class="r-notes"><summary>Lesson and dashboard exercise</summary><h3>Integrate into a durable strategy — how to truly succeed</h3><div class="v"><div class="k">Internalize</div>The synthesis: <b>own the premia</b> (be invested, broadly, cheaply), diversify across true factors, size to risk, rebalance on a rule, govern your behavior, and accept the martingale. Bogle + Ilmanen + Kahneman, operationalized. You win not by being right about the future, but by capturing the premia you're entitled to and not blowing up while compounding works.</div><div class="v"><div class="k">On the dashboard</div>Every tab now serves the policy: Diagnostic for situational awareness, Predictive for honest expectations, Risk for sizing and behavior. The console informs the policy; it never overrides it.</div></details>
+<details><summary>Stage reading</summary><div class="v"><i class="lib">Bogle — The Little Book of Common Sense Investing;</i> revisit <i class="lib">Ilmanen.</i> Methodology throughout: <i class="lib">López de Prado — Advances in Financial ML;</i> <i class="lib">Bouchaud et al. — Trades, Quotes and Prices.</i></div></details>
+<label class="mile"><input type="checkbox" data-m="5"><span class="t"><b>Mastery sign:</b> you have a complete written <b>Investment Policy Statement</b>, and you measure success by <i>adherence, risk‑adjusted outcomes, and mistakes avoided</i> — never by predictions made.</span></label>
+<div class="r-bottom"><a class="back" href="#stage-5"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>Previous</a>
+<a href="#capstone" class="m-primary">Capstone<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></a></div></section></div></div>
+<div class="r-library">
+<details id="r-intro"><summary>Course overview</summary><div class="inside"><div class="sub">How to truly master this dashboard, and through it, how to succeed. Mastery here is mostly <b style="color:var(--teal)">unlearning</b>, then <b style="color:var(--teal)">discipline</b>.</div><div class="lede">The paradox to hold from the start: <b>mastery of this dashboard looks like using it less.</b> You'll check it less often, act rarely, and feel calmer. This is a risk‑and‑behavior instrument — fully mastered, it produces <i>serenity, not activity</i>. Work through the six stages below; check off each milestone when you genuinely own it. The reading list and the capstone are at the bottom.</div><a class="backtop" href="#stage-1">Return to stage</a></div></details>
+<details id="reading"><summary>Ranked reading list</summary><div class="inside"><ul>
     <li><b>Antti Ilmanen — Expected Returns</b> <span>· the single best synthesis of what actually drives returns.</span></li>
     <li><b>John Cochrane — Discount Rates (2011) + Asset Pricing</b> <span>· the deepest result on what moves direction (it's risk premia, at long horizons).</span></li>
     <li><b>Robert Shiller — Irrational Exuberance + the CAPE work</b> <span>· home of the one free, weakly‑predictive long‑horizon signal.</span></li>
@@ -117,19 +306,11 @@ nav.links{font-size:12px;margin-top:8px}nav.links a{color:var(--teal);margin-rig
     <li><b>Kahneman; Thaler; Barber &amp; Odean</b> <span>· the behavioral core — the only edge you can actually control.</span></li>
     <li><b>Bouchaud et al. — Trades, Quotes and Prices · López de Prado — Advances in Financial ML</b> <span>· why price is a response to flow, and why most "edges" are overfit.</span></li>
     <li><b>Malkiel — A Random Walk · Mandelbrot — The (Mis)behavior of Markets</b> <span>· the start and the temperament: efficiency, and fat‑tailed humility.</span></li>
-  </ul>
-</div>
-
-<div class="cap">
-  <h2>The capstone — what mastery actually looks like</h2>
-  <p>You'll know you've mastered this not by what you predict, but by how little you need to. <b>Fully mastered, this dashboard is used less, not more</b> — you check rarely, act rarely, and stay calm through stress that used to feel like a reason to do something. A risk‑and‑behavior instrument, mastered, produces serenity, not activity.</p>
+  </ul><a class="backtop" href="#stage-1">Return to stage</a></div></details>
+<details id="capstone"><summary>Capstone exercise</summary><div class="inside"><p>You'll know you've mastered this not by what you predict, but by how little you need to. <b>Fully mastered, this dashboard is used less, not more</b> — you check rarely, act rarely, and stay calm through stress that used to feel like a reason to do something. A risk‑and‑behavior instrument, mastered, produces serenity, not activity.</p>
   <p>The redefinition of success <i>is</i> the final lesson, and the hardest: you don't win by being right about the future. You win by being <b>invested, diversified, low‑cost, correctly sized, and behaviorally disciplined</b> — and by not blowing up while compounding does the work.</p>
-  <p class="wall"><b>The hard wall, never crossed:</b> no market gauge on this console may ever justify a trade. The Risk tab describes the weather and brakes your hand — it never tells you to act on a forecast of <i>direction</i>, because there is none. The only input it lets touch your exposure is SPY's trailing 20‑day volatility — a naive persistence forecast that the Predictive tab's vol lab scores below zero when used raw as next month's volatility level (R²≈−0.09 on the snapshot: worse than predicting the average, because it ignores volatility's pull back toward normal — though the lab's fitted model gets much of its skill from this same input; a read on risk, never on direction) — and only through a sizing band <i>you</i> typed: down‑only, never a buy or sell. Other Risk‑tab cards also read volatility, but only to describe: the stress‑test re‑scales its synthetic paths to SPY's current EWMA volatility to draw a distribution of bad months, the sentiment thermometer reads the VIX percentile and SPY's 20‑day‑vol tercile, the diversification check uses two years of covariances, the crash badge reads turbulence and Hawkes clustering, and the crisis replay reports each mix's realised volatility. None of them sets or changes a size.</p>
-</div>
-
-<div class="read" id="abbrlist">
-  <h2>Abbreviations on this page</h2>
-  <dl>
+  <p class="wall"><b>The hard wall, never crossed:</b> no market gauge on this console may ever justify a trade. The Risk tab describes the weather and brakes your hand — it never tells you to act on a forecast of <i>direction</i>, because there is none. The only input it lets touch your exposure is SPY's trailing 20‑day volatility — a naive persistence forecast that the Predictive tab's vol lab scores below zero when used raw as next month's volatility level (R²≈−0.09 on the snapshot: worse than predicting the average, because it ignores volatility's pull back toward normal — though the lab's fitted model gets much of its skill from this same input; a read on risk, never on direction) — and only through a sizing band <i>you</i> typed: down‑only, never a buy or sell. Other Risk‑tab cards also read volatility, but only to describe: the stress‑test re‑scales its synthetic paths to SPY's current EWMA volatility to draw a distribution of bad months, the sentiment thermometer reads the VIX percentile and SPY's 20‑day‑vol tercile, the diversification check uses two years of covariances, the crash badge reads turbulence and Hawkes clustering, and the crisis replay reports each mix's realised volatility. None of them sets or changes a size.</p><a class="backtop" href="#stage-1">Return to stage</a></div></details>
+<details id="abbrlist"><summary>Abbreviations</summary><div class="inside"><dl>
 <dt data-k="R²"><strong>R²</strong> — R-squared</dt><dd>The share of the ups and downs a forecast explains (0 = none; below 0 = worse than simply predicting the average).</dd>
 <dt data-k="SPY"><strong>SPY</strong> — SPDR S&amp;P 500 ETF Trust</dt><dd>Fund tracking the S&amp;P 500 index: 500 large US companies.</dd>
 <dt data-k="VIX"><strong>VIX</strong> — Cboe Volatility Index</dt><dd>Not a fund: the stock market's expected volatility over the next 30 days, implied by S&amp;P 500 option prices (the &quot;fear gauge&quot;).</dd>
@@ -138,27 +319,90 @@ nav.links{font-size:12px;margin-top:8px}nav.links a{color:var(--teal);margin-rig
 <dt data-k="EWMA"><strong>EWMA</strong> — exponentially weighted moving average</dt><dd>An average that gives recent observations more weight.</dd>
 <dt data-k="FHS"><strong>FHS</strong> — filtered historical simulation</dt><dd>Replaying past moves, rescaled from the volatility they happened in to today's volatility.</dd>
 <dt data-k="COVID"><strong>COVID</strong> — coronavirus disease 2019</dt><dd>The pandemic whose onset caused the February–March 2020 market crash.</dd>
-<dt data-k="ML"><strong>ML</strong> — machine learning</dt>
+<dt data-k="ML"><strong>ML</strong> — machine learning</dt><dd>Computer models that learn patterns from data.</dd>
 <dt data-k="BDS"><strong>BDS</strong> — Brock–Dechert–Scheinkman test</dt><dd>A statistical test for hidden structure (nonlinear dependence) in a series that looks random.</dd>
 <dt data-k="OOS"><strong>OOS</strong> — out of sample</dt><dd>On data the model was not fitted on.</dd>
-<dt data-k="FOMO"><strong>FOMO</strong> — fear of missing out</dt>
-  </dl>
+<dt data-k="FOMO"><strong>FOMO</strong> — fear of missing out</dt><dd>Concern about missing an opportunity.</dd>
+  </dl><a class="backtop" href="#stage-1">Return to stage</a></div></details>
+<details id="snapshot"><summary>Data and saved progress</summary><div class="inside"><div class="foot">Companion to the <a href="index.html" style="color:var(--teal)">Market Stress Telemetry console</a> · market numbers quoted above (effective bets, the vol lab's R², the sizing‑dial drawdowns) come from the embedded snapshot (market data through 2026‑10‑21; the console's “markets as of” date, 2026‑10‑20, is the end of the crypto series, which none of these figures uses); the console recomputes them from the data it holds, so they can move after a live refresh (some only on reload). The factor‑demo figures (IC +0.021 → −0.003, 85 → 589 names) are the frozen result of a separate offline backtest, shown as fixed text on the console and never recomputed · descriptive, not predictive · educational, not investment advice.<br><span id="r-prog-note">Your milestone progress is saved locally in this browser only.</span></div><a class="backtop" href="#stage-1">Return to stage</a></div></details>
 </div>
+</main>
+<script>(()=>{const darkButton=document.getElementById("m-light"),root=document.documentElement;function caption(){darkButton.setAttribute("aria-label",root.dataset.ui==="night"?"Light theme":"Dark theme")} caption();darkButton.onclick=()=>{const night=root.dataset.ui!=="night";root.dataset.ui=night?"night":"day";caption();try{localStorage.setItem("pdc-theme",night?"dark":"light")}catch{}};
+function setup(){
+ const $=id=>document.getElementById(id),every=(q,node=document)=>[...node.querySelectorAll(q)],key='rt_mastery_v1';
+ const panels=every('.r-lesson'),links=every('.r-step'),marks=every('.mile input'),segs=every('#pbar i'),extras=every('.r-library details');
+ let saved={},available=true,active=0;
+ function read(raw){const value=JSON.parse(raw||'{}');if(!value||typeof value!=='object')throw Error('invalid progress');return Object.fromEntries(marks.map(c=>[c.dataset.m,value[c.dataset.m]===true]))}
+ try{saved=read(localStorage.getItem(key))}catch{available=false}
+ function paint(){
+  let total=0;
+  marks.forEach((box,i)=>{
+   const done=!!saved[i];
+   box.checked=done;total+=Number(done);
+   links[i].classList.toggle('finished',done);
+   links[i].querySelector('.r-number').textContent=String(i+1);
+   links[i].setAttribute('aria-label','Stage '+(i+1)+' '+links[i].querySelector('.r-name').textContent+(done?', complete':''));
+   segs[i].classList.toggle('checked',done);
+  });
+  $('plab').textContent=total+' of 6 complete';
+  $('reset').disabled=total===0;
+  $('r-storage').textContent=available?'Saved in this browser':'Temporary progress only';
+  $('r-prog-note').textContent=available?'Your milestone progress is saved locally in this browser only.':'This browser cannot save progress. Changes last until you leave or reload this page.';
+ }
+ function persist(){if(available)try{localStorage.setItem(key,JSON.stringify(saved))}catch{available=false}paint()}
+ marks.forEach(c=>c.onchange=()=>{saved[c.dataset.m]=c.checked;persist()});
+ addEventListener('storage',e=>{if(e.key===key||e.key===null)try{saved=read(e.newValue);paint()}catch{}});
+ function resetPrompt(open){
+  $('r-confirm').hidden=!open;$('reset').hidden=open;$('r-storage').hidden=open;
+  if(open)$('r-cancel').focus();else if(!$('reset').disabled)$('reset').focus();else links[active].focus();
+ }
+ $('reset').onclick=()=>resetPrompt(true);
+ $('r-cancel').onclick=()=>resetPrompt(false);
+ $('r-erase').onclick=()=>{saved={};persist();resetPrompt(false)};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('r-confirm').hidden)resetPrompt(false)});
+ panels.forEach(p=>{
+  const buttons=every('.r-choices button',p),out=p.querySelector('.r-answer');
+  for(const button of buttons)button.onclick=()=>{
+   const right=button.dataset.correct==='yes';
+   buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+   const label=document.createElement('strong');
+   label.textContent=right?'Correct. ':'Review the evidence. ';
+   out.replaceChildren(label,document.createTextNode(out.dataset.reason));
+   out.classList.toggle('right',right);
+  };
+ });
+ function show(index,focus){
+  active=index;panels.forEach((p,i)=>p.hidden=i!==index);
+  links.forEach((a,i)=>{if(i===index)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current')});
+  every('.backtop').forEach(a=>a.href='#stage-'+(index+1));
+  if(focus){
+    panels[index].querySelector('h2').focus({preventScroll:true});
+    const view=matchMedia('(max-width:840px)').matches?panels[index]:$('r-wrap');
+    view.scrollIntoView({block:'start'});
+  }
+ }
+ function go(focus){
+  const hash=location.hash.slice(1),panel=panels.findIndex(p=>p.id===hash);
+  if(panel!==-1){show(panel,focus);return}
+  const extra=extras.find(d=>d.id===hash);
+  if(extra){extra.open=true;if(focus)extra.querySelector('summary').focus({preventScroll:true});extra.scrollIntoView({block:'start'});return}
+  if(!hash)show(Math.max(0,marks.findIndex(c=>!saved[c.dataset.m])),false);
+ }
+ document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href^="#"]');if(!a)return;
+  const id=a.hash.slice(1);
+  if(!panels.some(p=>p.id===id)&&!extras.some(d=>d.id===id))return;
+  e.preventDefault();
+  if(location.hash!==a.hash){try{history.pushState(null,'',a.hash)}catch{location.hash=a.hash}}
+  go(true);
+ });
+ addEventListener('hashchange',()=>go(true));
+ addEventListener('pageshow',e=>{if(e.persisted&&available)try{saved=read(localStorage.getItem(key));paint()}catch{}});
+ paint();show(Math.max(0,marks.findIndex(c=>!saved[c.dataset.m])),false);go(false);
+}
+setup();
 
-<div class="foot">Companion to the <a href="./" style="color:var(--teal)">Resilience Telemetry console</a> · market numbers quoted above (effective bets, the vol lab's R², the sizing‑dial drawdowns) come from the embedded snapshot (market data through 2026‑10‑21; the console's “markets as of” date, 2026‑10‑20, is the end of the crypto series, which none of these figures uses); the console recomputes them from the data it holds, so they can move after a live refresh (some only on reload). The factor‑demo figures (IC +0.021 → −0.003, 85 → 589 names) are the frozen result of a separate offline backtest, shown as fixed text on the console and never recomputed · descriptive, not predictive · educational, not investment advice.<br>Your milestone progress is saved locally in this browser only.</div>
-</div>
-<script>
-const KEY='rt_mastery_v1';
-function load(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
-function save(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
-function refresh(){const s=load();let n=0;document.querySelectorAll('.mile input').forEach(c=>{const on=!!s[c.dataset.m];c.checked=on;if(on)n++;});
-  document.getElementById('pbar').style.width=(n/6*100)+'%';
-  const lab=n===6?'All 6 milestones reached — mastery is using it less.':(n+' of 6 milestones reached');
-  document.getElementById('plab').textContent=lab;}
-document.querySelectorAll('.mile input').forEach(c=>c.addEventListener('change',()=>{const s=load();s[c.dataset.m]=c.checked;save(s);refresh();}));
-document.getElementById('reset').addEventListener('click',()=>{save({});refresh();});
-refresh();
-</script>
+})();</script>
 <script>
 // every term listed in #abbrlist gets a dotted underline in the text: hover or tap it for the definition (which follows it while scrolling); Esc or a tap elsewhere closes it
 (function(){const D={};document.querySelectorAll('#abbrlist dt[data-k]').forEach(dt=>{const dd=dt.nextElementSibling;D[dt.dataset.k]=[dt.textContent.trim(),dd&&dd.tagName==='DD'?dd.textContent.trim():''];});
@@ -172,7 +416,7 @@ refresh();
   while(tw.nextNode())todo.push(tw.currentNode);
   for(const n of todo){const s=n.nodeValue,f=document.createDocumentFragment();let last=0,m;re.lastIndex=0;
     while((m=re.exec(s))){const st=m.index+m[1].length;if(st>last)f.appendChild(document.createTextNode(s.slice(last,st)));
-      const sp=document.createElement('span');sp.className='tk';sp.dataset.def=m[2];sp.textContent=m[2];f.appendChild(sp);last=st+m[2].length;}
+      const sp=document.createElement('span');sp.className='tk';sp.tabIndex=0;sp.setAttribute('role','button');sp.setAttribute('aria-label',D[m[2]].join('. '));sp.dataset.def=m[2];sp.textContent=m[2];f.appendChild(sp);last=st+m[2].length;}
     if(last<s.length)f.appendChild(document.createTextNode(s.slice(last)));n.parentNode.replaceChild(f,n);}
   let anchor=null,raf=0;
   const hide=()=>{const t=document.getElementById('deftip');if(t)t.remove();anchor=null;document.querySelectorAll('.tk.on').forEach(x=>x.classList.remove('on'));};
@@ -182,10 +426,10 @@ refresh();
   const show=(el,sticky)=>{const d=D[el.dataset.def];if(!d)return;hide();el.classList.add('on');anchor=el;const t=document.createElement('div');t.id='deftip';t.setAttribute('role','tooltip');t.dataset.sticky=sticky?'1':'';
     const b=document.createElement('b');b.textContent=d[0];t.appendChild(b);if(d[1]){const x=document.createElement('div');x.textContent=d[1];t.appendChild(x);}document.body.appendChild(t);place();};
   const at=e=>e.target.closest&&e.target.closest('.tk'),sticky=()=>{const t=document.getElementById('deftip');return !!(t&&t.dataset.sticky);};
-  document.addEventListener('mouseover',e=>{const el=at(e);if(el&&!sticky()&&!el.classList.contains('on'))show(el,false);});
+  document.addEventListener('focusout',e=>{if(at(e))hide()});document.addEventListener('mouseover',e=>{const el=at(e);if(el&&!sticky()&&!el.classList.contains('on'))show(el,false);});
   document.addEventListener('mouseout',e=>{const el=at(e);if(el&&!(e.relatedTarget&&el.contains(e.relatedTarget))&&!sticky())hide();});
   document.addEventListener('click',e=>{const el=at(e),t=document.getElementById('deftip');if(el)show(el,true);else if(t&&!t.contains(e.target))hide();});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide();const node=at(e);if(node&&['Enter',' '].includes(e.key)){e.preventDefault();show(node,true)}});
   document.addEventListener('scroll',()=>{if(anchor&&!raf)raf=requestAnimationFrame(()=>{raf=0;place();});},{passive:true,capture:true});})();
 </script>
 </body></html>

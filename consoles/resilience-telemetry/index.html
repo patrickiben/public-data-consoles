@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:,">
-<title>Resilience Telemetry — Cross-Asset Fragility &amp; Directed-Spillover Console</title>
+<title>Market Stress Telemetry — Cross-Asset Fragility &amp; Directed-Spillover Console</title>
 <style>
   :root{
     --bg:#081319; --surf2:#0d1c24; --surf:#13262f; --tx:#e9eff3; --dim:#9fb2c0;
@@ -1532,15 +1532,15 @@
 
 <header>
   <div>
-    <h1>RESILIENCE TELEMETRY</h1>
-    <div class="sub">cross-asset fragility &amp; directed-spillover console · <b style="color:var(--dim)">descriptive, not predictive</b></div>
-    <div class="sub" id="regimeline" style="margin-top:3px">Regime: —</div>
-    <div class="sub" style="margin-top:3px"><a href="wiki.html">operator wiki</a> · <a href="roadmap.html">mastery roadmap</a> · <a href="../../">all consoles</a></div>
+    <h1>Market Stress Telemetry</h1>
+    <nav class="rt-learn" aria-label="Market resources"><a href="wiki.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg>Field guide</a><a href="roadmap.html"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h11a4 4 0 0 1 0 8H7a3 3 0 0 0 0 6h13 M7 3 4 6l3 3 M17 17l3 3-3 3"/></svg>Learning path</a></nav>
+    <div class="sub" aria-label="Market overview" role="navigation" id="regimeline" style="margin-top:3px">Regime: —</div>
+    <div class="rt-note"><b id="rt-mode">Historical analysis</b><span>No trading signals or financial advice.</span></div>
   </div>
   <div class="grow"></div>
   <div class="seg" id="modeseg">
-    <button data-mode="live" class="on">Live monitor</button>
-    <button data-mode="backtest">Backtest / research</button>
+    <button data-mode="live" class="on">Monitor</button>
+    <button data-mode="backtest">Backtest</button>
   </div>
   <label class="small">Detail asset
     <select id="selasset"></select>
@@ -1551,14 +1551,14 @@
 </header>
 
 <nav id="pagetabs">
-  <button data-pg="diag" class="on">Diagnostic <span class="ptsub">current health &amp; strain</span></button>
-  <button data-pg="pred">Predictive <span class="ptsub">forecasting — the honest ceiling</span></button>
-  <button data-pg="risk">Risk <span class="ptsub">brake yourself, not the market</span></button>
+  <button data-pg="diag" class="on">Diagnostic <span class="ptsub">stress and co-movement</span></button>
+  <button data-pg="pred">Predictive <span class="ptsub">historical tests</span></button>
+  <button data-pg="risk">Risk <span class="ptsub">scenarios and exposure</span></button>
 </nav>
 
 <div id="banner"></div>
 <details id="whybox" style="margin:0 16px;border-bottom:1px solid var(--bd);background:#0a1820">
-  <summary style="cursor:pointer;padding:7px 0;color:var(--teal);font-size:11.5px">Why this console borrows the St. Pete water dashboard's lenses but <b>not</b> its foresight ▾</summary>
+  <summary style="cursor:pointer;padding:7px 0;color:var(--teal);font-size:11.5px">Water systems and market models</summary>
   <div style="padding:0 0 10px;font-size:11px;color:var(--dim);line-height:1.55">
     The water console can warn hours ahead because the physical system gives it four things a market does not:
     <b>(1) fixed surveyed topology</b> — the pipe graph and elevations are ground truth that never has to be guessed and never rewires;
@@ -1615,7 +1615,10 @@
     </div>
     <div class="card" id="netcard" data-page="diag" style="position:relative">
       <h2>Directed spillover network — who leads whom</h2>
+      <div class="cap">Arrows show the stronger lead–lag relationship in each pair. Dashed links did not pass the comparison with shuffled timing. Timing alone cannot establish cause.</div>
+      <details><summary>Network method and limitations</summary>
       <div class="cap">Lagged cross-correlation <b>asymmetry</b> (LCCA): an arrow i→j means i's <i>past</i> returns forecast j's <i>future</i> more than the reverse, over the analysis window. Permutation-gated: the 12 strongest asymmetries are drawn, solid only if they beat a circular-shift null, dashed if they don't. Red = net transmitter, blue = net receiver. Lead-lag is predictive association, <b>not causation</b>. <b>Global note:</b> the international ETFs trade US hours, so any "lead" the US shows over them is partly mechanical — they reprice overnight foreign news during the US session — not pure information flow.</div>
+      </details>
       <div id="net"></div>
       <div class="legend">
         <span><i style="background:var(--red)"></i>net transmitter (leads)</span>
@@ -1796,10 +1799,10 @@
 
     <div class="card" id="btcard" style="display:none;position:relative">
       <h2>Backtest replay &amp; base-rate honesty</h2>
-      <div class="cap"><b>Walk-forward where it matters</b>: at the cursor date the network, coupling, turbulence, Hawkes, thermometer and briefing use only data up to that day (the operator wiki lists the panels that don't). This table does not move with the cursor: it scores fragility over the selected asset's whole history against what <i>actually</i> happened next — and compares it to the unconditional base rate, because with only a handful of real drawdown events, apparent "skill" is mostly luck.</div>
+      <div class="cap"><b>Walk-forward where it matters</b>: at the cursor date the network, coupling, turbulence, Hawkes, thermometer and briefing use only data up to that day (the field guide lists the panels that don't). This table does not move with the cursor: it scores fragility over the selected asset's whole history against what <i>actually</i> happened next — and compares it to the unconditional base rate, because with only a handful of real drawdown events, apparent "skill" is mostly luck.</div>
       <div class="rowflex" style="gap:10px">
         <span class="small" id="cursorlab" style="width:150px"></span>
-        <input type="range" id="scrub" min="0" max="100" value="100">
+        <input type="range" id="scrub" aria-label="Backtest date" aria-describedby="cursorlab" min="0" max="100" value="100">
       </div>
       <div class="rowflex" style="margin-top:8px;gap:8px;flex-wrap:wrap">
         <button class="mini" id="surrtog">Compare vs GARCH surrogate</button>
@@ -1811,7 +1814,7 @@
 
   <div id="side">
     <div class="card" id="briefcard" data-page="both" style="border-left:3px solid var(--teal)">
-      <h2>In plain English — what the latest data says</h2>
+      <h2>Market briefing</h2>
       <div class="cap">Auto-written from the latest readings (live feeds if reachable, otherwise the embedded snapshot — the heading says which date), for a non-specialist. Updates with the data (and with the cursor in Backtest).</div>
       <div id="briefing"></div>
     </div>
@@ -2312,30 +2315,77 @@ function drawSurprise(){const ids=ASSET_IDS;let h='';
     h+=`<div class="rank"><div class="nm">${id}</div><div style="flex:1">${sparkSVG(seg,colFor(id),300,22)}</div><div class="val">${pctv}</div></div>`;}
   $('#surprise').innerHTML=h;}
 
-function drawNetwork(){const S=NETSTATE;const ids=ASSET_IDS;const W=760,Hh=380,pad=56;
-  if(netThin()){const d0=$('#netcard').querySelector('.drill');if(d0)d0.remove();hideNetTip();$('#net').innerHTML=NET_THIN_MSG();if(SCEN!=='none')$('#netcard').insertAdjacentHTML('beforeend','<div class="drill">DRILL — SYNTHETIC</div>');$('#dirratio').innerHTML=`directedness: n/a — too little shared history at this date (n=${S?S.n:0}d; needs at least ${3*L_LAG}d; the network uses only days all ${ASSET_IDS.length} markets share, and crypto starts 2023-09-21)`;return;}
+function drawNetwork(){const S=NETSTATE;const ids=ASSET_IDS;
+  if(netThin()){$('#net').lineObserver?.disconnect();const d0=$('#netcard').querySelector('.drill');if(d0)d0.remove();hideNetTip();$('#net').innerHTML=NET_THIN_MSG();if(SCEN!=='none')$('#netcard').insertAdjacentHTML('beforeend','<div class="drill">DRILL — SYNTHETIC</div>');$('#dirratio').innerHTML=`directedness: n/a — too little shared history at this date (n=${S?S.n:0}d; needs at least ${3*L_LAG}d; the network uses only days all ${ASSET_IDS.length} markets share, and crypto starts 2023-09-21)`;return;}
   const ranked=ids.slice().sort((a,b)=>S.NET[b]-S.NET[a]);
-  const lanes=6;const pos={};ranked.forEach((id,i)=>{const x=pad+(W-2*pad)*(i/(ranked.length-1||1));const lane=i%lanes;const y=44+lane*((Hh-88)/(lanes-1));pos[id]={x,y};});
-  let mxNet=0,mxA=0;for(const id of ids)mxNet=Math.max(mxNet,Math.abs(S.NET[id]));for(const i of ids)for(const j of ids)if(i!==j)mxA=Math.max(mxA,Math.abs(S.A[i][j]));
-  let arrows='';const cand=[];for(const i of ids)for(const j of ids){if(i===j)continue;const a=S.A[i][j];if(a>0)cand.push([i,j,a]);}
+  let mxA=0;for(const i of ids)for(const j of ids)if(i!==j)mxA=Math.max(mxA,Math.abs(S.A[i][j]));
+  const cand=[];for(const i of ids)for(const j of ids){if(i===j)continue;const a=S.A[i][j];if(a>0)cand.push([i,j,a]);}
   cand.sort((x,y)=>y[2]-x[2]);const top=cand.slice(0,12);let nsig=0;
   let nsigAll=0;for(const t of cand)if(t[2]>S.thrPair[t[0]][t[1]])nsigAll++;S._nsigAll=nsigAll;S._npairs=cand.length;
-  for(const t of top){const i=t[0],j=t[1],a=t[2];const sig=a>S.thrPair[i][j];if(sig)nsig++;const p1=pos[i],p2=pos[j];const wdt=0.8+3.6*(a/(mxA||1));
-    arrows+=`<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="rgba(255,255,255,${sig?0.45:0.16})" stroke-width="${wdt.toFixed(2)}" ${sig?'':'stroke-dasharray="3,3"'} marker-end="url(#arw)"/>`;
-    if(sig&&S.KS&&S.KS[i]){const mx2=(p1.x+p2.x)/2,my2=(p1.y+p2.y)/2;arrows+=`<text x="${mx2.toFixed(0)}" y="${(my2-2).toFixed(0)}" font-size="8" fill="var(--teal)" text-anchor="middle">${S.KS[i][j]}d</text>`;}}
-  S._nsig=nsig;
-  let nodes='';for(const id of ids){const p=pos[id];const net=S.NET[id];const r=8+8*(Math.abs(net)/(mxNet||1));const col=net>=0?'var(--red)':'var(--blue)';const lbl=shortLbl(id);
-    nodes+=`<g class="nnode" data-id="${id}" tabindex="0" role="button" aria-label="${escAttr(STORE[id].name)}, ${net>=0?'net transmitter':'net receiver'}"><circle cx="${p.x}" cy="${p.y}" r="${r.toFixed(1)}" fill="${col}" fill-opacity="0.85" stroke="${(typeof CLUSTER_COL!=='undefined'&&CLUSTER_COL[id])||'#04222a'}" stroke-width="2.4"/>
-      <text x="${p.x}" y="${(p.y+3).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="#04222a">${lbl}</text>
-      <text x="${p.x}" y="${(p.y-r-3).toFixed(1)}" text-anchor="middle" font-size="8" fill="var(--dim)">${net>=0?'+':''}${net.toFixed(2)}</text></g>`;}
-  const drill=(SCEN!=='none')?'<div class="drill">DRILL — SYNTHETIC</div>':'';
-  $('#netcard').querySelector('.drill')&&$('#netcard').querySelector('.drill').remove();
-  hideNetTip();
-  $('#net').innerHTML=`<svg viewBox="0 0 ${W} ${Hh}"><defs><marker id="arw" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="rgba(255,255,255,.5)"/></marker></defs>
-    <text x="${pad}" y="16" font-size="10" fill="var(--dim)">◀ net transmitters</text><text x="${W-pad}" y="16" text-anchor="end" font-size="10" fill="var(--dim)">net receivers ▶</text>
-    ${arrows}${nodes}</svg>`;
+  const passed=([a,b,v])=>v>S.thrPair[a][b]
+  const order=k=>[...new Set(top.map(e=>e[k]))]
+  const from=order(0),to=order(1)
+  for(let t=0;t<3;t++)for(const k of [1,0]){
+    const peer=k?from:to
+    const rank=id=>mean(top.filter(e=>e[k]===id).map(e=>peer.indexOf(e[1-k])))
+    ;(k?to:from).sort((x,y)=>rank(x)-rank(y))
+  }
+  const height=Math.max(from.length,to.length,3)*49
+  const middle=(a,id)=>height*(a.indexOf(id)+.5)/a.length
+  const role=id=>S.NET[id]>=0?'transmitter':'receiver'
+  const node=(id,side)=>{
+    const v=S.NET[id],score=(v>=0?'+':'')+v.toFixed(2),type=role(id)
+    const y=side?middle(side==='from'?from:to,id):0
+    const cls=side?'rt-market':'rt-name'
+    return '<button type="button" class="nnode '+cls+' '+type+'" data-id="'+escAttr(id)+'" data-side="'+side+'" style="top:'+y+'px" aria-label="'+escAttr(id+', '+score+', net '+type+', '+STORE[id].name)+'">'+escAttr(id)+'<small>'+score+'</small></button>'
+  }
+  const rows=top.map(edge=>{
+    const [a,b,v]=edge
+    return '<tr><th scope="row">'+escAttr(a)+' → '+escAttr(b)+'</th><td>'+v.toFixed(3)+'</td><td>'+(passed(edge)?'Pass':'Below')+'</td><td>'+(passed(edge)&&S.KS?.[a]?S.KS[a][b]+' d':'—')+'</td></tr>'
+  }).join('')
+  const lines=top.map(edge=>{
+    const [a,b,v]=edge,solid=passed(edge)
+    const weight=(1.5+2.5*v/(mxA||1)).toFixed(2)
+    const lead=solid&&S.KS?.[a]?S.KS[a][b]+' days':'below threshold'
+    return '<path fill="none" data-from="'+escAttr(a)+'" data-to="'+escAttr(b)+'" stroke="'+(solid?'var(--sea)':'var(--ink2)')+'" stroke-width="'+weight+'" '+(solid?'':'stroke-dasharray="4 5"')+' marker-end="url(#'+(solid?'rt-solid':'rt-dash')+')"><title>'+escAttr(a)+' → '+escAttr(b)+' · '+lead+'</title></path>'
+  }).join('')
+  const markers=['solid','dash'].map((kind,i)=>'<marker id="rt-'+kind+'" markerWidth="10" markerHeight="12" markerUnits="userSpaceOnUse" refX="9" refY="6" orient="auto"><path d="M0 0 L10 6 L0 12 Z" fill="'+(i?'var(--ink2)':'var(--sea)')+'"/></marker>').join('')
+  nsig=top.filter(passed).length
+  S._nsig=nsig
+  const drill=(SCEN!=='none')?'<div class="drill">DRILL — SYNTHETIC</div>':''
+  $('#netcard').querySelector('.drill')?.remove()
+  hideNetTip()
+  const graph=$('#net')
+  const expanded=graph.querySelector('.rt-all')?.open,previous=graph.querySelector('.rt-lags')?.open
+  graph.innerHTML='<div class="rt-ends"><span>Leads</span><span>Follows</span></div>'+
+    '<div class="rt-links" style="height:'+height+'px">'+from.map(id=>node(id,'from')).join('')+
+    '<svg aria-hidden="true"><defs>'+markers+'</defs>'+lines+'</svg>'+to.map(id=>node(id,'to')).join('')+'</div>'+
+    '<div class="rt-hint">Select a ticker for its net score and indicators. Solid arrows pass the test. Dashed arrows fall below the threshold.</div>'+
+    '<details class="rt-lags" '+(previous?'open':'')+'><summary>Pair scores and peak leads</summary><table class="tbl"><thead><tr><th>Pair</th><th>Score</th><th>Test</th><th>Lead</th></tr></thead><tbody>'+rows+'</tbody></table></details>'+
+    '<details class="rt-all" '+(expanded?'open':'')+'><summary>Net scores for all '+ids.length+' markets</summary><div>'+ranked.map(id=>node(id,'')).join('')+'</div></details>'
+  const svg=graph.querySelector('svg')
+  const connect=()=>{
+    const w=svg.clientWidth
+    if(!w)return
+    for(const line of svg.querySelectorAll('path[data-from]')){
+      const start=middle(from,line.dataset.from),end=middle(to,line.dataset.to)
+      line.setAttribute('d','M2 '+start+' C'+(.44*w)+' '+start+' '+(.56*w)+' '+end+' '+(w-3)+' '+end)
+    }
+  }
+  graph.lineObserver?.disconnect()
+  graph.lineObserver=new ResizeObserver(connect)
+  graph.lineObserver.observe(svg)
+  connect()
+  const emphasize=id=>{
+    for(const line of svg.querySelectorAll('path[data-from]'))line.classList.toggle('rt-faint',!!id&&line.dataset.from!==id&&line.dataset.to!==id)
+  }
+  for(const button of graph.querySelectorAll('.rt-market')){
+    button.onmouseenter=button.onfocus=()=>emphasize(button.dataset.id)
+    button.onmouseleave=button.onblur=()=>emphasize(null)
+  }
+
   if(drill)$('#netcard').insertAdjacentHTML('beforeend',drill);
-  const dr=S.ratio;$('#dirratio').innerHTML=`directedness Σ|A|/ΣD = <b style="color:var(--tx)">${dr.toFixed(2)}</b> · <b style="color:var(--tx)">${S._nsig||0}</b> of the ${Math.min(12,S._npairs||0)} drawn links pass the permutation gate (solid, labeled with peak lead in days; dashed = drawn but below significance) · ${S._nsigAll||0} of ${S._npairs||0} directed pairs pass overall, where ~${Math.round(0.05*(S._npairs||0))} would pass by chance alone (5% per pair)${(S._nsigAll||0)<=0.05*(S._npairs||0)*1.2?' — so the drawn links are not, as a set, beyond what chance produces':''}. Most surviving leads peak at 1d (≈contemporaneous) — the honest finding. n=${S.n}d`;
+  const dr=S.ratio;$('#dirratio').innerHTML=`directedness Σ|A|/ΣD = <b style="color:var(--tx)">${dr.toFixed(2)}</b> · <b style="color:var(--tx)">${S._nsig||0}</b> of the ${Math.min(12,S._npairs||0)} drawn links pass the permutation gate (solid arrows, with peak leads in the pair table. Dashed links fall below the test threshold) · ${S._nsigAll||0} of ${S._npairs||0} directed pairs pass overall, where ~${Math.round(0.05*(S._npairs||0))} would pass by chance alone (5% per pair)${(S._nsigAll||0)<=0.05*(S._npairs||0)*1.2?' — so the drawn links are not, as a set, beyond what chance produces':''}. Most surviving leads peak at 1d (≈contemporaneous) — the honest finding. n=${S.n}d`;
 }
 
 function drawHeat(){if(netThin()){$('#heat').innerHTML=NET_THIN_MSG();return;}const S=NETSTATE;const ids=ASSET_IDS;const n=ids.length;const cell=Math.min(34,Math.floor(300/n));const fs=Math.min(9,cell*0.95).toFixed(1),top=Math.round(cell>=8?18:6*fs);const W=cell*n+60,Hh=cell*n+top+6;
@@ -2678,7 +2728,26 @@ function drawBriefing(){
     const cpl=cp==null?'—':cp>=65?'high':cp>=40?'moderate':'low';
     const tbl=(TURB&&TURB.ok)?(TURB.pct>=85?'high':TURB.pct>=60?'elevated':'calm'):'—';
     const AO=asOfInfo();
-    rl.innerHTML=`Regime: <b style="color:${color}">${word}</b> · coupling ${cpl} · turbulence ${tbl} · ${MODE==='backtest'&&CURSOR!=null?'cursor '+msToDateStr(dayToMs(CURSOR)):'data as of '+AO.date}`;}
+    const readingDate=asOf!=null?'Cursor '+msToDateStr(dayToMs(asOf)):'Through '+AO.date
+    rl.replaceChildren()
+    const summaries=[
+      ['Market regime',cnt?word:'Unavailable',readingDate,'briefcard'],
+      ['Coupling',cpl,'Market co-movement','systemiccard'],
+      ['Turbulence',tbl,'Unusual price moves','turbcard'],
+      ['Elevated assets',cnt?nElev+' of '+cnt:'—','Fragility score ≥ 60','thermocard']
+    ]
+    for(const [label,value,note,id] of summaries){
+      const a=document.createElement('a')
+      a.href='#'+id
+      for(const [tag,txt] of [['span',label],['strong',value],['small',note]]){
+        const s=document.createElement(tag)
+        s.textContent=tag==='strong'?txt.charAt(0).toUpperCase()+txt.slice(1):txt
+        a.append(s)
+      }
+      rl.append(a)
+    }
+    document.getElementById('rt-mode').textContent=SCEN!=='none'||SURR?'Simulation active · Synthetic readings':MODE==='backtest'?'Backtest · Historical cursor':'Historical analysis'
+  }
 }
 
 /* ===================== Perspectives: documented frameworks as honest lenses ===================== */
@@ -4023,5 +4092,654 @@ setTimeout(boot,30);
 })();
 </script>
 <!-- CONSOLE_RESPONSE_ADAPTER_END -->
+<style>
+html[data-pd]{
+ --bg:#f7f6f3;--panel:#fffefa;--panel2:#f1f1f6;--ink:#1a1e2e;--ink2:#424b62;--dim:#4c556b;
+ --sea:#5944bd;--ok:#086e62;--action:#824e02;--minor:#933705;--moderate:#b2323a;--major:#762f94;
+ --line:#dedfe4;--line2:#a4a7b5;--tint:#ede9fc;--pale:#e2f3ee;--subtle:#f3f1f8;--paper:#fff;
+ --sans:"Avenir Next",system-ui,sans-serif;--r:13px;--bd:var(--line);--bd2:var(--line2);
+ --surf:var(--panel);--surf2:var(--panel2);--tx:var(--ink);--teal:var(--sea);--gold:var(--action);
+ --orange:var(--minor);--red:var(--moderate);--green:var(--ok);--green2:var(--ok);--amber:var(--action);
+ --blue:#245baa;--violet:var(--major);--measured:var(--ok);--modeled:var(--action);--interp:var(--sea);
+ color-scheme:light;background:var(--bg)
+}
+html[data-pd=dark]{
+ --bg:#131827;--panel:#1d2336;--panel2:#262f48;--ink:#faf9ff;--ink2:#d6d9e9;--dim:#bdc6df;
+ --sea:#c2b4ff;--ok:#76dfca;--action:#ffd28b;--minor:#ffb184;--moderate:#ff9fa4;--major:#dfabff;
+ --line:#3a435e;--line2:#76819e;--tint:#332e54;--pale:#153e3a;--subtle:#202641;--paper:#161c30;--blue:#98caff;
+ color-scheme:dark
+}
+html[data-pd] body{background:var(--bg);font:14px/1.52 var(--sans);color:var(--ink);margin:0 auto;padding:0 0 24px;overflow-wrap:anywhere}
+html[data-pd] body:has(>main){width:min(1440px,95%)}
+html[data-pd] .wrap{width:min(1360px,94%);max-width:none;padding:0}
+html[data-pd] #disc{background:var(--panel);color:var(--ink2);padding:6px 3%;font:12px/1.5 var(--sans)}
+html[data-pd] #disc b,html[data-pd] .verdict b{color:var(--ink)}
+html[data-pd] a:not(.leaflet-container a){color:var(--sea);text-decoration:underline;text-underline-offset:.16em}
+html[data-pd] :focus-visible{outline:3px solid var(--sea)!important;outline-offset:2px}
+html[data-pd] :is(button,input,select){font-family:var(--sans)}
+html[data-pd] :is(button,select,summary){cursor:pointer}
+html[data-pd] :is(.card,#pd-top,#pd-controls,#pd-panels,.pd-guide){scroll-margin:15px}
+.pd-roof,.pd-brand,.pd-nav,.pd-tools,.pd-strip,.pd-picks,.pd-filter,.pd-regions,.pd-panels{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.pd-roof{justify-content:space-between;padding:13px 0;gap:10px 15px}
+.pd-brand{gap:10px;flex-wrap:nowrap}
+.pd-seal{flex:none;width:34px;display:flex;color:var(--sea)}
+.pd-seal svg{width:100%;height:34px}
+html[data-pd] .pd-roof h1{font:700 17px/1.28 var(--sans);letter-spacing:-.5px;background:none;color:var(--ink);-webkit-text-fill-color:currentColor;margin:0}
+.pd-region,.pd-event,.pd-choice{font-size:12px;color:var(--ink2);margin-top:2px}
+html[data-pd] .pd-button,html[data-pd] #console-response-shortcut,html[data-pd] .pd-link{
+ display:inline-flex;justify-content:center;align-items:center;position:static;box-shadow:none;z-index:auto;background:none;border:1px solid transparent;
+ padding:7px 10px;text-decoration:none;color:var(--ink2);font:600 13px/1.35 var(--sans);min-height:40px;border-radius:8px;white-space:normal;margin:0;text-align:center
+}
+html[data-pd] .pd-tools>*{padding:6px}
+html[data-pd] .pd-nav>:first-child,html[data-pd] :is(.pd-button,.pd-link,#console-response-shortcut):hover{color:var(--sea);background:var(--tint)}
+html[data-pd] #console-response-shortcut{border-color:var(--line2);color:var(--sea)}
+html[data-pd] .pd-strip{padding:5px 0;border-block:1px solid var(--line);color:var(--ink);margin-bottom:15px}
+.pd-intro{flex:1 1 300px;font-size:13.5px;font-weight:550}
+html[data-pd] .pd-strip button:first-of-type{color:var(--ink2);border-left:1px solid var(--line);border-radius:0}
+html[data-pd] .pd-strip button:last-child,.pd-guide button,html[data-pd] .pd-panels button,html[data-pd] :is(#go,.btn,#share,.seg button.on){background:var(--sea);color:var(--panel);border:0;border-radius:8px;min-height:42px;padding:9px 15px;font-size:14px;font-weight:600}
+html[data-pd] .pd-guide{background:var(--panel);color:var(--ink);padding:22px;border:1px solid var(--line);border-radius:16px;width:min(93%,480px);font-size:15px}
+.pd-guide::backdrop{background:#10152690}
+.pd-guide :is(h2,h3){margin:3px 0 6px;line-height:1.3}
+.pd-guide p{color:var(--ink2);margin:6px 0 16px}
+html[data-pd] .pd-guide a,html[data-pd] .pd-picks a{text-decoration:underline;color:var(--sea)}
+html[data-pd] .pd-guide button{display:block;margin:16px 0 0;width:100%}
+html[data-pd] #pd-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:9px 16px;padding:0 0 14px;margin:0;text-align:left;border:0;background:none;position:static}
+html[data-pd] #pd-controls .sub,html[data-pd] .card .cap{font:13px/1.5 var(--sans);color:var(--ink2)}
+#pd-controls .bar{margin:0;gap:8px}
+html[data-pd] #pd-controls :is(#status,#place){flex:1 1 280px;margin:0;text-align:left;font-size:14px;color:var(--ink2)}
+.pd-search{flex:2 1 500px;min-width:0}
+.pd-label,.pd-picks span,.pd-regions,.pd-filter,.pd-panels{font-size:13px;color:var(--ink2);font-weight:600}
+html[data-pd] .searchbar,html[data-pd] .event-controls{display:flex;flex-wrap:wrap;gap:8px;max-width:none;margin:5px 0 0;padding:0;box-shadow:none;background:none;border:0}
+.searchbar .lead{display:none}
+html[data-pd] :is(#q,#loc,#evsel,#keyin,.pd-regions input,.pd-panels select,main select,#selasset,#pd-kind){background:var(--paper)!important;border:1px solid var(--line2)!important;min-width:0;max-width:100%;border-radius:8px!important;font:14px/1.35 var(--sans)!important;color:var(--ink)!important;padding:8px 12px!important;min-height:44px}
+html[data-pd] #q{flex:1 1 210px;width:auto}
+html[data-pd] #loc{width:auto;flex:none}
+html[data-pd] .pd-picks>*{min-height:32px;padding:4px 8px}
+html[data-pd] .pd-picks span{padding-left:0;display:inline-flex;align-items:center}
+html[data-pd] .pd-picks button{color:var(--sea)}
+html[data-pd] .event-picker{width:100%;flex:1 1 auto;max-width:none;min-width:0}
+html[data-pd] #evsel{flex:1 1 195px}
+html[data-pd] .event-picker .muted{font-size:13px;font-weight:650}
+html[data-pd] #chips{flex-basis:100%;margin:0;justify-content:flex-start}
+html[data-pd] :is(.card,.data-note,#map:not(.leaflet-container),.map-status,.kpi,.chip,.sigcard){background:var(--panel);color:var(--ink);box-shadow:none;border-color:var(--line)}
+html[data-pd] #map{box-shadow:none}
+html[data-pd] #map:not(.leaflet-container){border:1px dashed var(--line2);min-height:0}
+html[data-pd] #map:not(.leaflet-container) p{color:var(--ink2);margin:0}
+html[data-pd] .card{min-width:0;border-radius:var(--r)}
+html[data-pd] .card :is(h2,.hd){font:700 17px/1.3 var(--sans);letter-spacing:-.2px;color:var(--ink);flex-wrap:wrap}
+html[data-pd] .card :is(.hd .sub,.sub,.muted,.small,.meta,.r,.l,.cap){font-size:13px;line-height:1.5;color:var(--ink2)}
+html[data-pd] :is(.data-note,.map-status,#foot,footer){font-size:13px;color:var(--ink2)}
+html[data-pd] .data-note{margin-top:0;margin-bottom:5px;border:0;border-left:3px solid var(--ok);border-radius:0;padding:8px 12px}
+html[data-pd] .data-note.stale{border-color:var(--gold);color:var(--gold)}
+html[data-pd] .card :is(.tag,.badge,.b-meas,.b-model,.b-interp){font-size:11.5px;line-height:1.4;padding:3px 7px;background:var(--subtle)!important;color:var(--ink2)!important;border:0;white-space:normal;float:none!important;display:inline-block}
+html[data-pd] .card .b-meas{background:var(--pale)!important;color:var(--ok)!important}
+html[data-pd] .card .b-model{background:var(--tint)!important;color:var(--sea)!important}
+html[data-pd] .card .ch{flex-wrap:wrap}
+html[data-pd] .card :is(.kv,.t,.v,.val,.pct,.nm,.rank,.tt,.sigcard,.row2,.verdict,.src,.ch,.trendup,.trenddn,.c,.r,.name,.sub,.meta),html[data-pd] .card :is(.kv,.ch,.val,.v,.rank,.t,.sigcard,.row2,.verdict,.src) :is(span,div,b,strong):not(.fill,.bar,.dot){color:var(--ink)!important}
+html[data-pd] .card :is(.rank:hover,.row2:hover,.row2:focus-visible){background:var(--tint)}
+html[data-pd] :is(.pd-regions,.pd-filter,.pd-panels){padding:8px 0;gap:8px 12px}
+html[data-pd] .pd-regions input{flex:1 1 140px}
+html[data-pd] .pd-regions span{font-size:12px}
+html[data-pd] .pd-panels select{flex:1 1 230px;max-width:min(100%,510px)}
+html[data-pd] #lead [hidden],html[data-pd] #console-response article[hidden]{display:none!important}
+html[data-pd] #lead .row2{padding:10px 4px;cursor:pointer}
+html[data-pd] :is(#banner,#whybox){background:var(--panel)!important;font-size:13px;color:var(--ink2);border:1px solid var(--line);border-radius:9px;margin:8px 0!important;padding:9px 13px}
+html[data-pd] #whybox summary{font-size:13px!important;color:var(--sea)!important;padding:0!important}
+html[data-pd] #pagetabs{margin:2px 0 10px;flex-wrap:wrap;overflow:visible;gap:5px}
+html[data-pd] #pagetabs button{padding:8px 14px;min-height:44px;white-space:normal}
+html[data-pd] #pagetabs button.on{background:var(--tint);border-radius:8px 8px 0 0;color:var(--sea)}
+html[data-pd] #pagetabs .ptsub{font-size:12px}
+html[data-pd] #modeseg button{min-height:40px;font-size:13px}
+html[data-pd] #pd-controls label{min-width:0}
+html[data-pd] #pd-controls .pill{white-space:normal;color:var(--ink)!important;background:var(--panel)!important}
+html[data-pd] #threattx{color:var(--ink)!important}
+html[data-pd] main{padding:6px 0 12px;gap:16px}
+html[data-pd] main>.card,html[data-pd] main>div{min-width:0}
+html[data-pd] main .card{padding:16px}
+html[data-pd] #regimeline a:last-child strong{text-transform:none}
+html[data-pd] #net{overflow:visible}
+.rt-ends{display:flex;justify-content:space-between;font:620 13px/1.3 var(--sans);color:var(--ink2);margin:8px 0 4px}
+.rt-links{position:relative;--node-size:clamp(78px,12vw,114px);background:linear-gradient(90deg,transparent,var(--subtle),transparent);isolation:isolate}
+html[data-pd] #net .rt-links svg{position:absolute;left:var(--node-size);width:calc(100% - 2 * var(--node-size));height:100%;min-width:0;overflow:visible}
+.rt-links .rt-faint{visibility:hidden}
+html[data-pd] #net .nnode{box-sizing:border-box;min-width:0;margin:0;width:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:9px;font:650 13px/1.15 var(--sans);padding:3px;min-height:42px;box-shadow:0 1px 3px #20203609}
+html[data-pd] #net .nnode.transmitter{border-left:4px solid var(--red)}
+html[data-pd] #net .nnode.receiver{border-left:4px solid var(--blue)}
+html[data-pd] #net .nnode:hover,html[data-pd] #net .nnode.on{background:var(--tint);color:var(--sea)}
+html[data-pd] #net .rt-market{position:absolute;transform:translateY(-50%);width:var(--node-size)}
+html[data-pd] #net .rt-market[data-side=from]{left:0}
+html[data-pd] #net .rt-market[data-side=to]{right:0}
+html[data-pd] #net .nnode small{font:550 12px/1.12 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink2)}
+.rt-hint{font-size:13px;color:var(--ink2);margin:12px 0 4px}
+.rt-all div{display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));gap:5px}
+html[data-pd] #net summary{color:var(--sea);padding:10px 0;min-height:40px;font-size:14px;font-weight:600}
+html[data-pd] #net .tbl{width:100%;font-size:13px}
+html[data-pd] #net .tbl th{white-space:normal}
+html[data-pd] #deftip{background:var(--panel);color:var(--ink);font-size:13px}
+@media(max-width:500px){.rt-links{--node-size:68px}html[data-pd] #net .tbl{font-size:12px}}
+
+html[data-pd] #console-response{border-radius:var(--r);width:100%;max-width:none;--sea:#bfb6ff;--ink:#faf9ff;--ink2:#cbd8e7;--dim:#cbd8e7;--ok:#7fe7d4;--line:#465571;--line2:#7e8daa;--tx:#faf9ff;--panel:#1b2538;--paper:#162034;--subtle:#27324a;--tint:#39395b;color-scheme:dark}
+html[data-pd] #console-response a{color:#d0c9ff}
+html[data-pd] #console-response .pd-filter{color:var(--ink2)}
+@media(max-width:1160px){
+ .pd-roof .pd-nav{order:3;flex:1 1 100%}
+ .pd-roof .pd-tools{margin-left:auto}
+}
+@media(max-width:800px){
+ html[data-pd] .pd-roof{gap:8px;padding:10px 0}
+ html[data-pd] .pd-nav{gap:5px}
+ html[data-pd] .pd-nav>*{flex:1 0 auto}
+ html[data-pd] .pd-tools{margin-left:0}
+ html[data-pd] .pd-button,html[data-pd] #console-response-shortcut,html[data-pd] .pd-link{font-size:13px;min-height:44px;padding:6px 9px}
+ html[data-pd] .pd-strip{gap:5px;padding:8px 0}
+ html[data-pd] .pd-intro{flex:1 1 100%}
+ html[data-pd] .pd-strip button:first-of-type{flex:1 0 auto;border:0;padding:3px}
+ html[data-pd] .pd-strip button:last-child{padding:6px 10px}
+ html[data-pd] #pd-controls{gap:7px;padding-bottom:10px}
+ html[data-pd] #pd-controls #place:empty{display:none}
+ html[data-pd] .pd-panels select{flex-basis:100%}
+ html[data-pd] #pagetabs button{flex:1 0 auto;padding:7px}
+ html[data-pd] main{display:block}
+ html[data-pd] main>div{width:100%!important;max-width:none!important}
+ html[data-pd] #map.leaflet-container{min-height:280px;height:44vh}
+ html[data-pd] .pd-search .searchbar{gap:6px}
+ html[data-pd] #q{flex:1 1 140px;font-size:16px!important}
+ html[data-pd] .searchbar:has(#loc) #q{flex-basis:100%}
+ html[data-pd] :is(#loc,#go){flex-grow:1}
+ html[data-pd] .card :is(.tag,.badge){margin:4px 0}
+ html[data-pd] .pd-picks{gap:2px}
+ html[data-pd] .pd-picks button{padding:4px 6px}
+}
+@media print{.pd-roof .pd-nav,.pd-tools,.pd-strip,.pd-filter,.pd-panels,.pd-button,.pd-guide{display:none!important}}
+@media(prefers-reduced-motion:reduce){html[data-pd] *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+html[data-pd] #disc a{color:var(--sea)!important}
+html[data-pd] :is(.note .badge,.card .bdg){color:var(--ink)!important;background:var(--subtle)!important;font-size:11.5px;white-space:normal;border-radius:6px}
+html[data-pd] .card :is(.bdg.MEASURED,.bdg.MEASURED span){background:var(--pale)!important;color:var(--ok)!important;opacity:1!important}
+html[data-pd] .card .bdg.MODELED{background:var(--tint)!important;color:var(--sea)!important}
+html[data-pd] .card :is(.f span,.tk,#thermo>div,#thermo>div span){opacity:1!important;color:var(--ink)!important}
+html[data-pd] .card :is(.kv,.step,.sigcard,.f,.caveat,.rank .nm,.rank .val,#thermo>div,.legend){font-size:12.5px!important;line-height:1.45}
+html[data-pd] .card .mini.on{color:var(--panel)!important;background:var(--sea)!important}
+html[data-pd] .card .barwrap{background:var(--panel2)}
+html[data-pd] #manifold{max-width:100%;overflow:auto}
+.pd-coverage{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:13px;margin:-5px 0 13px;padding:4px 12px;border-left:3px solid var(--gold);color:var(--ink2);background:var(--panel)}
+.pd-coverage strong{color:var(--ink)}
+.pd-coverage span{flex:1 1 280px}
+html[data-pd] .pd-coverage button{color:var(--sea);text-decoration:underline}
+html[data-pd] .pd-asset{flex-basis:100%;font-size:13px}
+html[data-pd] #pd-controls .sub:first-child{display:none}
+html[data-pd] #pd-controls .rt-learn{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap}
+html[data-pd] #pd-controls .rt-learn a,html[data-pd] #pd-read{display:inline-flex;align-items:center;gap:6px;color:var(--sea);font:600 13.5px/1.3 var(--sans);min-height:40px;text-underline-offset:.22em}
+html[data-pd] #pd-read{background:var(--tint);border-radius:8px}
+html[data-pd] #pd-controls .rt-learn a:hover,html[data-pd] #pd-read:hover{text-decoration:underline}
+html[data-pd] .card:focus{outline:2px solid var(--sea);outline-offset:2px;scroll-margin-block:12px}
+
+html[data-pd] #pd-controls .small:has(#selasset){font-size:13px;flex-wrap:wrap;gap:6px;display:flex;align-items:center}
+html[data-pd] .pd-choice{max-width:min(100%,450px)}
+html[data-pd] .pd-panels select{max-width:min(100%,370px)}
+html[data-pd] .pd-panels .pd-choice{display:none}
+html[data-pd] .pd-strip button:disabled{opacity:.75;cursor:default}
+html[data-pd] #pd-controls .bar .chip{border:none;border-radius:7px}
+@media(max-width:700px){
+ html[data-pd] .pd-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+ html[data-pd] .pd-nav>*,html[data-pd] #console-response-shortcut{padding:4px 3px}
+ html[data-pd] .pd-nav:has(:nth-child(5):last-child)>:last-child{grid-column:span 2}
+ html[data-pd] .pd-nav:has(:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-pd] .pd-roof{gap:4px}
+ html[data-pd] .pd-roof .pd-tools{flex:1 0 100%;justify-content:space-between}
+ html[data-pd] .pd-panels .pd-choice{display:block;flex:1 1 120px}
+ html[data-pd] #disc{font-size:12px;line-height:1.38}
+ html[data-pd] .pd-asset{display:block}
+ html[data-pd] .pd-strip{margin-bottom:10px}
+ html[data-pd] #pd-controls .bar{gap:6px}
+ html[data-pd] #pd-controls .bar .chip{padding:4px}
+ html[data-pd] #pd-controls .bar .btn{min-height:44px}
+}
+@media(min-width:701px){.pd-asset{display:none}}
+
+html[data-pd] main :is(label,.rowflex){min-width:0;max-width:100%}
+html[data-pd] .rowflex label:has(select){display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+html[data-pd] #share:disabled{background:var(--panel2);color:var(--dim);cursor:default}
+html[data-pd] #evsel:disabled{color:var(--dim)!important}
+html[data-pd] .pd-event{font-size:13px}
+html[data-pd] .pd-event a{margin-left:8px}
+
+html[data-pd] .pd-strip button:first-of-type{font-variant-numeric:tabular-nums}
+html[data-pd] .card .rank[role=button]{border-radius:5px}
+html[data-pd] .card .rank[role=button]:focus-visible{outline-offset:0}
+html[data-pd] #console-response{font-family:var(--sans);border-top-color:var(--sea)}
+html[data-pd] main #casc-src{width:min(100%,28em);flex:0 1 auto}
+html[data-pd] .rt-learn{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;flex:1}
+html[data-pd] .rt-learn a{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;min-height:40px;font:600 14px/1.3 var(--sans);text-decoration:none}
+html[data-pd] .rt-learn a:hover{text-decoration:underline}
+html[data-pd] .rt-learn svg{display:block;width:18px;height:18px;flex:0 0 18px}
+html[data-pd] .pd-strip{margin-bottom:10px}
+html[data-pd] .pd-coverage{background:none;margin:2px 0 8px;padding:0 0 0 12px}
+html[data-pd] .pd-coverage span{flex:auto}
+html[data-pd] .pd-coverage button{padding:4px 7px}
+html[data-pd] #pd-controls{display:grid;grid-template-columns:auto minmax(200px,1fr) auto;gap:13px 22px;padding:0}
+html[data-pd] #pd-controls .grow{display:none}
+html[data-pd] #pd-controls>div:first-child{grid-column:1/-1}
+html[data-pd] #pd-controls #regimeline{display:grid;grid-template-columns:1.25fr repeat(3,1fr);background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:0 4px 17px #15143507;margin:0!important}
+html[data-pd] #regimeline a{display:grid;align-content:start;gap:3px;padding:17px clamp(16px,1.8vw,30px);color:var(--ink);text-decoration:none;position:relative;border-radius:13px}
+html[data-pd] #regimeline a:first-child{background:linear-gradient(117deg,var(--tint),var(--panel))}
+html[data-pd] #regimeline a+a{border-left:1px solid var(--line);border-radius:0}
+html[data-pd] #regimeline a:hover{background:var(--tint)}
+html[data-pd] #regimeline span{font:600 13.5px/1.4 var(--sans);color:var(--ink2)}
+html[data-pd] #regimeline span:after{content:'↗';float:right;color:var(--sea)}
+html[data-pd] #regimeline strong{font:650 clamp(21px,2.1vw,30px)/1.25 var(--sans);letter-spacing:-.035em;color:var(--ink);font-variant-numeric:tabular-nums}
+html[data-pd] #regimeline a:first-child strong{color:var(--sea)}
+html[data-pd] #regimeline small{font:500 12px/1.45 var(--sans);color:var(--ink2)}
+html[data-pd] .rt-note{display:flex;align-items:center;gap:3px 18px;flex-wrap:wrap;margin:6px 0 0;color:var(--ink2);font-size:12.5px}
+html[data-pd] .rt-note b{color:var(--action)}
+html[data-pd] #pd-controls label:has(#selasset){flex-wrap:nowrap}
+html[data-pd] #selasset{flex:1}
+html[data-pd] #pd-controls .clock{color:var(--ink2);font-size:12px}
+html[data-pd] #pagetabs{margin:10px 0 0}
+html[data-pd] #pagetabs button{font-size:14px;letter-spacing:0;font-weight:600}
+html[data-pd] .rt-extra{padding:5px 0}
+html[data-pd] .rt-extra>summary{width:fit-content;font-size:13.5px;color:var(--sea);min-height:38px;padding:8px 4px}
+html[data-pd] .rt-extra .pill{background:var(--panel);color:var(--ink);margin-right:4px;margin-block:3px;white-space:normal;display:inline-flex;max-width:100%}
+html[data-pd] #whybox>div,html[data-pd] #whybox>summary{color:var(--ink2)!important;font-size:14px!important}
+html[data-pd] #whybox>summary{min-height:34px;padding:7px 0!important}
+html[data-pd] #pd-panels{padding:0 0 14px}
+html[data-pd] #pd-panel-choice{max-width:560px}
+html[data-pd] #pd-controls #modeseg button{padding:9px 15px}
+html[data-pd] #netcard>details>summary{color:var(--sea);font-weight:600;min-height:40px;width:fit-content;padding-block:8px}
+@media(max-width:1050px){
+ html[data-pd] #pd-controls{grid-template-columns:auto minmax(0,1fr);gap:9px 13px}
+ html[data-pd] #pd-controls .clock{grid-column:1/-1}
+ html[data-pd] #pd-controls label:has(#selasset){flex-wrap:wrap}
+ html[data-pd] #selasset{max-width:100%;min-width:0}
+ html[data-pd] #pd-controls .pd-asset{display:block}
+}
+@media(max-width:840px){
+ html[data-pd] .pd-coverage{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 5px}
+ html[data-pd] .pd-coverage button{grid-row:1/span 2;grid-column:2}
+ html[data-pd] #pd-controls #regimeline{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-pd] #regimeline a{padding:12px 15px}
+ html[data-pd] #regimeline a:nth-child(3){border-left:0}
+ html[data-pd] #regimeline a:nth-child(n+3){border-top:1px solid var(--line)}
+ html[data-pd] #pagetabs .ptsub{display:none}
+ html[data-pd] #pd-panel-choice{max-width:100%}
+}
+@media(max-width:700px){
+ html[data-pd] .pd-strip{gap:0 8px;padding:4px 0}
+ html[data-pd] .rt-learn{flex:1 1 100%;justify-content:space-around}
+ html[data-pd] .rt-learn a{font-size:13px;min-height:38px}
+ html[data-pd] .pd-roof .pd-nav:has(:nth-child(4):last-child){grid-template-columns:1fr .9fr 1fr 1.55fr}
+ html[data-pd] .pd-roof .pd-nav>*,html[data-pd] #console-response-shortcut{padding-inline:1px}
+ html[data-pd] #pd-controls{grid-template-columns:100%;gap:8px}
+ html[data-pd] #pd-controls #modeseg{display:flex;justify-self:stretch}
+ html[data-pd] #pd-controls #modeseg button{flex:1 1 auto;min-height:42px}
+ html[data-pd] .pd-coverage{font-size:12px;padding-left:7px}
+ html[data-pd] .pd-coverage button{font-size:12px;padding-inline:1px}
+ html[data-pd] #regimeline a{padding:11px}
+ html[data-pd] #regimeline strong{font-size:19px}
+ html[data-pd] #regimeline small{font-size:11.5px}
+ html[data-pd] #pd-controls label:has(#selasset){gap:5px}
+ html[data-pd] #pd-controls .pd-asset{font-size:12px}
+ html[data-pd] #pd-controls .clock{font-size:11.5px}
+ html[data-pd] #pagetabs button{padding:7px 4px;font-size:13px}
+}
+@media(max-width:390px){html[data-pd] #regimeline a{padding:10px 8px}html[data-pd] #regimeline strong{font-size:17px}html[data-pd] #regimeline span{font-size:12px}html[data-pd] .rt-note{font-size:12px}}
+
+html[data-pd] .pd-roof h1,.rs-header .rs-top h1{font:620 17px/1.3 var(--sans);letter-spacing:-.035em}
+html[data-pd] .pd-roof .pd-nav>button,html[data-pd] #console-response-shortcut,.rs-header .rs-top a{font:550 13.5px/1.2 var(--sans)}
+html[data-pd] .pd-roof .pd-nav>button:first-child,.rs-header .rs-top a:first-of-type{font-weight:650}
+@media(min-width:981px) and (max-width:1160px){html[data-pd] .pd-roof h1,.rs-header .rs-top h1{font-size:16px}}
+@media(max-width:980px){html[data-pd] .pd-roof .pd-nav>button,html[data-pd] #console-response-shortcut,.rs-header .rs-top a{font-size:12.5px}}
+@media(max-width:760px){html[data-pd] .pd-roof h1,.rs-header .rs-top h1{font-size:15px}}
+@media(max-width:370px){html[data-pd] .pd-roof h1,.rs-header .rs-top h1{font-size:14px}
+html[data-pd] .pd-roof .pd-nav>button,html[data-pd] #console-response-shortcut,.rs-header .rs-top a{font-size:11px}}
+
+</style>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  'use strict'
+  const [title, region, first, intro, help, ...routes] = ["Market Stress Telemetry","Cross-asset analysis","Markets","Compare movements across markets and examine past periods of stress.","Choose a market and a panel. Compare the observed series dates before reading a historical test. The network shows statistical associations. The scenario controls create a practice exercise and cannot predict future returns.",["Panels","pd-panels"]]
+  const one = s => document.querySelector(s)
+  const all = s => Array.from(document.querySelectorAll(s))
+  const make = (name, cls, text) => {
+    const e = document.createElement(name)
+    if (cls) e.className = cls
+    if (text != null) e.textContent = text
+    return e
+  }
+  const button = (label, act) => {
+    const b = make('button','pd-button',label)
+    b.type = 'button'
+    b.addEventListener('click', act)
+    return b
+  }
+  const link = (label,href) => {
+    const e = make('a','pd-link',label)
+    e.href = href
+    return e
+  }
+  const focus = node => {
+    if (!node) return
+    if (node.tabIndex < 0) node.tabIndex = -1
+    node.focus({preventScroll:true})
+    node.scrollIntoView({block:'start'})
+  }
+  const panel = one('#console-response')
+  const plan = one('#console-response-shortcut')
+  const h = one('h1')
+  const header = h.closest('header')
+  const main = one('main')
+  const grid = one('#lead')
+  const market = one('#pagetabs')
+  const aid = one('#fundcard')
+  const search = one('#q')
+  const quake = one('#evsel')
+  const roof = make('div','pd-roof')
+  const brand = make('div','pd-brand')
+  const icon = make('div','pd-seal')
+  icon.setAttribute('aria-hidden','true')
+  icon.innerHTML = '<svg viewBox="0 0 36 36" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="10" r="6" stroke="#db8126"/><path d="M3 20h6l4-8 5 15 4-7h10" stroke="currentColor"/><path d="M5 28h7m11 0h7" stroke="var(--ok)"/></svg>'
+  const identity = make('div')
+  const nav = make('nav','pd-nav')
+  nav.setAttribute('aria-label','Console sections')
+  const tools = make('div','pd-tools')
+  header.before(roof)
+  h.textContent = title
+  identity.append(h, make('div','pd-region',region))
+  brand.append(icon,identity)
+  roof.append(brand,nav,tools)
+  roof.id = 'pd-top'
+  const guide = make('dialog','pd-guide')
+  guide.setAttribute('aria-labelledby','pd-guide-title')
+  const guideHeading = make('h2','',title + ' guide')
+  guideHeading.id = 'pd-guide-title'
+  const close = button('Close guide',()=>guide.close())
+  guide.append(guideHeading,make('p','',help),make('h3','','Evidence'),make('p','','Use the source dates and coverage for each record. Missing readings leave a gap. A check time only tells you when a request ran.'),make('h3','','Response plan'),make('p','','Open the plan to switch audiences, review the suggested checks and export a local copy. Changing the selection can reset the review.'),link('Response guide','../../response-plans/guide.html'),link('Data updates','../../data-updates.html'),close)
+  document.body.append(guide)
+  const theme = button('',()=>applyTheme(document.documentElement.dataset.pd==='dark'?'light':'dark',true))
+  function applyTheme(mode,save) {
+    document.documentElement.dataset.pd = mode
+    theme.textContent = mode==='dark'?'Light':'Dark'
+    theme.setAttribute('aria-label',theme.textContent+' theme')
+    if (save) try {localStorage.setItem('pdc-theme',mode)} catch {}
+  }
+  let preference
+  try {preference = localStorage.getItem('pdc-theme')} catch {}
+  applyTheme(preference==='dark'?'dark':'light')
+  tools.append(link('All consoles','../../index.html'),button('Guide',()=>guide.showModal()),theme)
+  header.id = 'pd-controls'
+  const jump = (label,target) => {
+    const b = button(label,()=>{
+      const node = one('#'+target)
+      if (!node) return
+      focus(node.closest('.card') || node)
+    })
+    nav.append(b)
+  }
+  jump(first,'pd-controls')
+  routes.forEach(r=>jump(...r))
+  nav.append(button('Evidence',()=>one('#cr-open-impacts')?.click()),plan)
+  const strip = make('div','pd-strip')
+  const count = button('Check evidence',()=>one('#cr-open-impacts')?.click())
+  const near = button('Priorities',()=>one('#cr-open-priorities')?.click())
+  const overview = one('.rt-learn')
+  strip.append(overview,count,near)
+  roof.after(strip)
+  const home = () => button('Back to top',()=>focus(roof))
+  const more = make('details','rt-extra')
+  const basic = make('summary','','Individual asset stress and model limits')
+  const banner = one('#banner')
+  banner.before(more)
+  more.append(basic,one('#threat'),one('#asofpill'),one('#clock'),banner,one('#whybox'))
+  const original = header.querySelector('.s')
+  if (original) original.remove()
+  if (main) main.after(panel)
+  else one('#foot')?.before(panel)
+  if (grid) one('#app').after(panel)
+  panel.before(home())
+  panel.after(home())
+  const form = make('div','pd-filter')
+  const kind = make('select')
+  kind.id = 'pd-kind'
+  const filters = [['all','All evidence'],['measured','Measured'],['modeled','Modeled'],['unknown','Missing data']]
+  for (const [id,label] of filters) kind.add(new Option(label,id))
+  const kindLabel = make('label','','Show')
+  kindLabel.htmlFor = kind.id
+  const matches = make('span')
+  matches.setAttribute('role','status')
+  form.append(kindLabel,kind,matches)
+  let rows = []
+  function filter() {
+    let size = 0
+    for(const r of rows){
+      const basis = r.querySelector('.cr-badge')?.textContent.toLowerCase()||''
+      r.hidden = kind.value!=='all' && !basis.startsWith(kind.value)
+      if (!r.hidden) size++
+    }
+    matches.textContent = size ? size+' of '+rows.length+' shown' : 'No matching evidence'
+  }
+  function proof(){
+    const section = panel.querySelector('[data-cr-section="impacts"]')
+    if (!section) return
+    rows = Array.from(section.querySelectorAll('[data-cr-impact],[data-cr-impact-record]'))
+    const missing = rows.filter(r=>r.querySelector('.cr-badge.cr-unknown')).length
+    count.textContent = (rows.length-missing)+' available · '+missing+' missing'
+    count.setAttribute('aria-label',count.textContent+' · Review evidence')
+    if(rows.length) section.querySelector('summary').after(form)
+    kind.value = 'all'
+    filter()
+    for(const b of [near,count]) b.disabled = !one(b===near?'#cr-open-priorities':'#cr-open-impacts')
+  }
+  kind.addEventListener('change',filter)
+  new MutationObserver(proof).observe(panel,{childList:true})
+  proof()
+  let savedFilter
+  addEventListener('beforeprint',()=>{savedFilter=kind.value;kind.value='all';filter()})
+  addEventListener('afterprint',()=>{kind.value=savedFilter||'all';filter()})
+  if (search) {
+    const bar = one('.searchbar')
+    search.placeholder = 'ZIP code or town'
+    const label = make('label','pd-label','U.S. ZIP code or town')
+    label.htmlFor = 'q'
+    const block = make('div','pd-search')
+    bar.before(block)
+    block.append(label,bar)
+    const picks = make('div','pd-picks')
+    const local = one('#loc')
+    if (local) local.textContent = 'Use my location'
+    const samples = local ? ['33701','Boulder, CO','Seattle, WA'] : ['St. Louis, MO','Memphis, TN','Pittsburgh, PA']
+    picks.append(make('span','','Examples'))
+    for(const example of samples) picks.append(button(example,()=>{search.value=example;search.focus()}))
+    block.append(picks)
+    const signal = one('#status') || one('#place')
+    signal.setAttribute('role','status')
+    if(!local){
+      const related = one('#chain') ? ['Compare tributaries','river-flood-network'] : ['Follow one river','river-flood-propagation']
+      picks.append(link(related[0],'../'+related[1]+'/index.html'))
+    }
+  }
+  if (quake) {
+    quake.setAttribute('aria-label','Earthquake event')
+    const hint = one('.event-picker .muted')
+    hint.textContent = 'Earthquake event · USGS'
+    const preview = make('div','pd-event')
+    one('.event-controls').after(preview)
+    function describe(){
+      const chosen = quake.selectedOptions[0]
+      const ok = chosen && /^[a-zA-Z0-9_-]+$/.test(chosen.value)
+      one('#share').disabled = !ok
+      quake.disabled = !quake.options.length
+      preview.textContent = chosen?.textContent || 'Event list unavailable.'
+      if(ok) preview.append(link('USGS event','https://earthquake.usgs.gov/earthquakes/eventpage/'+chosen.value))
+      else if(!quake.options.length) preview.append(button('Retry events',()=>location.reload()))
+    }
+    new MutationObserver(describe).observe(quake,{childList:true,subtree:true})
+    quake.addEventListener('change',describe)
+    describe()
+  }
+  if (grid) {
+    grid.tabIndex = 0
+    grid.setAttribute('role','region')
+    grid.setAttribute('aria-label','Balancing authorities')
+    const box = make('div','pd-regions')
+    const find = make('input')
+    find.type = 'search'
+    find.id = 'pd-region'
+    find.placeholder = 'Name, code or region'
+    const label = make('label','','Filter regions')
+    label.htmlFor = find.id
+    const found = make('span')
+    found.setAttribute('role','status')
+    box.append(label,find,found)
+    grid.before(box)
+    function list(){
+      const list = all('#lead .row2')
+      const term = find.value.trim().toLowerCase()
+      let shown = 0
+      for(const row of list){
+        row.hidden = !row.querySelector('.nm').textContent.toLowerCase().includes(term)
+        if(!row.hidden) shown++
+        row.tabIndex=0
+        row.setAttribute('role','button')
+        row.onkeydown = event=>{
+          if (event.key==='Enter'||event.key===' '){
+            event.preventDefault()
+            row.click()
+            focus(one('#detail'))
+          }
+        }
+      }
+      found.textContent = shown ? shown+' of '+list.length : 'No matching reports'
+      grid.scrollTop = 0
+    }
+    new MutationObserver(list).observe(grid,{childList:true})
+    find.addEventListener('input',list)
+    list()
+    one('#keyin').setAttribute('aria-label','Optional EIA API key')
+  }
+  if (aid) {
+    const names = {econdepcard:'Aid as a share of national income',domesticcard:'U.S. suppliers and programs',waterfall:'Funding and service pathways',foodcard:'Food insecurity and famine',educationcard:'Education and human capital',readcard:'Funding summary',geocard:'Geopolitical context',feedcard:'Source status'}
+    for(const [id, label] of Object.entries(names)){
+      const heading=one('#'+id+' h2')
+      if (heading?.firstChild?.nodeType===3) heading.firstChild.textContent = label+' '
+    }
+  }
+  if (aid || market) {
+    const chooser = make('div','pd-panels')
+    chooser.id = 'pd-panels'
+    const field = make('select')
+    field.id = 'pd-panel-choice'
+    const label = make('label','','Find a panel')
+    label.htmlFor = field.id
+    const panels = all('main .card').filter(c=>c.querySelector('h2,summary'))
+    const articles={"netcard":"s6","heatcard":"s7","cascadecard":"scascade","netstructcard":"snetstruct","systemiccard":"s8","factorcard":"sfactor","gamecard":"sgame","obicard":"sobi","turbcard":"s9","manifoldcard":"s10","perspcard":"sper","backdropcard":"sbkd","thermocard":"s3","indiccard":"s4","surprisecard":"s5","hawkescard":"s11","scencard":"s14","anticard":"s8b","alphalab":"salpha","vollab":"svollab","metacard":"smeta","overnight":"sovernight","valcard":"sval","fpcard":"sfp","xsdemocard":"sxsdemo","fmacrocard":"sfmacro","rc-guardcard":"sguard","rc-sizingcard":"ssizing","rc-crashcard":"scrashctx","rc-divcard":"sdiv","rc-sentcard":"ssent","rc-simcard":"ssim","rc-driftcard":"sdrift","rc-ballastcard":"sballast","crisisreplay":"scrisis","premia":"spremia","briefcard":"s2b","btcard":"s13","feedcard":"s16"}
+    const readPanel=link('Read panel guide','wiki.html')
+    readPanel.id='pd-read'
+    for (const [i,c] of panels.entries()){
+      const title = c.querySelector('h2,summary').cloneNode(true)
+      for (const tag of title.querySelectorAll('.tag,.badge,.bdg,.cmh-button')) tag.remove()
+      const text = title.textContent.trim().split(/ [—–] /)[0].replace(/\s*[—–→]\s*$/,'')
+      field.add(new Option(text,''+i))
+    }
+    const firstShown = panels.findIndex(el => !el.dataset.page||el.dataset.page==='diag')
+    field.selectedIndex = Math.max(0,firstShown)
+    const readout = make('span','pd-choice')
+    function chosen(){
+      const name=field.selectedOptions[0]?.textContent||''
+      readout.textContent=name
+      readPanel.href='wiki.html#'+articles[panels[field.selectedIndex].id]
+      readPanel.setAttribute('aria-label','Read panel guide · '+name)
+    }
+    field.addEventListener('change',chosen)
+    chosen()
+    chooser.append(label,field,button('Open panel',()=>{
+      const card = panels[Number(field.value)]
+      const scope = card.closest('[data-page]')?.dataset.page
+      if (market && scope && scope!=='both') market.querySelector('[data-pg="'+scope+'"]')?.click()
+      if(card.id==='btcard'&&MODE!=='backtest')one('#modeseg button[data-mode="backtest"]').click()
+      if(card.tagName==='DETAILS')card.open=true
+      focus(card)
+    }),readPanel,readout)
+    function openDestination(){
+      const index=panels.findIndex(c=>c.id&&c.id===location.hash.slice(1))
+      if(index<0||one('#splash')?.offsetHeight)return
+      field.selectedIndex=index
+      chosen()
+      chooser.querySelector('button').click()
+    }
+    const splash=one('#splash')
+    if(splash?.offsetHeight){
+      const ready=new MutationObserver(()=>{if(!splash.offsetHeight){ready.disconnect();requestAnimationFrame(openDestination)}})
+      ready.observe(splash,{attributes:true})
+    }else requestAnimationFrame(openDestination)
+    window.addEventListener('hashchange',openDestination)
+    one('#regimeline').addEventListener('click',e=>{
+      const a=e.target.closest('a')
+      if(a&&a.hash===location.hash&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){e.preventDefault();openDestination()}
+    })
+    main.before(chooser)
+    if (market) {
+      const scrub=one('#scrub'),stamp=one('#cursorlab')
+      const syncDate=()=>{if(stamp.textContent)scrub.setAttribute('aria-valuetext',stamp.textContent)}
+      new MutationObserver(syncDate).observe(stamp,{childList:true})
+      syncDate()
+      const freshness=make('div','pd-coverage')
+      const shared=make('strong')
+      const summary=make('span')
+      freshness.setAttribute('role','status')
+      freshness.append(shared,summary,button('Data sources',()=>focus(one('#feedcard'))))
+      strip.after(freshness)
+      function reportDates(){
+        if(!NETSTATE || !ASSET_IDS.every(id=>STORE[id]))return
+        const valid=NETSTATE.n>=3*L_LAG && NETSTATE.scenario===SCEN && NETSTATE.dataVersion===DATA_VER && Number.isFinite(NETSTATE.asOf)
+        const mode=SCEN!=='none'||SURR?'Scenario':MODE==='backtest'?'Backtest':'Network'
+        const day=valid?msToDateStr(dayToMs(NETSTATE.asOf)):null
+        shared.textContent=mode+' · '+(day?'shared through '+day:'insufficient shared history')
+        const kept=ASSET_IDS.filter(id=>STORE[id].src==='Snapshot').length
+        summary.textContent=kept+' of '+ASSET_IDS.length+' price histories use the embedded snapshot'
+        if(MODE!=='backtest' && MARKET_STATE.mode==='checking')summary.textContent+=' · Checking feeds'
+        else if(MODE!=='backtest' && feedStatus.YahooProxy==='unavailable')summary.textContent+=' · Equity feed unavailable'
+      }
+      new MutationObserver(reportDates).observe(one('#feeds'),{childList:true})
+      reportDates()
+      const asset = one('#selasset')
+      const selected = make('span','pd-asset')
+      const update = () => {
+        const compact=matchMedia('(max-width:1050px)').matches
+        for(const option of asset.options){
+          const label=compact?option.value:option.textContent
+          if(option.label!==label)option.label=label
+        }
+        selected.textContent=asset.selectedOptions[0]?.textContent||''
+      }
+      matchMedia('(max-width:1050px)').addEventListener('change',update)
+      asset.after(selected)
+      asset.addEventListener('change',update)
+      document.addEventListener('click',update)
+      const watchRanks = () => {
+        for(const row of all('#thermo .rank[onclick]')){
+          row.tabIndex=0
+          row.setAttribute('role','button')
+          row.onkeydown = e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();row.click()} }
+        }
+      }
+      new MutationObserver(watchRanks).observe(one('#thermo'),{childList:true})
+      watchRanks()
+      new MutationObserver(update).observe(asset,{childList:true})
+      update()
+      one('#manifold').tabIndex = 0
+      one('#manifold').setAttribute('aria-label','Market state diagram')
+      one('#manifold').setAttribute('role','region')
+      one('#scen')?.setAttribute('aria-label','Practice scenario')
+      one('#cr-win')?.setAttribute('aria-label','Historical window')
+      one('#on-asset')?.setAttribute('aria-label','Historical asset')
+      one('#on-win')?.setAttribute('aria-label','Analysis period')
+      for (const group of [market,one('#modeseg')]){
+        const sync = () => group.querySelectorAll('button').forEach(e=>e.setAttribute('aria-pressed',String(e.classList.contains('on'))))
+        new MutationObserver(sync).observe(group,{attributes:true,subtree:true,attributeFilter:['class']})
+        sync()
+      }
+    }
+  }
+}, {once:true})
+</script>
 </body>
 </html>

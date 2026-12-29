@@ -75,6 +75,220 @@ button.btn{background:linear-gradient(180deg,#1d6c79,#185863);border:1px solid #
 footer{color:var(--dim);font-size:11.5px;margin-top:24px;border-top:1px solid var(--line);padding-top:16px}footer b{color:var(--ink2)}
 .reslist{display:flex;flex-wrap:wrap;gap:8px}.reslist a{background:var(--surf2);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:12.5px}
 </style>
+<style>
+:root{
+ --bg:#faf8f4;--surf:#fffefa;--surf2:#f3f4f8;--line:#dfe0e7;--line2:#8c91a3;
+ --ink:#1a1e2e;--dim:#454e65;--teal:#086e62;--purple:#5944bd;--pale:#ece9fa;--mint:#e1f2ed;
+ --red:#a01d3e;--orange:#9c430b;--amber:#815000;--blue:#1c5ba4;--ok:#086e62;
+ --green:var(--teal);--green2:var(--ok);--nhs:var(--blue);--covid:var(--red);--flu:var(--amber);--rsv:var(--teal);--violet:var(--purple);--mut:var(--dim);--mut2:var(--dim);
+ --tx:var(--ink);--ink2:var(--dim);--bd:var(--line);--bd2:var(--line2);--panel:var(--surf);--panel2:var(--surf2);
+ --sans:"Avenir Next",system-ui,sans-serif;--mono:var(--sans);--shadow:0 5px 20px #212a4510;--r:12px;color-scheme:light
+}
+:root[data-pdc=dark]{--bg:#131827;--surf:#1b2336;--surf2:#273249;--line:#414a62;--line2:#8993aa;--ink:#f6f7fe;--dim:#c2cbe0;--teal:#71e2cc;--purple:#c9bfff;--pale:#3b345c;--mint:#17443f;--red:#ffadbc;--amber:#ffdc94;--orange:#ffbf93;--blue:#9bcdff;--ok:#71e2cc;color-scheme:dark}
+html{scroll-behavior:auto;background:var(--bg)}
+body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;background:linear-gradient(112deg,#887de30b,transparent 42%,#00af990b),var(--bg);background-attachment:fixed;color:var(--ink);margin:0;padding:0;display:block}
+.health [hidden]{display:none!important}
+.health *{box-sizing:border-box;font-family:var(--sans)!important;scroll-margin-top:18px;overflow-wrap:anywhere}
+.health :is(a,button,input,select,summary,.lk,.opt){touch-action:manipulation}
+.health :focus-visible{outline:3px solid var(--purple)!important;outline-offset:2px}
+.health a{color:var(--purple);text-underline-offset:3px}
+.health #disc,.health .emerg{font:12px/1.55 var(--sans);text-align:center;padding:6px clamp(12px,4vw,60px);background:var(--surf);color:var(--dim);border-bottom:1px solid var(--line);position:static}
+.health .emerg a,.health #disc b{color:var(--ink);font-weight:680}
+.pdSkip{position:absolute;left:1rem;top:-200px;background:var(--surf);padding:12px;z-index:11000}
+.pdSkip:focus{top:1rem}
+.pdFrame{max-width:1536px;margin:auto;padding:0 clamp(16px,3.5vw,52px) 40px}
+.pdMast,.pdHead,.pdStatus,.pdTools,.pdBrand,.pdNav,.pdPair,.pdFilters,.pdSwitch,.pdOptions,.pdChartHead,.pdScenario{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pdMast,.pdHead,.pdFilters,.pdChartHead{justify-content:space-between}
+.pdMast{padding:13px 0;gap:12px}
+.pdBrand{flex-wrap:nowrap;gap:10px}
+.health .pdBrand h1{font-size:17px;font-weight:620;line-height:1.3;color:var(--ink);letter-spacing:-.035em;margin:0;text-transform:none}
+.pdMast .pdBrand a{font-size:12px;font-weight:550;color:var(--dim)}
+.pdMast svg,.pdPrimary svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.pdBrand>svg{width:34px;height:34px;color:var(--purple)}
+.pdNav,.pdTools,.pdSwitch{gap:4px}
+.pdFrame :is(button,.opt,.lk),.health #console-response-shortcut,.pdFrame .ex a{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line2);background:var(--surf);color:var(--ink);border-radius:8px;min-height:44px;max-width:100%;padding:8px 12px;font:600 13.5px/1.35 var(--sans);position:static;box-shadow:none;text-decoration:none;cursor:pointer;white-space:normal;letter-spacing:0;text-transform:none}
+.pdMast button,.health #console-response-shortcut{background:none;border-color:transparent;font-weight:550;color:var(--dim)}
+.pdFrame :is(button,.opt,.lk):hover,.health #console-response-shortcut:hover,.pdMast [aria-current],.health #console-response-shortcut[aria-current]{background:var(--pale);color:var(--purple)}
+.pdMast [aria-current]{font-weight:650}
+.pdStatus{border-block:1px solid var(--line);min-height:54px;padding:6px 0;margin-bottom:18px;font-size:12.5px;gap:6px 18px;color:var(--dim)}
+.pdStatus b{color:var(--ink);font-weight:620}
+.pdStatus b:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 3px var(--mint);margin:0 9px 1px 3px}
+.pdStatus button,.health .pdStatus #nhs-refresh{margin:0 0 0 auto;background:transparent;color:var(--purple);border:none;border-left:1px solid var(--line);border-radius:0}
+.pdStatus .pdFeed{color:var(--amber);font-weight:600}
+.pdFocus{border:1px solid var(--line);border-radius:14px;background:var(--surf);display:grid;grid-template-columns:minmax(0,2.1fr) minmax(320px,1fr);box-shadow:var(--shadow);margin-bottom:20px}
+.pdHead h2,.pdFrame .card h2,.pdFrame .hd{font-size:20px;line-height:1.3;font-weight:640;letter-spacing:-.025em;color:var(--ink);margin:0}
+.pdMain,.pdDetail,.pdGuide{padding:clamp(18px,1.9vw,30px);min-width:0}
+.pdDetail{border-left:1px solid var(--line);background:linear-gradient(130deg,#887de307,transparent)}
+.pdDetail h3,.pdGuide h3{font-size:26px;font-weight:600;line-height:1.25;letter-spacing:-.03em;color:var(--ink);margin:12px 0 20px}
+.pdGuide h3{font-size:16px;margin-bottom:6px}
+.pdGuide{width:min(92vw,590px);border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:16px;max-height:88vh}
+.pdGuide::backdrop{background:#16193380}
+.pdEyebrow,.pdMain .pdField,.pdFrame .controls .lab{color:var(--dim);font-size:13px;font-weight:650}
+.pdLine,.pdChartHead{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:11px 0;color:var(--dim);font-size:13.5px}
+.pdLine strong,.pdChartHead strong{color:var(--ink);font-weight:600;text-align:right}
+.pdLine strong{max-width:62%}
+.pdLimit,.pdAnswer,.pdAlert,.pdGuide p{color:var(--dim);font-size:13.5px;line-height:1.6;max-width:75ch;margin:12px 0 18px}
+.pdAlert{margin-bottom:0}
+.pdFrame .pdPrimary,.pdFrame .pdPrimary:hover,.pdFrame :is(button,.opt,.lk).on,.pdSwitch button[aria-pressed=true],.pdOptions button[aria-pressed=true],.pdFrame #go,.pdFrame .dbtn[aria-pressed=true]{background:#5944bd!important;color:white!important;border-color:#5944bd}
+.pdFrame .pdPrimary{display:flex;width:100%;min-height:50px;flex-direction:row-reverse;justify-content:space-between;text-align:left;padding-inline:16px;margin-top:18px}
+.pdPair{margin-top:9px}.pdPair button{flex:1 1 108px;padding-inline:6px}
+.pdFilters,.pdScenario,.pdMain .controls,.pdMain .searchbar,.pdOptions{margin:15px 0}
+.pdFrame :is(select,input:not([type=checkbox])){font:500 15px var(--sans);border-radius:8px;min-height:44px;background:var(--surf);border:1px solid var(--line2);color:var(--ink);padding:9px 12px;min-width:0;max-width:100%}
+.pdSearch{flex:1 1 190px;width:min(270px,100%);max-width:300px!important}
+.pdChart{max-height:490px;overflow:auto;position:relative;padding:4px;scroll-padding:4px;overscroll-behavior:auto}
+.pdMain button.pdRow{display:grid;grid-template-columns:minmax(110px,1.15fr) minmax(0,1.6fr) minmax(86px,.5fr);gap:14px;width:100%;text-align:left;border:1px solid transparent;border-bottom-color:var(--line);padding:11px 12px;min-height:51px;border-radius:0;color:var(--ink);font-weight:560}
+.pdMain button.pdRow[aria-pressed=true]{background:var(--pale);border-radius:8px;border:1px solid var(--purple);color:var(--purple)}
+.pdMain button.pdRow:hover{background:var(--pale)}
+.pdName small{display:block;font-size:12px;color:var(--dim);font-weight:500;margin-top:3px}
+.pdNumber{text-align:right;font-size:14px;font-weight:650}
+.pdLane{height:10px;background:var(--line);border-radius:4px}
+.pdLane span{display:block;height:100%;border-radius:4px;background:var(--teal)}
+[aria-pressed=true] .pdLane span{background:var(--purple)}
+.pdMain .pdReveal{display:none}
+.pdMain .controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px}
+.pdMain .controls .lab{grid-row:1}
+.pdMain .controls :is(input,select){width:100%}
+.pdFrame :is(.wrap,main){width:100%;max-width:none;padding-inline:0;margin-inline:0}
+.pdFrame :is(.card,.hcard,.decide,.ind){background:var(--surf)!important;border:1px solid var(--line);color:var(--ink);border-radius:12px;box-shadow:none}
+.pdFrame .pdMain :is(.card,.decide){padding:0;border:none}
+.pdFrame .pdMain .card .body{padding-inline:0}
+.pdFrame .pdDetail .hcard{margin-bottom:12px;padding:12px}
+.pdFrame .help-grid{display:block}
+.pdFrame :is(.num,.num a){font-size:22px}
+.pdFrame .nav{position:static;background:var(--surf);border-color:var(--line)}
+.pdFrame :is(.nav .tab,.controls .lab,.sub,.cap,.small,.caveat,.muted,.legend,.ex,.hd,.strip,.note,.rank .nm,.rank .val,.kv,.idxnum,.f,footer,.meta,.details,.banner,.ql){color:var(--dim)!important;line-height:1.55;white-space:normal}
+.pdFrame :is(.cap,.small,.caveat,.legend,.ex,.rank .nm,.rank .val,.kv,.f,footer,.meta,.details,.banner){font-size:13px}
+.pdFrame :is(.hd,.ql,.nm,.who,.kv b,.rank b,.v){color:var(--ink)!important}
+.pdFrame :is(.banner,.chip,.note,.stat,.reveal,.pricebox,.usrow,.caveat,.feed,.pill,.callout,.step,.box,.decide,.dbtn,.dout,.opt,.ctl,.tag,.rank,.comp,.idxwrap,.kv,.strat,.ex,.seg,.row2,.comp span,.flag,.tile,.tile2,.kpi,.tiles,.price,.savecallout,#letter,#banner,.feedcard,.card summary,pre){background:var(--surf2)!important;border-color:var(--line);color:var(--ink)}
+.pdFrame :is(.comp,.rank,.row2,.kv,.strat,.ex,.banner,.seg,.card summary,.chip,.hd){background:transparent!important}
+.pdFrame :is(.badge,.bdg,.pdTag,.tag){display:inline-block;font:600 11.5px/1.4 var(--sans);color:var(--teal)!important;background:var(--mint)!important;border:0;padding:4px 9px;letter-spacing:0;text-transform:none;border-radius:5px;white-space:normal}
+.pdFrame :is(.b-mod,.b-int,.bdg.C){background:var(--pale)!important;color:var(--purple)!important}
+.pdFrame .card summary{font-size:17px;font-weight:640;min-height:48px;padding:15px}
+.pdFrame :is(.ico,.kick){display:none}
+.pdFrame .card .seg{display:flex;gap:5px;flex-wrap:wrap;margin:8px 16px;border:none}
+.pdFrame :is(.row2,.rank,.bar){min-width:0}
+.pdFrame .bar .nm,.pdFrame .rank .nm{white-space:normal;text-overflow:clip;overflow:visible}
+.pdFrame :is(.scrollbox,.scroll){max-height:480px}
+.pdFrame .card .barwrap,.pdFrame .tk,.pdFrame .track{background:var(--line)}
+.pdFrame .card svg{max-width:100%}
+.pdFrame .card svg text{fill:var(--dim)}
+.pdFrame :is(.strip,.chip,.ex,.opts,.searchbar,.dbtns){display:flex;flex-wrap:wrap;gap:7px}
+.pdFrame .dbtn{justify-content:flex-start;text-align:left;width:100%;background:var(--surf)!important}
+.pdFrame :is(.opt,.lk){font-size:13px;background:var(--surf)!important;border-color:var(--line2)}
+.pdFrame .dbtn[aria-pressed=true],.pdFrame .opt.on{background:#5944bd!important}
+.pdFrame .ex a{display:inline-flex;cursor:pointer}
+.pdFrame #q{flex:1 1 194px}
+.pdFrame .pdField{display:block;margin:10px 0 4px}
+.pdFrame .searchbar:has(.pdField){display:grid;grid-template-columns:minmax(0,1fr) auto}
+.pdFrame .searchbar .pdField{grid-column:1/-1}
+.pdFrame .searchbar #q{width:100%}
+.pdFrame .pdScenario label{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pdFrame .pdScenario{align-items:end}
+.health #console-response{background:var(--surf);color:var(--ink);border-color:var(--line);border-top-color:var(--teal)}
+.health #console-response :is(.cr-parameter-actions,.cr-parameter-links,.cr-impact-item,.cr-diagnostic){background:var(--surf2)!important;color:var(--ink)!important}
+.health #console-response :focus-visible{outline-color:var(--purple)}
+#console-response :is(h2,h3,h4,p,span,li,label,summary,div,article,table,td,th,details,header,b,strong,em){color:var(--ink)!important;background:transparent!important;border-color:var(--line)!important}
+#console-response .cr-priority-preview,#console-response .cr-action,#console-response .cr-summary{background:var(--surf2)!important;border-radius:8px}
+#console-response :is(button,select){background:var(--surf);color:var(--ink);border-color:var(--line2)}
+#console-response button[aria-pressed=true],#console-response :is(#cr-open-priorities,#cr-open-impacts){background:#5944bd;color:white;border-color:#5944bd}
+#console-response a{color:var(--purple)}
+#console-response input[type=checkbox]{width:24px;height:24px}
+@media(max-width:1060px){.pdNav{order:3;width:100%}.pdNav>*{flex:1}.pdMast{gap:6px}.pdFocus{grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr)}}
+@media(max-width:830px){.pdFocus{grid-template-columns:minmax(0,1fr)}.pdDetail{border:0;border-top:1px solid var(--line)}.pdMain .pdReveal{display:flex;color:var(--purple);width:100%;margin-top:10px}.pdFrame main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){
+.pdFrame{padding-inline:12px}.pdMast{padding:10px 0}.pdBrand{flex:1;min-width:0;gap:6px}.health .pdBrand h1{font-size:16px}
+.pdMast .pdTools button{padding:6px}.pdMast .pdNav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+.pdNav button,.health #console-response-shortcut{font-size:12px;padding:5px 1px;min-height:44px;line-height:1.2}.pdMast .pdNav svg{display:none}
+.pdStatus{font-size:12px;padding:9px 2px;gap:5px 12px;margin-bottom:12px}.pdStatus button,.health .pdStatus #nhs-refresh{margin:0}
+.pdMain,.pdDetail{padding:15px}.pdMain button.pdRow{grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:10px}
+.pdLane{grid-column:1/-1;grid-row:2;height:7px}.pdChart{max-height:380px}
+.pdFrame .pdSearch{max-width:none!important;width:100%}.pdFrame .pdSwitch button{padding:7px 9px;font-size:13px}
+.pdMain .controls{display:flex;flex-direction:column;align-items:stretch}
+.pdFrame .row2{display:flex;flex-wrap:wrap;gap:7px}.pdFrame .row2 .meter{min-width:20%;flex:1}
+.pdFrame :is(.grid2,.grid3,.g2,.g3,.g4,.reveal,.fields,.fgrid,.grid){grid-template-columns:minmax(0,1fr)}
+.pdFrame .dest{display:flex;flex-wrap:wrap;gap:8px}.pdFrame .dest .bd{flex:1 1 100%}
+.pdFrame :is(.bar .nm,.bar .vv,.rank .nm,.rank .val){max-width:44%}
+.pdFrame .rank{flex-wrap:wrap}.pdFrame :is(.bar,.seg,.opts,.grid2,.stat,.hd,.comp,.index,.idxwrap){min-width:0;max-width:100%}
+.pdFrame .card :is(.hd,summary,.legend){flex-wrap:wrap}.pdFrame .card summary{font-size:16px}
+.pdFrame .pdMain .searchbar:has(.pdField){display:flex;flex-direction:column;align-items:stretch}.pdFrame .searchbar #q{flex:auto}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media print{.pdMast,.pdSkip,.pdFilters,.pdReveal,.pdPair,.pdPrimary,.pdTools{display:none!important}.pdChart,.pdFrame .scrollbox{max-height:none;overflow:visible}}
+.health #console-response :is(small,.cr-preview-period,article span,span b,summary){color:var(--ink)!important}
+.health #console-response button,.health #console-response select{color:var(--ink);background:var(--surf);border-color:var(--line2)}
+.health #console-response button[aria-pressed=true],.health #console-response :is(#cr-open-priorities,#cr-open-impacts){color:white;background:#5944bd;border-color:#5944bd}
+.health #console-response button *{color:inherit!important}
+.health .pdFrame :is(.st,.stale,.demoflag,.liveflag,.lvlpill,.tier,.tierpill,.pill,.row2 .lvl,.sttag,.tbadge){background:var(--surf2)!important;color:var(--ink)!important;border-color:var(--line2)!important}
+.health .pdFrame :is(.nm small,.stat .big,.stat .v,.pill b,.card h3,.num a,.hcard b,.th .k,.em .nm,.row2 small,.rank .nm,.row2 .nm){color:var(--ink)!important}
+.health .pdFrame :is(.f span,.rank span,.v span){opacity:1!important}
+.health .pdFrame :is(.hcard,.pdRecords,.pdDetail,.pdGuide) a[href],.health .emerg a{text-decoration:underline}
+.health .pdFrame .pdSections a.tab{color:var(--ink)!important}
+.health .pdFrame .pdSections a:hover{background:var(--pale)}
+.health .pdFrame .pdMain .opt.on,.health .pdFrame .pdMain .dbtn[aria-pressed=true]{color:#fff!important;background:#5944bd!important}
+.health .pdFrame .pdMain .controls .lab{text-transform:none;letter-spacing:0}
+.health .pdFrame .pdStatus .pill{background:var(--pale)!important;color:var(--purple)!important}
+.health .pdFrame .pdStatus :is(.caveat,#nhs-update-status){margin:0;padding:2px;background:none!important;border:none;font-size:12.5px}
+.health .pdFrame .pdStatus #nhs-refresh{font-size:13px}
+.health .pdFrame .pdMain .pdAlert{font-size:13px;margin-block:10px}
+@media(max-width:640px){
+.pdMain .pdReveal{margin:0 0 8px}
+.pdFrame .pdStatus{gap:4px 10px}.pdFrame .pdStatus button{padding:5px 8px}
+.pdFrame .pdMain .pdAlert{font-size:12px;line-height:1.45}
+.pdFrame .pdFilters{margin:10px 0}
+.pdFrame .pdChartHead{padding-block:7px}
+.health .pdFrame .pdNav{grid-template-columns:1.25fr .8fr .9fr 1.04fr}
+}
+
+.health .pdFrame .tg{color:var(--ink)!important;background:var(--surf2)!important;border:1px solid var(--line2)}
+.health .pdFrame .pdTags{display:flex;align-items:center;gap:10px}
+.health .pdFrame .pdHint{border:1px solid var(--line2);color:var(--dim);min-height:26px;width:26px;height:26px;padding:0;border-radius:50%;font-size:14px}
+.health .pdFrame .pdMast button{border-color:transparent;background:none;color:var(--dim);padding:10px 12px;font-weight:550}
+.health .pdFrame .pdMast button[aria-current],.health .pdFrame .pdMast button:hover{color:var(--purple);background:var(--pale);font-weight:650}
+.health .pdFrame .pdMast .pdTools button:last-child{width:44px;min-width:44px}
+.health .pdFrame .pdMast .pdBrand a{display:inline-flex;align-items:center;min-height:24px}
+.health .pdFrame .pdMast .pdBrand h1{max-width:320px}
+.health .pdFrame .pdMast .pdTools{flex-wrap:nowrap}
+.health .pdFrame .pdRecords .card :is(.stat .v,.big){font-variant-numeric:tabular-nums}
+.health .pdFrame .pdMain .pdRow:focus-visible{outline-offset:-3px!important}
+.health .pdFrame .pdSearch::placeholder,.health .pdFrame #q::placeholder{color:var(--dim);opacity:1}
+.health .pdFrame .pdFilters .pdSearch{max-width:none!important}
+.health .pdFrame [aria-live] .pdLine strong{font-variant-numeric:tabular-nums}
+.health .pdFrame .pdMast .pdNav [aria-current]{text-decoration:none}
+.health .pdFrame .pdScenario .sub{font-size:13px;font-weight:600}
+.health .pdFrame .pdMain .pdChartHead strong{text-align:left}
+@media(max-width:640px){
+.health .pdFrame .pdMast .pdTools button{padding:6px}
+.health .pdFrame .pdMast .pdNav button,.health .pdFrame .pdMast #console-response-shortcut{font:600 12.5px/1.2 var(--sans);min-height:44px;padding:4px 1px;width:100%}
+.health .pdFrame .pdMast .pdNav{grid-template-columns:1fr .84fr .95fr 1.05fr}
+.health .pdFrame .pdMast .pdNav button{overflow-wrap:normal}
+.health .pdFrame .pdBrand>svg{width:26px;height:26px}
+.health .pdFrame .pdBrand h1{font-size:15.5px}
+.health .pdFrame .pdTools button:first-child svg{display:none}
+.health .pdFrame .pdHead h2{font-size:18px}
+.health .pdFrame .pdHead{gap:6px}
+.health .pdFrame .pdTags{gap:5px}
+.health .pdFrame .pdMast{padding:7px 0}
+.health .pdFrame .pdMast .pdBrand h1{max-width:none}
+.health .pdFrame .pdStatus .pdFeed{margin-right:auto}
+.health .pdFrame .pdMain .pdSwitch button{font-size:13px}
+.health .pdFrame .pdMain .pdChartHead{font-size:12px}
+}
+@media(max-width:355px){.health .pdFrame .pdMast .pdNav button{font-size:12px}.health .pdFrame .pdMast .pdNav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.health .pdFrame #console-response a[href],.health .pdFrame #pdFocus .pdMain a[href]{text-decoration:underline!important;color:var(--purple)!important}
+.health .pdFrame #pdFocus .opt.on,.health .pdFrame #pdFocus .dbtn[aria-pressed=true],.health .pdFrame #pdFocus .pdSwitch button[aria-pressed=true],.health .pdFrame #pdFocus .pdOptions button[aria-pressed=true],.health .pdFrame .pdRecords .seg button.on{background:#5944bd!important;color:#fff!important;border-color:#5944bd}
+.health .pdFrame #pdFocus #dout-a{color:var(--teal)!important}
+.health .pdFrame #pdFocus #dout a[href],.health .pdFrame #pdFocus #dout-b a[href]{text-decoration:underline;color:var(--purple)!important}
+.health .pdFrame .pdRecords code,.health .pdFrame .pdRecords pre{background:var(--surf2)!important;color:var(--ink)!important}
+.health .pdFrame #pdFocus .dbtn,.health .pdFrame #pdFocus .opt{background:var(--surf)!important;border-color:var(--line2);color:var(--ink)!important}
+.health .pdFrame #pdFocus .dbtn:hover,.health .pdFrame #pdFocus .opt:hover{background:var(--pale)!important}
+.health .pdFrame #pdFocus .opt.on:hover,.health .pdFrame #pdFocus .dbtn[aria-pressed=true]:hover{background:#493796!important}
+.health .pdFrame .pdDetail .pdLine{min-height:44px}
+
+.health .pdFrame #console-response :is(h5,h6,small,time,dl,dt,dd,.cr-parameter-links h5,.cr-parameter-actions h5){color:var(--ink)!important}
+.health .pdFrame #console-response :is(#cr-open-priorities,#cr-open-impacts):focus-visible{outline-color:var(--purple)}
+.health .pdFrame .pdMain .pdTags .pdHint:hover{background:var(--pale);color:var(--purple)}
+</style>
 <!-- CONSOLE_RESPONSE_HEAD_START -->
 <style>
 #console-response{box-sizing:border-box;position:relative;z-index:1;margin:16px auto;padding:18px;max-width:1440px;border:1px solid #486377;border-top:4px solid #26c6da;border-radius:12px;background:#10212d;color:#e2edf4;font:14px/1.55 system-ui,sans-serif;text-align:left}
@@ -1537,8 +1751,8 @@ footer{color:var(--dim);font-size:11.5px;margin-top:24px;border-top:1px solid va
   </div>
 
   <footer>
-    <div><b>Sources.</b> Live drug pricing: <a href="https://data.medicaid.gov/dataset/fbb83258-11c7-47f5-8b18-5f8e79f7e704" target="_blank" rel="noopener">CMS National Average Drug Acquisition Cost (NADAC)</a>, updated weekly. Drug name &amp; generic matching: <a href="https://lhncbc.nlm.nih.gov/RxNav/" target="_blank" rel="noopener">NLM RxNorm/RxNav</a>. Bioequivalence — FDA Orange Book therapeutic-equivalence codes: <a href="https://open.fda.gov/" target="_blank" rel="noopener">openFDA</a>. All are public, free APIs.</div>
-    <div style="margin-top:8px"><b>Honesty.</b> NADAC is the average price pharmacies <b>pay</b> to acquire a drug — a benchmark, <span class="badge b-meas">measured</span> and dated, but <b>not</b> the price you pay (that depends on your insurance, pharmacy and any discount card). It illustrates the size of the generic gap; your real savings will differ. The strategies list is <span class="badge b-int">curated</span> general information. This is not medical advice and not an endorsement of any program; verify eligibility yourself. No personal or health information is collected — searches go directly from your browser to the public CMS/NLM APIs.</div>
+    <div><b>Sources.</b> The acquisition-cost reference comes from <a href="https://data.medicaid.gov/dataset/fbb83258-11c7-47f5-8b18-5f8e79f7e704" target="_blank" rel="noopener">CMS National Average Drug Acquisition Cost (NADAC)</a>, updated weekly. Additional terminology reference from <a href="https://lhncbc.nlm.nih.gov/RxNav/" target="_blank" rel="noopener">NLM RxNorm/RxNav</a>. For drug product records and therapeutic-equivalence codes, the search uses <a href="https://open.fda.gov/" target="_blank" rel="noopener">openFDA</a>. All are public, free APIs.</div>
+    <div style="margin-top:8px"><b>Honesty.</b> NADAC is the average price pharmacies <b>pay</b> to acquire a drug — a benchmark, <span class="badge b-meas">measured</span> and dated, but <b>not</b> the price you pay (that depends on your insurance, pharmacy and any discount card). It illustrates the size of the generic gap; your real savings will differ. The strategies list is <span class="badge b-int">curated</span> general information. This is not medical advice and not an endorsement of any program; verify eligibility yourself. Searches send medication names to public CMS and FDA services. Enter a drug name only.</div>
   </footer>
 </div>
 
@@ -1644,6 +1858,87 @@ $('go').onclick=()=>{const v=$('q').value.trim();if(v)search(v);};
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click();});
 [...document.querySelectorAll('.ex a')].forEach(a=>a.onclick=()=>{$('q').value=a.dataset.q;search(a.dataset.q);});
 const refreshCatalog=HealthPublicData.installRefresh(refreshDataset);const datasetReady=refreshCatalog();
+</script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+(() => {
+'use strict';
+const [product,source,topic,heading,basis,date,limit,tip,action,target] = ["Prescription Savings Finder","U.S. · CMS and FDA","Search","Drug cost references","Reference","CMS NADAC • Check the release date in results","A search sends the drug name to public data services. Enter only the drug name. A missing price does not mean the drug is free. Public coverage and assistance options are separate from your prescription.","Search a name online. Match strength, form, route and unit before comparing results. The assistance directory remains available without a connection.","See assistance options","#strats"];
+const pick=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+const make=(tag,cls='',txt='')=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=='')e.textContent=txt;return e};
+function add(parent,tag,cls,txt){const e=make(tag,cls,txt);parent.append(e);return e}
+const control=(slot,txt,fn,cls='')=>{const a=add(slot,'button',cls,txt);a.type='button';a.addEventListener('click',fn);return a};
+function jump(node){if(!node)return;for(let p=node;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;if(!node.matches('a,button,select,input,summary,[tabindex]'))node.tabIndex=-1;node.scrollIntoView({block:'start'});node.focus({preventScroll:true})}
+function icon(node,d){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS(svg.namespaceURI,'path');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');path.setAttribute('d',d);svg.append(path);node.prepend(svg)}
+const root=document.documentElement,body=document.body,first=pick('#disc,.emerg'),header=pick('header'),plan=pick('#console-response'),shortcut=pick('#console-response-shortcut');
+body.classList.add('health');
+const skip=make('a','pdSkip','Skip to '+topic.toLowerCase());skip.href='#pdFocus';body.prepend(skip);
+const legacy=make('div','pdRecords');legacy.id='pdRecords';
+const frame=make('div','pdFrame');body.append(frame);
+if(first){skip.after(first);first.setAttribute('role','region');first.setAttribute('aria-label','Scope and safety')}
+if(!pick('main'))frame.setAttribute('role','main');
+const mast=add(frame,'div','pdMast'),brand=add(mast,'div','pdBrand'),productName=add(brand,'div');
+add(productName,'h1','',product);
+const home=add(productName,'a','','All consoles');home.href='../../index.html';
+icon(brand,'M2 13h5l3-8 4 14 3-8 2 2h3M3 7h2M19 18h2');
+if(pick('main'))mast.setAttribute('role','banner');
+const nav=add(mast,'nav','pdNav');nav.setAttribute('aria-label','Console sections');
+const tools=add(mast,'div','pdTools');
+const status=add(frame,'div','pdStatus'),agency=add(status,'b','',source),vintage=add(status,'span','pdDate',date);
+if(pick('main'))status.setAttribute('role','status');
+const originalBanner=pick('header .banner'),feed=pick('header .strip');
+const area=add(frame,'div','pdFocus');area.id='pdFocus';area.tabIndex=-1;area.setAttribute('role','region');area.setAttribute('aria-label',heading);
+const main=add(area,'div','pdMain'),bar=add(main,'div','pdHead');
+add(bar,'h2','',heading);const tags=add(bar,'div','pdTags');add(tags,'span','pdTag',basis);
+const side=add(area,'aside','pdDetail'),read=add(side,'div','pdRead');read.setAttribute('aria-live','polite');read.setAttribute('aria-atomic','true');
+const limits=add(side,'p','pdLimit',limit);
+const next=control(side,action,()=>jump(pick(target)),'pdPrimary');icon(next,'M4 12h16m-7-7 7 7-7 7');
+const more=add(side,'div','pdPair');
+control(more,'Open plan',()=>shortcut.click());
+const evidence=pick('#sources,#dhcard,#feedcard')||pick('footer')||legacy;
+control(more,'Evidence',()=>jump(evidence));
+let start;
+function navItem(t,node,d){const b=control(nav,t,()=>{jump(node);mark(b)});icon(b,d);return b}
+function mark(b){for(const el of nav.children)el.removeAttribute('aria-current');b.setAttribute('aria-current','location')}
+start=navItem(topic,area,'M4 18V9h3v9zm7 0V4h3v14zm7 0v-6h3v6z');mark(start);
+navItem('Details',legacy,'M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1');
+navItem('Evidence',evidence,'M5 3h10l4 4v14H5zM9 11h6M9 15h6');
+nav.append(shortcut);shortcut.addEventListener('click',()=>mark(shortcut));icon(shortcut,'M8 5H4v16h16V5h-4M8 3h8v4H8zm0 11 3 3 5-6');
+const modal=add(frame,'dialog','pdGuide');modal.setAttribute('aria-label',product+' guide');
+const modalTitle=add(modal,'div','pdHead');add(modalTitle,'h2','',product+' guide');control(modalTitle,'Close',()=>modal.close());
+add(modal,'h3','','First steps');add(modal,'p','',tip);add(modal,'h3','','Coverage and limits');add(modal,'p','',limit);
+if(originalBanner)modal.append(originalBanner);
+if(false)add(modal,'p','','Bar lengths are scaled to the largest value in the current measure. Filtering the list preserves this scale.');
+add(modal,'h3','','Response plan');add(modal,'p','','Open the response plan to review the public and operator checklists, supporting evidence and limitations. The plan uses its stated scope. A selection here only changes the comparison unless the plan itself reports a new context.');
+const guide=control(tools,'Guide',()=>modal.showModal());icon(guide,'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14');
+const qHelp=control(tags,'?',()=>modal.showModal(),'pdHint');qHelp.setAttribute('aria-label','Help with '+heading.toLowerCase());
+const theme=control(tools,'',()=>{const dark=root.dataset.pdc!=='dark';apply(dark);try{localStorage.setItem('pdc-theme',root.dataset.pdc)}catch{}});
+function apply(dark){root.dataset.pdc=dark?'dark':'light';theme.title='Switch to '+(dark?'light':'dark')+' theme';theme.setAttribute('aria-label',theme.title);theme.replaceChildren();icon(theme,dark?'M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2M7 12a5 5 0 1 0 10 0 5 5 0 1 0-10 0':'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z')}
+try{apply(localStorage.getItem('pdc-theme')==='dark')}catch{apply(false)}
+function show(a,b,info){read.replaceChildren();add(read,'div','pdEyebrow',a);add(read,'h3','',b);for(const [label,val] of info){const row=add(read,'div','pdLine');add(row,'span','',label);add(row,'strong','',val)}}
+function track(el,fn){if(el)new MutationObserver(fn).observe(el,{childList:true,characterData:true,subtree:true})}
+function label(el,txt){const l=make('label','pdField',txt);el.before(l);l.htmlFor=el.id;return l}
+function keyboard(el){el.setAttribute('role','button');el.tabIndex=0;el.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();el.click()}})}
+function dateLine(prefix,s){const input=s?.length===7?s+'-01':s,age=Date.now()-Date.parse(input);vintage.textContent=prefix+' '+(s||'date unknown')+(age>=30*86400000?' • Historical':'');}
+if(feed&&pick('#srcchip')){const refresh=pick('#refresh');if(refresh)status.append(refresh);
+const state=add(status,'span','pdFeed');const src=pick('#srcchip');const update=()=>{const t=src.textContent;state.textContent=/checking/i.test(t)?'Checking sources':/unavailable|retained|failed/i.test(t)?'Check failed or partial • Dated reports retained':/downloaded/i.test(t)?'Source checked':'Dated snapshot';state.title=t};track(src,update);update()}
+main.append(pick('.searchbar'),pick('.ex'),pick('#result'));label(pick('#q'),'Medication name');pick('#q').placeholder='Brand or generic name';pick('#q').closest('.searchbar').before(make('p','pdLimit','Online searches send the drug name to public services. Enter only the drug name.'));pick('#rbody').setAttribute('role','status');all('.ex a').forEach(keyboard);const list=add(read,'div','pdResource');add(list,'h3','','Assistance directory');add(list,'p','','Available offline. External links need a connection.');const topicList=add(list,'div','pdOptions');const result=add(list,'p','pdAnswer');[0,1,5,6,8,9].forEach((i,m)=>{const b=control(topicList,['Generic options','Pharmacies','Copay cards','Assistance','Medicare','Health centers'][m],()=>{result.textContent=STRATS[i][1];Array.from(topicList.children).forEach(v=>v.setAttribute('aria-pressed',String(v===b)))});if(!m)b.click()});
+const heading1=header.querySelector('h1');if(heading1){const sub=heading1.querySelector('.sub');if(sub)modal.append(sub);if(heading1.id)heading1.hidden=true;else heading1.remove()}
+if(feed)legacy.append(feed);
+if(pick('#banner')){pick('#banner').setAttribute('role','region');pick('#banner').setAttribute('aria-label','Scope and limits')}
+if(header.querySelector('#clock')){status.append(pick('#threat'));header.hidden=true}
+if(!header.querySelector('input,select,button'))header.hidden=true;
+frame.append(legacy);if(!pick('main'))legacy.setAttribute('role','region');else legacy.setAttribute('role','presentation');if(legacy.getAttribute('role')==='region')legacy.setAttribute('aria-label','Details and sources');
+for(const child of [...body.children])if(child!==frame&&child!==skip&&child!==first&&child!==plan&&child!==shortcut&&child.id!=='splash'&&child.id!=='console-metric-tooltip'&&!['SCRIPT','STYLE','LINK'].includes(child.tagName))legacy.append(child);
+frame.append(plan);
+for(const n of legacy.querySelectorAll('footer,header'))n.setAttribute('role','presentation');
+for(const n of all('details.card summary .tools:empty'))n.remove();
+all('#mpLead,#stlead,#cvLead').forEach(n=>{n.tabIndex=0;n.setAttribute('role','region');n.setAttribute('aria-label','Published records')});
+all('.scrollbox').forEach(n=>{n.tabIndex=0;n.setAttribute('role','region');n.setAttribute('aria-label','Department rankings')});
+all('details.card summary .seg').forEach(e=>e.closest('summary').after(e));
+if(location.hash&&location.hash!=='#console-response'){const dest=document.getElementById(location.hash.slice(1));if(dest)requestAnimationFrame(()=>jump(dest))}
+})();
+},{once:true});
 </script>
 <!-- CONSOLE_RESPONSE_ADAPTER_START -->
 <script>

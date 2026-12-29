@@ -3394,5 +3394,51 @@ mapNote('<span class="rs-spin" aria-hidden="true"></span> Loading the map...');
 if(document.readyState==='complete')loadLeaflet();else window.addEventListener('load',loadLeaflet,{once:true});
 })();
 </script>
+<style>
+html:root{--sans:"Avenir Next",system-ui,sans-serif;--r:13px;--go-bg:#5944bd;--go-ink:white}
+@media(prefers-color-scheme:light){html:root:not([data-theme=dark]){--page-bg:#f7f6f3;--panel:#fffefa;--panel-end:var(--panel);--sea:#5944bd;--go-bg:#5944bd;--ink:#1a1e2e;--dim:#454e65;--disc-bg:#fffefa;--h1a:var(--ink);--h1b:var(--ink)}}
+html:root[data-theme=light]{--page-bg:#f7f6f3;--panel:#fffefa;--panel-end:var(--panel);--sea:#5944bd;--go-bg:#5944bd;--ink:#1a1e2e;--dim:#454e65;--disc-bg:#fffefa;--h1a:var(--ink);--h1b:var(--ink)}
+html:root[data-theme=dark]{--page-bg:#131827;--panel:#1d2336;--panel-end:var(--panel);--sea:#c2b4ff;--go-bg:#c2b4ff;--go-ink:#131827;--h1a:var(--ink);--h1b:var(--ink)}
+.rs-header{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;gap:12px 24px;text-align:left}
+.rs-top{grid-column:1/-1;justify-content:flex-start;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid var(--line)}
+.rs-top a{display:inline-flex;align-items:center;min-height:42px;font-weight:600;padding:4px 8px}
+.rs-top h1{font-size:20px;margin:0 auto 0 0}
+.rs-header .rs-search{grid-column:1;grid-row:2/6;width:100%;max-width:none;margin:0;border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:20px;align-self:start;box-shadow:var(--shadow)}
+.rs-header :is(.rs-sub,.rs-emerg,.rs-tour){grid-column:2;margin:0;max-width:none}
+.rs-tour{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px;font-size:14px}
+.rs-tour p{margin:5px 0}
+.rs-tour a{text-decoration:underline}
+.rs-tour summary{cursor:pointer;color:var(--sea);font-weight:650}
+.rs-header .rs-emerg{border-width:1px}
+.rs-header #rs-theme{min-height:42px}
+@media(max-width:940px){
+ .rs-header{display:flex;flex-direction:column;gap:8px}
+ .rs-header .rs-search{padding:12px;order:2}
+ .rs-header .rs-emerg{order:3}
+ .rs-header .rs-tour{order:4}
+ .rs-header .rs-sub{font-size:14px}
+ .rs-top{gap:4px}
+ .rs-top h1{flex-basis:100%}
+}
+html[data-pd] .pd-roof h1,.rs-header .rs-top h1{font:620 17px/1.3 var(--sans);letter-spacing:-.035em}
+html[data-pd] .pd-roof .pd-nav>button,html[data-pd] #console-response-shortcut,.rs-header .rs-top a{font:550 13.5px/1.2 var(--sans)}
+html[data-pd] .pd-roof .pd-nav>button:first-child,.rs-header .rs-top a:first-of-type{font-weight:650}
+@media(min-width:981px) and (max-width:1160px){html[data-pd] .pd-roof h1,.rs-header .rs-top h1{font-size:16px}}
+@media(max-width:980px){html[data-pd] .pd-roof .pd-nav>button,html[data-pd] #console-response-shortcut,.rs-header .rs-top a{font-size:12.5px}}
+@media(max-width:760px){html[data-pd] .pd-roof h1,.rs-header .rs-top h1{font-size:15px}}
+@media(max-width:370px){html[data-pd] .pd-roof h1,.rs-header .rs-top h1{font-size:14px}
+html[data-pd] .pd-roof .pd-nav>button,html[data-pd] #console-response-shortcut,.rs-header .rs-top a{font-size:11px}}
+</style>
+<script>
+(() => {
+ const bar=document.querySelector('.rs-top')
+ bar.prepend(document.querySelector('.rs-header h1'))
+ bar.querySelector('a').href='../../index.html'
+ bar.insertAdjacentHTML('beforeend','<a href="#rs-plan">Response plan</a><a href="#rs-tour">Guide</a>')
+ bar.append(document.querySelector('#rs-theme'))
+ bar.parentElement.insertAdjacentHTML('beforeend','<details class="rs-tour" id="rs-tour"><summary>Community guide</summary><p>Search a place, then check the matched location and any current alerts. Open a hazard to see which local services it could affect.</p><p>Expected annual loss compares longer-term exposure. Use the alert dates for current conditions and the response plan to organize checks by phase.</p><p><a href="../us-local-hazards/index.html">Local hazard reports</a> · <a href="../river-flood-network/index.html">Upstream gauges</a></p></details>')
+ bar.querySelector('a[href="#rs-tour"]').addEventListener('click',()=>{document.getElementById('rs-tour').open=true})
+})()
+</script>
 </body>
 </html>

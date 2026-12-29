@@ -3,416 +3,139 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Public-Data Consoles — Mission Control</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --bg:#0a0c10;
-    --bg-2:#0d1016;
-    --panel:#10141c;
-    --panel-2:#131822;
-    --line:#1d2430;
-    --line-2:#283142;
-    --ink:#e8edf4;
-    --ink-2:#aab4c4;
-    --ink-3:#8b97a6;
-    --cyan:#27e0e0;
-    --cyan-dim:#0e8f9a;
-    --green:#3ddc84;
-    --amber:#f2b03d;
-    --violet:#a98bff;
-    --grid:rgba(255,255,255,.022);
-    --radius:14px;
-    --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
-    --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-  }
-  *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{
-    margin:0;
-    font-family:var(--sans);
-    color:var(--ink);
-    background:var(--bg);
-    line-height:1.5;
-    -webkit-font-smoothing:antialiased;
-    text-rendering:optimizeLegibility;
-    overflow-x:hidden;
-  }
-  /* faint dot + grid texture */
-  body::before{
-    content:"";
-    position:fixed;
-    inset:0;
-    z-index:-2;
-    background:
-      radial-gradient(circle at 1px 1px, var(--grid) 1px, transparent 0) 0 0 / 26px 26px,
-      linear-gradient(var(--bg-2),var(--bg));
-    pointer-events:none;
-  }
-  /* corner glow */
-  body::after{
-    content:"";
-    position:fixed;
-    inset:0;
-    z-index:-1;
-    background:
-      radial-gradient(60% 50% at 12% -5%, rgba(39,224,224,.10), transparent 60%),
-      radial-gradient(50% 45% at 100% 0%, rgba(169,139,255,.07), transparent 60%);
-    pointer-events:none;
-  }
+<title>Public Data Consoles</title><meta name="description" content="Search 36 public data consoles by topic, agency or task. Find local services, review hazards, compare health and economic indicators, and check the dates behind results."><style>
+:root:root {
+ --paper:#fffefa; --ink:#1a1e2e; --ink2:#454e65; --dim:#525b72; --line:#dddfe4; --line2:#bbc0cf;
+ --sea:#5944bd; --sea2:var(--sea); --ok:#086e62; --soft:#ece9fa; --mint:#e3f2ef; --watch:#854700; --alert:#9c322c;
+ --ground:#faf8f4; --flat:#fff; --info:var(--sea); --info-bg:var(--soft); --ok-bg:var(--mint);
+ --watch-bg:#fbefdb; --alert-bg:#fff0e9; --dim-bg:#eff0f5; --r:12px; --panel:var(--paper); --panel2:var(--flat); --panel-end:var(--paper);
+ --go-bg:#5944bd; --go-ink:white; --btn2-bg:var(--flat); --btn2-hover:var(--soft);
+ --sans:"Avenir Next",system-ui,sans-serif; --shadow:0 5px 20px #212a4510; --gutter:clamp(12px,3.5vw,52px);
+ color-scheme:light;
+}
+:root:root[data-theme=dark] {
+ --paper:#1d2435; --ground:#131827; --ink:#f7f7fc; --ink2:#ced4e2; --dim:#bec7dc; --line:#3c445a; --line2:#747f99;
+ --flat:#232d40; --sea:#c2baff; --ok:#7ee6ce; --soft:#343052; --mint:#153e3d; --watch:#ffd593; --alert:#ffb2a5;
+ --watch-bg:#463526; --alert-bg:#462e32; --dim-bg:#343b4f; color-scheme:dark
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:16px;background:var(--ground)}
+html body{margin:0;color:var(--ink);font:15px/1.5 var(--sans);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+body.library{background:linear-gradient(112deg,#887de30b,transparent 46%,#00af990b) fixed,var(--ground)}
+.library a,.service a{color:var(--sea);text-underline-offset:3px}
+button,summary{cursor:pointer}
+:focus-visible{outline:3px solid var(--sea);outline-offset:3px}
+body [hidden]{display:none!important}
+.skiplink{position:absolute;top:-90px;left:10px;background:var(--paper);padding:10px;z-index:10050}
+.skiplink:focus{top:10px}
+.shell,.service main.fa-wrap,.service main.pb-wrap{margin:auto;max-width:1536px;padding:0 var(--gutter)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand,.links,.tools,.finderline,.choices,.pathways,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.brand{flex-wrap:nowrap;gap:10px}
+.brand>svg{width:34px;height:34px;flex-shrink:0}
+.top .brand h1{font:620 17px/1.3 var(--sans);letter-spacing:-.035em;color:var(--ink);margin:0}
+.brand small{font-size:11.5px;color:var(--dim);font-weight:500;display:block}
+.top a,.top button,.choices button,.reset,.pathways a,.actions a,.pdcButton{background:none;border:1px solid transparent;color:var(--ink2);font:550 13.5px/1.35 var(--sans);display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 12px;border-radius:8px;text-decoration:none}
+.top svg:not(.mark),.pathways svg,.actions svg,.finderline svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.top a:hover,.top button:hover,.choices button:hover,.pathways a:hover,.actions a:hover,.reset:hover,.pdcButton:hover{background:var(--soft);color:var(--sea)}
+.top [aria-current],.choices [aria-pressed=true]{background:var(--soft);color:var(--sea);font-weight:650}
+.tools{gap:2px}.top button{padding:8px;min-width:44px}
+[data-theme=light] .sun,[data-theme=dark] .moon{display:none}
+.box{background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:12px;padding:clamp(13px,2vw,24px);min-width:0}
+.library h2,.service main section>h2{color:var(--ink);font:620 20px/1.3 var(--sans);letter-spacing:-.03em;margin:0}
+.library h3{font-size:17px;line-height:1.35;letter-spacing:-.025em;margin:0}
+.library p{margin:.6em 0;color:var(--ink2)}
+.library main{padding-block:18px 34px}
+.summaryline{display:flex;gap:8px 22px;flex-wrap:wrap;align-items:center;font-size:12.5px;border-bottom:1px solid var(--line);padding:12px 0;color:var(--ink2)}
+.summaryline b,.badge{color:var(--ok);font-weight:650}
+.summaryline b:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:7px;box-shadow:0 0 0 3px var(--mint)}
+.badge{background:var(--mint);font-size:12px;display:inline-block;padding:4px 8px;border-radius:5px}
+.library label{font:640 14px/1.4 var(--sans);display:block;margin:0 0 6px}
+.finderline{gap:8px}
+.finderline input{flex:1;min-width:0;width:100%;height:46px;color:var(--ink);background:var(--flat);border:1px solid var(--line2);border-radius:8px;padding:8px 12px;font:500 16px var(--sans)}
+.finderline input::placeholder{color:var(--dim);opacity:1}
+.reset,.choices button,.pathways a,.actions a,.pdcButton{border-color:var(--line2);color:var(--ink);background:var(--flat)}
+.choices{margin:12px 0 0;gap:6px}
+.choices button{min-height:40px;padding:8px 11px}
+.choices button[aria-pressed=true]{border-color:var(--sea)}
+.choices button span{font-size:12px;opacity:.95}
+.empty{padding:20px;background:var(--soft);border-radius:10px;margin:12px 0}
+.guideText{max-width:75ch}
+@media(max-width:990px){
+ .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+ .links{grid-column:1/-1;grid-row:2;justify-content:flex-start;gap:3px}
+ .tools{grid-column:2;grid-row:1}
+}
+@media(max-width:660px){
+ :root:root{--gutter:12px}
+ .top{padding:10px 0}.top .brand h1{font-size:15px}.brand{gap:6px}.brand>svg{width:30px}
+ .top a,.choices button,.reset{font-size:12.5px;padding:8px;min-height:44px}
+ .top .links{justify-content:space-between}.top .links svg{display:none}
+ .top .tools a{padding:6px;gap:5px}.top button{padding:5px;min-width:40px}
+ .summaryline{padding:9px 0;gap:5px 13px}.summaryline b{font-size:12px}
+ .library main{padding-top:12px}.library h2{font-size:18px}
+ .finderline input{font-size:16px}
+}
+@media(max-width:365px){.top .tools a svg{display:none}.top .brand small{display:none}.top a{padding-inline:6px}.brand{gap:4px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+@media print{.top .links,.tools,.skiplink,.finderline,.choices,.printHide{display:none!important}html,body.library,.box{background:white!important;box-shadow:none;color:black!important}body *{color:black!important}}
 
-  a{color:inherit}
-  :focus-visible{
-    outline:2px solid var(--cyan);
-    outline-offset:3px;
-    border-radius:6px;
-  }
 
-  /* skip link */
-  .skip{position:absolute;left:-9999px;top:0;z-index:100}
-  .skip:focus{left:8px;top:8px;background:var(--accent,#3fd0e0);color:#04121a;padding:10px 14px;border-radius:8px;font-weight:700}
+.top .brand h1,.top button,.top a,.finderline input,.library label,.choices button{font-variant-numeric:tabular-nums}
+@media(min-width:981px) and (max-width:1160px){.top .brand h1{font-size:16px}}
+@media(max-width:760px){.top .brand h1{font-size:15px}.top .brand small{font-size:11px}}
+@media(max-width:370px){.top .brand h1{font-size:14px}}
+@media(pointer:coarse){.service #emergency a{line-height:23px;padding-block:11px;margin-block:-11px}}
+.library .grid .actions .sourceLink{font-size:13px;padding-inline:10px}
+.info .scroll th a:target{background:var(--soft);outline:3px solid var(--sea);outline-offset:3px}
+.info .scroll tr:has(:target)>*{background:var(--soft)}
 
-  .wrap{max-width:1240px;margin:0 auto;padding:0 22px}
 
-  /* ---------- system status strip ---------- */
-  .statusbar{
-    position:sticky;top:0;z-index:20;
-    background:rgba(9,11,15,.82);
-    backdrop-filter:blur(10px);
-    -webkit-backdrop-filter:blur(10px);
-    border-bottom:1px solid var(--line);
-  }
-  .statusbar .wrap{
-    display:flex;align-items:center;gap:14px;
-    height:46px;
-    font-family:var(--mono);
-    font-size:11px;
-    letter-spacing:.06em;
-    color:var(--ink-2);
-    overflow:hidden;white-space:nowrap;
-  }
-  .statusbar .dot{
-    width:8px;height:8px;border-radius:50%;
-    background:var(--green);
-    box-shadow:0 0 0 3px rgba(61,220,132,.16);
-    flex:0 0 auto;
-  }
-  .sb-seg{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto}
-  .sb-sep{color:var(--line-2);flex:0 0 auto}
-  .sb-key{color:var(--cyan)}
-  .sb-scroll{display:flex;align-items:center;gap:14px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
-  .sb-scroll::-webkit-scrollbar{display:none}
-  @media (max-width:480px){
-    .statusbar .wrap{height:auto;padding-top:8px;padding-bottom:8px}
-    .sb-scroll{flex-wrap:wrap;gap:6px 12px}
-  }
+.catalogHead{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr);gap:22px;align-items:start}
+.catalogHead h2{margin-bottom:10px}
+.pathways{gap:8px}
+.pathways a:first-child{background:var(--go-bg);border-color:var(--go-bg);color:white}
+.pathways a{min-height:42px}
+.catalogHead .field{grid-column:1/-1;border-top:1px solid var(--line);padding-top:13px}
+.catalogHead .field .choices{margin-top:0}
+#matches{font-size:13px;color:var(--ink2);margin:8px 0 0}
+.secthead{display:flex;align-items:center;gap:14px;margin:24px 0 10px}
+.rule{height:1px;flex:1;background:var(--line)}
+.count{color:var(--ink2);font-size:14px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.module{padding:18px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);min-width:0;display:flex;flex-direction:column}
+.module p{font-size:14px;max-width:60ch}
+.module h3{font-size:18px}
+.module .actions{margin-top:auto;padding-top:10px}
+.module .actions .open{color:var(--sea);background:var(--soft);border-color:transparent}
+.module .actions a:hover,.module .actions a:focus-visible{background:#5944bd;color:white}
+.mod-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.iconbox{display:flex;color:var(--sea);align-items:center}
+.iconbox svg{width:27px;height:27px}
+.pills{display:flex;gap:5px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.pill{font-size:11.5px;font-weight:610;color:var(--ok);background:var(--mint);border-radius:5px;padding:4px 7px}
+.pill.scope{color:var(--ink2);background:var(--dim-bg)}
+.pill.modeled,.pill.demo{color:var(--watch);background:var(--watch-bg)}
+.arrow{font-size:18px;line-height:1}
+.honesty,footer{font-size:13.5px;border-top:1px solid var(--line);margin-top:25px;padding:20px 0}
+footer{display:flex;flex-wrap:wrap;gap:15px;align-items:center;justify-content:space-between;margin-top:0}
+.honesty p{max-width:95ch}
+@media(max-width:1040px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.catalogHead{grid-template-columns:1fr;gap:14px}.pathways a{font-size:13px}}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.catalogHead .choices{display:grid;grid-template-columns:1fr 1fr}.choices button{padding:6px}.pathways a{flex:auto;padding:7px;min-height:44px}.module{padding:14px}.secthead{margin:15px 0 10px}}
 
-  /* ---------- masthead ---------- */
-  header.masthead{padding:54px 0 30px;position:relative}
-  .eyebrow{
-    font-family:var(--mono);
-    font-size:11px;letter-spacing:.22em;text-transform:uppercase;
-    color:var(--cyan-dim);
-    display:flex;align-items:center;gap:12px;margin:0 0 22px;
-  }
-  .eyebrow .tick{height:1px;width:46px;background:linear-gradient(90deg,var(--cyan),transparent)}
-  h1{
-    font-size:clamp(2.3rem,6vw,4.1rem);
-    line-height:1.02;
-    letter-spacing:-.03em;
-    font-weight:800;
-    margin:0 0 22px;
-    max-width:16ch;
-  }
-  h1 .accent{
-    background:linear-gradient(180deg,#bdf7f7,var(--cyan) 70%,var(--cyan-dim));
-    -webkit-background-clip:text;background-clip:text;color:transparent;
-  }
-  .lead{
-    font-size:clamp(1rem,1.6vw,1.18rem);
-    color:var(--ink-2);
-    max-width:60ch;margin:0 0 26px;
-  }
-  .lead strong{color:var(--ink);font-weight:600}
 
-  .metrics{
-    display:flex;flex-wrap:wrap;gap:0;
-    border:1px solid var(--line);
-    border-radius:12px;
-    overflow:hidden;
-    background:linear-gradient(180deg,var(--panel),var(--bg-2));
-    max-width:640px;
-  }
-  .metric{
-    flex:1 1 130px;
-    padding:14px 18px;
-    border-right:1px solid var(--line);
-    position:relative;
-  }
-  .metric:last-child{border-right:0}
-  .metric .num{
-    font-family:var(--mono);
-    font-size:1.5rem;font-weight:600;
-    color:var(--ink);letter-spacing:-.02em;
-    display:flex;align-items:baseline;gap:6px;
-  }
-  .metric .num .u{font-size:.7rem;color:var(--cyan)}
-  .metric .lbl{
-    font-family:var(--mono);
-    font-size:10px;letter-spacing:.13em;text-transform:uppercase;
-    color:var(--ink-3);margin-top:3px;
-  }
-  @media (max-width:520px){
-    .metric{border-right:0;border-bottom:1px solid var(--line)}
-    .metric:last-child{border-bottom:0}
-  }
-
-  /* ---------- section heading ---------- */
-  .secthead{
-    display:flex;align-items:center;gap:16px;
-    margin:48px 0 22px;
-  }
-  .secthead h2{
-    font-family:var(--mono);
-    font-size:12px;letter-spacing:.18em;text-transform:uppercase;
-    color:var(--ink-2);font-weight:500;margin:0;white-space:nowrap;
-  }
-  @media (max-width:520px){.secthead h2{white-space:normal;letter-spacing:.12em}}
-  .secthead .rule{flex:1;height:1px;background:linear-gradient(90deg,var(--line-2),transparent)}
-  .secthead .count{
-    font-family:var(--mono);font-size:11px;color:var(--cyan);
-    border:1px solid var(--line-2);border-radius:20px;padding:3px 10px;
-  }
-
-  /* ---------- module grid ---------- */
-  .grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
-    gap:18px;
-  }
-  @media (max-width:760px){
-    .grid{grid-template-columns:1fr}
-  }
-
-  .module{
-    position:relative;
-    background:linear-gradient(180deg,var(--panel),var(--bg-2));
-    border:1px solid var(--line);
-    border-radius:var(--radius);
-    padding:0;
-    display:flex;flex-direction:column;
-    overflow:hidden;
-    transition:border-color .25s ease, transform .25s ease, box-shadow .25s ease;
-  }
-  .module:hover{
-    border-color:var(--line-2);
-    box-shadow:0 18px 50px -28px rgba(0,0,0,.9);
-  }
-  /* top status strip */
-  .module .topstrip{
-    height:3px;width:100%;
-    background:linear-gradient(90deg,var(--accent,#27e0e0),transparent 60%);
-    opacity:.7;
-  }
-  /* corner tick marks */
-  .module .tick{position:absolute;width:9px;height:9px;border:1px solid var(--line-2);opacity:.65;pointer-events:none}
-  .module .tick.tl{top:9px;left:9px;border-right:0;border-bottom:0}
-  .module .tick.tr{top:9px;right:9px;border-left:0;border-bottom:0}
-  .module .tick.bl{bottom:9px;left:9px;border-right:0;border-top:0}
-  .module .tick.br{bottom:9px;right:9px;border-left:0;border-top:0}
-
-  .module .body{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
-
-  .mod-head{
-    display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
-    margin-bottom:14px;
-  }
-  .iconbox{
-    width:46px;height:46px;flex:0 0 auto;
-    border:1px solid var(--line-2);
-    border-radius:11px;
-    display:grid;place-items:center;
-    background:radial-gradient(120% 120% at 30% 20%, rgba(39,224,224,.10), transparent 70%);
-    color:var(--accent,var(--cyan));
-  }
-  .iconbox svg{width:24px;height:24px;display:block}
-
-  .src{
-    font-family:var(--mono);font-size:10px;letter-spacing:.08em;
-    color:var(--ink-3);text-align:right;line-height:1.45;
-    display:flex;flex-direction:column;align-items:flex-end;gap:5px;
-  }
-  .livedot,.snapshotdot{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2)}
-  .livedot .d{width:7px;height:7px;border-radius:50%;background:var(--accent,var(--cyan));box-shadow:0 0 0 3px rgba(255,255,255,.10)}
-  .snapshotdot .d{width:7px;height:7px;border-radius:50%;background:var(--amber)}
-
-  .pills{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px}
-  .pill{
-    font-family:var(--mono);
-    font-size:10px;letter-spacing:.06em;
-    padding:4px 9px;border-radius:6px;
-    display:inline-flex;align-items:center;gap:6px;
-    border:1px solid transparent;white-space:nowrap;
-  }
-  .pill .pd{width:6px;height:6px;border-radius:50%}
-  .pill.live{color:#9af5d6;background:rgba(61,220,132,.10);border-color:rgba(61,220,132,.32)}
-  .pill.live .pd{background:var(--green)}
-  .pill.modeled,.pill.snapshot{color:#ffd99a;background:rgba(242,176,61,.10);border-color:rgba(242,176,61,.32)}
-  .pill.modeled .pd,.pill.snapshot .pd{background:var(--amber)}
-  .pill.demo{color:#d4c4ff;background:rgba(169,139,255,.12);border-color:rgba(169,139,255,.34)}
-  .pill.demo .pd{background:var(--violet)}
-  .pill.scope{color:var(--ink-2);background:rgba(255,255,255,.025);border-color:var(--line-2)}
-
-  .module h3{
-    font-size:1.18rem;line-height:1.25;letter-spacing:-.01em;
-    font-weight:700;margin:0 0 10px;color:var(--ink);
-  }
-  .module p{
-    font-size:.9rem;color:var(--ink-2);margin:0 0 18px;flex:1;
-  }
-
-  .actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:auto}
-  .open{
-    font-family:var(--mono);font-size:12px;letter-spacing:.04em;
-    color:var(--ink);text-decoration:none;font-weight:600;
-    display:inline-flex;align-items:center;gap:8px;
-    min-height:40px;
-    padding:9px 14px;border-radius:9px;
-    border:1px solid var(--line-2);
-    background:rgba(39,224,224,.05);
-    transition:background .2s ease,border-color .2s ease,gap .2s ease,color .2s ease;
-  }
-  .open .arrow{transition:transform .2s ease;color:var(--accent,var(--cyan))}
-  .module:hover .open{border-color:var(--accent,var(--cyan));background:rgba(39,224,224,.10)}
-  .module:hover .open .arrow{transform:translateX(3px)}
-  .sec{
-    font-family:var(--mono);font-size:11px;letter-spacing:.03em;
-    color:var(--ink-2);text-decoration:none;
-    display:inline-flex;align-items:center;gap:6px;
-    min-height:40px;
-    border-bottom:1px dashed transparent;padding:9px 6px;
-    transition:color .2s ease,border-color .2s ease;
-  }
-  .sec:hover{color:var(--cyan);border-bottom-color:rgba(39,224,224,.4)}
-  .sec svg{width:13px;height:13px;opacity:.7}
-
-  /* scanning hairline across each module */
-  .scan{
-    position:absolute;left:0;right:0;top:3px;height:1px;z-index:1;
-    background:linear-gradient(90deg,transparent,var(--accent,var(--cyan)),transparent);
-    opacity:0;pointer-events:none;
-  }
-
-  /* ---------- honesty note ---------- */
-  .honesty{
-    margin:46px 0 0;
-    border:1px solid var(--line);
-    border-left:3px solid var(--amber);
-    border-radius:12px;
-    background:linear-gradient(180deg,var(--panel),var(--bg-2));
-    padding:22px 24px;
-    display:flex;gap:18px;align-items:flex-start;
-  }
-  .honesty .hicon{flex:0 0 auto;color:var(--amber);margin-top:2px}
-  .honesty .hicon svg{width:24px;height:24px}
-  .honesty .htitle{
-    font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;
-    color:var(--amber);margin:0 0 8px;
-  }
-  .honesty p{margin:0;font-size:.92rem;color:var(--ink-2);max-width:88ch}
-  .honesty p strong{color:var(--ink);font-weight:600}
-
-  /* ---------- footer ---------- */
-  footer{
-    margin-top:54px;
-    border-top:1px solid var(--line);
-    padding:30px 0 60px;
-  }
-  footer .wrap{
-    display:flex;flex-wrap:wrap;gap:14px 26px;align-items:baseline;justify-content:space-between;
-  }
-  footer p{
-    margin:0;font-size:.85rem;color:var(--ink-3);max-width:78ch;
-    font-family:var(--mono);letter-spacing:.01em;line-height:1.6;
-  }
-  footer .ftname{color:var(--ink-2)}
-  footer a.readme{
-    font-family:var(--mono);font-size:12px;letter-spacing:.06em;
-    color:var(--cyan);text-decoration:none;
-    border:1px solid var(--line-2);border-radius:8px;padding:8px 14px;
-    display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;
-    min-height:40px;
-    transition:border-color .2s ease,background .2s ease;
-  }
-  footer a.readme:hover{border-color:var(--cyan);background:rgba(39,224,224,.07)}
-
-  /* ---------- motion ---------- */
-  @media (prefers-reduced-motion: no-preference){
-    .statusbar .dot{animation:pulse 2.4s ease-out infinite}
-    .livedot .d{animation:pulse 2.4s ease-out infinite}
-    .module:hover .scan{animation:scan 1.6s ease-in-out infinite}
-    @keyframes pulse{
-      0%{box-shadow:0 0 0 0 rgba(61,220,132,.45)}
-      70%{box-shadow:0 0 0 7px rgba(61,220,132,0)}
-      100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}
-    }
-    @keyframes scan{
-      0%{opacity:0;transform:translateY(0)}
-      30%{opacity:.8}
-      100%{opacity:0;transform:translateY(180px)}
-    }
-  }
 </style>
-</head>
-<body>
+</head><body class="library"><a class="skiplink" href="#find">Skip to search</a><div class="shell">
+<header><div class="top"><div class="brand">
+<svg class="mark" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path stroke="var(--sea)" d="M3 8H33M3 28H33M4 18h6l4-6 6 12 5-9 3 3h5"/><circle cx="28" cy="8" r="3.3" fill="#ed8a34" stroke="var(--paper)"/><circle cx="8" cy="28" r="3.3" fill="var(--ok)" stroke="var(--paper)"/></svg>
+<div><h1>Public Data Consoles</h1><small>Public sources and planning tools</small></div></div><nav class="links" aria-label="Main"><a href="index.html" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>All consoles</a><a href="data-updates.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 0 2M12 6v6l4 2"/></svg>Data updates</a><a href="response-plans/guide.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 5h-2v16h16V5h-2M8 3h8v5H8zM8 14l3 3 5-6"/></svg>Response plans</a></nav>
+<div class="tools"><a href="#use"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4q5 -2 9 1 4 -3 9 -1v16q-5 -2 -9 0 -4 -2 -9 0ZM12 5v15"/></svg>Guide</a><button type="button" id="theme" aria-label="Switch to dark mode"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15A9 9 0 0 1 9 4a8.5 8.5 0 1 0 11 11Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button></div></div></header>
+<div class="summaryline"><b><span class="sb-key">36</span> consoles</b><span>Public sources</span><span>No account needed</span><span>Check dates in each console</span></div>
+<main><div class="catalogHead box">
+<div><label for="find">Find a console by task, topic or source</label><div class="finderline"><input id="find" type="search" autocomplete="off" placeholder="Try flooding, pharmacy or CDC"><button type="button" class="reset" id="clear">Reset</button></div><div id="matches" role="status"></div></div>
+<div><h2>Find local help</h2><nav class="pathways" aria-label="Find local help"><a href="consoles/free-clinic-finder/index.html">Clinics</a><a href="consoles/food-desert-oases/index.html">Food</a><a href="consoles/public-bathroom-finder/index.html">Restrooms</a><a href="consoles/us-local-hazards/index.html">Hazards</a></nav></div>
+<div class="field"><div class="choices" role="group" aria-label="Filter consoles"><button type="button" data-filter-group="all" aria-pressed="true">All topics</button><button type="button" data-filter-group="0" aria-pressed="false">Hazards</button><button type="button" data-filter-group="1" aria-pressed="false">Health systems</button><button type="button" data-filter-group="2" aria-pressed="false">U.S. health</button><button type="button" data-filter-group="3" aria-pressed="false">Global health</button><button type="button" data-filter-group="4" aria-pressed="false">Markets</button><button type="button" data-filter-group="5" aria-pressed="false">Care costs</button><button type="button" data-filter-group="6" aria-pressed="false">Local help</button></div></div></div><div id="empty" class="empty" hidden>No match in this group. Try fewer words or use Reset to search all topics.</div>
 
-<a class="skip" href="#consoles">Skip to consoles</a>
-
-<div class="statusbar">
-  <div class="wrap">
-    <span class="dot" aria-hidden="true"></span>
-    <div class="sb-scroll">
-      <span class="sb-seg"><span class="sb-key">36</span>&nbsp;CONSOLES</span>
-      <span class="sb-sep" aria-hidden="true">·</span>
-      <span class="sb-seg">PUBLIC&nbsp;FEEDS</span>
-      <span class="sb-sep" aria-hidden="true">·</span>
-      <span class="sb-seg">CLIENT-SIDE</span>
-      <span class="sb-sep" aria-hidden="true">·</span>
-      <span class="sb-seg">NO&nbsp;ACCOUNT</span>
-    </div>
-  </div>
-</div>
-
-<div class="wrap">
-
-  <header class="masthead">
-    <p class="eyebrow"><span class="tick" aria-hidden="true"></span>Mission Control — Early-Warning Operations</p>
-    <h1>Public-Data <span class="accent">Consoles</span></h1>
-    <p class="lead">Self-contained, browser-only dashboards built on live public data feeds. Each is a single HTML file — <strong>open it and it runs</strong>; no install, no account, no server.</p>
-
-    <div class="metrics" role="list" aria-label="Key facts">
-      <div class="metric" role="listitem">
-        <div class="num">36<span class="u"></span></div>
-        <div class="lbl">Consoles</div>
-      </div>
-      <div class="metric" role="listitem">
-        <div class="num">100<span class="u">%</span></div>
-        <div class="lbl">Client-side</div>
-      </div>
-      <div class="metric" role="listitem">
-        <div class="num">0<span class="u">acct</span></div>
-        <div class="lbl">No login</div>
-      </div>
-      <div class="metric" role="listitem">
-        <div class="num">1<span class="u">file</span></div>
-        <div class="lbl">Per console</div>
-      </div>
-    </div>
-  </header>
-
-  <main>
 
     <!-- ============ SECTION 1 — Hazards & Early Warning ============ -->
     <div class="secthead">
@@ -421,258 +144,154 @@
       <span class="count">08</span>
     </div>
 
-    <div class="grid" id="consoles" aria-label="Console array">
+    <div class="grid" id="consoles" role="group" aria-label="Hazards and early warning">
 
       <!-- 1. Earthquake -->
-      <article class="module" style="--accent:#27e0e0">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="earthquake shaking quake tremor fault damage usgs">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M2 12h3l2-7 3 14 3-10 2 6 2-3h5"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: USGS</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · USGS</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>USGS</span>
             <span class="pill scope">Global</span>
-          </div>
-          <h3>Earthquake Consequence Console</h3>
-          <p>Event-agnostic devastation picture for any significant quake worldwide — PAGER impact ranges, MMI population exposure, OSM lifelines, DYFI / ground-failure, and a directed power→water→hospital cascade.</p>
-          <div class="actions">
-            <a class="open" href="consoles/quake-consequence/" aria-label="Open Earthquake Consequence Console">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Earthquake Consequence Console</h3><p>Compare shaking and estimated exposure for a selected earthquake. Trace possible disruptions to power, water and hospitals.</p><div class="actions">
+            <a class="open" href="consoles/quake-consequence/" aria-label="Open console, Earthquake Consequence Console">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#quake-consequence" aria-label="Data sources, Earthquake Consequence Console">Data sources</a>
+
         </div>
       </article>
 
       <!-- 2. River Flood Propagation -->
-      <article class="module" style="--accent:#27e0e0">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="river rising water floods upstream gauges noaa">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 7c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2"/>
                 <path d="M3 12c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2"/>
                 <path d="M3 17c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: NWPS</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · NWPS</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>NWPS</span>
             <span class="pill scope">U.S. rivers</span>
-          </div>
-          <h3>River Flood Propagation</h3>
-          <p>Directed early warning along a river's main stem: which upstream gauge is the transmitter vs. merely the loudest, and the lead time it buys downstream.</p>
-          <div class="actions">
-            <a class="open" href="consoles/river-flood-propagation/" aria-label="Open River Flood Propagation">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>River Flood Propagation</h3><p>Check upstream river gauges and compare how early each station signaled a rise downstream.</p><div class="actions">
+            <a class="open" href="consoles/river-flood-propagation/" aria-label="Open console, River Flood Propagation">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#river-flood-propagation" aria-label="Data sources, River Flood Propagation">Data sources</a>
+
         </div>
       </article>
 
       <!-- 3. River Flood Network -->
-      <article class="module" style="--accent:#27e0e0">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="river rising water floods streams tributary noaa">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="4" r="2"/>
                 <circle cx="5" cy="13" r="2"/><circle cx="12" cy="13" r="2"/><circle cx="19" cy="13" r="2"/>
                 <circle cx="5" cy="20" r="1.6"/><circle cx="12" cy="20" r="1.6"/>
                 <path d="M12 6v3M12 9l-7 2M12 9v2M12 9l7 2M5 15v3.4M12 15v3.4"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: NLDI</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · NLDI</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>NLDI</span>
             <span class="pill scope">U.S. rivers</span>
-          </div>
-          <h3>River Flood Network</h3>
-          <p>Branching-tree view of a basin: which tributary is actually driving the flood. Walks upstream main-stem vs. tributary topology to rank the driver.</p>
-          <div class="actions">
-            <a class="open" href="consoles/river-flood-network/" aria-label="Open River Flood Network">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>River Flood Network</h3><p>Follow branches of a river upstream and compare which tributaries may contribute to a rise.</p><div class="actions">
+            <a class="open" href="consoles/river-flood-network/" aria-label="Open console, River Flood Network">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#river-flood-network" aria-label="Data sources, River Flood Network">Data sources</a>
+
         </div>
       </article>
 
       <!-- 4. Hazards Near You -->
-      <article class="module" style="--accent:#27e0e0">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="weather storm hurricane warning alerts fire smoke wildfire flooding pollution air quality zip tornado local">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11Z"/>
                 <circle cx="12" cy="10" r="2.6"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: NWS/NOAA</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · NWS/NOAA</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>NWS/NOAA</span>
             <span class="pill scope">U.S.</span>
-          </div>
-          <h3>Hazards Near You</h3>
-          <p>Type any U.S. location and get current warnings, severe-weather outlook, flood/fire/quake/drought, tides and air quality — all from public NWS, NHC, USGS, FEMA and EPA feeds.</p>
-          <div class="actions">
-            <a class="open" href="consoles/us-local-hazards/" aria-label="Open Hazards Near You">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Hazards Near You</h3><p>Search a U.S. location for active warnings, severe weather, fire, flood, drought, tides and air quality.</p><div class="actions">
+            <a class="open" href="consoles/us-local-hazards/" aria-label="Open console, Hazards Near You">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#us-local-hazards" aria-label="Data sources, Hazards Near You">Data sources</a>
+
         </div>
       </article>
 
       <!-- 5. Coastal Water Resilience -->
-      <article class="module" style="--accent:#27e0e0">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="storm tide hurricane surge flooding sewer pumps water florida st petersburg pinellas">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M2 18c2.5 0 2.5 2 5 2s2.5-2 5-2 2.5 2 5 2 2.5-2 5-2"/>
                 <path d="M6 15V9l6-5 6 5v6"/>
                 <path d="M10 15v-4h4v4"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: NOAA/NHC/NWS</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · NOAA/NHC/NWS</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>NOAA/NHC/NWS</span>
             <span class="pill modeled"><span class="pd" aria-hidden="true"></span>Modeled · terrain screening</span>
-          </div>
-          <h3>Coastal Water Resilience</h3>
-          <p>Live NOAA/NHC/NWS coastal information, an official register of real public lift stations with County zone matches and USGS terrain, projected-impact screens, ten-parameter response checklists, and a backtest of recorded storms at five Tampa Bay gauges.</p>
-          <div class="actions">
-            <a class="open" href="consoles/coastal-water-resilience/" aria-label="Open Coastal Water Resilience">Open console <span class="arrow" aria-hidden="true">→</span></a>
-            <a class="sec" href="https://www.youtube.com/watch?v=gxUPbaMbeeY" target="_blank" rel="noopener noreferrer" aria-label="Watch the Coastal Water Resilience tutorial on YouTube">Watch tutorial ↗</a>
-          </div>
+          </div></div>
+<h3>Coastal Water Resilience</h3><p>Explore the St. Petersburg lift-station map. Compare terrain with water levels and review station priorities and basin impacts.</p><div class="actions">
+            <a class="open" href="consoles/coastal-water-resilience/" aria-label="Open console, Coastal Water Resilience">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#coastal-water-resilience" aria-label="Data sources, Coastal Water Resilience">Data sources</a>
+            <a class="sec" href="https://www.youtube.com/watch?v=gxUPbaMbeeY" target="_blank" rel="noopener noreferrer" aria-label="Watch tutorial on YouTube, Coastal Water Resilience">Watch tutorial</a>
+
         </div>
       </article>
 
       <!-- 6. Community Resilience -->
-      <article class="module" style="--accent:#27e0e0">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="hazards local weather zip shelter outage community disaster wildfire tornado flood">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 21h18"/>
                 <path d="M5 21V10l7-6 7 6v11"/>
                 <path d="M9 21v-5h6v5"/>
                 <path d="M12 4V2"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: FEMA/NWS/USGS/Census</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · NWS/NOAA/USGS</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>NWS/NOAA/USGS</span>
             <span class="pill scope">U.S. + Puerto Rico</span>
-          </div>
-          <h3>Community Resilience</h3>
-          <p>Search an address, ZIP code, city or municipality to see which natural hazards matter most there by FEMA expected annual loss, what is active now, and which lifelines (water, power, health, shelter, transport) those hazards would strain. Gives a phase-by-phase response plan with public and operator checklists, and its own ten-dimension response plan and the St. Petersburg lift station tier from the Coastal console.</p>
-          <div class="actions">
-            <a class="open" href="consoles/community-resilience/" aria-label="Open Community Resilience">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Community Resilience</h3><p>Compare long-term hazard exposure with current local alerts, nearby infrastructure and affected services.</p><div class="actions">
+            <a class="open" href="consoles/community-resilience/" aria-label="Open console, Community Resilience">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#community-resilience" aria-label="Data sources, Community Resilience">Data sources</a>
+
         </div>
       </article>
 
       <!-- 7. U.S. Grid Strain -->
-      <article class="module" style="--accent:#27e0e0">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="electricity electrical power energy demand blackouts outages eia">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="snapshotdot"><span class="d" aria-hidden="true"></span>AUTO-UPDATED</span>
-              <span>SRC: EIA-930</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill snapshot"><span class="pd" aria-hidden="true"></span>AUTO-UPDATED · EIA-930 REPORTS</span>
+            </span><div class="pills">
+            <span class="pill snapshot"><span class="pd" aria-hidden="true"></span>EIA-930 reports</span>
             <span class="pill scope">U.S.</span>
-          </div>
-          <h3>U.S. Grid Strain</h3>
-          <p>U.S. electrical-grid strain from automatically updated public EIA-930 reports: demand vs. recent peak, day-ahead forecast surprise and directed inter-region interchange. Checks for source updates every six hours without an API key; measurement dates show the reporting delay.</p>
-          <div class="actions">
-            <a class="open" href="consoles/us-grid-strain/" aria-label="Open U.S. Grid Strain">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>U.S. Grid Strain</h3><p>Compare electricity demand with recent peaks, day-ahead forecasts and transfers across U.S. balancing areas.</p><div class="actions">
+            <a class="open" href="consoles/us-grid-strain/" aria-label="Open console, U.S. Grid Strain">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#us-grid-strain" aria-label="Data sources, U.S. Grid Strain">Data sources</a>
+
         </div>
       </article>
 
       <!-- 8. Global Outbreak Tracker -->
-      <article class="module" style="--accent:#27e0e0">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="infection epidemic diseases mpox measles covid pandemic">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="4"/>
                 <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: OWID/CDC</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · OWID/CDC</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>OWID/CDC</span>
             <span class="pill scope">Global</span>
-          </div>
-          <h3>Global Outbreak &amp; Emerging-Threat Tracker</h3>
-          <p>Active global outbreaks — mpox (incl. clade I) from OWID, the U.S. measles resurgence from CDC, still-circulating COVID-19 from disease.sh, and a curated WHO / Africa CDC emerging-threat watch.</p>
-          <div class="actions">
-            <a class="open" href="consoles/global-outbreak-tracker/" aria-label="Open Global Outbreak &amp; Emerging-Threat Tracker">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Global Outbreak &amp; Emerging-Threat Tracker</h3><p>Review dated outbreak reports, country totals and watch items. Reported totals alone cannot establish current transmission.</p><div class="actions">
+            <a class="open" href="consoles/global-outbreak-tracker/" aria-label="Open console, Global Outbreak &amp; Emerging-Threat Tracker">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#global-outbreak-tracker" aria-label="Data sources, Global Outbreak &amp; Emerging-Threat Tracker">Data sources</a>
+
         </div>
       </article>
 
@@ -685,111 +304,72 @@
       <span class="count">03</span>
     </div>
 
-    <div class="grid" aria-label="Health-system strain and consequence consoles">
+    <div class="grid" role="group" aria-label="Health-system strain and consequence consoles">
 
       <!-- 1. NHS Scotland -->
-      <article class="module" style="--accent:#5b8cff">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="hospital wait times emergency room scotland beds uk">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 12h4l2-5 3 10 2-7 2 4h5"/>
                 <path d="M12 3.5v3M10.5 5h3" stroke-width="1.4"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot">AUTO UPDATES</span>
-              <span>SRC: PHS</span>
-            </div>
-          </div>
-          <div class="pills">
+            </span><div class="pills">
             <span class="pill modeled"><span class="pd" aria-hidden="true"></span>Automatically updated reports</span>
             <span class="pill scope">Scotland</span>
-          </div>
-          <h3>NHS Scotland — Hospital Strain</h3>
-          <p>Automatically updated Public Health Scotland A&amp;E, bed and delayed-discharge reports with separate reporting periods, historical comparisons and what-if scenarios. Includes a ten-parameter service-planning checklist.</p>
-          <div class="actions">
-            <a class="open" href="consoles/nhs-scotland-strain/" aria-label="Open NHS Scotland — Hospital Strain">Open console <span class="arrow" aria-hidden="true">→</span></a>
+          </div></div>
+<h3>NHS Scotland — Hospital Strain</h3><p>Compare emergency waits, bed occupancy and delayed discharges across Scotland using each report’s own period.</p><div class="actions">
+            <a class="open" href="consoles/nhs-scotland-strain/" aria-label="Open console, NHS Scotland — Hospital Strain">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#nhs-scotland-strain" aria-label="Data sources, NHS Scotland — Hospital Strain">Data sources</a>
             <a class="sec" href="consoles/nhs-scotland-strain/wiki.html" aria-label="NHS Scotland — Hospital Strain field guide">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h11a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2V5Z"/><path d="M17 7h3v12H6"/></svg>
               Field guide
             </a>
-          </div>
+
         </div>
       </article>
 
       <!-- 2. USAID -->
-      <article class="module" style="--accent:#5b8cff">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="aid funding cuts foreign humanitarian health">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="9"/>
                 <path d="M3 12h18M12 3c2.6 2.4 4 5.6 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.6-4-9s1.4-6.6 4-9Z"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: USAspending</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · USAspending</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>USAspending</span>
             <span class="pill modeled">Modeled</span>
-          </div>
-          <h3>USAID Withdrawal — Consequence</h3>
-          <p>Funding, health and geopolitical consequences of USAID cuts. Honesty-badged throughout: measured (live USAspending), modeled (published estimates with citations), interpretive.</p>
-          <div class="actions">
-            <a class="open" href="consoles/usaid-consequence/" aria-label="Open USAID Withdrawal — Consequence">Open console <span class="arrow" aria-hidden="true">→</span></a>
+          </div></div>
+<h3>USAID Withdrawal — Consequence</h3><p>Inspect public funding reports, aid dependency and published health scenarios separately.</p><div class="actions">
+            <a class="open" href="consoles/usaid-consequence/" aria-label="Open console, USAID Withdrawal — Consequence">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#usaid-consequence" aria-label="Data sources, USAID Withdrawal — Consequence">Data sources</a>
             <a class="sec" href="consoles/usaid-consequence/wiki.html" aria-label="USAID Withdrawal — Consequence field guide">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h11a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2V5Z"/><path d="M17 7h3v12H6"/></svg>
               Field guide
             </a>
-          </div>
+
         </div>
       </article>
 
       <!-- 3. VA -->
-      <article class="module" style="--accent:#5b8cff">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="veterans hospital beds staffing mental health">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 21V8l8-5 8 5v13"/>
                 <path d="M9 21v-5h6v5"/>
                 <path d="M12 7.5v4M10 9.5h4" stroke-width="1.4"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>DEMO</span>
-              <span>SRC: TEMPLATE</span>
-            </div>
-          </div>
-          <div class="pills">
+            </span><div class="pills">
             <span class="pill demo"><span class="pd" aria-hidden="true"></span>Demo data</span>
             <span class="pill scope">Operator template</span>
-          </div>
-          <h3>VA Medical Center — Strain &amp; Capacity</h3>
-          <p>Facility strain index, unit ranking, ED boarding, mental-health access and surge scenarios. Real-time strain is internal/non-public, so this ships with clearly-labeled demo data and hooks to wire live internal feeds.</p>
-          <div class="actions">
-            <a class="open" href="consoles/va-strain/" aria-label="Open VA Medical Center — Strain & Capacity">Open console <span class="arrow" aria-hidden="true">→</span></a>
+          </div></div>
+<h3>VA Medical Center — Strain &amp; Capacity</h3><p>Explore a simulated hospital under changing staffing and demand. Real VA unit occupancy and staffing are unavailable.</p><div class="actions">
+            <a class="open" href="consoles/va-strain/" aria-label="Open console, VA Medical Center — Strain & Capacity">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#va-strain" aria-label="Data sources, VA Medical Center — Strain &amp; Capacity">Data sources</a>
             <a class="sec" href="consoles/va-strain/wiki.html" aria-label="VA Medical Center — Strain & Capacity field guide">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h11a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2V5Z"/><path d="M17 7h3v12H6"/></svg>
               Field guide
             </a>
-          </div>
+
         </div>
       </article>
 
@@ -802,67 +382,41 @@
       <span class="count">02</span>
     </div>
 
-    <div class="grid" aria-label="U.S. public health consoles">
+    <div class="grid" role="group" aria-label="U.S. public health consoles">
 
       <!-- 1. U.S. Overdose Surveillance -->
-      <article class="module" style="--accent:#3ddc84">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="drugs opioid overdose fentanyl deaths">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="8" width="18" height="8" rx="4"/>
                 <path d="M12 8v8"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: CDC VSRR</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · CDC VSRR</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>CDC VSRR</span>
             <span class="pill scope">U.S.</span>
-          </div>
-          <h3>U.S. Overdose Surveillance</h3>
-          <p>Live CDC VSRR provisional drug-overdose deaths: the synthetic-opioid (fentanyl) and polydrug 'fourth wave', per-state rates, and a curated emerging-opioid watch.</p>
-          <div class="actions">
-            <a class="open" href="consoles/us-overdose-surveillance/" aria-label="Open U.S. Overdose Surveillance">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>U.S. Overdose Surveillance</h3><p>Compare provisional overdose reports across states and periods. Check opioid categories and population coverage.</p><div class="actions">
+            <a class="open" href="consoles/us-overdose-surveillance/" aria-label="Open console, U.S. Overdose Surveillance">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#us-overdose-surveillance" aria-label="Data sources, U.S. Overdose Surveillance">Data sources</a>
+
         </div>
       </article>
 
       <!-- 2. U.S. Respiratory Virus Surveillance -->
-      <article class="module" style="--accent:#3ddc84">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="flu influenza rsv covid virus wastewater hospital">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 4v6M12 10c0 5-4 4-4 8a2 2 0 0 0 4 0M12 10c0 5 4 4 4 8a2 2 0 0 1-4 0"/>
                 <path d="M12 4a1.6 1.6 0 0 1 1.6-1.6"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: CDC</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · CDC</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>CDC</span>
             <span class="pill scope">U.S.</span>
-          </div>
-          <h3>U.S. Respiratory Virus Surveillance</h3>
-          <p>U.S. flu, COVID-19 and RSV surveillance from CDC — NSSP ED-visit shares, RESP-NET hospitalization rates, and NWSS wastewater activity. Indicators, not case counts.</p>
-          <div class="actions">
-            <a class="open" href="consoles/us-respiratory-surveillance/" aria-label="Open U.S. Respiratory Virus Surveillance">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>U.S. Respiratory Virus Surveillance</h3><p>Compare emergency visits, hospitalization rates and wastewater signals from separate CDC feeds.</p><div class="actions">
+            <a class="open" href="consoles/us-respiratory-surveillance/" aria-label="Open console, U.S. Respiratory Virus Surveillance">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#us-respiratory-surveillance" aria-label="Data sources, U.S. Respiratory Virus Surveillance">Data sources</a>
+
         </div>
       </article>
 
@@ -875,471 +429,276 @@
       <span class="count">15</span>
     </div>
 
-    <div class="grid" aria-label="Global health atlas consoles">
+    <div class="grid" role="group" aria-label="Global health atlas consoles">
 
       <!-- 1. Global Health Atlas -->
-      <article class="module" style="--accent:#a98bff">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="life expectancy mortality international countries">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="9"/>
                 <path d="M3 12h18M12 3c2.5 2.5 4 5.6 4 9s-1.5 6.5-4 9c-2.5-2.5-4-5.6-4-9s1.5-6.5 4-9Z"/>
                 <path d="M12 9.5c-1 1-1 1.8 0 2.8s1 1.8 0 2.8" stroke-width="1.3"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: World Bank</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · World Bank</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>World Bank</span>
             <span class="pill scope">Global</span>
-          </div>
-          <h3>Global Health Atlas</h3>
-          <p>Life expectancy, under-5 and maternal mortality, immunization, health spending, physicians and TB across the world, income groups, regions and ~55 countries — live from the World Bank Indicators API.</p>
-          <div class="actions">
-            <a class="open" href="consoles/global-health-atlas/" aria-label="Open Global Health Atlas">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Global Health Atlas</h3><p>Compare life expectancy, child and maternal deaths, immunization, health spending, physicians and tuberculosis by country or income group.</p><div class="actions">
+            <a class="open" href="consoles/global-health-atlas/" aria-label="Open console, Global Health Atlas">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#global-health-atlas" aria-label="Data sources, Global Health Atlas">Data sources</a>
+
         </div>
       </article>
 
       <!-- 2. Global Cancer Burden -->
-      <article class="module" style="--accent:#a98bff">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="cancer tumors deaths oncology">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9.5 9.5c-2 2-3 4-2.5 5.5M14.5 9.5c2 2 3 4 2.5 5.5"/>
                 <path d="M12 3c-1.6 1.6-1.6 3.4 0 5 1.6-1.6 1.6-3.4 0-5Z"/>
                 <path d="M9.5 9.5 5 20M14.5 9.5 19 20"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot" style="color:#ffd99a"><span class="d" aria-hidden="true" style="background:var(--amber);animation:none"></span>MODELED</span>
-              <span>SRC: GLOBOCAN</span>
-            </div>
-          </div>
-          <div class="pills">
+            </span><div class="pills">
             <span class="pill modeled"><span class="pd" aria-hidden="true"></span>Modeled · GLOBOCAN</span>
             <span class="pill scope">Global</span>
-          </div>
-          <h3>Global Cancer Burden</h3>
-          <p>Worldwide cancer burden from IARC GLOBOCAN 2022: ~20M new cases, ~9.7M deaths, most common vs. deadliest cancers, and the rich–poor survival gap.</p>
-          <div class="actions">
-            <a class="open" href="consoles/global-cancer/" aria-label="Open Global Cancer Burden">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Global Cancer Burden</h3><p>Compare worldwide estimates of new cases and deaths by cancer type using GLOBOCAN 2022.</p><div class="actions">
+            <a class="open" href="consoles/global-cancer/" aria-label="Open console, Global Cancer Burden">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#global-cancer" aria-label="Data sources, Global Cancer Burden">Data sources</a>
+
         </div>
       </article>
 
       <!-- 3. HIV, TB & Malaria -->
-      <article class="module" style="--accent:#a98bff">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="infectious disease aids tuberculosis malaria">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="8" y="8" width="8" height="9" rx="4"/>
                 <path d="M9 5l-2-2M15 5l2-2M8 11H4M16 11h4M8 14H5M16 14h3M10 18l-2 2M14 18l2 2"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: World Bank</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · World Bank</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>World Bank</span>
             <span class="pill scope">Global</span>
-          </div>
-          <h3>HIV, TB &amp; Malaria</h3>
-          <p>The big three — HIV, tuberculosis and malaria: trends since 2000, highest-burden country leaderboards, and income/regional divides, from World Bank Open Data.</p>
-          <div class="actions">
-            <a class="open" href="consoles/global-hiv-tb-malaria/" aria-label="Open HIV, TB &amp; Malaria">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>HIV, TB &amp; Malaria</h3><p>Track HIV, tuberculosis and malaria across reporting years. Compare countries, regions and income groups.</p><div class="actions">
+            <a class="open" href="consoles/global-hiv-tb-malaria/" aria-label="Open console, HIV, TB &amp; Malaria">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#global-hiv-tb-malaria" aria-label="Data sources, HIV, TB &amp; Malaria">Data sources</a>
+
         </div>
       </article>
 
       <!-- 4. Global NCD Burden & Risk Factors -->
-      <article class="module" style="--accent:#a98bff">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="diabetes chronic diseases tobacco alcohol ncd">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 12h4l2-5 3 10 2-7 2 4h5"/>
                 <path d="M12 21s-6-4-6-9a4 4 0 0 1 6-3.4" opacity=".4"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: World Bank</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · World Bank</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>World Bank</span>
             <span class="pill scope">Global</span>
-          </div>
-          <h3>Global NCD Burden &amp; Risk Factors</h3>
-          <p>Premature NCD death (ages 30–70) plus tobacco, alcohol and diabetes risk factors across the world, income groups, regions and ~55 countries, from the World Bank Indicators API.</p>
-          <div class="actions">
-            <a class="open" href="consoles/global-ncd-burden/" aria-label="Open Global NCD Burden &amp; Risk Factors">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Global NCD Burden &amp; Risk Factors</h3><p>Compare premature deaths from noncommunicable diseases with tobacco, alcohol and diabetes indicators.</p><div class="actions">
+            <a class="open" href="consoles/global-ncd-burden/" aria-label="Open console, Global NCD Burden &amp; Risk Factors">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#global-ncd-burden" aria-label="Data sources, Global NCD Burden &amp; Risk Factors">Data sources</a>
+
         </div>
       </article>
 
       <!-- 5. Global Mental Health & Suicide -->
-      <article class="module" style="--accent:#a98bff">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="suicide mental health deaths">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M15.5 4A5.5 5.5 0 0 0 10 9.5c0 1.5-1 2.5-2 3.5-1 1-1 2.5.5 3v3a2 2 0 0 0 4 0M15.5 4A4.5 4.5 0 0 1 20 8.5c0 2-1 3-1 4.5s.5 2.5-1 3"/>
                 <path d="M12.5 11a1.5 1.5 0 0 1 0-3" stroke-width="1.3"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: World Bank</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · World Bank</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>World Bank</span>
             <span class="pill scope">Global</span>
-          </div>
-          <h3>Global Mental Health &amp; Suicide</h3>
-          <p>Suicide mortality from the World Bank Indicators API — rate per 100,000, the male/female gap, and breakdowns by income group, region and ~55 countries, with interpretive context.</p>
-          <div class="actions">
-            <a class="open" href="consoles/global-mental-health/" aria-label="Open Global Mental Health &amp; Suicide">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Global Mental Health &amp; Suicide</h3><p>Compare reported suicide mortality by sex, country, region or income group. Check the reporting year before comparing trends.</p><div class="actions">
+            <a class="open" href="consoles/global-mental-health/" aria-label="Open console, Global Mental Health &amp; Suicide">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#global-mental-health" aria-label="Data sources, Global Mental Health &amp; Suicide">Data sources</a>
+
         </div>
       </article>
 
       <!-- 6. Global Nutrition & Food Security -->
-      <article class="module" style="--accent:#a98bff">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="hunger malnutrition obesity child growth food insecurity">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 11h16a8 8 0 0 1-16 0Z"/>
                 <path d="M12 11V3M10 6c0-1.5 1-2.5 2-3 1 .5 2 1.5 2 3-1 .5-2 .5-2 .5s-1 0-2-.5Z"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: World Bank</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · World Bank</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>World Bank</span>
             <span class="pill scope">Global</span>
-          </div>
-          <h3>Global Nutrition &amp; Food Security</h3>
-          <p>Undernourishment, child stunting/wasting/overweight, the double burden, and severe food insecurity for the world, income groups, regions and ~55 countries, from World Bank Open Data.</p>
-          <div class="actions">
-            <a class="open" href="consoles/global-nutrition/" aria-label="Open Global Nutrition &amp; Food Security">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Global Nutrition &amp; Food Security</h3><p>Explore undernourishment, food insecurity and child growth indicators across reporting countries.</p><div class="actions">
+            <a class="open" href="consoles/global-nutrition/" aria-label="Open console, Global Nutrition &amp; Food Security">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#global-nutrition" aria-label="Data sources, Global Nutrition &amp; Food Security">Data sources</a>
+
         </div>
       </article>
 
       <!-- 7. Global Immunization & Vaccine Coverage -->
-      <article class="module" style="--accent:#a98bff">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="vaccines vaccination immunization shots measles">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M17 3l4 4M19 5l-9 9-3 1 1-3 9-9M5 19l3 3M7 14l3 3"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: World Bank</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · World Bank</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>World Bank</span>
             <span class="pill scope">Global</span>
-          </div>
-          <h3>Global Immunization &amp; Vaccine Coverage</h3>
-          <p>DTP3, measles, HepB3 and tetanus coverage for the world, income groups, regions and ~63 countries — the post-2019 dip, recovery, and the ~95% measles herd-immunity line.</p>
-          <div class="actions">
-            <a class="open" href="consoles/global-immunization/" aria-label="Open Global Immunization &amp; Vaccine Coverage">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Global Immunization &amp; Vaccine Coverage</h3><p>Compare DTP3, measles, hepatitis B and tetanus vaccine coverage. Check for gaps in recent reporting.</p><div class="actions">
+            <a class="open" href="consoles/global-immunization/" aria-label="Open console, Global Immunization &amp; Vaccine Coverage">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#global-immunization" aria-label="Data sources, Global Immunization &amp; Vaccine Coverage">Data sources</a>
+
         </div>
       </article>
 
       <!-- 8. Maternal, Newborn & Child Health -->
-      <article class="module" style="--accent:#a98bff">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="mothers babies pregnancy newborn child birth deaths">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="6" r="2.4"/>
                 <path d="M9 21v-4l-2-1 1.5-4a4 4 0 0 1 7 0L17 16l-2 1v4"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: World Bank</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · World Bank</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>World Bank</span>
             <span class="pill scope">Global</span>
-          </div>
-          <h3>Maternal, Newborn &amp; Child Health</h3>
-          <p>Maternal mortality, neonatal and under-5 mortality, skilled birth attendance, antenatal care, fertility and child stunting from the World Bank Indicators API.</p>
-          <div class="actions">
-            <a class="open" href="consoles/global-maternal-child-health/" aria-label="Open Maternal, Newborn &amp; Child Health">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Maternal, Newborn &amp; Child Health</h3><p>Compare maternal, newborn and child health indicators across countries and reporting periods.</p><div class="actions">
+            <a class="open" href="consoles/global-maternal-child-health/" aria-label="Open console, Maternal, Newborn &amp; Child Health">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#global-maternal-child-health" aria-label="Data sources, Maternal, Newborn &amp; Child Health">Data sources</a>
+
         </div>
       </article>
 
       <!-- 9. Neglected Tropical Diseases -->
-      <article class="module" style="--accent:#a98bff">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="parasites neglected tropical diseases ntd">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <ellipse cx="12" cy="13" rx="2.5" ry="4"/>
                 <path d="M12 9V5M10.5 3.5 12 5l1.5-1.5M9.5 12 4 9M14.5 12 20 9M9.5 14 4 17M14.5 14 20 17"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot" style="color:#ffd99a"><span class="d" aria-hidden="true" style="background:var(--amber);animation:none"></span>MODELED</span>
-              <span>SRC: WHO</span>
-            </div>
-          </div>
-          <div class="pills">
+            </span><div class="pills">
             <span class="pill modeled"><span class="pd" aria-hidden="true"></span>Modeled · WHO</span>
             <span class="pill scope">Global</span>
-          </div>
-          <h3>Neglected Tropical Diseases</h3>
-          <p>The 20 WHO neglected tropical diseases: people affected, progress toward the 2030 elimination roadmap, and why they stay 'neglected' — modeled WHO estimates, dated and cited.</p>
-          <div class="actions">
-            <a class="open" href="consoles/global-ntds/" aria-label="Open Neglected Tropical Diseases">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Neglected Tropical Diseases</h3><p>Review dated WHO estimates of disease burden, the need for interventions and milestones toward elimination.</p><div class="actions">
+            <a class="open" href="consoles/global-ntds/" aria-label="Open console, Neglected Tropical Diseases">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#global-ntds" aria-label="Data sources, Neglected Tropical Diseases">Data sources</a>
+
         </div>
       </article>
 
       <!-- 10. Global Demographic Transition & Aging -->
-      <article class="module" style="--accent:#a98bff">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="population aging ageing elderly births life expectancy">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M11 4h2M9 9h6M6 14h12M3 19h18"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: World Bank</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · World Bank</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>World Bank</span>
             <span class="pill scope">Global</span>
-          </div>
-          <h3>Global Demographic Transition &amp; Aging</h3>
-          <p>The demographic transition from the World Bank Indicators API — share aged 65+, old-age dependency, fertility, share under 15 and life expectancy, with the aging→NCD link.</p>
-          <div class="actions">
-            <a class="open" href="consoles/global-demographic-transition/" aria-label="Open Global Demographic Transition &amp; Aging">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Global Demographic Transition &amp; Aging</h3><p>Compare population structure, fertility and aging across countries and reporting years.</p><div class="actions">
+            <a class="open" href="consoles/global-demographic-transition/" aria-label="Open console, Global Demographic Transition &amp; Aging">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#global-demographic-transition" aria-label="Data sources, Global Demographic Transition &amp; Aging">Data sources</a>
+
         </div>
       </article>
 
       <!-- 11. Global Health Systems & Financing -->
-      <article class="module" style="--accent:#a98bff">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="doctors hospital beds spending financing access">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 21V7l8-4 8 4v14"/>
                 <path d="M4 21h16"/>
                 <path d="M12 8.5v4M10 10.5h4" stroke-width="1.4"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: World Bank</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · World Bank</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>World Bank</span>
             <span class="pill scope">Global</span>
-          </div>
-          <h3>Global Health Systems &amp; Financing</h3>
-          <p>Health spending per capita and % of GDP, out-of-pocket burden, government spending, and the workforce (physicians, nurses, beds) for the world, income groups, regions and ~55 countries.</p>
-          <div class="actions">
-            <a class="open" href="consoles/global-health-systems/" aria-label="Open Global Health Systems &amp; Financing">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Global Health Systems &amp; Financing</h3><p>Compare health spending and workforce indicators alongside health system capacity by country.</p><div class="actions">
+            <a class="open" href="consoles/global-health-systems/" aria-label="Open console, Global Health Systems &amp; Financing">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#global-health-systems" aria-label="Data sources, Global Health Systems &amp; Financing">Data sources</a>
+
         </div>
       </article>
 
       <!-- 12. Global Road Safety & Injury -->
-      <article class="module" style="--accent:#a98bff">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="cars traffic roads accidents injury deaths">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M5 16l1.5-5a2 2 0 0 1 2-1.5h7a2 2 0 0 1 2 1.5L19 16"/>
                 <path d="M3 16h18v3H3z"/>
                 <circle cx="7.5" cy="19" r="1.2"/><circle cx="16.5" cy="19" r="1.2"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: WB/WHO</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · WB/WHO</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>WB/WHO</span>
             <span class="pill scope">Global</span>
-          </div>
-          <h3>Global Road Safety &amp; Injury</h3>
-          <p>Road-traffic mortality per 100k and deaths from injury (% of total) for the world, income groups, regions and ~55 countries — WHO comparable estimates via the World Bank API.</p>
-          <div class="actions">
-            <a class="open" href="consoles/global-road-safety/" aria-label="Open Global Road Safety &amp; Injury">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Global Road Safety &amp; Injury</h3><p>Compare road traffic death rates per 100,000 people and the share of all deaths due to injuries across countries and income groups.</p><div class="actions">
+            <a class="open" href="consoles/global-road-safety/" aria-label="Open console, Global Road Safety &amp; Injury">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#global-road-safety" aria-label="Data sources, Global Road Safety &amp; Injury">Data sources</a>
+
         </div>
       </article>
 
       <!-- 13. Air Pollution & Environmental Health -->
-      <article class="module" style="--accent:#a98bff">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="smoke smog air quality pollution particulate pm25">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M6 12a3 3 0 1 1 3 3H3M13 8a2.5 2.5 0 1 1 2.5 2.5H4M16 18a2 2 0 1 0-2-2"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: World Bank</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · World Bank</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>World Bank</span>
             <span class="pill scope">Global</span>
-          </div>
-          <h3>Air Pollution &amp; Environmental Health</h3>
-          <p>Mean PM2.5 exposure, population breathing above the WHO guideline, air-pollution mortality, and clean-cooking access for the world, income groups, regions and ~55 countries.</p>
-          <div class="actions">
-            <a class="open" href="consoles/global-air-pollution/" aria-label="Open Air Pollution &amp; Environmental Health">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Air Pollution &amp; Environmental Health</h3><p>Compare long-term air pollution exposure and reported health indicators. Check the years behind each estimate.</p><div class="actions">
+            <a class="open" href="consoles/global-air-pollution/" aria-label="Open console, Air Pollution &amp; Environmental Health">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#global-air-pollution" aria-label="Data sources, Air Pollution &amp; Environmental Health">Data sources</a>
+
         </div>
       </article>
 
       <!-- 14. Global WASH -->
-      <article class="module" style="--accent:#a98bff">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="sanitation water hygiene toilets clean drinking wash">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: WB/JMP</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · WB/JMP</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>WB/JMP</span>
             <span class="pill scope">Global</span>
-          </div>
-          <h3>Global WASH</h3>
-          <p>Safely managed drinking water, sanitation, basic handwashing and open defecation, plus JMP service ladders, for the world, income groups, regions and ~55 countries.</p>
-          <div class="actions">
-            <a class="open" href="consoles/global-wash/" aria-label="Open Global WASH">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Global WASH</h3><p>Compare access to drinking water, sanitation and hygiene across countries and income groups.</p><div class="actions">
+            <a class="open" href="consoles/global-wash/" aria-label="Open console, Global WASH">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#global-wash" aria-label="Data sources, Global WASH">Data sources</a>
+
         </div>
       </article>
 
       <!-- 15. Antimicrobial Resistance -->
-      <article class="module" style="--accent:#a98bff">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="antibiotic resistance infection bacteria superbugs">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z"/>
                 <ellipse cx="12" cy="12" rx="1.8" ry="3"/>
                 <path d="M10.5 10.5 9 9M13.5 10.5 15 9M10.5 13.5 9 15M13.5 13.5 15 15" stroke-width="1.3"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot" style="color:#ffd99a"><span class="d" aria-hidden="true" style="background:var(--amber);animation:none"></span>MODELED</span>
-              <span>SRC: IHME/CDC</span>
-            </div>
-          </div>
-          <div class="pills">
+            </span><div class="pills">
             <span class="pill modeled"><span class="pd" aria-hidden="true"></span>Modeled · IHME/CDC</span>
             <span class="pill scope">Global · U.S.</span>
-          </div>
-          <h3>Antimicrobial Resistance</h3>
-          <p>The global &amp; U.S. AMR burden — GRAM/IHME death estimates (1.27M attributable, 2019; 2050 projection), the CDC Antibiotic Resistance Threats list, and an emerging-resistance watch.</p>
-          <div class="actions">
-            <a class="open" href="consoles/antimicrobial-resistance/" aria-label="Open Antimicrobial Resistance">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Antimicrobial Resistance</h3><p>Distinguish estimated deaths linked to drug resistance from surveillance reports and projections.</p><div class="actions">
+            <a class="open" href="consoles/antimicrobial-resistance/" aria-label="Open console, Antimicrobial Resistance">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#antimicrobial-resistance" aria-label="Data sources, Antimicrobial Resistance">Data sources</a>
+
         </div>
       </article>
 
@@ -1352,46 +711,33 @@
       <span class="count">01</span>
     </div>
 
-    <div class="grid" aria-label="Markets consoles">
+    <div class="grid" role="group" aria-label="Markets consoles">
 
-      <!-- 1. Resilience Telemetry -->
-      <article class="module" style="--accent:#d9b25f">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <!-- 1. Market Stress Telemetry -->
+      <article class="module" data-words="stocks economy inflation crypto finance investment market fred wealth bonds">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 17l5-6 4 3 4-7 5 5"/>
                 <circle cx="8" cy="11" r="1.3" fill="currentColor" stroke="none"/>
                 <circle cx="12" cy="14" r="1.3" fill="currentColor" stroke="none"/>
                 <circle cx="16" cy="7" r="1.3" fill="currentColor" stroke="none"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: BINANCE.US/FX</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · crypto/FX</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>crypto/FX</span>
             <span class="pill scope">Cross-asset</span>
-          </div>
-          <h3>Resilience Telemetry</h3>
-          <p>A cross-asset fragility thermometer and directed-spillover network over 24 instruments — live crypto and FX, with an embedded multi-year equity snapshot floor and daily public FRED macro updates. Coincident, descriptive, not predictive.</p>
-          <div class="actions">
-            <a class="open" href="consoles/resilience-telemetry/" aria-label="Open Resilience Telemetry">Open console <span class="arrow" aria-hidden="true">→</span></a>
-            <a class="sec" href="consoles/resilience-telemetry/wiki.html" aria-label="Resilience Telemetry operator wiki">
+          </div></div>
+<h3>Market Stress Telemetry</h3><p>Compare market movements and relationships across assets. Check 19 FRED series for economic context and reporting dates.</p><div class="actions">
+            <a class="open" href="consoles/resilience-telemetry/" aria-label="Open console, Market Stress Telemetry">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#resilience-telemetry" aria-label="Data sources, Market Stress Telemetry">Data sources</a>
+            <a class="sec" href="consoles/resilience-telemetry/wiki.html" aria-label="Field guide, Market Stress Telemetry">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h11a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2V5Z"/><path d="M17 7h3v12H6"/></svg>
-              Operator wiki
+              Field guide
             </a>
-            <a class="sec" href="consoles/resilience-telemetry/roadmap.html" aria-label="Resilience Telemetry roadmap">
+            <a class="sec" href="consoles/resilience-telemetry/roadmap.html" aria-label="Learning path, Market Stress Telemetry">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9"/><circle cx="19" cy="18" r="1.4"/></svg>
-              Roadmap
+              Learning path
             </a>
-          </div>
+
         </div>
       </article>
 
@@ -1404,95 +750,56 @@
       <span class="count">03</span>
     </div>
 
-    <div class="grid" aria-label="Affording care — patient cost tools">
+    <div class="grid" role="group" aria-label="Affording care — patient cost tools">
 
       <!-- 1. Prescription Savings Finder -->
-      <article class="module" style="--accent:#4fd1c5">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="medicine prescriptions medications drug prices pharmacy discount cheaper">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="9" width="18" height="6" rx="3"/><path d="M12 9v6"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: CMS NADAC · FDA</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · CMS NADAC</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>CMS NADAC</span>
             <span class="pill scope">U.S.</span>
-          </div>
-          <h3>Prescription Savings Finder</h3>
-          <p>Search any drug for a cheaper generic on live CMS NADAC pricing, see whether it's FDA-rated bioequivalent (Orange Book), biosimilars for biologics, compounding, and the full menu of ways to pay less.</p>
-          <div class="actions">
-            <a class="open" href="consoles/prescription-savings/" aria-label="Open Prescription Savings Finder">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Prescription Savings Finder</h3><p>Look up a medication by name. Review average pharmacy acquisition costs and savings options, then confirm your price at the pharmacy.</p><div class="actions">
+            <a class="open" href="consoles/prescription-savings/" aria-label="Open console, Prescription Savings Finder">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#prescription-savings" aria-label="Data sources, Prescription Savings Finder">Data sources</a>
+
         </div>
       </article>
 
       <!-- 2. Medical Cost Abroad -->
-      <article class="module" style="--accent:#6cb6ff">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="medical tourism surgery costs abroad travel">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 3 3 10l7 3 3 7 8-17Z"/><path d="m10 13 11-10"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot" style="color:#ffd99a"><span class="d" aria-hidden="true" style="background:var(--amber);animation:none"></span>ESTIMATE</span>
-              <span>SRC: Price refs</span>
-            </div>
-          </div>
-          <div class="pills">
+            </span><div class="pills">
             <span class="pill modeled"><span class="pd" aria-hidden="true"></span>Estimate · price refs</span>
             <span class="pill scope">Global</span>
-          </div>
-          <h3>Medical Cost Abroad</h3>
-          <p>Enter a procedure and your U.S. out-of-pocket cost for a rough all-in estimate — procedure + flights + lodging — in major medical-travel destinations, with the serious risks laid out.</p>
-          <div class="actions">
-            <a class="open" href="consoles/medical-cost-abroad/" aria-label="Open Medical Cost Abroad">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Medical Cost Abroad</h3><p>Estimate procedure and travel expenses abroad using illustrative ranges. Compare them with actual provider quotes.</p><div class="actions">
+            <a class="open" href="consoles/medical-cost-abroad/" aria-label="Open console, Medical Cost Abroad">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#medical-cost-abroad" aria-label="Data sources, Medical Cost Abroad">Data sources</a>
+
         </div>
       </article>
 
       <!-- 3. Medical Debt Assistant -->
-      <article class="module" style="--accent:#b48cff">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="medical debt bills cannot pay hospital dispute charity financial help">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/><path d="M9 13h6M9 17h4"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot" style="color:#cbb4ff"><span class="d" aria-hidden="true" style="background:#b48cff;animation:none"></span>GUIDE</span>
-              <span>SRC: FDCPA · FCRA · 501(r)</span>
-            </div>
-          </div>
-          <div class="pills">
+            </span><div class="pills">
             <span class="pill scope">U.S.</span>
             <span class="pill scope">Letters + rights</span>
-          </div>
-          <h3>Medical Debt Assistant</h3>
-          <p>Lawfully reduce or remove U.S. medical debt — debt validation, proof-of-ownership for debt that's been sold, charity care and credit disputes — with the letters generated for you. Not legal advice.</p>
-          <div class="actions">
-            <a class="open" href="consoles/medical-debt-assistant/" aria-label="Open Medical Debt Assistant">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Medical Debt Assistant</h3><p>Review options for a medical bill and prepare a letter using details you enter locally.</p><div class="actions">
+            <a class="open" href="consoles/medical-debt-assistant/" aria-label="Open console, Medical Debt Assistant">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#medical-debt-assistant" aria-label="Data sources, Medical Debt Assistant">Data sources</a>
+
         </div>
       </article>
 
@@ -1505,159 +812,180 @@
       <span class="count">04</span>
     </div>
 
-    <div class="grid" aria-label="Get help consoles">
+    <div class="grid" role="group" aria-label="Get help consoles">
 
       <!-- 1. Free Clinic Finder -->
-      <article class="module" style="--accent:#4dabf7">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="doctor uninsured affordable healthcare health care low cost free clinics medical treatment doctor ayuda clinica">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 7h16v13H4Z"/><path d="M9 7V4h6v3"/><path d="M12 11v6M9 14h6"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: HRSA · OSM</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · HRSA + OSM</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>HRSA + OSM</span>
             <span class="pill modeled"><span class="pd" aria-hidden="true"></span>Partial listings</span>
             <span class="pill scope">U.S.</span>
-          </div>
-          <h3>Free Clinic Finder</h3>
-          <p>Enter an address or ZIP code, or use your location, to list nearby clinics that OpenStreetMap lists as free or possibly free, and HRSA health centers, which charge on a sliding fee and are not necessarily free. "Free" appears only where OpenStreetMap tags a clinic fee=no; clinics whose name says free are shown as not confirmed. Call to confirm cost and eligibility. In an emergency call 911; in a mental health crisis call or text 988.</p>
-          <div class="actions">
-            <a class="open" href="consoles/free-clinic-finder/" aria-label="Open Free Clinic Finder">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Free Clinic Finder</h3><p>Find nearby U.S. health centers and volunteer clinic listings. Confirm fees and eligibility by phone.</p><div class="actions">
+            <a class="open" href="consoles/free-clinic-finder/" aria-label="Open console, Free Clinic Finder">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#free-clinic-finder" aria-label="Data sources, Free Clinic Finder">Data sources</a>
+
         </div>
       </article>
 
       <!-- 2. Human Trafficking — Get Help -->
-      <article class="module" style="--accent:#ff6b8a">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="forced labor exploitation abuse human trafficking hotline help">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z"/>
                 <path d="M12 8a2 2 0 0 0-2 2c0 1.5 2 3.5 2 3.5s2-2 2-3.5a2 2 0 0 0-2-2Z"/>
               </svg>
-            </span>
-            <div class="src">
-              <span>REFERENCE</span>
-              <span>SRC: Polaris/UNODC</span>
-            </div>
-          </div>
-          <div class="pills">
+            </span><div class="pills">
             <span class="pill scope">Get help · hotlines</span>
             <span class="pill scope">U.S. · Global</span>
-          </div>
-          <h3>Human Trafficking — Get Help</h3>
-          <p>Awareness and get-help resource: verified U.S. and global hotlines, badge-framed prevalence estimates (ILO/Walk Free 49.6M, UNODC, Polaris, CTDC), and trafficking warning-sign indicators.</p>
-          <div class="actions">
-            <a class="open" href="consoles/human-trafficking/" aria-label="Open Human Trafficking — Get Help">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Human Trafficking — Get Help</h3><p>Find support contacts, reporting options and information about labor and sex trafficking.</p><div class="actions">
+            <a class="open" href="consoles/human-trafficking/" aria-label="Open console, Human Trafficking — Get Help">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#human-trafficking" aria-label="Data sources, Human Trafficking — Get Help">Data sources</a>
+
         </div>
       </article>
 
       <!-- 3. Food Desert Oases -->
-      <article class="module" style="--accent:#7bd88f">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="hungry hunger food pantry bank groceries meals grocery market snap ebt comida stamps">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 9h16l-1.5 10a2 2 0 0 1-2 1.7h-9a2 2 0 0 1-2-1.7Z"/><path d="M8 9l3-5M16 9l-3-5"/><path d="M9 13v4M15 13v4"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: USDA ERS · FNS · OSM</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · SNAP + OSM</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>SNAP + OSM</span>
             <span class="pill snapshot"><span class="pd" aria-hidden="true"></span>Dated · USDA tract atlas</span>
             <span class="pill scope">U.S.</span>
-          </div>
-          <h3>Food Desert Oases</h3>
-          <p>Enter an address, city or ZIP code to see whether the census tract is flagged low income and low access in the USDA Food Access Research Atlas (2025 edition, released July 2026), plus the nearest SNAP-authorized stores, farmers markets and food banks tagged in OpenStreetMap. Confirm hours before you go.</p>
-          <div class="actions">
-            <a class="open" href="consoles/food-desert-oases/" aria-label="Open Food Desert Oases">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Food Desert Oases</h3><p>Locate food banks, meal programs, SNAP retailers and farmers markets. Check USDA food access for the surrounding area.</p><div class="actions">
+            <a class="open" href="consoles/food-desert-oases/" aria-label="Open console, Food Desert Oases">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#food-desert-oases" aria-label="Data sources, Food Desert Oases">Data sources</a>
+
         </div>
       </article>
 
       <!-- 4. Free Public Bathroom Finder -->
-      <article class="module" style="--accent:#f4a259">
-        <div class="topstrip" aria-hidden="true"></div>
-        <span class="scan" aria-hidden="true"></span>
-        <span class="tick tl" aria-hidden="true"></span><span class="tick tr" aria-hidden="true"></span>
-        <span class="tick bl" aria-hidden="true"></span><span class="tick br" aria-hidden="true"></span>
-        <div class="body">
-          <div class="mod-head">
-            <span class="iconbox" aria-hidden="true">
+      <article class="module" data-words="restroom toilet washroom loo bathroom wheelchair changing table gender neutral bano">
+<div class="mod-head"><span class="iconbox" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M6 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17"/><path d="M4 21h16"/><path d="M13 12v.01"/>
               </svg>
-            </span>
-            <div class="src">
-              <span class="livedot"><span class="d" aria-hidden="true"></span>LIVE</span>
-              <span>SRC: Refuge · OSM</span>
-            </div>
-          </div>
-          <div class="pills">
-            <span class="pill live"><span class="pd" aria-hidden="true"></span>LIVE · Refuge + OSM</span>
+            </span><div class="pills">
+            <span class="pill live"><span class="pd" aria-hidden="true"></span>Refuge + OSM</span>
             <span class="pill modeled"><span class="pd" aria-hidden="true"></span>Crowd-sourced listings</span>
             <span class="pill scope">U.S.</span>
-          </div>
-          <h3>Free Public Bathroom Finder</h3>
-          <p>Enter an address or ZIP code, or use your location, to list the nearest public restrooms from Refuge Restrooms (crowd-sourced) and OpenStreetMap, with accessibility and hours where listed. "Free" appears only where the data says so. Confirm before you go.</p>
-          <div class="actions">
-            <a class="open" href="consoles/public-bathroom-finder/" aria-label="Open Free Public Bathroom Finder">Open console <span class="arrow" aria-hidden="true">→</span></a>
-          </div>
+          </div></div>
+<h3>Free Public Bathroom Finder</h3><p>Look for nearby restrooms by access, cost and features. Confirm hours and entry rules before you go.</p><div class="actions">
+            <a class="open" href="consoles/public-bathroom-finder/" aria-label="Open console, Free Public Bathroom Finder">Open console <span class="arrow" aria-hidden="true">→</span></a>
+            <a class="sourceLink" href="data-updates.html#public-bathroom-finder" aria-label="Data sources, Free Public Bathroom Finder">Data sources</a>
+
         </div>
       </article>
 
     </div>
 
-    <!-- honesty note -->
-    <section class="honesty" aria-label="Honesty note">
-      <span class="hicon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/>
-        </svg>
-      </span>
-      <div>
-        <p class="htitle">Read the instrument honestly</p>
-        <p>These are <strong>descriptive, decision-support tools, not predictions</strong>. Data sources are public and labeled on each console (measured / modeled / demo). Nothing here contains protected health information or proprietary data. Readings are <strong>coincident indicators</strong> — a high value means "large/coupled today," not a forecast.</p>
-        <p>Every console includes a ten-parameter response checklist with public and operator views, linked evidence, explicit input gaps and phased next steps. <a href="response-plans/guide.html">Read the response-plan field guide.</a> <a href="data-updates.html">See what updates automatically across all 36 consoles.</a></p>
-      </div>
-    </section>
-  </main>
-</div>
+<!-- honesty note -->
+<section class="honesty" id="use"><h2>Using the catalog</h2><p>Choose a topic or type a task. Press Enter to focus the first match. Open a console to check its location, date and coverage. An observation, a model estimate and a demonstration answer different questions. Missing data leaves a question open.</p>
+<p>These tools support review and planning. For an active incident, follow current instructions from the responsible agency. The catalog works offline. Searches for places, live data and maps need a connection.</p>
+<p><a href="response-plans/guide.html">Read the response-plan field guide.</a> <a href="data-updates.html">Check what updates across all 36 consoles.</a></p></section></main>
+<footer><span class="num">36<span> browser-based consoles</span></span><span>Built by Patrick Iben</span><a href="README.md">README</a></footer></div>
+<script>
+(()=>{
+'use strict';
+const root=document.documentElement;
+const $=x=>document.querySelector(x), all=x=>Array.from(document.querySelectorAll(x));
+const theme=$('#theme');
+const finder=document.body.classList.contains('service');
+function use(t){
+ root.dataset.theme=t;
+ const verb=t==='light'?'Switch to dark mode':'Switch to light mode';
+ theme.setAttribute('aria-label',verb);
+ theme.title=verb+(finder?' for this page':'');
+}
+let t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+try{const old=localStorage.getItem('pdc-theme');if(old==='dark'||old==='light') t=old}catch{}
+use(t);
+theme.onclick=()=>{use(root.dataset.theme==='light'?'dark':'light');if(!finder)try{localStorage.setItem('pdc-theme',root.dataset.theme)}catch{}};
+if(location.protocol==='file:')all('a[href]').forEach(a=>{if(/^(?:\.\.\/|\.\/)?consoles\/[\w-]+\/$/.test(a.getAttribute('href')))a.href+='index.html'});
+if(finder){
+ const shortcuts=all('[data-plan]');
+ shortcuts.forEach(a=>a.addEventListener('click',e=>{const link=$('#console-response-shortcut');if(link){e.preventDefault();link.click()}}));
+ const states=$('#service-status'), strip=$('#status');
+ function paint(){
+   const rows=all('#status li[data-state]'),problem=rows.filter(x=>['failed','partial','invalid','notcovered'].includes(x.dataset.state)).length,waiting=rows.filter(x=>x.dataset.state==='loading').length;
+   const measure=rows.filter(x=>['ok','empty'].includes(x.dataset.state)&&x.id!=='status-map').length;
+   states.dataset.tone=problem?'warn':measure?'ok':'idle';
+   states.textContent=problem?(problem===1?'One source needs review':problem+' sources need review'):waiting?'Checking sources':measure?'Sources checked':'Ready to search';
+ }
+ new MutationObserver(paint).observe(strip,{childList:true,subtree:true,attributes:true,attributeFilter:['data-state']});paint();
+ const pane=$('#choice'),entries='.fa-results > li.fa-card,.pb-results > li.pb-card';
+ const add=(name,txt,cls)=>{const node=document.createElement(name);node.textContent=txt;if(cls)node.className=cls;pane.append(node);return node};
+ let current,src;
+ function annotate(){
+   const cards=all(entries);
+   if(!cards.includes(current)){current=null;pane.replaceChildren();pane.hidden=true}
+   cards.forEach(card=>{
+     if(card.querySelector('button[data-view]'))return;
+     const name=card.querySelector('h3,h4').textContent;
+     const b=document.createElement('button');b.type='button';b.className='pdcButton';b.dataset.view='';b.textContent='Review this place';
+     b.setAttribute('aria-label','Review this place, '+name);b.setAttribute('aria-pressed','false');b.setAttribute('aria-controls','choice');
+     b.onclick=()=>{
+       if(current===card){card.classList.remove('chosen');b.setAttribute('aria-pressed','false');current=null;pane.replaceChildren();pane.hidden=true;return}
+       current=card;src=b;
+       all(entries).forEach(x=>{x.classList.toggle('chosen',x===card);x.querySelector('[data-view]').setAttribute('aria-pressed',String(x===card))});
+       pane.replaceChildren();pane.hidden=false;
+       add('span','Selected place','badge');add('h3',name);
+       for(const part of ['.fa-dist,.pb-dist','.fa-line,.pb-line','.pb-tag','.fa-confirm,.pb-confirm']){
+         const n=card.querySelector(part);if(n)add('p',n.textContent,part.includes('confirm')?'reminder':'');
+       }
+       const links=Array.from(card.querySelectorAll('a')).filter(a=>a.protocol==='tel:'||a.hostname==='www.google.com'&&a.pathname.startsWith('/maps/dir/'));
+       for(const a of links){const d=add('a',a.protocol==='tel:'?'Call '+a.textContent:'Directions on Google Maps');d.href=a.href;if(a.protocol==='https:'){d.target='_blank';d.rel='noopener noreferrer'}}
+       const back=add('button','Back to listing','pdcButton');back.type='button';back.onclick=()=>src.focus();
+       pane.focus();pane.scrollIntoView({block:'nearest'});
+     };
+     card.append(b);
+   })
+ }
+ const obs=new MutationObserver(annotate);all('.fa-results,.pb-results').forEach(n=>obs.observe(n,{childList:true}));annotate();
+ return;
+}
+all('table').forEach(t=>{const labels=Array.from(t.tHead.rows[0].cells,c=>c.textContent);Array.from(t.tBodies[0].rows).forEach(row=>Array.from(row.cells).forEach((c,i)=>{c.dataset.label=labels[i]}))});
+all('[data-case]').forEach(btn=>btn.onclick=()=>{all('[data-case]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));$('#caseText').textContent=btn.dataset.case});
+if($('.toc')){
+ function mark(){all('.toc a').forEach(a=>{if(a.hash===(location.hash||'#evidence'))a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}
+ mark();window.addEventListener('hashchange',mark);return;
+}
+const catalog=!!$('.grid'),input=$('#find'), list=all(catalog?'.module':'tbody tr'),topics=all('.secthead');
+const fold=x=>x.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/\bu\.s\./g,'us').replace(/[^a-z0-9]+/g,' ').trim();
+let selected='all';
+const index=list.map((row,i)=>{
+ const group=catalog?String(topics.indexOf(row.parentElement.previousElementSibling)):row.dataset.mode;
+ const words=fold([row.textContent,row.dataset.words||'',...Array.from(row.querySelectorAll('a'),a=>a.getAttribute('href')),catalog?topics[+group].querySelector('h2').textContent:''].join(' '));
+ return {row,group,words}
+});
+function draw(){
+ const terms=fold(input.value).split(' ').filter(v=>!['my','to','the','in','i','a','near','me','need','find','for','where','can','get','is','an','and'].includes(v));
+ let n=0;
+ index.forEach(({row,group,words})=>{
+  row.hidden=(selected!=='all'&&group!==selected)||!terms.every(term=>words.includes(term));
+  if(!row.hidden)n+=catalog?1:row.querySelectorAll('th a').length;
+ });
+ topics.forEach(h=>{const grid=h.nextElementSibling,visible=grid.querySelectorAll('article:not([hidden])').length;h.hidden=grid.hidden=!visible;h.querySelector('.count').textContent=visible});
+ all('[data-filter-group]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filterGroup===selected)));
+ $('#matches').textContent=n+' of 36 consoles'+(catalog?'':' in '+list.filter(x=>!x.hidden).length+' source groups');
+ $('#empty').hidden=n>0;
+ if(!catalog)$('.scroll').hidden=!n;
+}
+all('[data-filter-group]').forEach(b=>b.onclick=()=>{selected=b.dataset.filterGroup;draw()});
+$('#clear').onclick=()=>{input.value='';selected='all';draw();input.focus()};
+input.addEventListener('input',draw);input.addEventListener('keydown',e=>{if(e.key==='Enter'){const a=list.find(x=>!x.hidden)?.querySelector('a');if(a)a.focus()}});
+draw();
+})();
 
-<footer>
-  <div class="wrap">
-    <p>Browser-only consoles · no visitor account or API key required. Public observations, dated snapshots and demos are labeled in each console. Built by <span class="ftname">Patrick Iben</span>.</p>
-    <a class="readme" href="README.md">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:14px;height:14px"><path d="M4 4h9l5 5v11H4z"/><path d="M13 4v5h5"/></svg>
-      README
-    </a>
-  </div>
-</footer>
-
+</script>
 </body>
 </html>

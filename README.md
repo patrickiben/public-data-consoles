@@ -10,7 +10,7 @@ The **36 self-contained, browser-only dashboards** also let you compare electric
 
 ## Where the data come from
 
-The consoles use public feeds and dated snapshots. Grid, Coastal, NHS Scotland and Resilience Telemetry also check for published updates. Embedded measurements remain available offline. See the [dashboard update guide](https://patrickiben.github.io/public-data-consoles/data-updates.html) for what each console can populate automatically and which inputs remain personal or modeled.
+The consoles use public feeds and dated snapshots. Grid, Coastal, NHS Scotland and Market Stress Telemetry also check for published updates. Embedded measurements remain available offline. See the [dashboard update guide](https://patrickiben.github.io/public-data-consoles/data-updates.html) for what each console can populate automatically and which inputs remain personal or modeled.
 
 These are **descriptive decision-support** tools. Official forecasts retain their source scope and validity;
 no unsupported outcome forecast is inferred. Each console labels its data as
@@ -42,7 +42,7 @@ The coastal monitor reads forecast and past positions from NOAA’s
 Coverage follows NHC and Central Pacific products. Track proximity and phase suggestions
 are local calculations. Consult [official advisories](https://www.nhc.noaa.gov/) for warnings.
 
-[Resilience Telemetry](https://patrickiben.github.io/public-data-consoles/consoles/resilience-telemetry/)
+[Market Stress Telemetry](https://patrickiben.github.io/public-data-consoles/consoles/resilience-telemetry/)
 has a [guide](https://patrickiben.github.io/public-data-consoles/consoles/resilience-telemetry/wiki.html)
 that explains its methods.
 
@@ -136,7 +136,7 @@ Select a console name to open it in your browser. The source link opens its file
 
 | Console | Data | Sources |
 |---|---|---|
-| [Resilience Telemetry](https://patrickiben.github.io/public-data-consoles/consoles/resilience-telemetry/) · [Source](consoles/resilience-telemetry/) | Live + automatically updated macro reports + snapshot | Binance.US, Frankfurter FX, official FRED downloads and equity fallback |
+| [Market Stress Telemetry](https://patrickiben.github.io/public-data-consoles/consoles/resilience-telemetry/) · [Source](consoles/resilience-telemetry/) | Live + automatically updated macro reports + snapshot | Binance.US, Frankfurter FX, official FRED downloads and equity fallback |
 
 **Affording Care**
 
@@ -401,7 +401,7 @@ including public-reference and synthetic modules that cannot obtain real operati
 
 ## Automatic macro updates and manual FRED replay
 
-Resilience Telemetry checks all 19 official FRED CSVs daily at **23:43 UTC** through
+Market Stress Telemetry checks all 19 official FRED CSVs daily at **23:43 UTC** through
 [its scheduled workflow](https://github.com/patrickiben/public-data-consoles/actions/workflows/update-fred.yml).
 The browser checks the public macro package at startup, hourly while visible, on foreground return and
 through its update button. Complete validated updates recompute existing macro-dependent panels; failures
