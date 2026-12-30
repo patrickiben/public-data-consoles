@@ -253,6 +253,60 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 .health .pdFrame #console-response :is(h5,h6,small,time,dl,dt,dd,.cr-parameter-links h5,.cr-parameter-actions h5){color:var(--ink)!important}
 .health .pdFrame #console-response :is(#cr-open-priorities,#cr-open-impacts):focus-visible{outline-color:var(--purple)}
 .health .pdFrame .pdMain .pdTags .pdHint:hover{background:var(--pale);color:var(--purple)}
+body.health{background:var(--bg)}
+.health .pdFrame .pdMain .pdHint{width:36px;height:36px;min-height:36px}
+.health .pdFrame .pdMast .pdBrand a{min-height:32px;display:inline-flex;align-items:center;font-size:13px}
+.health .pdFrame .pdMast h1{background:none;color:var(--ink);-webkit-text-fill-color:currentColor}
+@media(pointer:coarse){.health .pdFrame .pdMain .pdHint{width:44px;height:44px;min-height:44px}}
+.health .pdFrame :is(.pdFocus,.pdRecords) :is(.pdHead h2,.hd,.sechead h2){font:630 20px/1.3 var(--sans);letter-spacing:-.03em;color:var(--ink)!important}
+.health .pdFrame :is(.pdStatus,.pdLimit,.pdAlert,.pdGuide p,.pdAnswer,.pdLine,.pdChartHead,footer,.caveat){font-size:14px;line-height:1.55}
+.health .pdFrame .pdDetail{background:var(--surf);border-radius:0 14px 14px 0}
+.health .pdFrame .pdDetail h3{font:630 24px/1.25 var(--sans);letter-spacing:-.03em}
+.health .pdFrame .pdRead:empty{display:none}
+.health .pdFrame .pdRecords .card{margin-block:16px}
+.health .pdFrame .pdRecords .hd{border-bottom:1px solid var(--line);padding:16px 18px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.health .pdFrame .pdRecords footer{max-width:98ch;border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
+.health .pdFrame :is(input,select,button,[role=button],summary,a):focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+.health .pdFrame .pdLimit{max-width:72ch}
+.health .pdFrame .pdMain :is(input,select){font-size:16px}
+.health .pdFrame .pdRecords :is(.card,footer,.wrap){overflow-wrap:anywhere;min-width:0}
+.health .pdFrame .pdRecords .card .body{padding:clamp(14px,2vw,24px)}
+.health .pdFrame .pdMain [hidden]{display:none!important}
+.health .pdFrame .pdMast,.health .pdFrame .pdBrand{min-width:0}
+.health .pdFrame :is(.pdNav,.pdTools) button{min-height:44px}
+.health .pdFrame .pdGuide .sub{display:block;max-width:100%;font:500 14px/1.55 var(--sans)}
+.health .pdFrame .pdGuide .pdHead{gap:12px}
+@media(max-width:830px){.health .pdFrame .pdDetail{border-radius:0 0 14px 14px}}
+@media(max-width:480px){.health .pdFrame .pdPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.health .pdFrame .pdPair button{padding-inline:8px}}
+.health .pdFrame .pdMain .pdCostLine{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:5px 10px;background:var(--mint);color:var(--teal);padding:13px 15px;border-radius:9px;font-size:14px}
+.health .pdFrame .pdCostLine b{font-size:22px;font-weight:650;font-variant-numeric:tabular-nums}
+.health .pdFrame .pdCostLine[data-invalid=true]{color:var(--red);background:var(--surf2)}
+.health .pdFrame .pdMain .pdFilters{gap:10px}
+.health .pdFrame .pdMain .pdFilters .pdSearch{width:auto;flex:1 1 150px}
+.health .pdFrame .pdReset{color:var(--purple);background:transparent}
+.health .pdFrame .pdMain .pdRow{font-size:15px;font-weight:550}
+.health .pdFrame .pdMain .pdRow b{font-size:15px;font-variant-numeric:tabular-nums}
+.health .pdFrame .pdDetail .pdLine:nth-of-type(5){font-weight:650;background:var(--pale);padding-inline:10px;border-color:transparent;border-radius:6px;color:var(--purple)}
+.health .pdFrame .pdDetail .pdLine:nth-of-type(5) strong{color:var(--purple);font-size:18px}
+.health .pdFrame .pdLine:last-child{font-size:15px;font-weight:600}
+.health .pdFrame #dests .dest{display:grid;grid-template-columns:auto minmax(115px,1fr) minmax(0,3fr) minmax(110px,auto);align-items:center;padding:14px 0;gap:12px}
+.health .pdFrame #dests :is(.nm,.tot,.breakdown){min-width:0;overflow-wrap:anywhere;width:auto}
+.health .pdFrame #dests .breakdown{font:500 14px/1.5 var(--sans);color:var(--dim)}
+.health .pdFrame #dests .tot{font-variant-numeric:tabular-nums}
+.health .pdFrame #risks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px}
+.health .pdFrame .risk{padding:14px 0;align-items:flex-start}
+.health .pdFrame .risk .d{font-size:14px;color:var(--dim);line-height:1.55}
+.health .pdFrame .risk .t{font-size:16px;line-height:1.4}
+@media(max-width:730px){
+ .health .pdFrame #risks{grid-template-columns:1fr}
+ .health .pdFrame #dests .dest{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+ .health .pdFrame #dests .fl{display:none}
+ .health .pdFrame #dests .bd{grid-column:1/-1;grid-row:2}
+ .health .pdFrame #dests .tot{grid-column:2;grid-row:1;text-align:right}
+ .health .pdFrame .pdMain .controls{display:flex;flex-direction:column;align-items:stretch}
+ .health .pdFrame .pdMain .controls .lab{margin-top:6px}
+ .health .pdFrame .pdMain .pdSwitch button{padding-inline:9px}
+}
 </style>
 <!-- CONSOLE_RESPONSE_HEAD_START -->
 <style>
@@ -1834,9 +1888,9 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
     <h1>What would this cost abroad?<span class="sub">A rough, all-in estimate — procedure + flights + lodging — of getting a medical procedure in major medical-travel destinations, vs. paying for it in the U.S.</span></h1>
     <div class="banner"><b>Read this first.</b> Lower price is only one factor. The right comparison is <b>total value and safety</b>, not just the sticker price — complications, follow-up care back home, accreditation and recourse all matter. This tool exists to show the <b>scale</b> of cost differences and prompt better questions, not to recommend traveling for care.</div>
     <div class="controls">
-      <span class="lab">Procedure</span>
+      <label class="lab" for="proc">Procedure</label>
       <select id="proc"></select>
-      <span class="lab">Your U.S. out-of-pocket (optional)</span>
+      <label class="lab" for="oop">Your U.S. cost in dollars (optional)</label>
       <input id="oop" type="number" placeholder="e.g. 30000" min="0" step="0.01" aria-describedby="oop-error">
       <span id="oop-error" class="small" role="status" style="grid-column:1/-1" hidden>Enter a U.S. cost of $0 or more in dollars and cents, or clear the field to use the typical price.</span>
     </div>
@@ -1852,7 +1906,7 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
   </div>
 
   <div class="card">
-    <div class="hd"><span class="ico">⚠</span> The risks you're trading against <span class="badge b-int">important</span></div>
+    <div class="hd"><span class="ico">⚠</span> Medical travel risks <span class="badge b-int">important</span></div>
     <div class="body">
       <div id="risks"></div>
       <div class="caveat">If you do consider care abroad: choose facilities with international accreditation (e.g. <b>JCI</b>), get the surgeon's credentials and case volume in writing, plan and budget for complications and follow-up <b>at home</b>, avoid flying too soon after surgery (blood-clot risk), arrange records transfer to your home doctor, and consider medical-travel insurance. Bring your home physician into the decision.</div>
@@ -2028,18 +2082,27 @@ if(feed&&pick('#srcchip')){const refresh=pick('#refresh');if(refresh)status.appe
 const state=add(status,'span','pdFeed');const src=pick('#srcchip');const update=()=>{const t=src.textContent;state.textContent=/checking/i.test(t)?'Checking sources':/unavailable|retained|failed/i.test(t)?'Check failed or partial • Dated reports retained':/downloaded/i.test(t)?'Source checked':'Dated snapshot';state.title=t};track(src,update);update()}
 const inputs=pick('.controls');main.append(inputs);for(const [i,id]of ['proc','oop'].entries()){const a=inputs.querySelectorAll('.lab')[i];a.id='pdField'+i;pick('#'+id).setAttribute('aria-labelledby',a.id)}
 const tidy=t=>t.replace(/<[^>]*>/g,'').replaceAll('&amp;','&');
+const baseline=add(main,'div','pdCostLine');
+baseline.setAttribute('role','status');
+const costName=add(baseline,'span'),costValue=add(baseline,'b');
 const metrics=["Estimated total","Procedure","Travel"];
 let col=0,selected='',rows=[],full=[],filterText='';
 const filters=add(main,'div','pdFilters'),metricsBar=add(filters,'div','pdSwitch');
 if(metrics.length>1)metrics.forEach((t,i)=>control(metricsBar,t,()=>{col=i;refresh()}));
 const searchBox=add(filters,'input','pdSearch');searchBox.type='search';searchBox.autocomplete='off';searchBox.placeholder='Filter '+"destinations";searchBox.setAttribute('aria-label',searchBox.placeholder);
+const reset=control(filters,'Clear filter',()=>{searchBox.value='';filterText='';refresh();searchBox.focus()},'pdReset');
 const chartHeading=add(main,'div','pdChartHead'),unit=add(chartHeading,'strong'),count=add(chartHeading,'span');
+count.setAttribute('role','status');
 const graph=add(main,'div','pdChart');graph.setAttribute('role','group');graph.setAttribute('aria-label',heading);
 const focusDetail=control(main,'Selected record',()=>jump(read),'pdReveal');
 const metricName=col=>metrics[col];
 graph.before(focusDetail);
 function refresh(){
 const p=PROC[pick('#proc').value],{amount:us,custom}=comparisonCost(p.us);
+baseline.dataset.invalid=String(us===null);
+costName.textContent=us===null?'Comparison paused':custom?'Your U.S. out-of-pocket cost':'Typical U.S. price';
+costValue.textContent=us===null?'Check the amount':money(us);
+reset.disabled=!searchBox.value;
 full=Object.entries(p.d).map(([name,fee])=>{
  const d=DEST[name],hotel=d.nights*d.lodge,travel=d.flight+hotel,total=fee+travel,v=[total,fee,travel][col];
  const info=[['Procedure',money(fee)],['Flights',money(d.flight)],['Lodging · '+d.nights+' nights',money(hotel)],['Total',money(total)]];
@@ -2051,7 +2114,7 @@ full.sort((a,b)=>Number.isFinite(b.v)?Number.isFinite(a.v)?(b.v-a.v)*-1:1:Number
 rows=full.filter(r=>(r.name+' '+(r.sub||'')).toLowerCase().includes(filterText));
 if(!rows.some(r=>r.name===selected))selected=rows[0]?.name||'';
 Array.from(metricsBar.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(col===i)));
-unit.textContent=metricName(col);count.textContent=rows.length+' of '+full.length;
+unit.textContent=metricName(col)+' (USD)';count.textContent=rows.length+' of '+full.length+' destinations';
 const max=Math.max(1,...full.map(r=>r.v).filter(Number.isFinite));
 graph.replaceChildren();
 for(const row of rows){
@@ -2066,12 +2129,13 @@ const active=graph.querySelector('[aria-pressed="true"]');if(active)graph.scroll
 }
 function detail(){
 const r=rows.find(x=>x.name===selected);
-if(r)show('Selected record',r.name,r.info);else show('No selection','No matching records',[]);
+if(r)show(pick('#proc').value,r.name,r.info);else show('No selection','No matching records',[]);
 focusDetail.hidden=!r;
 if(r)focusDetail.textContent='Details for '+r.name;
 Array.from(graph.children).forEach((b,i)=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',String(rows[i].name===selected))});
 }
 searchBox.addEventListener('input',()=>{filterText=searchBox.value.trim().toLowerCase();refresh()});
+pick('#proc').addEventListener('change',()=>{searchBox.value='';filterText=''});
 refresh();track(pick('#dests'),refresh);
 const heading1=header.querySelector('h1');if(heading1){const sub=heading1.querySelector('.sub');if(sub)modal.append(sub);if(heading1.id)heading1.hidden=true;else heading1.remove()}
 if(feed)legacy.append(feed);

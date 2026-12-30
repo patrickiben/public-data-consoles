@@ -288,6 +288,63 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 .health .pdFrame #console-response :is(h5,h6,small,time,dl,dt,dd,.cr-parameter-links h5,.cr-parameter-actions h5){color:var(--ink)!important}
 .health .pdFrame #console-response :is(#cr-open-priorities,#cr-open-impacts):focus-visible{outline-color:var(--purple)}
 .health .pdFrame .pdMain .pdTags .pdHint:hover{background:var(--pale);color:var(--purple)}
+body.health{background:var(--bg)}
+.health .pdFrame .pdMain .pdHint{width:36px;height:36px;min-height:36px}
+.health .pdFrame .pdMast .pdBrand a{min-height:32px;display:inline-flex;align-items:center;font-size:13px}
+.health .pdFrame .pdMast h1{background:none;color:var(--ink);-webkit-text-fill-color:currentColor}
+@media(pointer:coarse){.health .pdFrame .pdMain .pdHint{width:44px;height:44px;min-height:44px}}
+.health .pdFrame :is(.pdFocus,.pdRecords) :is(.pdHead h2,.hd,.sechead h2){font:630 20px/1.3 var(--sans);letter-spacing:-.03em;color:var(--ink)!important}
+.health .pdFrame :is(.pdStatus,.pdLimit,.pdAlert,.pdGuide p,.pdAnswer,.pdLine,.pdChartHead,footer,.caveat){font-size:14px;line-height:1.55}
+.health .pdFrame .pdDetail{background:var(--surf);border-radius:0 14px 14px 0}
+.health .pdFrame .pdDetail h3{font:630 24px/1.25 var(--sans);letter-spacing:-.03em}
+.health .pdFrame .pdRead:empty{display:none}
+.health .pdFrame .pdRecords .card{margin-block:16px}
+.health .pdFrame .pdRecords .hd{border-bottom:1px solid var(--line);padding:16px 18px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.health .pdFrame .pdRecords footer{max-width:98ch;border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
+.health .pdFrame :is(input,select,button,[role=button],summary,a):focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+.health .pdFrame .pdLimit{max-width:72ch}
+.health .pdFrame .pdMain :is(input,select){font-size:16px}
+.health .pdFrame .pdRecords :is(.card,footer,.wrap){overflow-wrap:anywhere;min-width:0}
+.health .pdFrame .pdRecords .card .body{padding:clamp(14px,2vw,24px)}
+.health .pdFrame .pdMain [hidden]{display:none!important}
+.health .pdFrame .pdMast,.health .pdFrame .pdBrand{min-width:0}
+.health .pdFrame :is(.pdNav,.pdTools) button{min-height:44px}
+.health .pdFrame .pdGuide .sub{display:block;max-width:100%;font:500 14px/1.55 var(--sans)}
+.health .pdFrame .pdGuide .pdHead{gap:12px}
+@media(max-width:830px){.health .pdFrame .pdDetail{border-radius:0 0 14px 14px}}
+@media(max-width:480px){.health .pdFrame .pdPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.health .pdFrame .pdPair button{padding-inline:8px}}
+.health .pdFrame #pdFocus .searchbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:8px}
+.health .pdFrame #pdFocus .searchbar .pdField{grid-column:1/-1;font-size:14px}
+.health .pdFrame #pdFocus .searchbar #q{min-height:48px;width:100%}
+.health .pdFrame #pdFocus .searchbar #go{margin:0;min-height:48px}
+.health .pdFrame #pdFocus .ex{padding:6px 0 12px;align-items:center}
+.health .pdFrame #pdFocus .ex a{font-size:14px;padding-inline:12px;text-decoration:none;color:var(--purple);border-color:var(--line)}
+.health .pdFrame #pdFocus .ex a[aria-pressed=true]{background:var(--pale)!important;border-color:var(--purple)}
+.health .pdFrame #pdFocus .ex a:hover{background:var(--pale)}
+.health .pdFrame #pdFocus .pdOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.health .pdFrame #pdFocus .pdOptions button{min-height:48px;padding:8px}
+.health .pdFrame #pdFocus .pdAnswer{border-left:3px solid var(--purple);background:var(--pale);padding:12px 14px;border-radius:0 8px 8px 0;color:var(--ink)}
+.health .pdFrame #pdFocus #result{margin-top:16px;border-top:1px solid var(--line);border-radius:0}
+.health .pdFrame #pdFocus #result .hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:16px 0 8px;overflow-wrap:anywhere}
+.health .pdFrame #pdFocus #result .hit{display:grid;grid-template-columns:68px minmax(0,1fr) auto;padding:14px 0;gap:8px}
+.health .pdFrame #pdFocus #result .hit :is(.nm,.pr,.cl){font-size:14px;width:auto;overflow-wrap:anywhere}
+.health .pdFrame #pdFocus .pricebox{min-width:min(100%,170px);border:1px solid var(--line);padding:14px}
+.health .pdFrame #pdFocus .pricebox .pr{font-size:24px;font-weight:630;font-variant-numeric:tabular-nums;color:var(--ink)}
+.health .pdFrame #pdFocus .pricebox :is(.t,.u){font-size:13px;letter-spacing:0;text-transform:none;color:var(--dim)}
+.health .pdFrame #pdFocus #rbody .hit .tg{color:var(--teal);background:var(--mint);font-size:12px}
+.health .pdFrame #pdFocus #rbody .hit .tg.b{color:var(--purple);background:var(--pale)}
+.health .pdFrame #pdFocus #query-note{font-size:14px;color:var(--red);font-weight:600}
+.health .pdFrame #pdFocus #query-note:empty{display:none}
+.health .pdFrame :is(#strats,#compound){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:4px 24px}
+.health .pdFrame .strat{align-items:flex-start;padding:16px 0}
+.health .pdFrame .strat .d{color:var(--dim);font-size:14px;line-height:1.58}
+.health .pdFrame .strat .t{font-size:16px;line-height:1.4}
+.health .pdFrame .strat .n{color:var(--purple);background:var(--pale);border-radius:6px}
+@media(max-width:620px){
+ .health .pdFrame #pdFocus .searchbar{grid-template-columns:1fr}
+ .health .pdFrame #pdFocus #result .hit{grid-template-columns:1fr 1fr}
+ .health .pdFrame #pdFocus #result .hit .nm{grid-column:1/-1;grid-row:2}
+}
 </style>
 <!-- CONSOLE_RESPONSE_HEAD_START -->
 <style>
@@ -1869,10 +1926,11 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
     <h1>Prescription Savings Finder<span class="sub">Is there a cheaper version of your medication — and every legitimate way to pay less for it?</span></h1>
     <div class="banner"><b>How this helps.</b> Search your drug below for dated CMS <b>acquisition-cost references</b>, including generic-classified records where available. Verify the exact strength, form, route and any substitution with a pharmacist/prescriber. These are not retail quotes. The strategies below cover additional options for insured, uninsured and Medicare users.</div>
     <div class="searchbar">
-      <input id="q" placeholder="Type a medication name, e.g. Lipitor, Crestor, Januvia, metformin" autocomplete="off">
+      <input id="q" aria-describedby="query-note" placeholder="Type a medication name, e.g. Lipitor, Crestor, Januvia, metformin" autocomplete="off">
       <button class="btn" id="go">Find savings</button>
     </div>
-    <div class="ex">Try: <a data-q="LIPITOR">Lipitor</a> · <a data-q="CRESTOR">Crestor</a> · <a data-q="JANUVIA">Januvia</a> · <a data-q="ELIQUIS">Eliquis</a> · <a data-q="ADVAIR">Advair</a> · <a data-q="HUMIRA">Humira</a> · <a data-q="METFORMIN">metformin</a></div>
+    <div id="query-note" role="status"></div>
+    <div class="ex" role="group" aria-label="Example searches"><a data-q="LIPITOR">Lipitor</a> <a data-q="CRESTOR">Crestor</a> <a data-q="JANUVIA">Januvia</a> <a data-q="ELIQUIS">Eliquis</a> <a data-q="ADVAIR">Advair</a> <a data-q="HUMIRA">Humira</a> <a data-q="METFORMIN">metformin</a></div>
   </header>
 
   <div class="card" id="result" style="display:none">
@@ -1900,7 +1958,7 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
   </div>
 
   <div class="card">
-    <div class="hd"><span class="ico">⚗</span> Compounding — a custom-made option <span class="badge b-int">situational</span></div>
+    <div class="hd"><span class="ico">⚗</span> Compounding considerations <span class="badge b-int">situational</span></div>
     <div class="body">
       <div class="small muted" style="margin-bottom:6px">A licensed <b>compounding pharmacy</b> custom-makes a medication for you. It's a niche route — most standard drugs are cheaper as ordinary generics — but it can help, and sometimes save money, in specific situations:</div>
       <div id="compound"></div>
@@ -2012,9 +2070,25 @@ const COMPOUND=[
 ];
 $('compound').innerHTML=COMPOUND.map((s,i)=>'<div class="strat"><div class="n">⚗</div><div><div class="t">'+s[0]+'</div><div class="d">'+s[1]+'</div></div></div>').join('');
 
-$('go').onclick=()=>{const v=$('q').value.trim();if(v)search(v);};
+function clearSearchResult(){
+ searchGeneration++;
+ $('result').style.display='none';$('rbody').replaceChildren();$('rtitle').textContent='';$('rbadge').textContent='';
+ $('q').removeAttribute('aria-invalid');$('query-note').textContent='';
+ document.querySelectorAll('.ex a').forEach(a=>a.setAttribute('aria-pressed','false'));
+}
+$('q').addEventListener('input',clearSearchResult);
+$('go').onclick=()=>{
+ const v=$('q').value.trim();
+ if(!v){
+  clearSearchResult();$('q').setAttribute('aria-invalid','true');
+  $('query-note').textContent='Enter a medication name or choose an example.';$('q').focus();return;
+ }
+ $('q').removeAttribute('aria-invalid');$('query-note').textContent='';
+ document.querySelectorAll('.ex a').forEach(a=>a.setAttribute('aria-pressed',String(v.toUpperCase()===a.dataset.q)));
+ search(v);
+};
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click();});
-[...document.querySelectorAll('.ex a')].forEach(a=>a.onclick=()=>{$('q').value=a.dataset.q;search(a.dataset.q);});
+document.querySelectorAll('.ex a').forEach(a=>a.onclick=()=>{$('q').value=a.dataset.q;$('go').click()});
 const refreshCatalog=HealthPublicData.installRefresh(refreshDataset);const datasetReady=refreshCatalog();
 </script>
 <script>
@@ -2109,7 +2183,23 @@ function keyboard(el){el.setAttribute('role','button');el.tabIndex=0;el.addEvent
 function dateLine(prefix,s){const input=s?.length===7?s+'-01':s,age=Date.now()-Date.parse(input);vintage.textContent=prefix+' '+(s||'date unknown')+(age>=30*86400000?' • Historical':'');}
 if(feed&&pick('#srcchip')){const refresh=pick('#refresh');if(refresh)status.append(refresh);
 const state=add(status,'span','pdFeed');const src=pick('#srcchip');const update=()=>{const t=src.textContent;state.textContent=/checking/i.test(t)?'Checking sources':/unavailable|retained|failed/i.test(t)?'Check failed or partial • Dated reports retained':/downloaded/i.test(t)?'Source checked':'Dated snapshot';state.title=t};track(src,update);update()}
-main.append(pick('.searchbar'),pick('.ex'),pick('#result'));label(pick('#q'),'Medication name');pick('#q').placeholder='Brand or generic name';pick('#q').closest('.searchbar').before(make('p','pdLimit','Online searches send the drug name to public services. Enter only the drug name.'));pick('#rbody').setAttribute('role','status');all('.ex a').forEach(keyboard);const list=add(read,'div','pdResource');add(list,'h3','','Assistance directory');add(list,'p','','Available offline. External links need a connection.');const topicList=add(list,'div','pdOptions');const result=add(list,'p','pdAnswer');[0,1,5,6,8,9].forEach((i,m)=>{const b=control(topicList,['Generic options','Pharmacies','Copay cards','Assistance','Medicare','Health centers'][m],()=>{result.textContent=STRATS[i][1];Array.from(topicList.children).forEach(v=>v.setAttribute('aria-pressed',String(v===b)))});if(!m)b.click()});
+main.append(pick('.searchbar'),pick('#query-note'),pick('.ex'),pick('#result'));
+label(pick('#q'),'Medication name');pick('#q').placeholder='Brand or generic name';
+pick('.searchbar').before(make('p','pdLimit','Online searches send the drug name to public services. Enter only the drug name.'));
+pick('#rbody').setAttribute('role','status');
+all('.ex a').forEach(a=>{keyboard(a);a.setAttribute('aria-pressed','false');a.setAttribute('aria-controls','result')});
+const list=add(read,'div','pdResource');add(list,'h3','','Assistance directory');
+add(list,'p','','Available offline. External links need a connection.');
+const topicList=add(list,'div','pdOptions');const result=add(list,'p','pdAnswer');result.id='topic-answer';
+const labels=['Generic options','Pharmacies','Discount cards','Direct pricing','Generic lists','Copay cards','Assistance','Alternatives','Medicare','Health centers'];
+labels.forEach((text,i)=>{
+ const b=control(topicList,text,()=>{
+  result.textContent=pick('#strats').children[i].querySelector('.d').textContent;
+  Array.from(topicList.children).forEach(v=>v.setAttribute('aria-pressed',String(v===b)));
+ });
+ b.setAttribute('aria-controls',result.id);
+ if(!i)b.click();
+});
 const heading1=header.querySelector('h1');if(heading1){const sub=heading1.querySelector('.sub');if(sub)modal.append(sub);if(heading1.id)heading1.hidden=true;else heading1.remove()}
 if(feed)legacy.append(feed);
 if(pick('#banner')){pick('#banner').setAttribute('role','region');pick('#banner').setAttribute('aria-label','Scope and limits')}

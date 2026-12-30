@@ -1620,17 +1620,18 @@ header .s{color:var(--ink2);font-size:13.5px;margin-top:6px;max-width:640px}
       <h1>Earthquake Consequence Console</h1>
       <div class="s">Public shaking maps, official modeled population/loss estimates and clearly labeled infrastructure scenarios for significant earthquakes worldwide. Follow current official reports and local instructions.</div>
     </div>
-    <div class="event-picker"><div class="muted small" style="margin-bottom:5px">Event <span style="opacity:.6">· auto-loads the latest red-alert quake</span></div><div class="event-controls"><select id="evsel"><option>loading recent significant earthquakes…</option></select><button id="share" title="Copy a link to this event">⤴ Share</button></div></div>
+    <div class="event-picker"><div class="muted small" style="margin-bottom:5px">Event <span style="opacity:.6">· auto-loads the latest red-alert quake</span></div><div class="event-controls"><select id="evsel"><option>loading recent significant earthquakes…</option></select><button id="share" type="button" disabled>Copy event link</button><span id="copy-status" role="status"></span></div></div>
   </header>
+  <nav class="quake-nav" aria-label="Earthquake panels"><a href="#quake-event">Event</a><a href="#quake-pager">Losses</a><a href="#quake-exposure">Exposure</a><a href="#quake-lifelines">Lifelines</a><a href="#quake-humanitarian">Reports</a><a href="#quake-insar">Radar</a></nav>
   <div id="grid">
-    <div id="map"></div>
+    <div id="map" role="region" aria-label="Earthquake epicenter and overlays"></div>
     <div class="col">
-      <div class="card"><div class="ch"><div class="ic" style="background:#34c98a22;color:#34c98a"><i class="ti ti-activity-heartbeat"></i></div><h2>The event</h2><span class="badge b-meas">measured</span></div><div id="event"><div class="muted"><span class="spin"></span> loading…</div></div></div>
-      <div class="card"><div class="ch"><div class="ic" style="background:#f0b42922;color:#f0b429"><i class="ti ti-urgent"></i></div><h2>Estimated impact</h2><span class="badge b-model">modeled · USGS PAGER</span></div><div id="pager"><div class="muted">pending…</div></div></div>
-      <div class="card"><div class="ch"><div class="ic" style="background:#f0b42922;color:#f0b429"><i class="ti ti-users-group"></i></div><h2>Population exposed to shaking</h2><span class="badge b-model">modeled</span></div><div id="exposure"><div class="muted">pending…</div></div></div>
-      <div class="card"><div class="ch"><div class="ic" style="background:#b46ff022;color:#b46ff0"><i class="ti ti-building-hospital"></i></div><h2>Illustrative lifeline dependency exercise</h2><span class="badge b-interp">modeled · assumed links</span></div><div id="lifelines"><div class="muted">pending…</div></div></div>
-      <div class="card"><div class="ch"><div class="ic" style="background:#3fa9f522;color:#3fa9f5"><i class="ti ti-news"></i></div><h2>On the ground</h2><span class="badge b-meas">reports</span></div><div id="humanitarian"><div class="muted">pending…</div></div></div>
-      <div class="card"><div class="ch"><div class="ic" style="background:#3fa9f522;color:#3fa9f5"><i class="ti ti-satellite"></i></div><h2>Ground deformation (radar)</h2><span class="badge b-model">modeled · InSAR</span></div><div id="insar"><div class="muted">pending…</div></div></div>
+      <div class="card" id="quake-event" tabindex="-1" role="region" aria-label="Earthquake details"><div class="ch"><div class="ic" style="background:#34c98a22;color:#34c98a"><i class="ti ti-activity-heartbeat"></i></div><h2>Earthquake details</h2><span class="badge b-meas">measured</span></div><p class="q-sub">USGS reports the location, magnitude and origin time.</p><div id="event"><div class="muted"><span class="spin"></span> loading…</div></div></div>
+      <div class="card" id="quake-pager" tabindex="-1" role="region" aria-label="Loss estimates"><div class="ch"><div class="ic" style="background:#f0b42922;color:#f0b429"><i class="ti ti-urgent"></i></div><h2>Loss estimates</h2><span class="badge b-model">modeled · USGS PAGER</span></div><p class="q-sub">Each bar shows the probability of one range. Ranges with a probability of 0.5% or less are omitted.</p><div id="pager"><div class="muted">pending…</div></div></div>
+      <div class="card" id="quake-exposure" tabindex="-1" role="region" aria-label="Shaking exposure"><div class="ch"><div class="ic" style="background:#f0b42922;color:#f0b429"><i class="ti ti-users-group"></i></div><h2>Shaking exposure</h2><span class="badge b-model">modeled</span></div><p class="q-sub">People in each shaking intensity band. The longest bar is the largest displayed population.</p><div id="exposure"><div class="muted">pending…</div></div></div>
+      <div class="card" id="quake-lifelines" tabindex="-1" role="region" aria-label="Lifeline dependencies"><div class="ch"><div class="ic" style="background:#b46ff022;color:#b46ff0"><i class="ti ti-building-hospital"></i></div><h2>Lifeline dependencies</h2><span class="badge b-interp">modeled · assumed links</span></div><p class="q-sub">The exercise estimates how a change in one asset could affect other sites.</p><div id="lifelines"><div class="muted">pending…</div></div></div>
+      <div class="card" id="quake-humanitarian" tabindex="-1" role="region" aria-label="Field reports"><div class="ch"><div class="ic" style="background:#3fa9f522;color:#3fa9f5"><i class="ti ti-news"></i></div><h2>Field reports</h2><span class="badge b-interp">Reports and models</span></div><p class="q-sub">Check local reports separately from the USGS ground-failure estimates.</p><div id="humanitarian"><div class="muted">pending…</div></div></div>
+      <div class="card" id="quake-insar" tabindex="-1" role="region" aria-label="Radar coverage"><div class="ch"><div class="ic" style="background:#3fa9f522;color:#3fa9f5"><i class="ti ti-satellite"></i></div><h2>Radar coverage</h2><span class="badge b-model">Sentinel-1 · ASF</span></div><p class="q-sub">Post-event satellite scenes available for further analysis.</p><div id="insar"><div class="muted">pending…</div></div></div>
     </div>
   </div>
   <div id="foot"><div class="note"><b>About &amp; honesty.</b> This reorganizes public data into one response picture for any significant quake worldwide. Badges mark what each figure <em>is</em>: <span class="badge b-meas">measured</span> (sensors/observations), <span class="badge b-model">modeled</span> (estimates with uncertainty — e.g. PAGER fatalities/loss), <span class="badge b-interp">interpretive</span> (inferred, e.g. the lifeline cascade on approximate dependency data). It never invents casualty counts. It does not replace official agencies or on-the-ground assessment — it aims response sooner.</div><div id="src"></div></div>
@@ -1668,19 +1669,37 @@ async function jget(u,opt){const c=new AbortController(),to=setTimeout(()=>c.abo
 /* ---------- event picker: recent significant quakes worldwide ---------- */
 async function loadList(){
  const j=await jget('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/significant_month.geojson');
- const sel=$('evsel');let feats=(j&&j.features)||[];
+ const sel=$('evsel');let feats=Array.isArray(j?.features)?j.features.filter(usableEvent):[];
  // what to show, in order: ?event= URL param  >  most recent RED-alert event  >  most recent ORANGE  >  reference event
- const want=new URLSearchParams(location.search).get('event');
+ function validId(id){return typeof id==='string'&&/^[a-z0-9_-]+$/i.test(id);}
+ function usableEvent(f){return validId(f?.id)&&Number.isFinite(f.properties?.time)&&Math.abs(f.properties.time)<=8640000000000000;}
+ const requested=new URLSearchParams(location.search).get('event');
+ const want=validId(requested)?requested:null;
  const byTime=a=>a.sort((x,y)=>y.properties.time-x.properties.time);
  const reds=byTime(feats.filter(f=>f.properties.alert==='red')),oranges=byTime(feats.filter(f=>f.properties.alert==='orange'));
  let pick=want||(reds[0]||oranges[0]||byTime(feats.slice())[0]||{}).id||DEFAULT_EVENT;
  // make sure the picked event (and the reference event) appear in the dropdown even if outside the 30-day feed
- for(const id of [pick,DEFAULT_EVENT]){if(id&&!feats.some(f=>f.id===id)){const d=await jget('https://earthquake.usgs.gov/fdsnws/event/1/query?eventid='+id+'&format=geojson');if(d&&d.id)feats.unshift(d);}}
+ for(const id of [pick,DEFAULT_EVENT]){if(id&&!feats.some(f=>f.id===id)){const d=await jget('https://earthquake.usgs.gov/fdsnws/event/1/query?eventid='+id+'&format=geojson');if(usableEvent(d)&&d.id===id)feats.unshift(d);}}
  const rank={red:3,orange:2,yellow:1};
  feats.sort((a,b)=>(rank[b.properties.alert]||0)-(rank[a.properties.alert]||0)||(b.properties.sig||0)-(a.properties.sig||0));
- sel.innerHTML=feats.slice(0,50).map(f=>{const p=f.properties;const dt=new Date(p.time).toISOString().slice(0,10);return '<option value="'+f.id+'">M'+p.mag+' · '+(p.place||'').slice(0,42)+' · '+dt+(p.alert?' · '+p.alert.toUpperCase()+' alert':'')+'</option>';}).join('');
+ const options=feats.slice(0,50);
+ for(const id of [pick,DEFAULT_EVENT]){
+  const extra=feats.find(f=>f.id===id);
+  if(extra&&!options.includes(extra))options.push(extra);
+ }
+ sel.replaceChildren();
+ for(const f of options){
+  const p=f.properties,date=new Date(p.time).toISOString().slice(0,10);
+  sel.add(new Option('M'+(p.mag??'—')+' · '+(p.place||f.id)+' · '+date+(p.alert?' · '+String(p.alert).toUpperCase()+' alert':''),f.id));
+ }
  if(!feats.some(f=>f.id===pick))pick=(feats[0]||{}).id||DEFAULT_EVENT;
- sel.value=pick;sel.onchange=()=>{history.replaceState(null,'','?event='+sel.value);selectEvent(sel.value);};
+ sel.value=pick;
+ sel.onchange=()=>{
+  $('copy-status').textContent='';
+  if(!validId(sel.value))return;
+  if(/^https?:$/.test(location.protocol))history.replaceState(null,'','?event='+sel.value);
+  selectEvent(sel.value);
+ };
  selectEvent(pick);
 }
 
@@ -1698,7 +1717,7 @@ window.QuakeResponse=Object.freeze({read(){
 }});
 async function selectEvent(id){
  const requestId=++EVENT_REQUEST,same=CUR?.id===id;
- if(!same){CUR=null;RESPONSE_LIFELINES=null;RESPONSE_EXPOSURE=null;RESPONSE_PAGER=null;Object.keys(LAST_PANELS).forEach(k=>delete LAST_PANELS[k]);['event','pager','exposure','lifelines','humanitarian','insar'].forEach(p=>$(p).innerHTML='<div class="muted"><span class="spin"></span> loading…</div>');}
+ if(!same){Object.values(LY).forEach(l=>l.clearLayers());CUR=null;RESPONSE_LIFELINES=null;RESPONSE_EXPOSURE=null;RESPONSE_PAGER=null;Object.keys(LAST_PANELS).forEach(k=>delete LAST_PANELS[k]);['event','pager','exposure','lifelines','humanitarian','insar'].forEach(p=>$(p).innerHTML='<div class="muted"><span class="spin"></span> loading…</div>');}
  const d=await jget('https://earthquake.usgs.gov/fdsnws/event/1/query?eventid='+id+'&format=geojson');
  if(requestId!==EVENT_REQUEST)return;
  if(!d||d.error||d.id!==id||!d.properties||!Array.isArray(d.geometry?.coordinates)||!Number.isFinite(d.properties.time)||d.properties.time>Date.now()+3600000||!d.geometry.coordinates.slice(0,2).every(Number.isFinite)||same&&Number.isFinite(CUR.properties.updated)&&(!Number.isFinite(d.properties.updated)||d.properties.updated<CUR.properties.updated)){panelFail('event','Event refresh unavailable, mismatched or older than the last accepted event. Check the official USGS event page.');if(!same)['pager','exposure','lifelines','humanitarian','insar'].forEach(p=>panelFail(p,'No event details are available.'));return;}
@@ -1714,11 +1733,11 @@ async function selectEvent(id){
  $('event').innerHTML=
   '<div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><div class="big">M '+p.mag+'</div>'+
    (alert?'<span class="alertpill" style="background:'+PAGER_COL[alert]+'22;color:'+PAGER_COL[alert]+'"><span style="width:10px;height:10px;border-radius:50%;background:'+PAGER_COL[alert]+'"></span>'+alert.toUpperCase()+' alert</span>':'')+'</div>'+
-  '<div style="font-size:14px;margin:4px 0 8px">'+p.place+'</div>'+
+  '<div style="font-size:14px;margin:4px 0 8px">'+esc(p.place)+'</div>'+
   '<div class="row"><span class="l">When</span><span class="v">'+new Date(p.time).toUTCString().replace('GMT','UTC')+' ('+fmtT(p.time)+')</span></div>'+
   '<div class="row"><span class="l">Depth</span><span class="v">'+(depth!=null?depth.toFixed(0)+' km':'—')+'</span></div>'+
   '<div class="row"><span class="l">Felt reports (DYFI)</span><span class="v">'+(p.felt!=null?p.felt.toLocaleString():'—')+'</span></div>'+
-  '<div class="row"><span class="l">Tsunami flag</span><span class="v">'+(p.tsunami?'yes — check warnings':'no')+'</span></div>'+
+  '<div class="row"><span class="l">Tsunami flag</span><span class="v">'+(p.tsunami==null?'unavailable':p.tsunami?'yes — check warnings':'no')+'</span></div>'+
   (alert?'<div class="small" style="margin-top:7px;color:'+PAGER_COL[alert]+'">'+PAGER_MEAN[alert]+'</div>':'')+
   '<div class="small" style="margin-top:6px"><a href="'+(p.url||'#')+'" target="_blank" rel="noopener">Full USGS event page →</a><br>Event updated '+(Number.isFinite(p.updated)?new Date(p.updated).toISOString():'unavailable')+' · checked '+new Date().toISOString()+'. Refreshes every 10 minutes while visible. Historical events remain historical.</div>';
  panelDone('event');
@@ -1763,10 +1782,10 @@ async function loadPAGER(prods){const el=$('pager');const lp=prods.losspager&&pr
  if(!validBins(fb)||!validBins(eb)||!Number.isFinite(lp.updateTime)||lp.updateTime>Date.now()+3600000||lp.updateTime<CUR.properties.time-3600000||RESPONSE_PAGER?.eventId===CUR.id&&Date.parse(RESPONSE_PAGER.updatedAt)>lp.updateTime){panelFail('pager','PAGER probability data are invalid, incomplete or older than the last accepted model.');return;}
  RESPONSE_PAGER={eventId:CUR.id,updatedAt:Number.isFinite(lp.updateTime)?new Date(lp.updateTime).toISOString():null,checkedAt:new Date().toISOString(),source:purl(lp,'json/alerts.json'),fatalityBins:fb.map(b=>({min:b.min,max:b.max,probability:+b.probability})),economicBins:eb.map(b=>({min:b.min,max:b.max,probability:+b.probability}))};
  const modal=a=>a.reduce((x,y)=>+y.probability>+(x.probability||0)?y:x,a[0]||{});const fm=modal(fb);
- const hist=(bins,lab)=>bins.filter(b=>+b.probability>0.005).map(b=>{const p=Math.round(+b.probability*100);return '<div class="lvrow"><span style="flex:none;width:112px;font-size:12px">'+lab(b)+'</span><span class="bar" style="flex:1"><i style="width:'+Math.max(3,p)+'%;background:'+b.color+'"></i></span><span class="muted" style="flex:none;width:30px;text-align:right">'+p+'%</span></div>';}).join('');
- el.innerHTML=(comments&&comments.impact1?'<div class="small" style="margin-bottom:10px">'+comments.impact1+'</div>':'')+
-  '<div class="muted small" style="margin-bottom:3px">Likely fatalities — probability by range</div>'+hist(fb,b=>fmtN(b.min)+'–'+fmtN(b.max))+
-  '<div class="muted small" style="margin:10px 0 3px">Likely economic loss</div>'+hist(eb,b=>'$'+fmtN(+b.min*1e6)+'–$'+fmtN(+b.max*1e6))+
+ const hist=(bins,lab)=>bins.filter(b=>+b.probability>0.005).map(b=>{const p=Math.round(+b.probability*100);return '<div class="lvrow"><span style="flex:none;width:112px;font-size:12px">'+lab(b)+'</span><span class="bar" style="flex:1"><i style="width:'+(100*b.probability)+'%;background:'+(PAGER_COL[b.color]||'var(--sea)')+'"></i></span><span class="muted" style="flex:none;width:30px;text-align:right">'+p+'%</span></div>';}).join('');
+ el.innerHTML=(comments&&comments.impact1?'<div class="small" style="margin-bottom:10px">'+esc(comments.impact1)+'</div>':'')+
+  '<div class="chart-label">Fatality ranges</div>'+hist(fb,b=>fmtN(b.min)+'–'+fmtN(b.max))+
+  '<div class="chart-label">Economic loss ranges</div>'+hist(eb,b=>'$'+fmtN(+b.min*1e6)+'–$'+fmtN(+b.max*1e6))+
   '<div class="small" style="margin-top:11px;color:#f4c558;background:rgba(240,180,41,.08);border:1px solid rgba(240,180,41,.28);border-radius:9px;padding:9px 11px"><b>PAGER loss‑model estimates — not a confirmed toll.</b> They size the likely order of magnitude (~'+Math.round(+fm.probability*100)+'% chance fatalities fall in the '+fmtN(fm.min)+'–'+fmtN(fm.max)+' range) so responders can scale up before counts arrive. The real toll comes from the ground — follow ReliefWeb/OCHA.</div>';panelDone('pager',lp);}
 
 async function loadExposure(prods){const el=$('exposure');const lp=prods.losspager&&prods.losspager[0];
@@ -1784,7 +1803,7 @@ async function loadExposure(prods){const el=$('exposure');const lp=prods.losspag
  RESPONSE_EXPOSURE={eventId:CUR.id,bands,countries,strongPopulation,totalPopulation,updatedAt:Number.isFinite(lp.updateTime)?new Date(lp.updateTime).toISOString():null,checkedAt:new Date().toISOString(),source:purl(lp,'json/exposures.json')};
  const rows=bands.map(b=>({m:b.mmi,pop:b.population})).filter(x=>x.pop>0&&x.m>=4);
  const max=Math.max(1,...rows.map(x=>x.pop));const strong=rows.filter(x=>x.m>=7).reduce((a,x)=>a+x.pop,0);
- el.innerHTML='<div class="big" style="color:#f97316">'+fmtN(strong)+'</div><div class="range">people in strong shaking (MMI 7+), where serious damage is likely</div>'+
+ el.innerHTML='<div class="big" style="color:#f97316">'+fmtN(strong)+'</div><div class="range">people estimated at intensity VII or higher (MMI 7+)</div>'+
   '<div style="margin-top:9px">'+rows.slice().reverse().map(x=>'<div class="lvrow"><span style="flex:none;width:52px">MMI '+x.m+'</span><span class="bar" style="flex:1"><i style="width:'+Math.round(100*x.pop/max)+'%;background:'+mmiCol(x.m)+'"></i></span><span class="muted" style="flex:none;width:48px;text-align:right">'+fmtN(x.pop)+'</span></div>').join('')+'</div>'+
   '<div class="small muted" style="margin-top:7px">Official modeled population by shaking band (PAGER + LandScan), not measured affected residents, confirmed damage or casualties. This population footprint does not establish customers of the hypothetical lifeline graph.</div>';panelDone('exposure',lp);}
 
@@ -1855,7 +1874,7 @@ async function loadLifelines(lat,lon,shakeP,eventId){const el=$('lifelines');
  const damaged=new Set(graph.nodes.filter(n=>mmiOf(n)>=(n.type==='hospital'?7:6)).map(n=>n.id));
  const modeled=restorationRanking(graph,damaged,mmiOf);
  RESPONSE_LIFELINES={eventId,supplied:graph.supplied,hasShakeMap:!!(cont&&cont.features?.length),nodes:graph.nodes.map(n=>({id:n.id,type:n.type,mmi:mmiOf(n),screened:damaged.has(n.id)})),edges:graph.edges.map(e=>e.slice()),screened:damaged.size,hospitals:graph.sinks.length,modeledUnavailable:modeled.down,topRestores:modeled.ranking[0]?.restores||0};
- const inv='<div class="row"><span class="l"><span style="color:#b46ff0">⬤</span> Hospitals &amp; clinics</span><span class="v">'+counts.hospital+'</span></div><div class="row"><span class="l"><span style="color:#f0b429">⬤</span> Power plants / substations</span><span class="v">'+counts.power+'</span></div><div class="row"><span class="l"><span style="color:#3fa9f5">⬤</span> Water works / towers</span><span class="v">'+counts.water+'</span></div>';
+ const inv='<div class="row"><span class="l"><i aria-hidden="true" style="display:inline-block;width:.82em;height:.82em;border:1px solid var(--ink);border-radius:50%;background:#b46ff0"></i> Hospitals &amp; clinics</span><span class="v">'+counts.hospital+'</span></div><div class="row"><span class="l"><i aria-hidden="true" style="display:inline-block;width:.82em;height:.82em;border:1px solid var(--ink);border-radius:50%;background:#f0b429"></i> Power plants / substations</span><span class="v">'+counts.power+'</span></div><div class="row"><span class="l"><i aria-hidden="true" style="display:inline-block;width:.82em;height:.82em;border:1px solid var(--ink);border-radius:50%;background:#3fa9f5"></i> Water works / towers</span><span class="v">'+counts.water+'</span></div>';
  if(!graph.sinks.length||!damaged.size){el.innerHTML=inv+'<div class="small muted" style="margin-top:8px">'+(graph.supplied?'Locally supplied dependency scenario.':'Illustrative proximity scenario.')+' No mapped assets cross the declared shaking screen. This is not a verified service-status report.</div>';panelDone('lifelines');return;}
  const {ranking,down}=restorationRanking(graph,damaged,mmiOf);
  const top=ranking.filter(r=>r.restores>0).slice(0,5);
@@ -1871,7 +1890,7 @@ async function loadLifelines(lat,lon,shakeP,eventId){const el=$('lifelines');
 
 async function loadHumanitarian(prods,p,lat,lon){const el=$('humanitarian');let h='';
  const requestId=EVENT_REQUEST;
- if(p.felt)h+='<div class="row"><span class="l">Citizen felt reports (DYFI)</span><span class="v">'+p.felt.toLocaleString()+(p.cdi?' · peak intensity '+p.cdi:'')+'</span></div>';
+ if(p.felt!=null)h+='<div class="row"><span class="l">Citizen felt reports (DYFI)</span><span class="v">'+p.felt.toLocaleString()+(p.cdi?' · peak intensity '+p.cdi:'')+'</span></div>';
  const gfp=prods['ground-failure']&&prods['ground-failure'][0]&&prods['ground-failure'][0].properties;
  if(gfp){h+='<div class="row"><span class="l">Landslide hazard</span><span class="v" style="color:'+(GFCOL[gfp['landslide-alert']]||'#aebfd2')+'">'+String(gfp['landslide-alert']||'—').toUpperCase()+(gfp['landslide-population-alert-value']?' · ~'+(+gfp['landslide-population-alert-value']).toLocaleString()+' exposed':'')+'</span></div>';
   h+='<div class="row"><span class="l">Liquefaction hazard</span><span class="v" style="color:'+(GFCOL[gfp['liquefaction-alert']]||'#aebfd2')+'">'+String(gfp['liquefaction-alert']||'—').toUpperCase()+(gfp['liquefaction-population-alert-value']?' · ~'+(+gfp['liquefaction-population-alert-value']).toLocaleString()+' exposed':'')+'</span></div>';}
@@ -1886,12 +1905,25 @@ async function loadInSAR(lat,lon,t){const el=$('insar');
  const j=await jget('https://api.daac.asf.alaska.edu/services/search/param?intersectsWith='+encodeURIComponent('POINT('+lon+' '+lat+')')+'&platform=Sentinel-1&processingLevel=SLC&start='+new Date(t).toISOString()+'&end='+new Date().toISOString()+'&output=geojson&maxResults=25');
  if(requestId!==EVENT_REQUEST)return;
  if(!Array.isArray(j?.features)){panelFail('insar','ASF scene-search refresh unavailable; no scene count is inferred.');return;}
- const fs=j.features;const dates=fs.map(f=>f.properties.startTime).filter(Boolean).sort();
+ const fs=j.features;const dates=fs.map(f=>f?.properties?.startTime).filter(s=>typeof s==='string'&&Number.isFinite(Date.parse(s))).sort();
  el.innerHTML='<div class="row"><span class="l">Post‑event Sentinel‑1 radar passes</span><span class="v">'+fs.length+'</span></div>'+
-  (fs.length?'<div class="small" style="margin-top:3px">Earliest pass: '+String(dates[0]).slice(0,10)+'. Radar measures how the ground itself moved — the rupture and which side dropped.</div>':'<div class="small muted" style="margin-top:3px">No post‑event Sentinel‑1 acquisition yet (6–12 day repeat). The first pass enables a deformation map.</div>')+
+  (fs.length?'<div class="small" style="margin-top:3px">Earliest pass: '+esc(dates[0]?.slice(0,10)||'date unavailable')+'.</div>':'<div class="small muted" style="margin-top:3px">No post‑event Sentinel‑1 acquisition yet (6–12 day repeat). The first pass enables a deformation map.</div>')+
   '<div class="small muted" style="margin-top:8px">Scene availability is not a processed displacement measurement or a shaking/damage map. Producing and validating an InSAR displacement product needs suitable image pairs and separate processing.</div>';panelDone('insar');}
 
-$('share').onclick=async()=>{const b=$('share'),url=location.origin+location.pathname+'?event='+$('evsel').value;try{await navigator.clipboard.writeText(url);b.textContent='✓ Link copied';}catch(e){window.prompt('Copy this link:',url);b.textContent='⤴ Share';}setTimeout(()=>b.textContent='⤴ Share',1800);};
+$('share').onclick=async()=>{
+ const id=$('evsel').value;
+ if(!/^[a-z0-9_-]+$/i.test(id))return;
+ const base=/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://patrickiben.github.io/public-data-consoles/consoles/quake-consequence/';
+ const url=base+'?event='+id;
+ try{
+  await navigator.clipboard.writeText(url);
+  if($('evsel').value===id)$('copy-status').textContent='Link copied for '+id+'.';
+ }catch{
+  if($('evsel').value!==id)return;
+  $('copy-status').textContent='Copy the event link manually.';
+  window.prompt('Copy this event link',url);
+ }
+};
 loadList();
 })();
 </script>
@@ -2033,7 +2065,7 @@ html[data-pd] #console-response .pd-filter{color:var(--ink2)}
 }
 @media print{.pd-roof .pd-nav,.pd-tools,.pd-strip,.pd-filter,.pd-panels,.pd-button,.pd-guide{display:none!important}}
 @media(prefers-reduced-motion:reduce){html[data-pd] *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-html[data-pd] #disc a{color:var(--sea)!important}
+html[data-pd] #disc a{display:inline-block;max-width:100%;line-height:2;color:var(--sea)!important;text-decoration:underline;text-underline-offset:3px}
 html[data-pd] :is(.note .badge,.card .bdg){color:var(--ink)!important;background:var(--subtle)!important;font-size:11.5px;white-space:normal;border-radius:6px}
 html[data-pd] .card :is(.bdg.MEASURED,.bdg.MEASURED span){background:var(--pale)!important;color:var(--ok)!important;opacity:1!important}
 html[data-pd] .card .bdg.MODELED{background:var(--tint)!important;color:var(--sea)!important}
@@ -2089,6 +2121,73 @@ html[data-pd] .pd-roof .pd-nav>button:first-child,.rs-header .rs-top a:first-of-
 @media(max-width:760px){html[data-pd] .pd-roof h1,.rs-header .rs-top h1{font-size:15px}}
 @media(max-width:370px){html[data-pd] .pd-roof h1,.rs-header .rs-top h1{font-size:14px}
 html[data-pd] .pd-roof .pd-nav>button,html[data-pd] #console-response-shortcut,.rs-header .rs-top a{font-size:11px}}
+html[data-pd] .card :is(h2,.hd),html[data-pd] #connection-panel h2{font:620 20px/1.3 var(--sans);letter-spacing:-.035em}
+html[data-pd] .card .ch{align-items:baseline;gap:6px 10px}
+html[data-pd] .card .ch :is(.badge,.lvl){text-transform:none;letter-spacing:0;margin-left:0}
+html[data-pd] .card .ch :is(.badge,.lvl){font-weight:600;font-size:12px;line-height:1.4}
+html[data-pd] .card .ch .ic,html[data-pd] .searchbar .lead,html[data-pd] .card .hd>.ti,html[data-pd] .card h2>.ti{display:none}
+html[data-pd] .card .big{font:650 25px/1.25 var(--sans);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+html[data-pd] .card .row{gap:8px 15px;align-items:baseline;padding:9px 0}
+html[data-pd] .card .row .v{font-weight:620;font-variant-numeric:tabular-nums}
+html[data-pd] .card :is(.row,.lvrow,.name){font-size:14px}
+html[data-pd] .pd-nav>:first-child{background:transparent;color:var(--ink2)}
+html[data-pd] .pd-roof .pd-nav .pd-button[aria-current]{background:var(--tint);color:var(--sea);font-weight:650}
+html[data-pd] #map{min-width:0;isolation:isolate}
+html[data-pd] #map.leaflet-container{background:var(--panel2);color:var(--ink);font:13px/1.4 var(--sans)}
+html[data-pd] #map .leaflet-control-attribution{background:var(--panel)!important;color:var(--ink2)!important}
+html[data-pd] #map .leaflet-control-attribution a{color:var(--sea)!important}
+html[data-pd] #map :is(.legend,.basemap-status,.leaflet-popup-content-wrapper,.leaflet-popup-tip,.leaflet-bar a,.leaflet-popup-close-button){color:var(--ink)!important;background:var(--panel)!important;border-color:var(--line)!important;box-shadow:0 2px 10px #15192b20}
+html[data-pd] #map :is(.legend span,.leaflet-popup-content b,.leaflet-popup-content span){color:var(--ink)!important}
+html[data-pd] #map .basemap-status{max-width:min(220px,55vw)!important;font:12px/1.4 var(--sans)!important}
+html[data-pd] #map .leaflet-bar a{width:38px;height:38px;line-height:38px}
+html[data-pd] #map a.leaflet-popup-close-button{width:32px;height:32px;line-height:32px}
+html[data-pd] #map .leaflet-popup-content{min-width:0;max-width:calc(90vw - 55px);padding-right:10px}
+html[data-pd] #map .leaflet-popup-content a{color:var(--sea)}
+html[data-pd] .pd-picks button,.pd-picks a{min-height:40px}
+html[data-pd] #pd-controls .pd-search{min-width:0;flex:1 1 440px}
+html[data-pd] #pd-controls :is(#status,#place){padding:10px 14px;border-inline-start:3px solid var(--sea);background:var(--panel);border-radius:0 9px 9px 0;line-height:1.55}
+html[data-pd] #pd-controls :is(#status,#place):empty{display:none}
+html[data-pd] #pd-controls :is(#status,#place) [style*="color"]{color:var(--ink)!important}
+html[data-pd] :is(.card .sub,.card .muted,.card .small,.card .meta,#foot){line-height:1.55}
+html[data-pd] :is(.card, #map, #foot):focus-visible{outline-offset:2px}
+@media(max-width:600px){
+ html[data-pd] #map .legend{display:flex;flex-wrap:wrap;align-items:center;max-width:calc(94vw - 24px);gap:2px 5px;padding:5px 8px;font-size:11px}
+ html[data-pd] #map .legend i{margin-right:0}
+ html[data-pd] #map .legend br{display:none}
+ html[data-pd] #map.leaflet-container{min-height:355px}
+ html[data-pd] #pd-controls .pd-picks>*{min-height:44px}
+ html[data-pd] .card .row .v{max-width:62%}
+ html[data-pd] .pd-strip .pd-intro{font-size:14px}
+}
+html[data-pd] #grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+html[data-pd] #grid :is(.col,#side){min-width:0}
+html[data-pd] #grid #map.leaflet-container{position:sticky;top:12px;height:clamp(440px,70vh,800px)}
+html[data-pd] #grid:has(#map:not(.leaflet-container)){grid-template-columns:minmax(0,1fr)}
+html[data-pd] #grid:has(#map:not(.leaflet-container)) :is(.col,#side){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+html[data-pd] #grid:has(#map:not(.leaflet-container)) .card{margin:0}
+html[data-pd] #grid:has(#map:not(.leaflet-container)) #side .card:last-child{grid-column:1/-1}
+html[data-pd] #map:not(.leaflet-container){min-height:0!important;height:auto!important}
+@media(max-width:950px){
+ html[data-pd] #grid,html[data-pd] #grid:has(#map:not(.leaflet-container)) :is(.col,#side){grid-template-columns:minmax(0,1fr)}
+ html[data-pd] #grid #map.leaflet-container{position:relative;top:auto;height:max(360px,44svh);min-height:0}
+}
+html[data-pd] .event-controls{align-items:center}
+html[data-pd] .pd-event{margin-top:7px;color:var(--ink2)}
+html[data-pd] .event-picker #evsel{width:100%;min-width:0;font:550 15px/1.4 var(--sans)!important}
+html[data-pd] #share{font:620 14px/1.45 var(--sans);min-width:130px}
+html[data-pd] #event .alertpill,html[data-pd] .col .card :is(.lvrow span,.lvrow b,.small[style*="color:"],.small b[style*="color:"]){color:var(--ink)!important}
+html[data-pd] #exposure .big{color:var(--minor)!important}
+html[data-pd] .range{margin-block:5px 12px}
+html[data-pd] .col .badge{text-transform:none;border-radius:6px}
+html[data-pd] .col .lvrow .bar{background:var(--line);height:10px}
+html[data-pd] #pager .lvrow{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 42px;gap:12px}
+html[data-pd] #pager .lvrow span{width:auto!important;font-size:13px!important;font-variant-numeric:tabular-nums}
+html[data-pd] #lifelines .lvrow{flex-wrap:wrap}
+html[data-pd] .col .card .chart-label{font-weight:620;font-size:14px;display:block;margin:12px 0 4px}
+html[data-pd] .col .card .q-sub{font-size:13px;line-height:1.55;color:var(--ink2);margin:0 0 12px}
+html[data-pd] .quake-nav{display:flex;flex-wrap:wrap;gap:3px 12px;padding:3px 0 12px}
+html[data-pd] .quake-nav a{display:inline-flex;align-items:center;min-height:40px;padding:5px 8px;font-size:13px;font-weight:620}
+@media(max-width:580px){html[data-pd] #share{flex:1 1 100%}html[data-pd] .quake-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}html[data-pd] .quake-nav a{min-height:44px;padding:4px 0}}
 
 </style>
 <script>
@@ -2188,13 +2287,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const b = button(label,()=>{
       const node = one('#'+target)
       if (!node) return
+      for(const item of nav.querySelectorAll('[aria-current]'))item.removeAttribute('aria-current')
+      b.setAttribute('aria-current','location')
       focus(node.closest('.card') || node)
     })
+    b.setAttribute("aria-controls",target)
+    if(!nav.children.length)b.setAttribute("aria-current","location")
     nav.append(b)
   }
   jump(first,'pd-controls')
   routes.forEach(r=>jump(...r))
   nav.append(button('Evidence',()=>one('#cr-open-impacts')?.click()),plan)
+  nav.addEventListener('click',e=>{if(!e.target.closest('[aria-controls]'))nav.querySelector('[aria-current]')?.removeAttribute('aria-current')})
   const strip = make('div','pd-strip')
   const count = button('Check evidence',()=>one('#cr-open-impacts')?.click())
   const near = button('Priorities',()=>one('#cr-open-priorities')?.click())

@@ -258,6 +258,60 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 .health .pdFrame #console-response :is(h5,h6,small,time,dl,dt,dd,.cr-parameter-links h5,.cr-parameter-actions h5){color:var(--ink)!important}
 .health .pdFrame #console-response :is(#cr-open-priorities,#cr-open-impacts):focus-visible{outline-color:var(--purple)}
 .health .pdFrame .pdMain .pdTags .pdHint:hover{background:var(--pale);color:var(--purple)}
+body.health{background:var(--bg)}
+.health .pdFrame .pdMain .pdHint{width:36px;height:36px;min-height:36px}
+.health .pdFrame .pdMast .pdBrand a{min-height:32px;display:inline-flex;align-items:center;font-size:13px}
+.health .pdFrame .pdMast h1{background:none;color:var(--ink);-webkit-text-fill-color:currentColor}
+@media(pointer:coarse){.health .pdFrame .pdMain .pdHint{width:44px;height:44px;min-height:44px}}
+.health .pdFrame :is(.pdFocus,.pdRecords) :is(.pdHead h2,.hd,.sechead h2){font:630 20px/1.3 var(--sans);letter-spacing:-.03em;color:var(--ink)!important}
+.health .pdFrame :is(.pdStatus,.pdLimit,.pdAlert,.pdGuide p,.pdAnswer,.pdLine,.pdChartHead,footer,.caveat){font-size:14px;line-height:1.55}
+.health .pdFrame .pdDetail{background:var(--surf);border-radius:0 14px 14px 0}
+.health .pdFrame .pdDetail h3{font:630 24px/1.25 var(--sans);letter-spacing:-.03em}
+.health .pdFrame .pdRead:empty{display:none}
+.health .pdFrame .pdRecords .card{margin-block:16px}
+.health .pdFrame .pdRecords .hd{border-bottom:1px solid var(--line);padding:16px 18px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.health .pdFrame .pdRecords footer{max-width:98ch;border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
+.health .pdFrame :is(input,select,button,[role=button],summary,a):focus-visible{outline:3px solid var(--purple);outline-offset:3px}
+.health .pdFrame .pdLimit{max-width:72ch}
+.health .pdFrame .pdMain :is(input,select){font-size:16px}
+.health .pdFrame .pdRecords :is(.card,footer,.wrap){overflow-wrap:anywhere;min-width:0}
+.health .pdFrame .pdRecords .card .body{padding:clamp(14px,2vw,24px)}
+.health .pdFrame .pdMain [hidden]{display:none!important}
+.health .pdFrame .pdMast,.health .pdFrame .pdBrand{min-width:0}
+.health .pdFrame :is(.pdNav,.pdTools) button{min-height:44px}
+.health .pdFrame .pdGuide .sub{display:block;max-width:100%;font:500 14px/1.55 var(--sans)}
+.health .pdFrame .pdGuide .pdHead{gap:12px}
+@media(max-width:830px){.health .pdFrame .pdDetail{border-radius:0 0 14px 14px}}
+@media(max-width:480px){.health .pdFrame .pdPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.health .pdFrame .pdPair button{padding-inline:8px}}
+.health .pdFrame #pdFocus .q{padding:17px 0}
+.health .pdFrame #pdFocus .q .ql{font:600 15px/1.5 var(--sans);margin-bottom:9px}
+.health .pdFrame #pdFocus .q .ql::before{content:attr(data-step);display:inline-grid;place-items:center;background:var(--pale);color:var(--purple);border-radius:7px;width:26px;height:26px;margin-right:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.health .pdFrame .pdDetail #plancard{margin:14px 0 18px;background:transparent!important;border:0}
+.health .pdFrame #plancard :is(.hd,.body){padding:0}
+.health .pdFrame #plancard .hd{padding-bottom:8px;display:flex;flex-wrap:wrap;gap:8px}
+.health .pdFrame #plan .step{padding:15px 0;align-items:flex-start;background:transparent!important;gap:10px}
+.health .pdFrame #plan .step>div:last-child{min-width:0}
+.health .pdFrame #plan .step .n{font-variant-numeric:tabular-nums;background:var(--mint);color:var(--teal);border-radius:6px;font-weight:650}
+.health .pdFrame :is(.right,.step) .t{font:640 15px/1.4 var(--sans)}
+.health .pdFrame :is(.right,.step) .d{font-size:14px;line-height:1.58;color:var(--dim)}
+.health .pdFrame :is(.q,.mk,#letterpicks) :is(.lk,.opt){font-size:14px;min-height:44px;text-align:left}
+.health .pdFrame #letterpicks{display:flex;flex-wrap:wrap;gap:9px}
+.health .pdFrame #letterpicks .lk,.health .pdFrame #plan .lk{margin:0;white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.health .pdFrame #letterpicks .lk[aria-pressed=true],.health .pdFrame #plan .lk[aria-pressed=true]{background:var(--pale)!important;color:var(--purple)!important;border-color:var(--purple)}
+.health .pdFrame .pdRecords label.f{font:600 14px/1.5 var(--sans);margin-bottom:6px}
+.health .pdFrame .pdRecords input.f{width:100%;font-size:16px}
+.health .pdFrame .pdRecords #letter{font:500 15px/1.65 var(--sans);white-space:pre-wrap;max-height:58vh;overflow-wrap:anywhere}
+.health .pdFrame .pdRecords #letterout h3{font:630 19px/1.35 var(--sans);margin:18px 0 6px}
+.health .pdFrame .pdRecords .row{gap:10px;flex-wrap:wrap}
+.health .pdFrame #copy{background:var(--purple);color:var(--surf)}
+.health .pdFrame #copied{font:600 14px/1.45 var(--sans);color:var(--teal)}
+.health .pdFrame #rights{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:6px 24px}
+.health .pdFrame #rights .right{padding:12px 0}
+.health .pdFrame .card summary{display:flex;align-items:center;gap:12px;padding:16px;flex-wrap:wrap}
+.health .pdFrame .card summary::before{content:"▸";color:var(--purple)}
+.health .pdFrame details[open].card summary::before{content:"▾"}
+.health .pdFrame .card summary::after{display:none}
+@media print{.health .pdFrame #letter{max-height:none!important;overflow:visible}}
 </style>
 <!-- CONSOLE_RESPONSE_HEAD_START -->
 <style>
@@ -1864,14 +1918,14 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
   </details>
 
   <div class="card" id="plancard" style="display:none">
-    <div class="hd"><span class="ico">②</span> Your tailored plan <span class="badge b-int" style="margin-left:auto">general steps</span></div>
+    <div class="hd"><span class="ico">②</span> Suggested steps <span class="badge b-int" style="margin-left:auto">general steps</span></div>
     <div class="body"><div id="plan"></div>
       <div class="caveat">Order matters: <b>validate and demand proof before you pay or promise anything</b> — and in many states, making a payment can <b>restart</b> the statute of limitations on an old debt. Keep copies of everything; send letters by mail with proof of delivery; never admit you owe a specific amount until it's validated.</div>
     </div>
   </div>
 
   <details class="card" open>
-    <summary><span class="ico">③</span> Generate your letters</summary>
+    <summary><span class="ico">③</span> Letter drafts</summary>
     <div class="body">
       <div class="small muted" style="margin-bottom:8px">Fill in what you know (leave blanks — you can edit the letter after). Nothing is sent anywhere; this runs entirely in your browser.</div>
       <div class="grid2">
@@ -1887,8 +1941,9 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
       <div style="margin-top:12px;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px">Pick a letter</div>
       <div id="letterpicks" style="margin-top:5px"></div>
       <div id="letterout" style="display:none">
-        <div class="letterbox" id="letter"></div>
-        <div class="row"><button class="btn" id="copy">Copy</button><button class="btn gh" id="download">Download .txt</button><span class="muted small" id="copied" style="align-self:center"></span></div>
+        <h3 id="letter-heading">Letter draft</h3>
+        <div class="letterbox" id="letter" tabindex="0" role="region" aria-labelledby="letter-heading"></div>
+        <div class="row"><button class="btn" id="copy">Copy letter</button><button class="btn gh" id="download">Download letter (.txt)</button><span class="muted small" id="copied" style="align-self:center"></span></div>
       </div>
     </div>
   </details>
@@ -2095,11 +2150,45 @@ function renderPicks(){
  $('letterpicks').innerHTML=Object.keys(LET).map(k=>'<span class="lk" data-l="'+k+'">✎ '+LET[k].label+'</span>').join('');
  document.querySelectorAll('#letterpicks .lk').forEach(b=>b.onclick=()=>showLetter(b.dataset.l));
 }
-function showLetter(k){const txt=LET[k].gen(fields());$('letterout').style.display='block';$('letter').textContent=txt;$('letter').dataset.k=k;$('letterout').scrollIntoView({block:'nearest',behavior:'smooth'});}
+let copyAttempt=0;
+function resetCopy(){copyAttempt++;$('copied').textContent=''}
+function markLetter(){
+ const active=$('letter').dataset.k;
+ document.querySelectorAll('[data-l].lk').forEach(node=>{
+  node.setAttribute('aria-pressed',String(node.dataset.l===active));
+  node.setAttribute('aria-controls','letterout');
+ });
+}
+function showLetter(k){
+ const draft=$('letter');
+ draft.closest('details').open=true;
+ $('letterout').style.display='block';
+ $('letter-heading').textContent=LET[k].label;
+ draft.textContent=LET[k].gen(fields());draft.dataset.k=k;draft.scrollTop=0;
+ markLetter();resetCopy();
+ draft.focus({preventScroll:true});$('letter-heading').scrollIntoView({block:'start'});
+}
 // regenerate the open letter live as fields change
-document.querySelectorAll('#f_name,#f_addr,#f_coll,#f_colladdr,#f_acct,#f_orig,#f_amt,#f_date').forEach(el=>el.addEventListener('input',()=>{const k=$('letter').dataset.k;if(k&&$('letterout').style.display!=='none')$('letter').textContent=LET[k].gen(fields());}));
-$('copy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText($('letter').textContent);$('copied').textContent='copied ✓';setTimeout(()=>$('copied').textContent='',1500);};
-$('download').onclick=()=>{const b=new Blob([$('letter').textContent],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=($('letter').dataset.k||'letter')+'.txt';a.click();};
+document.querySelectorAll('input.f').forEach(el=>{
+ el.autocomplete='off';
+ el.addEventListener('input',()=>{
+  const k=$('letter').dataset.k;
+  if(k)$('letter').textContent=LET[k].gen(fields());
+  resetCopy();
+ });
+});
+$('copy').onclick=async()=>{
+ const token=++copyAttempt,text=$('letter').textContent;
+ if(!text)return;
+ $('copied').textContent='Copying…';
+ try{await navigator.clipboard.writeText(text);if(token===copyAttempt)$('copied').textContent='Copied'}
+ catch{if(token===copyAttempt)$('copied').textContent='Copy unavailable. Select the letter text or use Download.'}
+};
+$('download').onclick=()=>{
+ const draft=$('letter'),a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([draft.textContent],{type:'text/plain'}));a.download=draft.dataset.k+'.txt';
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+};
 renderPicks();
 
 // rights
@@ -2206,8 +2295,20 @@ function dateLine(prefix,s){const input=s?.length===7?s+'-01':s,age=Date.now()-D
 if(feed&&pick('#srcchip')){const refresh=pick('#refresh');if(refresh)status.append(refresh);
 const state=add(status,'span','pdFeed');const src=pick('#srcchip');const update=()=>{const t=src.textContent;state.textContent=/checking/i.test(t)?'Checking sources':/unavailable|retained|failed/i.test(t)?'Check failed or partial • Dated reports retained':/downloaded/i.test(t)?'Source checked':'Dated snapshot';state.title=t};track(src,update);update()}
 const questions=pick('.q').closest('details');main.append(questions);questions.querySelector('summary').textContent='Bill and collection details';const answer=pick('#plancard');side.insertBefore(answer,limits);
-function progress(){const n=Object.keys(A).length;show('Questionnaire',n+' of 7 answered',[['Initial steps',n>=2?'Ready below':'Select two answers'],['Letter drafts','Local only']]);all('.q .opt').forEach(v=>v.setAttribute('aria-pressed',String(v.classList.contains('on'))));all('.lk:not([role])').forEach(keyboard)}
-all('.q').forEach((q,i)=>{q.querySelector('.ql').id='pdQ'+i;q.setAttribute('role','group');q.setAttribute('aria-labelledby','pdQ'+i)});all('.opt').forEach(o=>{keyboard(o);o.addEventListener('click',progress)});all('label.f').forEach(l=>{l.htmlFor=l.nextElementSibling.id});progress();pick('#copied').setAttribute('role','status');pick('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(pick('#letter').textContent);pick('#copied').textContent='Copied'}catch{pick('#copied').textContent='Copy unavailable. Select the letter text or use Download.'}};
+function progress(){
+ const n=Object.keys(A).length;
+ show('Questionnaire',n+' of 7 answered',[['Initial steps',n>=2?'Ready below':'Select two answers'],['Letter drafts','Local only']]);
+ all('.q .opt').forEach(v=>v.setAttribute('aria-pressed',String(v.classList.contains('on'))));
+ all('.lk:not([role])').forEach(keyboard);
+ markLetter();
+}
+all('.q').forEach((q,i)=>{
+ const label=q.querySelector('.ql');label.id='pdQ'+i;label.dataset.step=String(i+1);
+ q.setAttribute('role','group');q.setAttribute('aria-labelledby',label.id);
+});
+all('.opt').forEach(o=>{keyboard(o);o.addEventListener('click',progress)});
+all('label.f').forEach(l=>{l.htmlFor=l.nextElementSibling.id});
+progress();pick('#copied').setAttribute('role','status');
 const heading1=header.querySelector('h1');if(heading1){const sub=heading1.querySelector('.sub');if(sub)modal.append(sub);if(heading1.id)heading1.hidden=true;else heading1.remove()}
 if(feed)legacy.append(feed);
 if(pick('#banner')){pick('#banner').setAttribute('role','region');pick('#banner').setAttribute('aria-label','Scope and limits')}

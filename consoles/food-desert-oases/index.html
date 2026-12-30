@@ -331,6 +331,59 @@ html body.service #console-response :is(.cr-parameter-links,.cr-parameter-action
 html body.service #console-response .cr-priority-number{background:var(--sea);color:var(--flat)}
 html body.service #console-response .cr-priority button{color:var(--ink);background:var(--flat)}
 html body.service #console-response .cr-priority button[aria-pressed=true]{background:#5944bd;color:white}
+html body.service{background-image:none}
+html[data-theme=light] body.service{background-color:#f3f6f9}
+html[data-theme=dark] body.service{background-color:#0f1b2a}
+html body.service :is(.fa-section,.pb-section){background:var(--paper)}
+.service main .brand h1{background:none;color:var(--ink);-webkit-text-fill-color:currentColor}
+.service .startRow .check .ref,.service .barText a,.service .mapTitle a{display:inline-flex;align-items:center;min-height:44px}
+.service .barText{gap:6px 12px;padding-block:4px}
+.service .mapTitle{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0 8px}
+.service .mapTitle a{margin-left:0}
+.service #source-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:8px;margin:12px 0 16px}
+.service #source-overview a{display:grid;align-content:start;gap:4px;border:1px solid var(--line);background:var(--flat);border-radius:9px;padding:11px 13px;min-height:60px;text-decoration:none;color:var(--ink);font:600 14px/1.4 var(--sans)}
+.service #source-overview small{font-size:13px;color:var(--ink2);font-weight:500}
+.service #source-overview [data-state=ok] small{color:var(--ok)}
+.service #source-overview :is([data-state=failed],[data-state=invalid]) small{color:var(--alert)}
+.service #source-overview [data-state=partial] small{color:var(--watch)}
+.service #source-overview a:is(:hover,:focus-visible){border-color:var(--sea);background:var(--soft)}
+.service #status li[id]{padding:13px 8px;scroll-margin-top:12px}
+.service #status li[id]:is(:target,:focus){background:var(--soft);outline:2px solid var(--sea);outline-offset:1px;border-radius:8px}
+.service #status [data-retry]{margin:8px 0 0}
+.service #status :is(.fa-st-text,.pb-st-text){line-height:1.55}
+.service #map-status:not([hidden]){margin-top:10px;padding:8px 12px;background:var(--flat);border-radius:7px}
+.service :is(#coverage,#ways,#sources,#area) :is(li,p){font-size:14px;line-height:1.6}
+.service :is(.fa-source,.pb-source){border:1px solid var(--line);border-radius:10px;background:var(--flat);padding:14px}
+.service :is(.fa-source,.pb-source) h3{color:var(--ink);font-size:16px;line-height:1.4;letter-spacing:-.015em}
+.service #privacy summary{padding:11px 0;min-height:44px}
+.service :is(#filters,#src-filters,#hrsa-filters){gap:8px;margin-block:12px}
+.service :is(.fa-chip,.pb-chip)[aria-pressed=true]{border-color:var(--sea)}
+.service :is(.fa-card,.pb-card) :is(h3,h4){font:650 17px/1.35 var(--sans);letter-spacing:-.025em}
+.service :is(.fa-dist,.pb-dist){font-weight:600;font-variant-numeric:tabular-nums}
+.service .pdcButton{min-height:44px;white-space:normal;text-align:center}
+.service .chosenPlace{background:var(--paper);border-color:var(--sea);overflow-wrap:anywhere}
+.service .chosenPlace h3{line-height:1.3;letter-spacing:-.03em;font-size:20px}
+.service .chosenPlace p{font-size:14px}
+.service .chosenPlace p.reviewSource{font-size:13px;padding-top:8px;border-top:1px solid var(--line)}
+.service #choice .pdcButton{display:flex;margin-top:8px}
+.service #choice a{min-height:44px;line-height:1.5;padding-block:11px}
+.service #places .mapTitle{font:620 16px/1.35 var(--sans);margin:0 0 9px;letter-spacing:-.02em}
+.service #places .mapTitle a{font-size:14px;margin-left:8px}
+.service .reviewHint{color:var(--ink2);font-size:14px;line-height:1.48;margin:0 0 12px;max-width:75ch}
+.service :is(.fa-map-col,.pb-map-col):has(#choice:not([hidden])){position:static}
+.service :is(.fa-places,.pb-places)>div{min-width:0}
+.service :is(#results-summary,.pb-summary,.fa-summary){line-height:1.55}
+.service .bottomNav a{padding-block:12px;min-height:44px}
+@media(max-width:630px){
+ .service #source-overview{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .service #source-overview a{padding:9px 10px}
+ .service #q{font-size:16px}
+ .service #places :is(.pb-dir,.fa-dir,.pdcButton){display:flex;justify-content:center;width:100%;margin:8px 0 0}
+}
+@media print{.service #source-overview{display:none}}
+.service #area :is(#area-vintage,#area-2019){background:var(--flat);border:1px solid var(--line);border-radius:9px;padding:14px;margin-top:14px}
+.service #area-2019 h3{font-size:16px;line-height:1.4;margin-top:0}
+.service #area-body{padding-block:6px}
 
 </style>
 <!-- CONSOLE_RESPONSE_HEAD_START -->
@@ -1940,6 +1993,7 @@ html body.service #console-response .cr-priority button[aria-pressed=true]{backg
 
   <section id="places" class="fa-section" aria-labelledby="places-title">
     <h2 id="places-title" tabindex="-1">Nearest places</h2>
+    <p class="reviewHint">Filter by food source, then select a listing to review its address, data date and any listed hours.</p>
     <p class="fa-lede">One list, nearest first, by straight-line distance from the searched point. For free food, press Food banks and meals or dial <a href="tel:211">2-1-1</a>. Stores are those authorized to accept SNAP, and many are convenience stores, gas stations or dollar stores: press Grocery and supermarkets for groceries. This list has only the farmers markets authorized to accept SNAP; press Farmers markets to add the rest of USDA's directory, many of them seasonal.</p>
     <div class="fa-places">
       <div class="fa-list-col">
@@ -1957,6 +2011,7 @@ html body.service #console-response .cr-priority button[aria-pressed=true]{backg
       </div>
       <div class="fa-map-col">
 <aside id="choice" class="chosenPlace" aria-label="Selected place" tabindex="-1" hidden></aside>
+        <h3 class="mapTitle">Search area <a href="#places-title">Back to results</a></h3>
         <div id="map" role="region" aria-label="Map of the searched point and nearby places"></div>
         <div id="map-status" class="fa-muted" role="status" hidden></div>
       </div>
@@ -2165,10 +2220,11 @@ function statusText(k){
  }
 }
 function renderStatus(k){
- const s=src[k],li=$('status-'+k);
+ const s=src[k],li=$('status-'+k),focused=li.contains(document.activeElement);
  li.setAttribute('data-state',s.state);
  const retry=s.state==='failed'||(s.state==='partial'&&s.retry);
  li.innerHTML='<span class="fa-st-name">'+esc(LABELS[k])+'</span><span class="fa-badge">'+(s.state==='loading'?'<span class="fa-spin" aria-hidden="true"></span>':'')+esc(BADGE[s.state]||s.state)+'</span><span class="fa-st-text">'+esc(statusText(k))+(retry?'<br><button type="button" class="fa-btn" data-retry="'+k+'">Try again</button>':'')+'</span>';
+ if(focused){li.tabIndex=-1;(li.querySelector('button')||li).focus({preventScroll:true})}
 }
 function setSrc(k,patch){Object.assign(src[k],patch);renderStatus(k);}
 function renderAllStatus(){KEYS.forEach(renderStatus);}
@@ -2795,15 +2851,39 @@ function use(t){
  theme.setAttribute('aria-label',verb);
  theme.title=verb+(finder?' for this page':'');
 }
-let t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
-use(t);
-theme.onclick=()=>use(root.dataset.theme==='light'?'dark':'light');
+const deviceMode=matchMedia('(prefers-color-scheme: dark)');
+let pageMode=null;
+function syncPageMode(){use(pageMode||(deviceMode.matches?'dark':'light'));}
+deviceMode.addEventListener?.('change',syncPageMode);
+window.addEventListener('pageshow',syncPageMode);
+syncPageMode();
+theme.onclick=()=>{
+ pageMode=root.dataset.theme==='light'?'dark':'light';
+ syncPageMode();
+};
 if(location.protocol==='file:')all('a[href]').forEach(a=>{if(/^(?:\.\.\/|\.\/)?consoles\/[\w-]+\/$/.test(a.getAttribute('href')))a.href+='index.html'});
 if(finder){
  const shortcuts=all('[data-plan]');
  shortcuts.forEach(a=>a.addEventListener('click',e=>{const link=$('#console-response-shortcut');if(link){e.preventDefault();link.click()}}));
  const states=$('#service-status'), strip=$('#status');
+ const overview=document.createElement('nav');
+ overview.id='source-overview';overview.setAttribute('aria-label','Source details');
+ const sourceNames={geocoder:'Place search',fara25:'2025 SNAP access',fara19:'2019 supermarkets',snap:'SNAP stores',markets:'SNAP markets',directory:'Market directory',osm:'Food banks and meals'};
+ const sources=all('#status li[id]').map(row=>{
+   const link=document.createElement('a'),state=document.createElement('small');
+   row.tabIndex=-1;link.href='#'+row.id;
+   link.append(sourceNames[row.id.slice(7)]||row.firstElementChild.textContent,state);
+   overview.append(link);
+   return {row,link,state};
+ });
+ strip.before(overview);
  function paint(){
+   for(const {row,link,state} of sources){
+     link.dataset.state=row.dataset.state;
+     state.textContent=row.querySelector('.fa-badge,.pb-badge')?.textContent||'Waiting';
+     const retry=row.querySelector('[data-retry]');
+     if(retry)retry.setAttribute('aria-label','Try again · '+link.firstChild.textContent);
+   }
    const rows=all('#status li[data-state]'),problem=rows.filter(x=>['failed','partial','invalid','notcovered'].includes(x.dataset.state)).length,waiting=rows.filter(x=>x.dataset.state==='loading').length;
    const measure=rows.filter(x=>['ok','empty'].includes(x.dataset.state)&&x.id!=='status-map').length;
    states.dataset.tone=problem?'warn':measure?'ok':'idle';
@@ -2813,30 +2893,40 @@ if(finder){
  const pane=$('#choice'),entries='.fa-results > li.fa-card,.pb-results > li.pb-card';
  const add=(name,txt,cls)=>{const node=document.createElement(name);node.textContent=txt;if(cls)node.className=cls;pane.append(node);return node};
  let current,src;
+ const keyFor=card=>card.dataset.k||JSON.stringify([card.querySelector('h3,h4').textContent,card.querySelector('.fa-type')?.textContent,card.querySelector('.fa-line')?.textContent,card.querySelector('.fa-dir')?.href]);
  function annotate(){
    const cards=all(entries);
-   if(!cards.includes(current)){current=null;pane.replaceChildren();pane.hidden=true}
+   const prior=current;
+   let restore=null;
+   if(!cards.includes(current))current=null;
+   const matching=prior&&!current?cards.filter(card=>keyFor(card)===keyFor(prior)):[];
+   if(!current&&matching.length!==1){pane.replaceChildren();pane.hidden=true}
    cards.forEach(card=>{
      if(card.querySelector('button[data-view]'))return;
      const name=card.querySelector('h3,h4').textContent;
      const b=document.createElement('button');b.type='button';b.className='pdcButton';b.dataset.view='';b.textContent='Review this place';
      b.setAttribute('aria-label','Review this place, '+name);b.setAttribute('aria-pressed','false');b.setAttribute('aria-controls','choice');
-     b.onclick=()=>{
+     function review(moveFocus){
        if(current===card){card.classList.remove('chosen');b.setAttribute('aria-pressed','false');current=null;pane.replaceChildren();pane.hidden=true;return}
        current=card;src=b;
        all(entries).forEach(x=>{x.classList.toggle('chosen',x===card);x.querySelector('[data-view]').setAttribute('aria-pressed',String(x===card))});
        pane.replaceChildren();pane.hidden=false;
        add('span','Selected place','badge');add('h3',name);
-       for(const part of ['.fa-dist,.pb-dist','.fa-line,.pb-line','.pb-tag','.fa-confirm,.pb-confirm']){
-         const n=card.querySelector(part);if(n)add('p',n.textContent,part.includes('confirm')?'reminder':'');
+       const parts=card.querySelectorAll('.fa-dist,.pb-dist,.fa-type,.pb-type,.fa-line,.pb-line,.pb-tag,.pb-facts li,.fa-src,.pb-src,.fa-confirm,.pb-confirm');
+       for(const part of parts){
+         const type=part.matches('.fa-confirm,.pb-confirm')?'reminder':part.matches('.fa-src,.pb-src')?'reviewSource':'';
+         add('p',part.textContent,type);
        }
        const links=Array.from(card.querySelectorAll('a')).filter(a=>a.protocol==='tel:'||a.hostname==='www.google.com'&&a.pathname.startsWith('/maps/dir/'));
        for(const a of links){const d=add('a',a.protocol==='tel:'?'Call '+a.textContent:'Directions on Google Maps');d.href=a.href;if(a.protocol==='https:'){d.target='_blank';d.rel='noopener noreferrer'}}
        const back=add('button','Back to listing','pdcButton');back.type='button';back.onclick=()=>src.focus();
-       pane.focus();pane.scrollIntoView({block:'nearest'});
-     };
+       if(moveFocus){pane.focus({preventScroll:true});pane.scrollIntoView({block:'start'})}
+     }
+     b.onclick=()=>review(true);
      card.append(b);
-   })
+     if(matching.length===1&&matching[0]===card)restore=()=>review(false);
+   });
+   if(restore)restore();
  }
  const obs=new MutationObserver(annotate);all('.fa-results,.pb-results').forEach(n=>obs.observe(n,{childList:true}));annotate();
  return;

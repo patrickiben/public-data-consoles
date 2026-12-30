@@ -1806,27 +1806,28 @@
 <main>
   <div id="left">
     <div class="card" id="fundcard">
-      <h2>Foreign-aid obligations by reporting period <span class="bdg MEASURED">MEASURED</span></h2>
+      <h2><span class="pdTitle">Annual obligations</span> <span class="bdg MEASURED">MEASURED</span></h2>
       <div class="cap">USAID (agency 072) total obligations by fiscal year — agency financial reports from USAspending.gov when reachable. Latest fiscal-year totals can be partial; completed and partial windows are shown separately, without an unmatched annual cut percentage.</div>
-      <div id="fundchart"></div>
+      <div id="fundchart" role="region" aria-label="Obligations in billions of U.S. dollars" tabindex="0"></div>
+      <details class="aidData"><summary>Annual amounts in U.S. dollars</summary><table><thead><tr><th scope="col">Fiscal year</th><th scope="col">Obligations</th></tr></thead><tbody id="obligationRows"></tbody></table></details>
       <div id="fundkv"></div>
     </div>
     <div class="card" id="ctrycard">
-      <h2>Recipient-country allocation context <span class="bdg MEASURED">MEASURED</span></h2>
+      <h2><span class="pdTitle">Recipient allocations</span> <span class="bdg MEASURED">MEASURED</span></h2>
       <div class="cap">Embedded recipient-country obligations, vintage 19 June 2026: full FY2024 versus partial FY2026 through Q3. These are unequal windows, not a matched annual cut estimate. This country allocation table is not refreshed by the agency-budget feed. Bars use the FY2024 scale; overlay is partial FY2026. Home-coded buckets (United States HQ, Switzerland = Global Fund/UN pass-through) are excluded.</div>
       <div id="ctrybars"></div>
       <div class="legend"><span><i style="background:var(--dim)"></i>FY2024 baseline</span><span><i style="background:var(--red)"></i>FY2026 (partial)</span></div>
     </div>
     <div class="card" id="econdepcard">
-      <h2>Economic dependency — can the state survive it? <span class="bdg MEASURED">MEASURED · World Bank <span id="econdepfeed" style="opacity:.8">(snapshot)</span></span></h2>
+      <h2><span class="pdTitle">Aid relative to income</span> <span class="bdg MEASURED">MEASURED · World Bank <span id="econdepfeed" style="opacity:.8">(snapshot)</span></span></h2>
       <div class="cap">Compare net aid received from all donors as a percentage of each country’s gross national income (GNI). This ranks economies by the relative size of aid. The recipient panel above ranks USAID obligations in dollars.</div>
       <div id="econdep"></div>
       <div class="caveat">Net ODA received, % of GNI — all-donor annual context. Per-country reporting years can differ and are shown with each row. US share varies by country; the projected "% of GDP lost from the 2025 cut" is a separate MODELED overlay (ODI/CGD), not shown here as a live figure.</div>
       <div class="cite">Source: World Bank World Development Indicators, <code>DT.ODA.ODAT.GN.ZS</code> (fetched live in-browser, keyless; 2023 snapshot fallback).</div>
     </div>
     <div class="card" id="domesticcard">
-      <h2>Made-in-America blowback — the cut came home <span class="bdg MEASURED">MEASURED</span> <span class="bdg MODELED">+ 1 modeled</span></h2>
-      <div class="cap">The same dollars, seen from the US side. Foreign-aid cuts also hit American farmers, implementers and universities — the consequence a domestic audience feels directly. Inverts the funding panel above (dollars leaving) to show where they originated and landed.</div>
+      <h2><span class="pdTitle">U.S. suppliers and jobs</span> <span class="bdg MEASURED">MEASURED</span> <span class="bdg MODELED">+ 1 modeled</span></h2>
+      <div class="cap">Compare reported changes at U.S. institutions with estimates of broader effects on exports and employment.</div>
       <div class="kv"><span>Confirmed US layoffs / furloughs (183 orgs, 46 states)</span><span style="color:var(--red);font-weight:700">23,053 — a floor</span></div>
       <div class="kv"><span>US commodities bought from US farmers (FY24 &rarr; now)</span><span>~1.1M MT / ~$2B &rarr; ~211&ndash;417k MT</span></div>
       <div class="sigcard"><div class="t">Hardest-hit US institutions</div>Johns Hopkins ~2,200 jobs (247 US) / ~$800M &mdash; largest layoff in its history &middot; Chemonics ~750 &middot; FHI&nbsp;360 ~480 (~140 in NC) &middot; DAI 380+ &middot; Democracy International all 95</div>
@@ -1834,19 +1835,19 @@
       <div class="cite">Sources: USAspending (place-of-performance) &middot; USDA Foreign Agricultural Service (Food-for-Peace tonnage) &middot; USAIDStopWork.com layoff tracker (as of 13 Jan 2026) &middot; NPR &middot; Inside Higher Ed. Org-reported counts are self-reported floors.</div>
     </div>
     <div class="card" id="waterfall">
-      <h2>From cut to consequence — the cascade <span class="bdg MEASURED">measured</span> → <span class="bdg MODELED">modeled</span></h2>
-      <div class="cap">How a funding cut propagates. The left two steps are measured; the right two are modeled with wide confidence intervals — the service-disruption→resurgence link is the crux and the least certain.</div>
+      <h2><span class="pdTitle">Funding and services</span> <span class="bdg MEASURED">measured</span> → <span class="bdg MODELED">modeled</span></h2>
+      <div class="cap">The first two steps describe reported funding and service changes. The next two are projections. The link between disrupted care and disease resurgence is the least certain.</div>
       <div class="flow" id="flow"></div>
     </div>
     <div class="card" id="deathcard">
-      <h2>Modeled excess deaths <span class="bdg MODELED">MODELED — projections, not counts</span></h2>
+      <h2><span class="pdTitle">Projected excess deaths</span> <span class="bdg MODELED">MODELED — projections, not counts</span></h2>
       <div class="cap">Published projections, each with its range and citation. Counterfactual: assumes cuts persist with no donor/national backfill — a published scenario, not a realized count. Not a running death ticker.</div>
       <div id="deaths"></div>
       <div class="caveat" id="deathnote"></div>
     </div>
     <div class="card" id="foodcard">
-      <h2>The leading edge &mdash; food insecurity &amp; famine <span class="bdg MEASURED">MEASURED — observed, not projected</span></h2>
-      <div class="cap">One rung below the modeled deaths above, on the same causal chain &mdash; but observed in near-real-time, so it shows catastrophe building months before mortality registers. The single best beyond-deaths signal on this console.</div>
+      <h2><span class="pdTitle">Food insecurity</span> <span class="bdg MEASURED">MEASURED — observed, not projected</span></h2>
+      <div class="cap">The figures below describe food insecurity during the periods covered by the cited reports. They do not establish how much of the change stems from any one funding decision.</div>
       <div class="kv"><span>People in crisis or worse &mdash; IPC/CH Phase 3+ (2025, 47 countries)</span><span style="color:var(--amber);font-weight:700">266 million</span></div>
       <div class="kv"><span>Phase 4 (Emergency) &middot; Phase 5 (Catastrophe/Famine)</span><span>&gt;39M &middot; 1.4M</span></div>
       <div class="kv"><span>Famine formally confirmed</span><span style="color:var(--red)">Gaza + Sudan &mdash; first year with two in GRFC history</span></div>
@@ -1856,7 +1857,7 @@
       <div class="cite">Sources: Global Report on Food Crises 2026 (FAO/WFP, 24 Apr 2026) &middot; IPC/CH &middot; WFP &middot; Devex/CNN. Phase populations are MEASURED; sole attribution to USAID is INTERPRETIVE (multi-causal: conflict, climate, all-donor shortfall).</div>
     </div>
     <div class="card" id="educationcard">
-      <h2>Education and human capital <span class="bdg MODELED">mostly MODELED</span></h2>
+      <h2><span class="pdTitle">Education and earnings</span> <span class="bdg MODELED">mostly MODELED</span></h2>
       <div class="cap">School meals, nutrition and access to education can affect children’s learning and later earnings. The panel separates reported school meal losses from projections of enrollment and funding. The mortality panel contains separate modeled scenarios.</div>
       <div class="kv"><span>Children who lost their school meal &mdash; terminated McGovern-Dole programs <span class="bdg MEASURED">MEASURED</span></span><span style="color:var(--amber);font-weight:700">780,000+</span></div>
       <div class="kv"><span>Projected additional children out of school by end-2026 (272M &rarr; 278M)</span><span>+6 million</span></div>
@@ -1869,17 +1870,17 @@
 
   <div id="side">
     <div class="card" id="readcard">
-      <h2>In plain English — what this shows</h2>
-      <div class="cap">Auto-written from the panels, for a non-specialist. Labels what is measured vs modeled vs interpretive.</div>
+      <h2><span class="pdTitle">Funding summary</span> </h2>
+      <div class="cap">This summary distinguishes reported funding figures from projected outcomes and interpretation.</div>
       <div id="readout"></div>
     </div>
     <div class="card" id="sigcard">
-      <h2>Measured early signals <span class="bdg MEASURED">MEASURED — observed, not projected</span></h2>
-      <div class="cap">What is actually observed on the ground (service, commodity, workforce declines) — distinct from the modeled death projections. These are real declines, not deaths.</div>
+      <h2><span class="pdTitle">Reported service changes</span> <span class="bdg MEASURED">MEASURED — observed, not projected</span></h2>
+      <div class="cap">Reported changes in services, supplies and staffing have different observation periods. Consult each source before comparing their size.</div>
       <div id="signals"></div>
     </div>
     <div class="card" id="displacementcard">
-      <h2>Displacement &amp; migration pressure <span class="bdg MEASURED">MEASURED</span> <span class="bdg MODELED">+ link</span></h2>
+      <h2><span class="pdTitle">Displacement and migration</span> <span class="bdg MEASURED">MEASURED</span> <span class="bdg MODELED">+ link</span></h2>
       <div class="cap">Converts the &ldquo;instability / migration&rdquo; story from the interpretive panel below into measured quantities: ration depth in camps and displacement stocks, bridged to migration by one published elasticity.</div>
       <div class="kv"><span>Forcibly displaced worldwide (end-2024, UNHCR &mdash; 1 in 67)</span><span style="font-weight:700">123.2 million</span></div>
       <div class="kv"><span>WFP people reached 2024 &rarr; 2025 (&minus;34% funding)</span><span>79.9M &rarr; 16.7M</span></div>
@@ -1888,18 +1889,18 @@
       <div class="cite">Sources: UNHCR Refugee Data Finder API (keyless, live) &middot; WFP operational updates (Cox&rsquo;s Bazar 7 Mar 2025; Kenya 22 May 2025; Uganda 23 Mar 2026) &middot; WFP &ldquo;At the Root of Exodus&rdquo; (2017). US-specific attribution is strongest where third parties state it.</div>
     </div>
     <div class="card" id="fragcard">
-      <h2>Program exposure ranking <span class="bdg MODELED">MODELED — relative triage</span></h2>
+      <h2><span class="pdTitle">Program exposure</span> <span class="bdg MODELED">MODELED — relative triage</span></h2>
       <div class="cap">Ranked by each program's reported cut, the percentage on the bar. The line under each bar adds context on scale or dependence from separate published sources, several of them modeled with wide uncertainty; it does not affect the order.</div>
       <div id="frag"></div>
     </div>
     <div class="card" id="geocard">
-      <h2>Influence vacuum — who fills the gap? <span class="bdg INTERPRETIVE">INTERPRETIVE</span></h2>
-      <div class="cap">Multi-causal and qualitative — read as "associated with", never "caused by". The best-evidenced finding is the <b>opposite</b> of the popular story.</div>
+      <h2><span class="pdTitle">Geopolitical context</span> <span class="bdg INTERPRETIVE">INTERPRETIVE</span></h2>
+      <div class="cap">These qualitative reports describe associations. They cannot isolate the effects of aid decisions from other events.</div>
       <div id="geo"></div>
     </div>
     <div class="card" id="feedcard">
-      <h2>Data health</h2>
-      <div class="cap">Live USAspending vs baked snapshot vs frozen narrative sources, with vintages. A single feed failure never blanks the console.</div>
+      <h2><span class="pdTitle">Source status</span> </h2>
+      <div class="cap">Check which figures came from USAspending, which came from the saved snapshot and which rely on dated publications.</div>
       <div class="feeds" id="feeds"></div>
     </div>
   </div>
@@ -1920,7 +1921,7 @@ function fmtM(v){return '$'+v+'M';}
 function fmtDeaths(v){return v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?(v/1e3).toFixed(0)+'K':String(v);}
 
 /* ---------- funding collapse bar chart ---------- */
-function drawFund(){const o=DATA.oblig;const W=560,H=170,pad=30,bw=(W-2*pad)/o.length*0.62;
+function drawFund(){const o=DATA.oblig;const W=Math.max(550,o.length*44),H=200,pad=32,bw=Math.min(38,(W-2*pad)/o.length*0.62);
   const mx=Math.max(...o.map(x=>x.v));
   let bars='';o.forEach((x,i)=>{const cx=pad+(W-2*pad)*(i/(o.length-1||1));const h=mx>0?(x.v/mx)*(H-46):0;
     const peak=x.v===mx;const recent=x.fy>=2025;const col=recent?'var(--red)':peak?'var(--amber)':'#3a7a5e';
@@ -1928,6 +1929,11 @@ function drawFund(){const o=DATA.oblig;const W=560,H=170,pad=30,bw=(W-2*pad)/o.l
       <text x="${cx.toFixed(1)}" y="${H-13}" text-anchor="middle" font-size="9" fill="var(--dim)">'${String(x.fy).slice(2)}</text>
       <text x="${cx.toFixed(1)}" y="${(H-30-h).toFixed(1)}" text-anchor="middle" font-size="8.5" fill="${recent?'#f0a0a0':'var(--dim)'}">${x.v.toFixed(0)}</text>`;});
   $('#fundchart').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${bars}</svg>`;
+  const rows=$('#obligationRows');rows.replaceChildren();
+  for(const period of o){
+    const row=rows.insertRow();row.insertCell().textContent='FY'+period.fy;
+    row.insertCell().textContent='$'+period.v+' billion';
+  }
   const reference=o.find(x=>x.fy===2023),latest=o.find(x=>x.fy===+DATA.status.fy)||o.at(-1);
   $('#fundkv').innerHTML=`<div class="kv"><span>FY2023 full-year reference</span><b>${reference?fmtB(reference.v):'Unavailable'}</b></div>
     <div class="kv"><span>Latest reporting FY${latest?.fy??'—'} (through Q${DATA.status.q}; completeness not confirmed)</span><b>${latest?fmtB(latest.v):'Unavailable'}</b></div>
@@ -1948,8 +1954,8 @@ function drawCountries(){const c=DATA.countries;const mx=Math.max(...c.map(x=>x.
 function drawFlow(){const s=DATA.sectors;
   const steps=[
     {b:'MEASURED',t:`<b>1 · The cut.</b> ${s[0].pct} of awards terminated, ~${s[0].note}. By sector: health ${s[1].pct}, PEPFAR ${s[2].pct}, family planning ${s[3].pct}, climate ${s[4].pct}. <span class="cite">${s[1].src}</span>`},
-    {b:'MEASURED',t:`<b>2 · Service & supply disruption (observed).</b> Clinics closing, ARV/RUTF stockouts, partners laying off staff — see Measured early signals. <span class="cite">UNAIDS · UNICEF · KFF</span>`},
-    {b:'MODELED',t:`<b>3 · Disease resurgence (modeled, wide CI).</b> Reduced coverage → rising HIV/TB/malaria incidence & maternal deaths. The crux link, least certain; calibrated on 2015–2024 patterns. <span class="cite">see Modeled excess deaths</span>`},
+    {b:'MEASURED',t:`<b>2 · Service & supply disruption (observed).</b> Clinics closing, ARV/RUTF stockouts, partners laying off staff — see Reported service changes. <span class="cite">UNAIDS · UNICEF · KFF</span>`},
+    {b:'MODELED',t:`<b>3 · Disease resurgence (modeled, wide CI).</b> Reduced coverage → rising HIV/TB/malaria incidence & maternal deaths. The crux link, least certain; calibrated on 2015–2024 patterns. <span class="cite">see Projected excess deaths</span>`},
     {b:'INTERPRETIVE',t:`<b>4 · Cross-border & geopolitical spillover.</b> Outbreaks, displacement, instability, influence shifts — multi-causal, "associated with" not "caused by". <span class="cite">see Influence vacuum</span>`}];
   let h='';steps.forEach((st,i)=>{h+=`<div class="step">${bdg(st.b)} ${st.t}</div>`;if(i<steps.length-1)h+=`<div class="arrow">↓</div>`;});
   $('#flow').innerHTML=h;}
@@ -2262,6 +2268,54 @@ html[data-pd] .pd-roof .pd-nav>button:first-child,.rs-header .rs-top a:first-of-
 @media(max-width:370px){html[data-pd] .pd-roof h1,.rs-header .rs-top h1{font-size:14px}
 html[data-pd] .pd-roof .pd-nav>button,html[data-pd] #console-response-shortcut,.rs-header .rs-top a{font-size:11px}}
 
+html[data-pd] main .card{padding:clamp(15px,1.7vw,24px);box-shadow:0 5px 20px #212a4510;border-radius:12px}
+html[data-pd] main .card[id]>h2{font:620 20px/1.3 var(--sans);letter-spacing:-.035em;gap:6px 10px;margin-bottom:8px}
+html[data-pd] main .card .cap{font-size:13.5px;line-height:1.55;margin-bottom:12px}
+html[data-pd] main .card :is(.bdg,.cite){font-weight:550;letter-spacing:0;line-height:1.45}
+html[data-pd] main .card .cite{font-size:12.5px;color:var(--dim)}
+html[data-pd] main .card :is(.kv,.step,.sigcard,.f,.caveat,.rank .nm,.rank .val,.legend){font-size:13.5px!important;line-height:1.55}
+html[data-pd] main .card .kv{gap:8px 16px;align-items:baseline;padding-block:10px}
+html[data-pd] main .card .kv b{font-weight:620;text-align:right}
+html[data-pd] main .card .sigcard{border-radius:7px;margin:12px 0;padding:13px 14px;background:var(--subtle);border-left:3px solid var(--ok)}
+html[data-pd] main .card .sigcard.mixed{border-left-color:var(--action)}
+html[data-pd] main .card .sigcard .t{font-size:15px;font-weight:620;margin-bottom:4px}
+html[data-pd] main .card #readout{font-size:14px;line-height:1.6}
+html[data-pd] main .card .caveat{padding:12px 0 0;border:0;border-top:1px solid var(--line);margin-top:12px;background:none;border-radius:0}
+html[data-pd] main .card :is(#ctrybars,#econdep,#frag) .rank{display:grid;grid-template-columns:minmax(100px,1fr) minmax(90px,1.6fr) minmax(84px,auto);align-items:center;padding:10px 0;margin:0;gap:8px 12px;border-bottom:1px solid var(--line)}
+html[data-pd] main .card .rank :is(.nm,.val){min-width:0;width:auto!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-weight:550}
+html[data-pd] main .card .rank .val{font-weight:620;text-align:right}
+html[data-pd] main .card .rank .barwrap{height:10px}
+html[data-pd] main .card .rank .barwrap,html[data-pd] main .card #deaths .barwrap{background:var(--line)!important}
+html[data-pd] main .card #ctrybars .rank .val .cite{display:block;font-size:12px}
+html[data-pd] main .card #deaths .rank{justify-content:space-between;gap:10px}
+html[data-pd] main .card #flow .step{padding:12px 14px;background:var(--subtle)}
+html[data-pd] main .card #flow>.arrow{text-align:center;color:var(--sea);font-size:18px}
+html[data-pd] main .card #feeds{display:grid;gap:9px}
+html[data-pd] main .card #feeds .f{white-space:normal;padding:8px}
+html[data-pd] #fundchart{overflow:auto;padding-block:5px}
+html[data-pd] #fundchart svg{display:block;width:100%;min-width:550px}
+html[data-pd] #fundchart text{fill:var(--ink);font-size:12px;font-weight:550}
+html[data-pd] main .card :is(.aidData,.aidData table){width:100%}
+html[data-pd] .aidData summary{color:var(--sea);font-weight:620;padding:12px 0;min-height:44px;cursor:pointer}
+html[data-pd] .aidData table{border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+html[data-pd] .aidData th,html[data-pd] .aidData td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
+html[data-pd] .aidData tr>:last-child{text-align:right}
+html[data-pd] #pd-panels{padding:12px 0 18px;align-items:center}
+html[data-pd] #pd-panels button{min-height:44px}
+html[data-pd] #pd-panels select{flex:1 1 260px}
+html[data-pd] main .card:target{box-shadow:0 0 0 2px var(--sea)}
+@media(max-width:1100px){
+ html[data-pd] main .card :is(#ctrybars,#econdep,#frag) .rank{grid-template-columns:minmax(0,1fr) auto}
+ html[data-pd] main .card .rank .barwrap{grid-column:1/-1;grid-row:2}
+ html[data-pd] main .card .rank .val{max-width:138px}
+}
+@media(max-width:640px){
+ html[data-pd] main .card[id]>h2{font-size:18px}
+ html[data-pd] main .card .kv{flex-wrap:wrap;gap:4px 12px}
+ html[data-pd] #pd-panels select{max-width:100%;flex-basis:100%}
+ html[data-pd] #pd-panels .pd-choice{display:none}
+ html[data-pd] #pd-panels button{flex:1 1 auto}
+}
 </style>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
@@ -2360,11 +2414,20 @@ document.addEventListener('DOMContentLoaded', () => {
     const b = button(label,()=>{
       const node = one('#'+target)
       if (!node) return
-      focus(node.closest('.card') || node)
+      const card=node.closest('.card')
+      if(card){
+        const selector=one('#pd-panel-choice')
+        if(selector){
+          selector.selectedIndex=all('main .card').indexOf(card)
+          selector.dispatchEvent(new Event('change'))
+        }
+        if(location.hash!=='#'+card.id)history.pushState(null,'','#'+card.id)
+      }
+      focus(card || node)
     })
     nav.append(b)
   }
-  jump(first,'pd-controls')
+  jump(first,'fundcard')
   routes.forEach(r=>jump(...r))
   nav.append(button('Evidence',()=>one('#cr-open-impacts')?.click()),plan)
   const strip = make('div','pd-strip')
@@ -2500,13 +2563,6 @@ document.addEventListener('DOMContentLoaded', () => {
     list()
     one('#keyin').setAttribute('aria-label','Optional EIA API key')
   }
-  if (aid) {
-    const names = {econdepcard:'Aid as a share of national income',domesticcard:'U.S. suppliers and programs',waterfall:'Funding and service pathways',foodcard:'Food insecurity and famine',educationcard:'Education and human capital',readcard:'Funding summary',geocard:'Geopolitical context',feedcard:'Source status'}
-    for(const [id, label] of Object.entries(names)){
-      const heading=one('#'+id+' h2')
-      if (heading?.firstChild?.nodeType===3) heading.firstChild.textContent = label+' '
-    }
-  }
   if (aid || market) {
     const chooser = make('div','pd-panels')
     chooser.id = 'pd-panels'
@@ -2516,7 +2572,7 @@ document.addEventListener('DOMContentLoaded', () => {
     label.htmlFor = field.id
     const panels = all('main .card').filter(c=>c.querySelector('h2'))
     for (const [i,c] of panels.entries()){
-      const title = c.querySelector('h2').cloneNode(true)
+      const title = c.querySelector('h2 .pdTitle, h2:not(:has(.pdTitle))').cloneNode(true)
       for (const tag of title.querySelectorAll('.tag,.badge,.bdg,.cmh-button')) tag.remove()
       const text = title.textContent.trim().split(/ [—–] /)[0].replace(/\s*→\s*$/,'')
       field.add(new Option(text,''+i))
@@ -2531,9 +2587,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const card = panels[Number(field.value)]
       const scope = card.closest('[data-page]')?.dataset.page
       if (market && scope && scope!=='both') market.querySelector('[data-pg="'+scope+'"]')?.click()
+      if(location.hash!=='#'+card.id)history.pushState(null,'','#'+card.id)
       focus(card)
     }),readout)
     main.before(chooser)
+    function revealPanel(){
+      const selected=panels.findIndex(c=>'#'+c.id===location.hash)
+      if(selected<0)return
+      field.selectedIndex=selected;chosen();focus(panels[selected])
+    }
+    window.addEventListener('hashchange',revealPanel);revealPanel()
     if (market) {
       const asset = one('#selasset')
       const selected = make('span','pd-asset')

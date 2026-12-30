@@ -1620,12 +1620,16 @@ header .s{color:var(--ink2);font-size:14.5px;margin-top:7px;max-width:800px}
     <div class="searchbar"><i class="ti ti-search lead"></i><input id="q" type="search" placeholder="ZIP or town near a river, e.g. St. Louis, MO" aria-label="ZIP or town"><button id="go">Trace network</button></div>
     <div id="status"></div>
   </header>
+  <div class="river-field">
+    <label for="gauge-pick">Upstream gauge<select id="gauge-pick" aria-describedby="gauge-value" disabled><option>Checking gauges…</option></select></label>
+    <div id="gauge-value" role="status">Waiting for NOAA gauge reports.</div>
+  </div>
   <div id="grid">
-    <div id="map"></div>
+    <div id="map" role="region" aria-label="Upstream tributaries and gauges"></div>
     <div id="side">
-      <div class="card"><h2><i class="ti ti-git-fork" style="transform:rotate(180deg)"></i> Upstream review</h2><div class="sub">directed topology and elevated gauge reports across inspected branches</div><div id="verdict" class="verdict"><div class="muted"><span class="spin"></span> building the upstream network…</div></div></div>
-      <div class="card"><h2><i class="ti ti-arrow-guide"></i> Upstream contributors</h2><div class="sub">gauges feeding this point, by branch</div><div id="sources"></div></div>
-      <div class="card"><h2><i class="ti ti-info-circle"></i> How this works</h2><div class="small muted" id="method"></div></div>
+      <div class="card"><h2><i class="ti ti-git-fork" style="transform:rotate(180deg)"></i> Upstream coverage</h2><div class="sub">USGS river links and NOAA gauge reports. Coverage gaps limit which branches can be compared.</div><div id="verdict" class="verdict"><div class="muted"><span class="spin"></span> building the upstream network…</div></div></div>
+      <div class="card"><h2><i class="ti ti-arrow-guide"></i> Elevated gauges</h2><div class="sub">Up to eight observed action-stage or higher reports, ranked by category. Forecast peak times are listed separately.</div><div id="sources"></div></div>
+      <div class="card"><h2><i class="ti ti-info-circle"></i> Sources and method</h2><div class="small muted" id="method"></div></div>
     </div>
   </div>
   <div id="foot"><div class="note"><b>About.</b> An <b>unofficial</b> prototype that reorganizes NOAA's own public gauge data onto the USGS river network. It does <b>not</b> forecast better than NWS — it screens upstream <b>gauge reports</b> across branches, which a per‑gauge page can't. Always follow the National Weather Service / National Water Prediction Service and local officials; <b>call 911 in an emergency.</b></div><div class="note"><b>Related tools.</b> <a href="../us-local-hazards/"><i class="ti ti-arrow-left"></i> All U.S. local hazards</a> (weather, fire, quake, flood zone &amp; more) · <a href="../river-flood-propagation/">River Flood Propagation <small>forecast peak timing along the main stem →</small></a></div><div id="src"></div></div>
@@ -1667,11 +1671,11 @@ basemap.on('tileerror',()=>{basemapNotice.textContent='Some basemap tiles are un
 if(/^https?:$/.test(location.protocol))basemap.addTo(map);else if(basemapNotice){basemapNotice.textContent='Map tiles are available over HTTP(S). Data panels and overlays remain usable in this local file.';basemapNotice.style.display='block';}
 let G=L.layerGroup().addTo(map);
 const lg=L.control({position:'bottomright'});lg.onAdd=function(){const d=L.DomUtil.create('div','legend');d.innerHTML='<b>Gauge status</b><br><i style="background:#34c98a"></i>normal<br><i style="background:#f0b429"></i>action<br><i style="background:#f97316"></i>minor<br><i style="background:#ef5350"></i>moderate<br><i style="background:#b46ff0"></i>major<br><span style="color:#9fb6cf">◎ = this location · lines = upstream rivers</span>';return d;};lg.addTo(map);
-$('method').textContent='USGS directed reach topology separates the inspected main stem from tributaries. NOAA observed categories identify elevated gauges within120km. A most-upstream elevated gauge is identified only when all required downstream topology probes succeed. This is topological screening, not quantitative causal attribution, routed discharge or fitted VAR/FEVD. Forecast peak differences are not measured wave travel times.';
+$('method').textContent='USGS directed reach topology separates the inspected main stem from tributaries. NOAA observed categories identify elevated gauges within 120 km. A most-upstream elevated gauge is identified only when all required downstream topology probes succeed. This is topological screening, not quantitative causal attribution, routed discharge or fitted VAR/FEVD. Forecast peak differences are not measured wave travel times.';
 $('src').innerHTML='Sources (all public, no key): USGS Network‑Linked Data Index (api.water.usgs.gov/nldi — the NHDPlus directed river network) and NOAA National Water Prediction Service (api.water.noaa.gov/nwps — gauge flood status). Geocoding: Zippopotam.us &amp; OpenStreetMap Nominatim. Runs in your browser.';
 
 async function geocode(qq){const q=qq.trim();if(!q)return null;
- if(/^\d{5}$/.test(q)){const j=await jget('https://api.zippopotam.us/us/'+q);if(j&&j.places){const p=j.places[0];return {lat:+p.latitude,lon:+p.longitude,name:p['place name']+', '+p['state abbreviation']};}}
+ if(/^\d{5}$/.test(q)){const j=await jget('https://api.zippopotam.us/us/'+q);if(j?.places?.[0]){const p=j.places[0];return {lat:+p.latitude,lon:+p.longitude,name:p['place name']+', '+p['state abbreviation']};}}
  const j=await jget('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q='+encodeURIComponent(q));
  if(j&&j.length)return {lat:+j[0].lat,lon:+j[0].lon,name:j[0].display_name.split(',').slice(0,2).join(',')};return null;}
 
@@ -1700,8 +1704,43 @@ function leadLabel(focusC,srcC){
  if(h<=-1.5)return {txt:'crests ~'+a+' h AFTER this point — no warning lead',col:'#f0b429'};
  return {txt:'cresting about the same time as here (~0 h lead)',col:'#aebfd2'};}
 
+const gaugePick=$('gauge-pick'),gaugeValue=$('gauge-value');
+function showGauge(){
+ const g=responseState.nodes[gaugePick.selectedIndex];
+ if(!g||gaugePick.disabled)return;
+ const title=document.createElement('b'),link=document.createElement('a');
+ title.textContent=g.name+' · '+g.lid;
+ const observation=g.observedAt||'time unavailable';
+ const category=CATLAB[sev(g.cat)??'unknown'];
+ const reading=g.stage==null?'reading unavailable':g.stage+' '+(g.unit||'(unit unavailable)');
+ const scope=(g.trib?'Tributary':'Main stem')+' · '+g.matchMethod;
+ link.textContent='Open NOAA gauge';link.href='https://water.noaa.gov/gauges/'+encodeURIComponent(g.lid.toLowerCase());
+ link.target='_blank';link.rel='noopener';
+ gaugeValue.replaceChildren(title,scope+' · '+category,document.createElement('br'),'Observed '+reading+' · '+observation,document.createElement('br'),link);
+}
+function listGauges(message){
+ const previous=gaugePick.value,list=responseState.nodes;
+ gaugePick.replaceChildren();gaugePick.disabled=!list.length;
+ if(!list.length){
+  gaugePick.add(new Option('No gauge list',''));
+  gaugeValue.textContent=message||'No matching gauges in this search. Check NOAA for local conditions.';
+  return;
+ }
+ for(const g of list)gaugePick.add(new Option(g.lid+' · '+g.name,g.lid));
+ const pick=list.find(g=>g.lid===previous)||list.find(g=>g.lid===responseState.focus?.lid)||list[0];
+ gaugePick.value=pick.lid;
+ showGauge();
+}
+gaugePick.addEventListener('change',showGauge);
 let activeLocation=null,refreshBusy=false;
 async function run(loc){activeLocation={...loc};const requestedName=loc.name,previous={...responseState},priorHTML={verdict:$('verdict').innerHTML,sources:$('sources').innerHTML};const runId=++responseRun;Object.assign(responseState,{context:loc.name,nodes:[],loading:true,topologyComplete:false});
+ gaugePick.disabled=true;
+ gaugeValue.textContent='Checking the network near '+loc.name+'…';
+ if(previous.context!==requestedName){
+  G.clearLayers();gaugePick.replaceChildren(new Option('Checking gauges…',''));
+  $('verdict').textContent='Checking the network…';
+  $('sources').textContent='Waiting for gauge reports.';
+ }
  try{
  $('status').innerHTML='<span class="muted"><span class="spin"></span> finding the nearest river gauge…</span>';
  const near0=await nwpsBbox(loc.lat,loc.lon,0.7);let fg0=null,bd0=1e9;near0.forEach(g=>{if(!g.latitude)return;const dd=dist(loc.lat,loc.lon,g.latitude,g.longitude);if(dd<bd0){bd0=dd;fg0=g;}});
@@ -1809,14 +1848,15 @@ async function run(loc){activeLocation={...loc};const requestedName=loc.name,pre
  $('sources').innerHTML=inflood.length?srcShown.map(g=>{const s=sev(g.cat);const lead=g._lead||{txt:'',col:'var(--dim)'};const crestNote=g._crest?' · forecast peak '+g._crest.stage+' '+esc(g._crest.unit||'(unit unavailable)'):'';
   return '<div class="src"><div class="ic" style="background:'+(g.headwater?'#34c98a22':CATCOL[s]+'22')+';color:'+(g.headwater?'#34c98a':CATCOL[s])+'"><i class="ti '+(g.headwater?'ti-droplet-filled':(g.trib?'ti-git-branch':'ti-arrow-down'))+'"></i></div><div><div class="name">'+esc(g.name)+(g.headwater?'<span class="tag" style="background:#34c98a22;color:#7ee0b4">upstream elevated ↑</span>':'')+(g.trib?'<span class="tag" style="background:#3fa9f522;color:#9fd2f0">tributary</span>':'<span class="tag" style="background:#7e93ad22;color:#aebfd2">main stem</span>')+'</div><div class="meta" style="color:'+CATCOL[s]+'">'+CATLAB[s]+crestNote+(g.headwater?' · most-upstream elevated gauge in inspected range':'')+'</div><div class="meta" style="color:'+lead.col+'">'+lead.txt+'</div><div class="meta">Observed '+esc(g.observedAt||'unavailable')+' · '+esc(g.matchMethod)+' · forecast issued '+esc(g._crest?.issuedAt||'unavailable')+'</div>'+((g.matchedImpacts||[]).length?'<div class="small" data-nwps-impacts><b>NOAA published stage-impact context</b>'+g.matchedImpacts.slice(0,3).map(p=>'<p>'+esc(p.statement)+' ('+p.basis+' threshold '+p.threshold+' '+esc(p.unit)+'; valid '+esc(p.validTime)+')</p>').join('')+'Conditional descriptions, not confirmed damage. <a href="https://water.noaa.gov/gauges/'+encodeURIComponent(g.lid.toLowerCase())+'" target="_blank" rel="noopener">Official gauge</a>.</div>':'')+'</div></div>';}).join('')
   :'<div class="muted">'+(nodes.length?nodes.length+' upstream forecast gauges; no current elevated category is confirmed. '+nodes.filter(g=>sev(g.cat)==null).length+' statuses unavailable.':'No upstream forecast gauges found; this does not establish absence of flooding.')+'</div>';
- $('status').innerHTML='<i class="ti ti-map-pin"></i> Upstream network of <b>'+loc.name+'</b> — '+nodes.length+' forecast gauges across the main stem + tributaries'+(inflood.length?', <b style="color:#f0b429">'+inflood.length+'</b> in flood.':'.');
- }catch(error){if(runId!==responseRun)return;const same=previous.context===requestedName&&previous.nodes?.length;if(same){Object.assign(responseState,previous,{loading:false,lastRefreshError:String(error)});$('verdict').innerHTML=priorHTML.verdict;$('sources').innerHTML=priorHTML.sources;}else{responseState.loading=false;responseState.nodes=[];$('verdict').textContent='No current upstream comparison is available.';$('sources').innerHTML='';} $('status').textContent='Refresh unavailable. '+(same?'Last successful report retained with its original observation times. ':'')+'Check NOAA/USGS directly; missing data is not an all-clear.';}
+ listGauges();
+ $('status').innerHTML='<i class="ti ti-map-pin"></i> Upstream network of <b>'+esc(loc.name)+'</b> — '+nodes.length+' forecast gauges across the main stem + tributaries'+(inflood.length?', <b style="color:#f0b429">'+inflood.length+'</b> in flood.':'.');
+ }catch(error){if(runId!==responseRun)return;const same=previous.context===requestedName&&previous.nodes?.length;if(same){Object.assign(responseState,previous,{loading:false,lastRefreshError:String(error)});$('verdict').innerHTML=priorHTML.verdict;$('sources').innerHTML=priorHTML.sources;}else{responseState.loading=false;responseState.nodes=[];$('verdict').textContent='No current upstream comparison is available.';$('sources').textContent='Branch reports are unavailable. Check NOAA for individual gauge status.';} listGauges('Gauge reports unavailable. Try another town or check NOAA directly.'); $('status').textContent='Refresh unavailable. '+(same?'Last successful report retained with its original observation times. ':'')+'Check NOAA/USGS directly; missing data is not an all-clear.';}
 }
 async function refreshSelected(){if(document.hidden||refreshBusy||!activeLocation)return;refreshBusy=true;try{await run({...activeLocation});}finally{refreshBusy=false;}}
 setInterval(refreshSelected,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSelected();});
 let searchRun=0;
-async function go(){const searchId=++searchRun,q=$('q').value;if(!q.trim())return;$('status').innerHTML='<span class="muted"><span class="spin"></span> finding '+esc(q)+'…</span>';
- const loc=await geocode(q);if(searchId!==searchRun)return;if(!loc){$('status').innerHTML='<span style="color:#ef5350">Couldn\'t find that. Try a 5-digit ZIP or "Town, ST".</span>';return;}run(loc);}
+async function go(){const searchId=++searchRun,q=$('q').value;if(!q.trim()){$('status').textContent='Enter a ZIP code or town to search. Previous results have not changed.';$('q').focus();return;}$('status').innerHTML='<span class="muted"><span class="spin"></span> finding '+esc(q)+'…</span>';
+ const loc=await geocode(q);if(searchId!==searchRun)return;if(!loc||!Number.isFinite(loc.lat)||!Number.isFinite(loc.lon)||Math.abs(loc.lat)>90||Math.abs(loc.lon)>180){$('status').innerHTML='<span style="color:#ef5350">Couldn\'t find that. Try a 5-digit ZIP or "Town, ST".</span>';return;}run(loc);}
 $('go').onclick=go;$('q').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
 // seeded on a currently-active flood (Arkansas River + Walnut River tributary) so the tool opens on a live example; change by searching any town
 run({lat:36.71,lon:-97.06,name:'Ponca City, OK'});
@@ -1960,7 +2000,7 @@ html[data-pd] #console-response .pd-filter{color:var(--ink2)}
 }
 @media print{.pd-roof .pd-nav,.pd-tools,.pd-strip,.pd-filter,.pd-panels,.pd-button,.pd-guide{display:none!important}}
 @media(prefers-reduced-motion:reduce){html[data-pd] *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-html[data-pd] #disc a{color:var(--sea)!important}
+html[data-pd] #disc a{display:inline-block;max-width:100%;line-height:2;color:var(--sea)!important;text-decoration:underline;text-underline-offset:3px}
 html[data-pd] :is(.note .badge,.card .bdg){color:var(--ink)!important;background:var(--subtle)!important;font-size:11.5px;white-space:normal;border-radius:6px}
 html[data-pd] .card :is(.bdg.MEASURED,.bdg.MEASURED span){background:var(--pale)!important;color:var(--ok)!important;opacity:1!important}
 html[data-pd] .card .bdg.MODELED{background:var(--tint)!important;color:var(--sea)!important}
@@ -2016,12 +2056,88 @@ html[data-pd] .pd-roof .pd-nav>button:first-child,.rs-header .rs-top a:first-of-
 @media(max-width:760px){html[data-pd] .pd-roof h1,.rs-header .rs-top h1{font-size:15px}}
 @media(max-width:370px){html[data-pd] .pd-roof h1,.rs-header .rs-top h1{font-size:14px}
 html[data-pd] .pd-roof .pd-nav>button,html[data-pd] #console-response-shortcut,.rs-header .rs-top a{font-size:11px}}
+html[data-pd] .card :is(h2,.hd),html[data-pd] #connection-panel h2{font:620 20px/1.3 var(--sans);letter-spacing:-.035em}
+html[data-pd] .card .ch{align-items:baseline;gap:6px 10px}
+html[data-pd] .card .ch :is(.badge,.lvl){text-transform:none;letter-spacing:0;margin-left:0}
+html[data-pd] .card .ch :is(.badge,.lvl){font-weight:600;font-size:12px;line-height:1.4}
+html[data-pd] .card .ch .ic,html[data-pd] .searchbar .lead,html[data-pd] .card .hd>.ti,html[data-pd] .card h2>.ti{display:none}
+html[data-pd] .card .big{font:650 25px/1.25 var(--sans);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+html[data-pd] .card .row{gap:8px 15px;align-items:baseline;padding:9px 0}
+html[data-pd] .card .row .v{font-weight:620;font-variant-numeric:tabular-nums}
+html[data-pd] .card :is(.row,.lvrow,.name){font-size:14px}
+html[data-pd] .pd-nav>:first-child{background:transparent;color:var(--ink2)}
+html[data-pd] .pd-roof .pd-nav .pd-button[aria-current]{background:var(--tint);color:var(--sea);font-weight:650}
+html[data-pd] #map{min-width:0;isolation:isolate}
+html[data-pd] #map.leaflet-container{background:var(--panel2);color:var(--ink);font:13px/1.4 var(--sans)}
+html[data-pd] #map .leaflet-control-attribution{background:var(--panel)!important;color:var(--ink2)!important}
+html[data-pd] #map .leaflet-control-attribution a{color:var(--sea)!important}
+html[data-pd] #map :is(.legend,.basemap-status,.leaflet-popup-content-wrapper,.leaflet-popup-tip,.leaflet-bar a,.leaflet-popup-close-button){color:var(--ink)!important;background:var(--panel)!important;border-color:var(--line)!important;box-shadow:0 2px 10px #15192b20}
+html[data-pd] #map :is(.legend span,.leaflet-popup-content b,.leaflet-popup-content span){color:var(--ink)!important}
+html[data-pd] #map .basemap-status{max-width:min(220px,55vw)!important;font:12px/1.4 var(--sans)!important}
+html[data-pd] #map .leaflet-bar a{width:38px;height:38px;line-height:38px}
+html[data-pd] #map a.leaflet-popup-close-button{width:32px;height:32px;line-height:32px}
+html[data-pd] #map .leaflet-popup-content{min-width:0;max-width:calc(90vw - 55px);padding-right:10px}
+html[data-pd] #map .leaflet-popup-content a{color:var(--sea)}
+html[data-pd] .pd-picks button,.pd-picks a{min-height:40px}
+html[data-pd] #pd-controls .pd-search{min-width:0;flex:1 1 440px}
+html[data-pd] #pd-controls :is(#status,#place){padding:10px 14px;border-inline-start:3px solid var(--sea);background:var(--panel);border-radius:0 9px 9px 0;line-height:1.55}
+html[data-pd] #pd-controls :is(#status,#place):empty{display:none}
+html[data-pd] #pd-controls :is(#status,#place) [style*="color"]{color:var(--ink)!important}
+html[data-pd] :is(.card .sub,.card .muted,.card .small,.card .meta,#foot){line-height:1.55}
+html[data-pd] :is(.card, #map, #foot):focus-visible{outline-offset:2px}
+@media(max-width:600px){
+ html[data-pd] #map .legend{display:flex;flex-wrap:wrap;align-items:center;max-width:calc(94vw - 24px);gap:2px 5px;padding:5px 8px;font-size:11px}
+ html[data-pd] #map .legend i{margin-right:0}
+ html[data-pd] #map .legend br{display:none}
+ html[data-pd] #map.leaflet-container{min-height:355px}
+ html[data-pd] #pd-controls .pd-picks>*{min-height:44px}
+ html[data-pd] .card .row .v{max-width:62%}
+ html[data-pd] .pd-strip .pd-intro{font-size:14px}
+}
+html[data-pd] #grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+html[data-pd] #grid :is(.col,#side){min-width:0}
+html[data-pd] #grid #map.leaflet-container{position:sticky;top:12px;height:clamp(440px,70vh,800px)}
+html[data-pd] #grid:has(#map:not(.leaflet-container)){grid-template-columns:minmax(0,1fr)}
+html[data-pd] #grid:has(#map:not(.leaflet-container)) :is(.col,#side){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+html[data-pd] #grid:has(#map:not(.leaflet-container)) .card{margin:0}
+html[data-pd] #grid:has(#map:not(.leaflet-container)) #side .card:last-child{grid-column:1/-1}
+html[data-pd] #map:not(.leaflet-container){min-height:0!important;height:auto!important}
+@media(max-width:950px){
+ html[data-pd] #grid,html[data-pd] #grid:has(#map:not(.leaflet-container)) :is(.col,#side){grid-template-columns:minmax(0,1fr)}
+ html[data-pd] #grid #map.leaflet-container{position:relative;top:auto;height:max(360px,44svh);min-height:0}
+}
+html[data-pd] .river-field{min-width:0;margin:0 0 14px;padding:14px 16px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 24px;align-items:start}
+html[data-pd] .river-field label{display:grid;gap:6px;font-weight:620;line-height:1.35}
+html[data-pd] #gauge-pick{max-width:100%;min-width:0;width:100%;padding:8px 10px;font:550 15px/1.4 var(--sans);border:1px solid var(--line2);border-radius:8px;background:var(--paper);color:var(--ink);min-height:44px}
+html[data-pd] #gauge-value{color:var(--ink2);font-size:13px;line-height:1.55;font-variant-numeric:tabular-nums}
+html[data-pd] #gauge-value b{display:block;font-size:15px;color:var(--ink)}
+html[data-pd] #gauge-value a{display:inline-block;padding:5px 0}
+html[data-pd] #grid .card .sub{margin:4px 0 14px}
+html[data-pd] #grid .card .src>div:last-child{min-width:0}
+html[data-pd] #grid .card .name{font-size:15px;line-height:1.5}
+html[data-pd] #grid .card .tag{margin:2px 4px;padding:3px 6px;border-radius:5px}
+html[data-pd] #grid .card .meta{margin:3px 0;font-variant-numeric:tabular-nums}
+html[data-pd] [data-nwps-impacts]{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--subtle);font-size:13px}
+html[data-pd] [data-nwps-impacts] p{margin:6px 0}
+html[data-pd] #grid :is(.node,.src){padding:16px 0}
+html[data-pd] #grid :is(.node,.src):last-child{padding-bottom:2px}
+html[data-pd] #grid .card .src .ic{display:none}
+html[data-pd] #grid :is(.lead,.meta span,.verdict [style*="color"]){color:var(--ink)!important}
+html[data-pd] #grid .card .lead{font-size:14px}
+html[data-pd] #leverage .lvrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;padding:12px 0}
+html[data-pd] #leverage .bar{grid-column:1/-1;grid-row:2;margin:0;background:var(--line)}
+html[data-pd] #leverage .lvrow .muted{font-weight:620}
+@media(max-width:680px){
+ html[data-pd] .river-field{grid-template-columns:1fr;padding:12px}
+ html[data-pd] #gauge-pick{font-size:16px}
+ html[data-pd] #grid :is(.node,.src){gap:8px}
+}
 
 </style>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   'use strict'
-  const [title, region, first, intro, help, ...routes] = ["River Flood Network","USGS · NOAA","Tributaries","Which upstream branches have elevated readings?","Choose a town near the river. Match each gauge to its branch and time before comparing readings. A missing branch leaves the upstream picture incomplete. The network does not estimate when water arrives.",["Gauges","sources"],["Method","method"]]
+  const [title, region, first, intro, help, ...routes] = ["River Flood Network","USGS · NOAA","Tributaries","Compare elevated gauges across the main river and its tributaries.","Choose a town near the river. Match each gauge to its branch and time before comparing readings. A missing branch leaves the upstream picture incomplete. The network does not estimate when water arrives.",["Gauges","sources"],["Method","method"]]
   const one = s => document.querySelector(s)
   const all = s => Array.from(document.querySelectorAll(s))
   const make = (name, cls, text) => {
@@ -2115,13 +2231,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const b = button(label,()=>{
       const node = one('#'+target)
       if (!node) return
+      for(const item of nav.querySelectorAll('[aria-current]'))item.removeAttribute('aria-current')
+      b.setAttribute('aria-current','location')
       focus(node.closest('.card') || node)
     })
+    b.setAttribute("aria-controls",target)
+    if(!nav.children.length)b.setAttribute("aria-current","location")
     nav.append(b)
   }
   jump(first,'pd-controls')
   routes.forEach(r=>jump(...r))
   nav.append(button('Evidence',()=>one('#cr-open-impacts')?.click()),plan)
+  nav.addEventListener('click',e=>{if(!e.target.closest('[aria-controls]'))nav.querySelector('[aria-current]')?.removeAttribute('aria-current')})
   const strip = make('div','pd-strip')
   const count = button('Check evidence',()=>one('#cr-open-impacts')?.click())
   const near = button('Priorities',()=>one('#cr-open-priorities')?.click())

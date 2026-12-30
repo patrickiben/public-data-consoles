@@ -268,6 +268,97 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 .health .pdFrame #console-response :is(#cr-open-priorities,#cr-open-impacts):focus-visible{outline-color:var(--purple)}
 .health .pdFrame .pdMain .pdTags .pdHint:hover{background:var(--pale);color:var(--purple)}
 </style>
+<style>
+.health #pdFocus,.health #pdRecords{font-variant-numeric:tabular-nums}
+.health #pdFocus .pdHead h2,.health #pdRecords .card>h2,.health #pdRecords details.card>summary{color:var(--ink);font:620 20px/1.3 var(--sans);letter-spacing:-.035em}
+.health #pdFocus .pdFilters{gap:8px}
+.health #pdFocus .pdSwitch{gap:6px}
+.health #pdFocus .pdSwitch button{padding-inline:10px}
+.health #pdFocus .pdClear{font-size:13px;color:var(--purple);padding:7px 10px}
+.health #pdFocus .pdFilters .pdField{margin:0;font-weight:550}
+.health #pdFocus .pdSearch{width:100%;padding:7px 10px}
+.health #pdFocus .pdLookup{display:flex;align-items:center;gap:6px;flex:1 1 245px;min-width:0}
+.health #pdFocus .pdLookup:focus-within{isolation:isolate}
+.health #pdFocus .pdRow .pdNumber{color:inherit}
+.health #pdFocus .pdHint{height:36px;width:36px}
+.health #pdFocus .pdRow:focus-visible{outline-offset:-3px!important}
+.health #pdFocus .pdLimit{margin-top:16px}
+.health #pdFocus .pdEyebrow{font-size:13px;color:var(--dim)}
+.health #pdFocus .pdRead h3{font-weight:620}
+.health #pdRecords .pdIndex{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin:16px 0 6px;padding-block:9px;border-block:1px solid var(--line)}
+.health #pdRecords .pdIndex a{display:flex;align-items:center;min-height:44px;padding:8px 10px;border-radius:8px;text-decoration:none;color:var(--dim);font-size:13.5px;font-weight:550}
+.health #pdRecords .pdIndex a:is(:hover,[aria-current]){background:var(--pale);color:var(--purple)}
+.health #pdRecords .pdIndex a[aria-current]{font-weight:650}
+.health #pdRecords .pdIndex strong{font-weight:620;margin:0 6px 0 0}
+.health #pdRecords :is(.card,.strip){margin-top:14px}
+.health #pdRecords .card{min-width:0;overflow:visible;box-shadow:var(--shadow)}
+.health #pdRecords .card :is(.small,.caveat,.note,.src,.sub2,.cap,.legend,.d,.cls,.nums,.f){font-size:13.5px;line-height:1.55}
+.health #pdRecords .card .caveat{border:0;border-top:1px solid var(--line);border-radius:0;padding:13px 0 0;background:transparent!important;color:var(--dim)!important;margin-top:15px}
+.health #pdRecords :is(.card,:is(.lead,.scrollbox)):focus-visible{outline-offset:2px!important}
+.health #pdRecords .card>h2{margin-bottom:9px}
+.health #pdRecords .card:target{box-shadow:0 0 0 2px var(--purple)}
+.health #pdRecords :is(.feed,.pill,.chip,.f){white-space:normal}
+.health #pdRecords footer{font-size:13px;line-height:1.6}
+.health #pdRecords footer a{display:inline-block;min-height:28px;padding-block:4px}
+@media(max-width:640px){
+ .health #pdFocus .pdHead h2,.health #pdRecords .card>h2,.health #pdRecords details.card>summary{font-size:18px}
+ .health #pdFocus .pdLookup{flex-basis:100%}
+ .health #pdFocus .pdSwitch button{flex:1 1 auto}
+ .health #pdFocus .pdSwitch{width:100%}
+ .health #pdRecords .pdIndex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+ .health #pdRecords .pdIndex strong{grid-column:1/-1;margin-bottom:3px}
+ .health #pdRecords .pdIndex a{padding:7px 5px;font-size:13px;color:var(--purple);line-height:1.35}
+ .health #pdRecords .pdIndex a[aria-current]{box-shadow:inset 0 0 0 1px var(--purple)}
+ .health #pdFocus .pdNumber{max-width:120px}
+}
+@media print{.health #pdRecords .pdIndex,.health #pdFocus .pdLookup{display:none!important}.health #pdRecords :is(.scrollbox,.lead){max-height:none;overflow:visible}}
+.health #pdRecords main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);align-items:start;gap:16px;margin-top:0}
+.health #pdRecords :is(#left,#side){width:auto;min-width:0;gap:16px}
+.health #pdRecords main .card{padding:clamp(15px,1.7vw,24px);margin:0}
+.health #pdRecords .card :is(.cap,.legend,.caveat,.met,.kv,.f,.sub){font-size:13.5px;line-height:1.55}
+.health #pdRecords .card .cap{margin-bottom:12px}
+.health #pdRecords .card .rank{display:grid;grid-template-columns:1.5fr minmax(70px,1fr) auto;gap:8px 12px;margin:0;border-top:1px solid var(--line);padding:10px 0}
+.health #pdRecords .card .rank :is(.nm,.val){width:auto!important;max-width:none;min-width:0;font-size:13.5px;line-height:1.45;overflow:visible;white-space:normal}
+.health #pdRecords .card .rank .nm small{display:block;font-size:12.5px;font-weight:500;color:var(--dim)!important}
+.health #pdRecords .card .rank .val{font-weight:620;text-align:right}
+.health #pdRecords .card .barwrap{min-width:0;height:10px}
+.health #pdRecords .card .kv{padding:9px 0;gap:16px}
+.health #pdRecords .card .kv b{text-align:right;font-weight:620}
+.health #pdRecords .card .feeds{gap:8px;display:grid}
+.health #pdRecords .card .f{padding:8px;margin:0;white-space:normal}
+.health #pdRecords .card .f .dot{flex:none}
+.health #pdRecords .card .met{padding:9px 0}
+.health #pdRecords .card .legend{gap:8px 14px}
+.health #pdRecords .card details>summary{font-size:14px;padding:10px 0;min-height:44px;cursor:pointer;color:var(--purple)}
+.health #pdRecords .card #readout{font-size:14px;line-height:1.6}
+.health #pdRecords .card #readout p{margin-bottom:10px}
+.health #pdRecords .card .drill{display:inline-block;color:var(--purple);background:var(--pale);font-size:12px;border-radius:5px;padding:3px 6px;text-transform:none}
+.health #pdRecords main .card h2 :is(.demoflag,.liveflag,.bdg){letter-spacing:0;line-height:1.4;font-size:11.5px;font-weight:600;padding:4px 8px;text-transform:none;border-radius:5px;white-space:normal}
+.health #pdRecords #banner{font-size:13.5px;line-height:1.6;margin:12px 0;border-radius:8px;padding:12px}
+@media(max-width:1000px){.health #pdRecords main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.health #pdRecords .card .rank{grid-template-columns:minmax(0,1fr) auto;gap:7px 12px}.health #pdRecords .card .rank .barwrap{grid-column:1/-1;grid-row:2}.health #pdRecords .card .rank .val{max-width:125px;white-space:normal}.health #pdRecords main .card .kv{flex-wrap:wrap;gap:4px 15px}}
+
+.health #pdRecords #idxcard .idxwrap{align-items:start;flex-wrap:wrap;gap:10px;color:var(--ink);border:0;padding:14px}
+.health #pdRecords #idxcard .idxbar{min-width:min(100%,260px)}
+.health #pdRecords #idxcard .comp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,126px),1fr));gap:8px}
+.health #pdRecords #idxcard .comp .c{min-width:0;padding:7px 9px}
+.health #pdRecords #idxcard .comp .c span{background:none!important;font-size:12.5px;line-height:1.35}
+.health #pdRecords #idxcard .comp .c b{font-size:17px}
+.health #pdRecords #trend{overflow:auto;margin-bottom:10px}
+.health #pdRecords #trend svg{min-width:540px;width:100%;display:block}
+.health #pdRecords #trend svg text{font-size:12px;font-weight:550}
+.health #pdRecords #trend svg circle{fill:var(--orange)}
+.health #pdRecords #scen{width:100%;font-size:15px}
+.health #pdRecords .scenarioNote{margin:8px 0;color:var(--dim);font-size:13.5px}
+.health #pdRecords #eds{padding-inline:4px}
+.health #pdRecords #eds .rank .val{font-size:13px}
+.health #pdRecords #occ .rank .barwrap,.health #pdRecords #dd .rank .barwrap{height:8px}
+.health #pdRecords .card .flag{font-weight:620;color:var(--red)}
+.health #pdRecords .periodData{width:100%;border-collapse:collapse;font-size:13px}
+.health #pdRecords .periodData :is(td,th){text-align:right;border-bottom:1px solid var(--line);padding:6px 2px}
+.health #pdRecords .periodData tr>:first-child{text-align:left}
+.health #pdRecords .card .idxnum{font-size:36px;font-weight:620;color:var(--ink)!important}
+</style>
 <!-- CONSOLE_RESPONSE_HEAD_START -->
 <style>
 /* Standalone consoles have several theme selectors. Keep plan tokens private
@@ -1852,7 +1943,7 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 <main>
  <div id="left">
   <div class="card" id="idxcard">
-    <h2>System strain index <span class="bdg C">INTERPRETIVE · composite from published signals</span></h2>
+    <h2><span class="pdTitle">System strain</span> <span class="bdg C">INTERPRETIVE · composite from published signals</span></h2>
    <div class="cap">A 0–100 read of unscheduled-care pressure, built only from the real published figures below (A&amp;E 4-hour performance, long waits, bed occupancy, delayed discharge). Focuses attention; it does not rank or triage patients.</div>
    <div class="idxwrap"><div class="idxnum" id="idxnum">–</div>
      <div class="idxbar"><div class="track"><div class="fill" id="idxfill"></div></div>
@@ -1860,23 +1951,24 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
    <div class="caveat" id="idxnote"></div>
   </div>
   <div class="card" id="trendcard">
-   <h2>A&amp;E 4-hour performance — national trend <span class="bdg M">MEASURED</span></h2>
+   <h2><span class="pdTitle">Four-hour A&amp;E trend</span> <span class="bdg M">MEASURED</span></h2>
    <div class="cap">Share of attendances at major (Type 1) emergency departments seen, admitted, transferred or discharged within 4 hours. The blue line is a <b>95% planning reference</b>. This Type-1 subset cannot assess the full A&amp;E access standard. Last 30 published weeks.</div>
-   <div id="trend"></div>
+   <div id="trend" tabindex="0" role="region" aria-label="Weekly Scotland four-hour performance"></div>
+   <details><summary>Weekly attendance and four-hour results</summary><table class="periodData"><thead><tr><th scope="col">Week ending</th><th scope="col">Visits</th><th scope="col">Within 4 hours</th></tr></thead><tbody id="trendRows"></tbody></table></details>
    <div id="trendkv"></div>
   </div>
   <div class="card" id="edcard">
-   <h2>Emergency-department strain ranking <span class="bdg M">MEASURED</span></h2>
+   <h2><span class="pdTitle">Emergency departments</span> <span class="bdg M">MEASURED</span></h2>
    <div class="cap">Every major (Type 1) ED, worst first by 4-hour performance for the latest week. Bar = % seen within 4 hours; the blue tick marks the 95% planning reference. The number of patients waiting <b>over 12 hours</b> is additional service-pressure context.</div>
    <div class="scrollbox" id="eds"></div>
    <div class="legend"><span><i style="background:var(--red)"></i>&lt;50%</span><span><i style="background:var(--orange)"></i>50–69%</span><span><i style="background:var(--amber)"></i>70–84%</span><span><i style="background:var(--ok)"></i>≥85%</span><span><i style="background:var(--nhs)"></i>95% reference</span></div>
   </div>
  </div>
  <div id="side">
-  <div class="card" id="readcard"><h2>In plain English — what this shows</h2>
+  <div class="card" id="readcard"><h2><span class="pdTitle">National summary</span> </h2>
    <div class="cap">Auto-written from the real numbers, for a non-specialist.</div>
    <div id="readout"></div></div>
-  <div class="card" id="scencard"><h2>Scenario sandbox</h2>
+  <div class="card" id="scencard"><h2><span class="pdTitle">Pressure scenarios</span> </h2>
    <div class="cap">Pressure-test the response plan. Adjusts the strain index off the real baseline — clearly a what-if, not a forecast.</div>
    <select id="scen" onchange="setScen(this.value)">
      <option value="none">— real baseline (no scenario) —</option>
@@ -1887,18 +1979,18 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
    </select>
    <div id="scenout" style="margin-top:9px"></div>
   </div>
-  <div class="card" id="longcard"><h2>Long-wait counts <span class="bdg M">MEASURED</span></h2>
+  <div class="card" id="longcard"><h2><span class="pdTitle">Long waits</span> <span class="bdg M">MEASURED</span></h2>
    <div class="cap">Patients waiting over 8 and over 12 hours in major EDs in the latest week. These counts support service review; they do not estimate individual risk or excess deaths.</div>
    <div id="longkv"></div></div>
-  <div class="card" id="occcard"><h2>Bed occupancy by health board <span class="bdg M" id="beds-period">MEASURED</span></h2>
+  <div class="card" id="occcard"><h2><span class="pdTitle">Bed occupancy</span> <span class="bdg M" id="beds-period">MEASURED</span></h2>
    <div class="cap">All-specialty occupied bed days divided by staffed bed days, for each territorial board. The 85% and 92% color bands are planning references; these aggregate reports do not assess current patient safety or available beds.</div>
    <div id="occ"></div></div>
-  <div class="card" id="ddcard"><h2>Delayed discharges — flow blockers <span class="bdg M">MEASURED</span></h2>
+  <div class="card" id="ddcard"><h2><span class="pdTitle">Delayed discharges</span> <span class="bdg M">MEASURED</span></h2>
    <div class="cap">Patients clinically ready to leave but unable to (the "no criteria to reside" backlog) at the monthly census, by board. Separate reporting periods cannot establish a causal link to A&amp;E waits.</div>
    <div id="dd"></div></div>
-  <div class="card" id="engcard"><h2>England comparator <span class="bdg C">CITED — context, not live</span></h2>
+  <div class="card" id="engcard"><h2><span class="pdTitle">England context</span> <span class="bdg C">CITED — context, not live</span></h2>
    <div id="eng"></div></div>
-  <div class="card" id="dhcard"><h2>Data health &amp; provenance</h2>
+  <div class="card" id="dhcard"><h2><span class="pdTitle">Source status</span> </h2>
    <div class="feeds" id="feeds"></div>
    <button id="nhs-refresh" type="button" onclick="refreshNHSContext()" aria-busy="false"><svg class="refresh-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5M6.1 6.1A8 8 0 0 1 19 8l1 4M4 12l1 4a8 8 0 0 0 12.9 1.9"/></svg><span>Check published reports</span></button>
    <div id="nhs-update-status" class="caveat" role="status"></div>
@@ -2011,17 +2103,23 @@ function comp(label,val,s){const col=s<.34?'var(--ok)':s<.67?'var(--amber)':'var
 function kv(a,b){return '<div class="kv"><span>'+a+'</span><span>'+b+'</span></div>';}
 function feed(t,c){return '<div class="f"><span class="dot" style="width:8px;height:8px;border-radius:50%;background:'+c+'"></span>'+t+'</div>';}
 function drawTrend(){
- const N=SNAP.national, W=560,H=120,pad=24, lo=40,hi=100;
+ const N=SNAP.national, W=560,H=174,pad=26, lo=40,hi=100;
  const x=i=>pad+i*(W-2*pad)/(N.length-1), y=v=>H-pad-(v-lo)/(hi-lo)*(H-2*pad);
  let pts=N.map((n,i)=>x(i)+','+y(n.pct4)).join(' ');
  let yt=y(95);
  let g='<svg viewBox="0 0 '+W+' '+H+'">';
- [50,70,90].forEach(v=>{g+='<line x1="'+pad+'" y1="'+y(v)+'" x2="'+(W-pad)+'" y2="'+y(v)+'" stroke="rgba(255,255,255,.07)"/>'+'<text x="2" y="'+(y(v)+3)+'" fill="#7d97b3" font-size="8">'+v+'</text>';});
- g+='<line x1="'+pad+'" y1="'+yt+'" x2="'+(W-pad)+'" y2="'+yt+'" stroke="var(--nhs)" stroke-dasharray="4 3" stroke-width="1.4"/><text x="'+(W-pad-58)+'" y="'+(yt-4)+'" fill="var(--nhs)" font-size="8.5">95% reference</text>';
+ [50,70,90].forEach(v=>{g+='<line x1="'+pad+'" y1="'+y(v)+'" x2="'+(W-pad)+'" y2="'+y(v)+'" stroke="var(--line)"/>'+'<text x="2" y="'+(y(v)+3)+'" fill="#7d97b3" font-size="8">'+v+'</text>';});
+ g+='<line x1="'+pad+'" y1="'+yt+'" x2="'+(W-pad)+'" y2="'+yt+'" stroke="var(--nhs)" stroke-dasharray="4 3" stroke-width="1.4"/><text x="'+(W-pad-94)+'" y="'+(yt-4)+'" fill="var(--nhs)" font-size="8.5">95% reference</text>';
  g+='<polyline points="'+pts+'" fill="none" stroke="var(--orange)" stroke-width="2"/>';
  const last=N[N.length-1];g+='<circle cx="'+x(N.length-1)+'" cy="'+y(last.pct4)+'" r="3.4" fill="#fff"/>';
  g+='</svg>';
  document.getElementById('trend').innerHTML=g;
+ const rows=document.getElementById('trendRows');
+ rows.replaceChildren();
+ for(const week of N){
+   const row=rows.insertRow();
+   for(const text of [fmtWk(week.wk),week.att.toLocaleString('en-GB'),week.pct4+'%'])row.insertCell().textContent=text;
+ }
 }
 function readout(c){
  const [tl]=tier(c.idx), nat=SNAP.national[SNAP.national.length-1];
@@ -2201,16 +2299,33 @@ function keyboard(el){el.setAttribute('role','button');el.tabIndex=0;el.addEvent
 function dateLine(prefix,s){const input=s?.length===7?s+'-01':s,age=Date.now()-Date.parse(input);vintage.textContent=prefix+' '+(s||'date unknown')+(age>=30*86400000?' • Historical':'');}
 if(feed&&pick('#srcchip')){const refresh=pick('#refresh');if(refresh)status.append(refresh);
 const state=add(status,'span','pdFeed');const src=pick('#srcchip');const update=()=>{const t=src.textContent;state.textContent=/checking/i.test(t)?'Checking sources':/unavailable|retained|failed/i.test(t)?'Check failed or partial • Dated reports retained':/downloaded/i.test(t)?'Source checked':'Dated snapshot';state.title=t};track(src,update);update()}
-const check=pick('#nhs-refresh');status.append(check);status.append(pick('#nhs-update-status'));label(pick('#scen'),'National scenario');const amt=x=>Number.isFinite(x)?x.toLocaleString('en-US',{maximumFractionDigits:1}):'Not reported',usd=x=>'$'+amt(x);
+const check=pick('#nhs-refresh');status.append(check);status.append(pick('#nhs-update-status'));label(pick('#scen'),'National scenario');
+const scenario=pick('#scen'),scenarioNote=make('div','scenarioNote');
+scenario.after(scenarioNote);scenarioNote.id='scenarioNote';scenarioNote.setAttribute('role','status');scenario.setAttribute('aria-describedby','scenarioNote');
+const notes=Array.from(scenario.options,o=>o.textContent);
+['Published baseline','Winter surge','Norovirus closures','Staffing shortfall','Discharge delays'].forEach((s,i)=>scenario.options[i].textContent=s);
+function explainScenario(){scenarioNote.textContent=scenario.value==='none'?'No adjustments applied.':notes[scenario.selectedIndex]}
+scenario.addEventListener('change',explainScenario);explainScenario();
+const amt=x=>Number.isFinite(x)?x.toLocaleString('en-US',{maximumFractionDigits:1}):'Not reported',usd=x=>'$'+amt(x);
 const tidy=t=>t.replace(/<[^>]*>/g,'').replaceAll('&amp;','&');
 const metrics=["Within 4 hours","Over 12 hours","Attendances"];
 let col=0,selected='',rows=[],full=[],filterText='';
 const filters=add(main,'div','pdFilters'),metricsBar=add(filters,'div','pdSwitch');
 if(metrics.length>1)metrics.forEach((t,i)=>control(metricsBar,t,()=>{col=i;refresh()}));
 const searchBox=add(filters,'input','pdSearch');searchBox.type='search';searchBox.autocomplete='off';searchBox.placeholder='Filter '+"departments or boards";searchBox.setAttribute('aria-label',searchBox.placeholder);
+const query=make('div','pdLookup');filters.append(query);query.append(searchBox);
+const clear=control(query,'Clear',()=>{searchBox.value='';searchBox.dispatchEvent(new Event('input'));searchBox.focus()},'pdClear');
+clear.setAttribute('aria-label','Clear filter');
+clear.hidden=true;
+searchBox.addEventListener('input',()=>{clear.hidden=!searchBox.value});
+metricsBar.setAttribute('role','group');
+metricsBar.setAttribute('aria-label','Comparison measure');
+if(!metricsBar.children.length)metricsBar.hidden=true;
 const chartHeading=add(main,'div','pdChartHead'),unit=add(chartHeading,'strong'),count=add(chartHeading,'span');
+count.setAttribute('role','status');
 const graph=add(main,'div','pdChart');graph.setAttribute('role','group');graph.setAttribute('aria-label',heading);
 const focusDetail=control(main,'Selected record',()=>jump(read),'pdReveal');
+read.setAttribute('role','region');read.setAttribute('aria-label','Selected record');
 const metricName=col=>metrics[col];
 graph.before(focusDetail);
 function refresh(){
@@ -2251,9 +2366,35 @@ for(const child of [...body.children])if(child!==frame&&child!==skip&&child!==fi
 frame.append(plan);
 for(const n of legacy.querySelectorAll('footer,header'))n.setAttribute('role','presentation');
 for(const n of all('details.card summary .tools:empty'))n.remove();
-all('#mpLead,#stlead,#cvLead').forEach(n=>{n.tabIndex=0;n.setAttribute('role','region');n.setAttribute('aria-label','Published records')});
+all('#mpLead,#stlead,#cvLead').forEach(n=>{n.tabIndex=0;n.setAttribute('role','region');n.setAttribute('aria-label',n.closest('.card').querySelector('.pdTitle').textContent+' records')});
 all('.scrollbox').forEach(n=>{n.tabIndex=0;n.setAttribute('role','region');n.setAttribute('aria-label','Department rankings')});
 all('details.card summary .seg').forEach(e=>e.closest('summary').after(e));
+const index=make('nav','pdIndex');
+index.setAttribute('aria-label','Detailed panels');
+legacy.prepend(index);
+add(index,'strong','','Panels');
+for(const card of legacy.querySelectorAll('.card')){
+ const name=card.querySelector('.pdTitle');
+ if(!name||!card.id)continue;
+ const link=add(index,'a','',name.textContent);
+ link.href='#'+card.id;
+ link.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  if(card.tagName==='DETAILS')card.open=true;
+  if(location.hash===link.hash){e.preventDefault();jump(card)}
+ });
+ const active=on=>on?link.setAttribute('aria-current','location'):link.removeAttribute('aria-current');
+ const reflect=()=>active(location.hash===link.hash);
+ window.addEventListener('hashchange',()=>{
+   reflect();
+   if(location.hash===link.hash)jump(card);
+ });
+ reflect();
+}
+const listReturn=add(index,'a','','Back to comparison');
+listReturn.href='#pdFocus';
+listReturn.addEventListener('click',()=>mark(start));
+
 if(location.hash&&location.hash!=='#console-response'){const dest=document.getElementById(location.hash.slice(1));if(dest)requestAnimationFrame(()=>jump(dest))}
 })();
 },{once:true});

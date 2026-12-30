@@ -258,6 +258,95 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 .health .pdFrame #console-response :is(#cr-open-priorities,#cr-open-impacts):focus-visible{outline-color:var(--purple)}
 .health .pdFrame .pdMain .pdTags .pdHint:hover{background:var(--pale);color:var(--purple)}
 </style>
+<style>
+.health #pdFocus,.health #pdRecords{font-variant-numeric:tabular-nums}
+.health #pdFocus .pdHead h2,.health #pdRecords .card>h2,.health #pdRecords details.card>summary{color:var(--ink);font:620 20px/1.3 var(--sans);letter-spacing:-.035em}
+.health #pdFocus .pdFilters{gap:8px}
+.health #pdFocus .pdSwitch{gap:6px}
+.health #pdFocus .pdSwitch button{padding-inline:10px}
+.health #pdFocus .pdClear{font-size:13px;color:var(--purple);padding:7px 10px}
+.health #pdFocus .pdFilters .pdField{margin:0;font-weight:550}
+.health #pdFocus .pdSearch{width:100%;padding:7px 10px}
+.health #pdFocus .pdLookup{display:flex;align-items:center;gap:6px;flex:1 1 245px;min-width:0}
+.health #pdFocus .pdLookup:focus-within{isolation:isolate}
+.health #pdFocus .pdRow .pdNumber{color:inherit}
+.health #pdFocus .pdHint{height:36px;width:36px}
+.health #pdFocus .pdRow:focus-visible{outline-offset:-3px!important}
+.health #pdFocus .pdLimit{margin-top:16px}
+.health #pdFocus .pdEyebrow{font-size:13px;color:var(--dim)}
+.health #pdFocus .pdRead h3{font-weight:620}
+.health #pdRecords .pdIndex{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin:16px 0 6px;padding-block:9px;border-block:1px solid var(--line)}
+.health #pdRecords .pdIndex a{display:flex;align-items:center;min-height:44px;padding:8px 10px;border-radius:8px;text-decoration:none;color:var(--dim);font-size:13.5px;font-weight:550}
+.health #pdRecords .pdIndex a:is(:hover,[aria-current]){background:var(--pale);color:var(--purple)}
+.health #pdRecords .pdIndex a[aria-current]{font-weight:650}
+.health #pdRecords .pdIndex strong{font-weight:620;margin:0 6px 0 0}
+.health #pdRecords :is(.card,.strip){margin-top:14px}
+.health #pdRecords .card{min-width:0;overflow:visible;box-shadow:var(--shadow)}
+.health #pdRecords .card :is(.small,.caveat,.note,.src,.sub2,.cap,.legend,.d,.cls,.nums,.f){font-size:13.5px;line-height:1.55}
+.health #pdRecords .card .caveat{border:0;border-top:1px solid var(--line);border-radius:0;padding:13px 0 0;background:transparent!important;color:var(--dim)!important;margin-top:15px}
+.health #pdRecords :is(.card,:is(.lead,.scrollbox)):focus-visible{outline-offset:2px!important}
+.health #pdRecords .card>h2{margin-bottom:9px}
+.health #pdRecords .card:target{box-shadow:0 0 0 2px var(--purple)}
+.health #pdRecords :is(.feed,.pill,.chip,.f){white-space:normal}
+.health #pdRecords footer{font-size:13px;line-height:1.6}
+.health #pdRecords footer a{display:inline-block;min-height:28px;padding-block:4px}
+@media(max-width:640px){
+ .health #pdFocus .pdHead h2,.health #pdRecords .card>h2,.health #pdRecords details.card>summary{font-size:18px}
+ .health #pdFocus .pdLookup{flex-basis:100%}
+ .health #pdFocus .pdSwitch button{flex:1 1 auto}
+ .health #pdFocus .pdSwitch{width:100%}
+ .health #pdRecords .pdIndex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+ .health #pdRecords .pdIndex strong{grid-column:1/-1;margin-bottom:3px}
+ .health #pdRecords .pdIndex a{padding:7px 5px;font-size:13px;color:var(--purple);line-height:1.35}
+ .health #pdRecords .pdIndex a[aria-current]{box-shadow:inset 0 0 0 1px var(--purple)}
+ .health #pdFocus .pdNumber{max-width:120px}
+}
+@media print{.health #pdRecords .pdIndex,.health #pdFocus .pdLookup{display:none!important}.health #pdRecords :is(.scrollbox,.lead){max-height:none;overflow:visible}}
+.health #pdRecords .card{--in:clamp(15px,1.8vw,25px)}
+.health #pdRecords details.card>summary{padding:18px var(--in);flex-wrap:wrap;gap:6px 9px;align-items:center;min-height:58px;position:relative;padding-right:52px}
+.health #pdRecords details.card>summary:after{content:'';position:absolute;right:24px;top:24px;width:8px;height:8px;border:solid var(--purple);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.health #pdRecords details.card[open]>summary:after{transform:rotate(45deg)}
+.health #pdRecords details.card>summary:hover{color:var(--purple)}
+.health #pdRecords details.card>summary .tools:empty{display:none}
+.health #pdRecords details.card>summary .badge{margin-left:0}
+.health #pdRecords .body{padding:0 var(--in) var(--in)}
+.health #pdRecords .stat{border-radius:9px;border:none;display:grid;gap:6px;align-content:start}
+.health #pdRecords .stat .l{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}
+.health #pdRecords .stat .v{font-size:clamp(25px,2vw,30px);font-weight:620;line-height:1.25;letter-spacing:-.03em;margin:0}
+.health #pdRecords .stat .v small{font-weight:550;letter-spacing:0;font-size:14px}
+.health #pdRecords .stat .sub2{margin-top:0}
+.health #pdRecords .stat :is(.l,.sub2){color:var(--dim)}
+.health #pdRecords .badge{font-size:11.5px;letter-spacing:0}
+.health #pdRecords .card .drv .t{font-weight:620;font-size:16px;letter-spacing:-.015em}
+.health #pdRecords .card .drv{padding-block:14px}
+.health #pdRecords .card .drv .d{max-width:86ch;margin-top:4px}
+.health #pdRecords .card .note{background:none!important}
+.health #pdRecords .card :is(.st,.tg,.src){text-transform:none;letter-spacing:0}
+.health #pdRecords .card .tg{font-size:12px}
+.health #pdRecords .card .em{gap:10px;padding-block:14px}
+.health #pdRecords .card .em .nm{font-size:16px;line-height:1.5;font-weight:620}
+.health #pdRecords .card .em .st{display:inline-block;font-size:12px;line-height:1.45;padding:3px 7px;border:0}
+.health #pdRecords .card .em .src{font-size:12.5px}
+.health #pdRecords .card .em .cls{margin-top:4px}
+@media(min-width:940px){.health #pdRecords :is(#drivers,#prevent,#progress,#why,#watch,#emerg,#honesty){display:grid;gap:0 28px;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.health #pdRecords .card .body{padding:0 var(--in) 16px}.health #pdRecords .card .stat{padding:12px}}
+.health #pdRecords .bar,.health #pdRecords .colhd{display:grid;grid-template-columns:minmax(120px,1.5fr) minmax(85px,2fr) minmax(80px,auto);align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.health #pdRecords .colhd{font-size:12.5px;font-weight:600;letter-spacing:0;text-transform:none}
+.health #pdRecords :is(.bar,.colhd) :is(.nm,.vv,.a,.c){width:auto!important;max-width:none;font-size:13.5px}
+.health #pdRecords .bar .nm small{display:block;color:var(--dim)!important;font-size:12.5px}
+.health #pdRecords .bar .vv{font-weight:620}
+.health #pdRecords .bar .tk{height:9px}
+.health #pdRecords .bar .fl{background:var(--teal)!important}
+.health #pdRecords .body :is(.dis,.threat){display:grid;gap:12px;align-items:start;grid-template-columns:minmax(90px,.65fr) minmax(0,3fr) minmax(140px,1.3fr);padding:14px 0}
+.health #pdRecords :is(.threat,.dis) :is(.st,.tier,.nums){width:auto;background:none!important}
+.health #pdRecords .body .tg{display:inline-block;white-space:normal}
+@media(max-width:960px){.health #pdRecords .bar{grid-template-columns:minmax(0,1fr) auto;gap:6px 14px}.health #pdRecords .bar .tk{grid-column:1/-1;grid-row:2}.health #pdRecords .colhd .b{display:none}.health #pdRecords .colhd{grid-template-columns:1fr auto}}
+@media(max-width:640px){.health #pdRecords .body :is(.dis,.threat){grid-template-columns:1fr;gap:5px}.health #pdRecords .body :is(.dis,.threat) .nums{text-align:left}}
+.health #pdRecords #mortality .bar .fl,.health #pdRecords #mir .bar .fl{background:var(--purple)!important}
+.health #pdRecords #cancer-rankings .grid2{gap:26px}
+.health #pdRecords #cancer-rankings .grid2>div>.small{font-size:15px;color:var(--ink)!important;font-weight:620}
+.health #pdRecords #development .grid2 .stat .v{letter-spacing:0}
+</style>
 <!-- CONSOLE_RESPONSE_HEAD_START -->
 <style>
 /* Standalone consoles have several theme selectors. Keep plan tokens private
@@ -1845,8 +1934,8 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
     </div>
   </header>
 
-  <details class="card" open>
-    <summary><span class="ico">●</span> The global toll, 2022 <span class="badge b-mod">modeled</span></summary>
+  <details class="card" open id="cancer-totals">
+    <summary><span class="pdTitle">Global totals · 2022</span> <span class="badge b-mod">modeled</span></summary>
     <div class="body">
       <div class="grid3">
         <div class="stat"><div class="l">New cancer cases · 2022</div><div class="v">~20 <small>million</small></div><div class="sub2">incidence (all cancers, both sexes)</div></div>
@@ -1857,17 +1946,17 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
     </div>
   </details>
 
-  <details class="card" open>
-    <summary><span class="ico">▦</span> Most common vs. deadliest <span class="badge b-mod">modeled</span></summary>
+  <details class="card" open id="cancer-rankings">
+    <summary><span class="pdTitle">New cases and deaths</span> <span class="badge b-mod">modeled</span></summary>
     <div class="body">
       <div class="grid2">
         <div>
-          <div class="small muted" style="margin-bottom:3px">Most common (new cases, 2022)</div>
+          <div class="small muted" style="margin-bottom:3px">New cases · 2022</div>
           <div class="colhd"><span class="a">Cancer</span><span class="b"></span><span class="c">new cases</span></div>
           <div id="incidence"></div>
         </div>
         <div>
-          <div class="small muted" style="margin-bottom:3px">Deadliest (deaths, 2022)</div>
+          <div class="small muted" style="margin-bottom:3px">Deaths · 2022</div>
           <div class="colhd"><span class="a">Cancer</span><span class="b"></span><span class="c">deaths</span></div>
           <div id="mortality"></div>
         </div>
@@ -1876,21 +1965,21 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
     </div>
   </details>
 
-  <details class="card" open>
-    <summary><span class="ico">◍</span> The survival divide <span class="badge b-mod">modeled</span> <span class="badge b-int">interpretive</span></summary>
+  <details class="card" open id="development">
+    <summary><span class="pdTitle">Income and survival</span> <span class="badge b-mod">modeled</span> <span class="badge b-int">interpretive</span></summary>
     <div class="body">
       <div class="grid2">
         <div class="stat"><div class="l">Share of cancer deaths in low- &amp; middle-income countries</div><div class="v">~70<small>%</small></div><div class="sub2">though they have a smaller share of cases — diagnosis is later and treatment scarcer</div></div>
         <div class="stat"><div class="l">The pattern</div><div class="v" style="font-size:18px;line-height:1.35">Richer countries: more cases, better survival.<br>Poorer countries: fewer cases, worse survival.</div></div>
       </div>
-      <div style="margin-top:12px" class="small muted">Illustrative mortality-to-incidence ratio by development level — higher = a larger share of those diagnosed die (a proxy for survival; lower is better):</div>
+      <div style="margin-top:12px" class="small muted">Illustrative mortality-to-incidence ratios by development group. Each ratio compares deaths and new cases in a population during the same period.</div>
       <div id="mir" style="margin-top:6px"></div>
       <div class="caveat">The mortality-to-incidence ratio is an <span class="badge b-int">interpretive</span> proxy for survival, not a measured survival rate, and is sensitive to registry completeness (under-counted cases inflate it). The headline message — that survival depends heavily on where you live — is robust and consistent across sources (IARC, WHO).</div>
     </div>
   </details>
 
-  <details class="card">
-    <summary><span class="ico">◆</span> Prevention &amp; early detection <span class="badge b-int">interpretive</span></summary>
+  <details class="card" id="prevention">
+    <summary><span class="pdTitle">Prevention and early detection</span> <span class="badge b-int">interpretive</span></summary>
     <div class="body">
       <div class="small muted" style="margin-bottom:4px">A substantial share of cancers — by common estimates roughly 30–50% — are preventable by reducing known, modifiable causes; many more are curable when found early.</div>
       <div id="prevent"></div>
@@ -1900,7 +1989,7 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 
   <footer>
     <div><b>Source &amp; method.</b> <a href="https://gco.iarc.fr/" target="_blank" rel="noopener">IARC Global Cancer Observatory — GLOBOCAN 2022</a> (estimated incidence &amp; mortality, all cancers; figures published 2024) and WHO. Estimates are <span class="badge b-mod">modeled</span> from national cancer registries with differing coverage; prevention figures and framing are <span class="badge b-int">interpretive</span>. Numbers are rounded to the precision the estimates support.</div>
-    <div style="margin-top:8px"><b>Honesty.</b> There is no live global cancer feed; this is the standard periodic estimate, embedded with its 2022 vintage. Descriptive, not predictive; not for clinical or screening decisions; no personal or protected health information.</div>
+    <div style="margin-top:8px"><b>Update frequency.</b> There is no live global cancer feed; this is the standard periodic estimate, embedded with its 2022 vintage. Descriptive, not predictive; not for clinical or screening decisions; no personal or protected health information.</div>
     <div style="margin-top:8px" class="muted">Data vintage: <b>GLOBOCAN 2022</b> (published 2024). Compiled 2026-06-27.</div>
   </footer>
 </div>
@@ -1933,7 +2022,7 @@ $('prevent').innerHTML=PREV.map(d=>'<div class="drv"><div class="t">'+d[0]+'</di
 document.addEventListener('DOMContentLoaded',()=>{
 (() => {
 'use strict';
-const [product,source,topic,heading,basis,date,limit,tip,action,target] = ["Global Cancer Burden","IARC · GLOBOCAN","Cancer sites","Global estimates by cancer site","Modeled","2022 estimates • Historical","Case and death counts describe different populations in the same year. They cannot measure survival after a diagnosis. A missing rank means a site is outside the listed eight.","Select cases or deaths. Compare the same cancer across both lists and use the development breakdown for context.","Compare development groups","details.card:nth-of-type(3)"];
+const [product,source,topic,heading,basis,date,limit,tip,action,target] = ["Global Cancer Burden","IARC · GLOBOCAN","Cancer sites","Global estimates by cancer site","Modeled","2022 estimates • Historical","Case and death counts describe different populations in the same year. They cannot measure survival after a diagnosis. A missing rank means a site is outside the listed eight.","Select cases or deaths. Compare the same cancer across both lists and use the development breakdown for context.","Compare development groups","#development"];
 const pick=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const make=(tag,cls='',txt='')=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=='')e.textContent=txt;return e};
 function add(parent,tag,cls,txt){const e=make(tag,cls,txt);parent.append(e);return e}
@@ -2028,9 +2117,19 @@ let col=0,selected='',rows=[],full=[],filterText='';
 const filters=add(main,'div','pdFilters'),metricsBar=add(filters,'div','pdSwitch');
 if(metrics.length>1)metrics.forEach((t,i)=>control(metricsBar,t,()=>{col=i;refresh()}));
 const searchBox=add(filters,'input','pdSearch');searchBox.type='search';searchBox.autocomplete='off';searchBox.placeholder='Filter '+"cancer sites";searchBox.setAttribute('aria-label',searchBox.placeholder);
+const query=make('div','pdLookup');filters.append(query);query.append(searchBox);
+const clear=control(query,'Clear',()=>{searchBox.value='';searchBox.dispatchEvent(new Event('input'));searchBox.focus()},'pdClear');
+clear.setAttribute('aria-label','Clear filter');
+clear.hidden=true;
+searchBox.addEventListener('input',()=>{clear.hidden=!searchBox.value});
+metricsBar.setAttribute('role','group');
+metricsBar.setAttribute('aria-label','Comparison measure');
+if(!metricsBar.children.length)metricsBar.hidden=true;
 const chartHeading=add(main,'div','pdChartHead'),unit=add(chartHeading,'strong'),count=add(chartHeading,'span');
+count.setAttribute('role','status');
 const graph=add(main,'div','pdChart');graph.setAttribute('role','group');graph.setAttribute('aria-label',heading);
 const focusDetail=control(main,'Selected record',()=>jump(read),'pdReveal');
+read.setAttribute('role','region');read.setAttribute('aria-label','Selected record');
 const metricName=col=>metrics[col];
 graph.before(focusDetail);
 function refresh(){
@@ -2071,9 +2170,35 @@ for(const child of [...body.children])if(child!==frame&&child!==skip&&child!==fi
 frame.append(plan);
 for(const n of legacy.querySelectorAll('footer,header'))n.setAttribute('role','presentation');
 for(const n of all('details.card summary .tools:empty'))n.remove();
-all('#mpLead,#stlead,#cvLead').forEach(n=>{n.tabIndex=0;n.setAttribute('role','region');n.setAttribute('aria-label','Published records')});
+all('#mpLead,#stlead,#cvLead').forEach(n=>{n.tabIndex=0;n.setAttribute('role','region');n.setAttribute('aria-label',n.closest('.card').querySelector('.pdTitle').textContent+' records')});
 all('.scrollbox').forEach(n=>{n.tabIndex=0;n.setAttribute('role','region');n.setAttribute('aria-label','Department rankings')});
 all('details.card summary .seg').forEach(e=>e.closest('summary').after(e));
+const index=make('nav','pdIndex');
+index.setAttribute('aria-label','Detailed panels');
+legacy.prepend(index);
+add(index,'strong','','Panels');
+for(const card of legacy.querySelectorAll('.card')){
+ const name=card.querySelector('.pdTitle');
+ if(!name||!card.id)continue;
+ const link=add(index,'a','',name.textContent);
+ link.href='#'+card.id;
+ link.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  if(card.tagName==='DETAILS')card.open=true;
+  if(location.hash===link.hash){e.preventDefault();jump(card)}
+ });
+ const active=on=>on?link.setAttribute('aria-current','location'):link.removeAttribute('aria-current');
+ const reflect=()=>active(location.hash===link.hash);
+ window.addEventListener('hashchange',()=>{
+   reflect();
+   if(location.hash===link.hash)jump(card);
+ });
+ reflect();
+}
+const listReturn=add(index,'a','','Back to comparison');
+listReturn.href='#pdFocus';
+listReturn.addEventListener('click',()=>mark(start));
+
 if(location.hash&&location.hash!=='#console-response'){const dest=document.getElementById(location.hash.slice(1));if(dest)requestAnimationFrame(()=>jump(dest))}
 })();
 },{once:true});

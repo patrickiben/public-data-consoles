@@ -315,6 +315,121 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 .health .pdFrame #console-response :is(#cr-open-priorities,#cr-open-impacts):focus-visible{outline-color:var(--purple)}
 .health .pdFrame .pdMain .pdTags .pdHint:hover{background:var(--pale);color:var(--purple)}
 </style>
+<style>
+.health #pdFocus,.health #pdRecords{font-variant-numeric:tabular-nums}
+.health #pdFocus .pdHead h2,.health #pdRecords .card>h2,.health #pdRecords details.card>summary{color:var(--ink);font:620 20px/1.3 var(--sans);letter-spacing:-.035em}
+.health #pdFocus .pdFilters{gap:8px}
+.health #pdFocus .pdSwitch{gap:6px}
+.health #pdFocus .pdSwitch button{padding-inline:10px}
+.health #pdFocus .pdClear{font-size:13px;color:var(--purple);padding:7px 10px}
+.health #pdFocus .pdFilters .pdField{margin:0;font-weight:550}
+.health #pdFocus .pdSearch{width:100%;padding:7px 10px}
+.health #pdFocus .pdLookup{display:flex;align-items:center;gap:6px;flex:1 1 245px;min-width:0}
+.health #pdFocus .pdLookup:focus-within{isolation:isolate}
+.health #pdFocus .pdRow .pdNumber{color:inherit}
+.health #pdFocus .pdHint{height:36px;width:36px}
+.health #pdFocus .pdRow:focus-visible{outline-offset:-3px!important}
+.health #pdFocus .pdLimit{margin-top:16px}
+.health #pdFocus .pdEyebrow{font-size:13px;color:var(--dim)}
+.health #pdFocus .pdRead h3{font-weight:620}
+.health #pdRecords .pdIndex{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin:16px 0 6px;padding-block:9px;border-block:1px solid var(--line)}
+.health #pdRecords .pdIndex a{display:flex;align-items:center;min-height:44px;padding:8px 10px;border-radius:8px;text-decoration:none;color:var(--dim);font-size:13.5px;font-weight:550}
+.health #pdRecords .pdIndex a:is(:hover,[aria-current]){background:var(--pale);color:var(--purple)}
+.health #pdRecords .pdIndex a[aria-current]{font-weight:650}
+.health #pdRecords .pdIndex strong{font-weight:620;margin:0 6px 0 0}
+.health #pdRecords :is(.card,.strip){margin-top:14px}
+.health #pdRecords .card{min-width:0;overflow:visible;box-shadow:var(--shadow)}
+.health #pdRecords .card :is(.small,.caveat,.note,.src,.sub2,.cap,.legend,.d,.cls,.nums,.f){font-size:13.5px;line-height:1.55}
+.health #pdRecords .card .caveat{border:0;border-top:1px solid var(--line);border-radius:0;padding:13px 0 0;background:transparent!important;color:var(--dim)!important;margin-top:15px}
+.health #pdRecords :is(.card,:is(.lead,.scrollbox)):focus-visible{outline-offset:2px!important}
+.health #pdRecords .card>h2{margin-bottom:9px}
+.health #pdRecords .card:target{box-shadow:0 0 0 2px var(--purple)}
+.health #pdRecords :is(.feed,.pill,.chip,.f){white-space:normal}
+.health #pdRecords footer{font-size:13px;line-height:1.6}
+.health #pdRecords footer a{display:inline-block;min-height:28px;padding-block:4px}
+@media(max-width:640px){
+ .health #pdFocus .pdHead h2,.health #pdRecords .card>h2,.health #pdRecords details.card>summary{font-size:18px}
+ .health #pdFocus .pdLookup{flex-basis:100%}
+ .health #pdFocus .pdSwitch button{flex:1 1 auto}
+ .health #pdFocus .pdSwitch{width:100%}
+ .health #pdRecords .pdIndex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+ .health #pdRecords .pdIndex strong{grid-column:1/-1;margin-bottom:3px}
+ .health #pdRecords .pdIndex a{padding:7px 5px;font-size:13px;color:var(--purple);line-height:1.35}
+ .health #pdRecords .pdIndex a[aria-current]{box-shadow:inset 0 0 0 1px var(--purple)}
+ .health #pdFocus .pdNumber{max-width:120px}
+}
+@media print{.health #pdRecords .pdIndex,.health #pdFocus .pdLookup{display:none!important}.health #pdRecords :is(.scrollbox,.lead){max-height:none;overflow:visible}}
+.health #pdRecords .card{--in:clamp(15px,1.8vw,25px)}
+.health #pdRecords details.card>summary{padding:18px var(--in);flex-wrap:wrap;gap:6px 9px;align-items:center;min-height:58px;position:relative;padding-right:52px}
+.health #pdRecords details.card>summary:after{content:'';position:absolute;right:24px;top:24px;width:8px;height:8px;border:solid var(--purple);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.health #pdRecords details.card[open]>summary:after{transform:rotate(45deg)}
+.health #pdRecords details.card>summary:hover{color:var(--purple)}
+.health #pdRecords details.card>summary .tools:empty{display:none}
+.health #pdRecords details.card>summary .badge{margin-left:0}
+.health #pdRecords .body{padding:0 var(--in) var(--in)}
+.health #pdRecords .stat{border-radius:9px;border:none;display:grid;gap:6px;align-content:start}
+.health #pdRecords .stat .l{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}
+.health #pdRecords .stat .v{font-size:clamp(25px,2vw,30px);font-weight:620;line-height:1.25;letter-spacing:-.03em;margin:0}
+.health #pdRecords .stat .v small{font-weight:550;letter-spacing:0;font-size:14px}
+.health #pdRecords .stat .sub2{margin-top:0}
+.health #pdRecords .stat :is(.l,.sub2){color:var(--dim)}
+.health #pdRecords .badge{font-size:11.5px;letter-spacing:0}
+.health #pdRecords .card .drv .t{font-weight:620;font-size:16px;letter-spacing:-.015em}
+.health #pdRecords .card .drv{padding-block:14px}
+.health #pdRecords .card .drv .d{max-width:86ch;margin-top:4px}
+.health #pdRecords .card .note{background:none!important}
+.health #pdRecords .card :is(.st,.tg,.src){text-transform:none;letter-spacing:0}
+.health #pdRecords .card .tg{font-size:12px}
+.health #pdRecords .card .em{gap:10px;padding-block:14px}
+.health #pdRecords .card .em .nm{font-size:16px;line-height:1.5;font-weight:620}
+.health #pdRecords .card .em .st{display:inline-block;font-size:12px;line-height:1.45;padding:3px 7px;border:0}
+.health #pdRecords .card .em .src{font-size:12.5px}
+.health #pdRecords .card .em .cls{margin-top:4px}
+@media(min-width:940px){.health #pdRecords :is(#drivers,#prevent,#progress,#why,#watch,#emerg,#honesty){display:grid;gap:0 28px;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.health #pdRecords .card .body{padding:0 var(--in) 16px}.health #pdRecords .card .stat{padding:12px}}
+.health #pdRecords .card .seg{margin:0 var(--in) 14px;display:flex;gap:6px;border-radius:0;overflow:visible}
+.health #pdRecords .seg button{font-size:13.5px;border:1px solid var(--line2);color:var(--ink);width:auto}
+.health #pdRecords .row2{display:grid;grid-template-columns:24px minmax(120px,1fr) minmax(100px,2fr) minmax(86px,.55fr) minmax(108px,1fr);gap:8px 14px;align-items:center;padding:11px 4px}
+.health #pdRecords .row2 :is(.rk,.nm,.rate,.cnt,.lvl){width:auto;min-width:0}
+.health #pdRecords .row2 :is(.nm,.rate,.lvl){font-size:14px;font-weight:620}
+.health #pdRecords .row2 .cnt{font-size:13px;line-height:1.5}
+.health #pdRecords .row2 .lvl{background:transparent!important;grid-column:4/-1}
+.health #pdRecords .card .em .dot{margin-top:9px}
+.health #pdRecords .lead{max-height:460px;padding-right:4px}
+.health #pdRecords .lead:focus-visible{outline-offset:2px!important}
+.health #pdRecords .card :is(.wave,.vir){display:grid;grid-template-columns:minmax(138px,1fr) minmax(90px,1.1fr) minmax(105px,.7fr) minmax(96px,.65fr);padding:14px 0;gap:8px 16px}
+.health #pdRecords .card :is(.wave,.vir) :is(.nm,.val,.sp,.ch){width:auto;min-width:0;max-width:none}
+.health #pdRecords .card :is(.wave,.vir) :is(.val,.t){font-size:15px;font-weight:620}
+.health #pdRecords .card :is(.wave,.vir) :is(.c,.ch){font-size:13px}
+.health #pdRecords .card :is(.wave,.vir) .sp svg{width:100%;height:36px}
+.health #pdRecords .card .vir{position:relative;padding-left:14px}
+.health #pdRecords .card .vir .swatch{position:absolute;top:15px;bottom:15px;width:5px;left:0;height:auto}
+.health #pdRecords :is(#sparkMp,#sparkTot,#sparkSyn,#glchart,#wwchart) svg{width:100%;height:clamp(84px,11vw,155px)}
+.health #pdRecords .card svg path[stroke]{vector-effect:non-scaling-stroke;stroke-width:2}
+.health #pdRecords .card .prelim{display:inline-block;text-transform:none;font-size:12px;letter-spacing:0}
+.health #pdRecords .card .lead .row2 .meter .tk{background:var(--line)}
+.health #pdRecords .segNotice{margin-block:0 12px}
+@media(max-width:735px){
+ .health #pdRecords .row2{grid-template-columns:24px minmax(0,1fr) auto;gap:5px 9px}
+ .health #pdRecords .row2 .meter{grid-row:3;grid-column:2/-1}
+ .health #pdRecords .row2 .cnt{grid-row:2;grid-column:2/-1;text-align:left}
+ .health #pdRecords .row2 :is(.rate,.lvl){max-width:105px;grid-column:3}
+ .health #pdRecords .card :is(.wave,.vir){grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .health #pdRecords .card :is(.wave,.vir) .sp{grid-row:2;grid-column:1}
+ .health #pdRecords .card :is(.wave,.vir) .ch{grid-column:2}
+ .health #pdRecords .seg button{flex:1 1 auto;padding-inline:8px}
+ .health #pdRecords .card .wave .val{font-size:14px}
+}
+.health .pdFrame #stalewarn{font-size:13.5px;margin:0 0 12px;padding:11px 14px;color:var(--amber);background:var(--surf);border:1px solid var(--line);border-left:3px solid var(--amber)}
+.health #pdRecords .lvlpill{font-size:12px}
+.health #pdRecords .legrow{display:flex;flex-wrap:wrap;gap:6px}
+.health #pdRecords #c-hosp .vir .nm .c{margin-top:3px}
+.health #pdRecords #stweek{margin-block:12px}
+.health #pdRecords #wwchart{margin-block:12px}
+.health #pdRecords .card :is(#glchart,#wwchart) svg{height:210px}
+.health #pdRecords .card svg .axlab{font-size:12px;font-variant-numeric:tabular-nums}
+.health #pdRecords .card svg .gline{stroke:var(--line)}
+</style>
 <!-- CONSOLE_RESPONSE_HEAD_START -->
 <style>
 /* Standalone consoles have several theme selectors. Keep plan tokens private
@@ -1907,7 +2022,7 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 
   <!-- (a) SEASON AT A GLANCE -->
   <details class="card" open id="c-glance">
-    <summary><span class="ico">●</span> Respiratory surveillance by week <span class="badge b-meas">measured</span>
+    <summary><span class="pdTitle">Emergency visits</span> <span class="badge b-meas">measured</span>
       <span class="tools"><span class="seg" id="glsel"><button data-k="flu" class="on">Influenza</button><button data-k="covid">COVID-19</button><button data-k="rsv">RSV</button></span></span>
     </summary>
     <div class="body">
@@ -1925,7 +2040,7 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
       </div>
       <div class="chartwrap">
         <div class="small muted" style="margin-bottom:4px"><span id="gltitle">—</span> · % of ED visits, weekly (NSSP, Oct 2023→now). Shaded = the latest preliminary weeks.</div>
-        <div id="glchart"></div>
+        <div id="glchart" role="img" aria-label="National emergency visit share by week"></div>
       </div>
       <div class="caveat" id="glcaveat">—</div>
     </div>
@@ -1933,7 +2048,7 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 
   <!-- (b) HOSPITALIZATION RATES -->
   <details class="card" open id="c-hosp">
-    <summary><span class="ico">▦</span> Hospitalization-rate trends — flu · COVID-19 · RSV <span class="badge b-meas">measured</span></summary>
+    <summary><span class="pdTitle">Hospitalizations</span> <span class="badge b-meas">measured</span></summary>
     <div class="body">
       <div class="small muted" style="margin-bottom:6px">Weekly new-admission rate per 100,000 population (RESP-NET surveillance: FluSurv-NET, COVID-NET, RSV-NET). Latest reported rate, recent direction and a seasonal trend. Direction is the signal; absolute scales differ by virus.</div>
       <div id="hosps"></div>
@@ -1943,13 +2058,13 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 
   <!-- (c) WASTEWATER -->
   <details class="card" open id="c-ww">
-    <summary><span class="ico">≈</span> Wastewater viral activity <span class="badge b-int">derived</span></summary>
+    <summary><span class="pdTitle">National wastewater activity</span> <span class="badge b-int">derived</span></summary>
     <div class="body">
       <div class="small muted" style="margin-bottom:6px">A leading "what's in the community" signal: CDC's National Wastewater Surveillance System (NWSS) wastewater viral-activity level (WVAL). Here we summarize each week as the <b>unweighted derived mean of ordinal site categories</b> across all reporting sites, on a 1 (Very Low) → 5 (Very High) scale. This interpretive score is not an official national WVAL or a population-weighted concentration.</div>
       <div class="grid3" id="wwstats"></div>
       <div class="chartwrap">
         <div class="small muted" style="margin-bottom:4px">Unweighted mean of site activity categories, weekly (Sep 2024→now). 1 = Very Low … 5 = Very High.</div>
-        <div id="wwchart"></div>
+        <div id="wwchart" role="img" aria-label="Weekly means of wastewater site categories"></div>
         <div class="legrow" id="wwleg"></div>
       </div>
       <div class="caveat" id="wwnarr">—</div>
@@ -1958,7 +2073,7 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 
   <!-- (d) STATE VIEW -->
   <details class="card" open id="c-state">
-    <summary><span class="ico">▤</span> State wastewater activity — latest week <span class="badge b-int">derived</span>
+    <summary><span class="pdTitle">State wastewater activity</span> <span class="badge b-int">derived</span>
       <span class="tools"><span class="seg" id="stsel"><button data-k="covid" class="on">COVID-19</button><button data-k="flu">Influenza A</button><button data-k="rsv">RSV</button></span></span>
     </summary>
     <div class="body">
@@ -1970,7 +2085,7 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 
   <!-- (e) HONESTY -->
   <details class="card" id="c-honesty">
-    <summary><span class="ico">◍</span> What these indicators mean — and don't <span class="badge b-int">interpretive</span></summary>
+    <summary><span class="pdTitle">Indicator limits</span> <span class="badge b-int">interpretive</span></summary>
     <div class="body">
       <div id="honesty"></div>
     </div>
@@ -2046,7 +2161,7 @@ function vintLabel(d){if(!d)return '—';const a=d.split('-');const MON=['','Jan
 // ---------- LINE CHART (multi-series, inline SVG) ----------
 function lineChart(seriesObj, opts){
  // seriesObj: {key:{data:[[date,val]], col:'#hex', label:''}}; opts:{w,h,ymax,ylabel,prelimDates:Set}
- const w=opts.w||940,h=opts.h||220,padL=34,padR=12,padT=10,padB=22;
+ const w=opts.w||940,h=opts.h||220,padL=36,padR=32,padT=13,padB=22;
  // unified x-domain over union of dates (sorted)
  const allDates=[...new Set([].concat(...Object.values(seriesObj).map(s=>s.data.map(p=>p[0]))))].sort();
  const xi=Object.fromEntries(allDates.map((d,i)=>[d,i]));
@@ -2060,7 +2175,7 @@ function lineChart(seriesObj, opts){
  const steps=4;
  for(let s=0;s<=steps;s++){const val=ymax*s/steps;const y=Y(val);g+='<line class="gline" x1="'+padL+'" y1="'+y.toFixed(1)+'" x2="'+(w-padR)+'" y2="'+y.toFixed(1)+'"/>';g+='<text class="axlab" x="'+(padL-5)+'" y="'+(y+3).toFixed(1)+'" text-anchor="end">'+(Math.round(val*10)/10)+'</text>';}
  // x labels: pick ~6 evenly
- const ticks=Math.min(6,N);for(let t=0;t<ticks;t++){const i=Math.round(t*(N-1)/(ticks-1||1));const dd=allDates[i];const lab=dd?dd.slice(0,7):'';g+='<text class="axlab" x="'+X(i).toFixed(1)+'" y="'+(h-6)+'" text-anchor="middle">'+lab+'</text>';}
+ const ticks=Math.min(Math.max(2,Math.floor((w-padL-padR)/76)+1),6,N);for(let t=0;t<ticks;t++){const i=Math.round(t*(N-1)/(ticks-1||1));const dd=allDates[i];const lab=dd?dd.slice(0,7):'';g+='<text class="axlab" x="'+X(i).toFixed(1)+'" y="'+(h-6)+'" text-anchor="middle">'+lab+'</text>';}
  // prelim shading
  if(opts.prelimDates&&opts.prelimDates.size){const idxs=allDates.map((d,i)=>opts.prelimDates.has(d)?i:-1).filter(i=>i>=0);if(idxs.length){const x0=X(Math.min(...idxs));g+='<rect x="'+x0.toFixed(1)+'" y="'+padT+'" width="'+(w-padR-x0).toFixed(1)+'" height="'+(h-padT-padB)+'" fill="rgba(245,185,69,.08)"/>';}}
  // paths
@@ -2111,7 +2226,7 @@ function renderGlance(){
  $('glpcts').innerHTML='dataset range '+fmt1(mn)+'%–'+fmt1(mx)+'% (since Oct 2023) · '+(pct<20?'low intensity':pct<50?'moderate':pct<80?'elevated':'high — near recent peak');
  $('gltitle').textContent=VNAME[k]+' — % of emergency-department visits';
  const pset=prelimSet(series,2);
- $('glchart').innerHTML=lineChart({a:{data:series,col:VHEX[k]}},{w:940,h:210,ymax:null,prelimDates:pset});
+ $('glchart').innerHTML=lineChart({a:{data:series,col:VHEX[k]}},{w:Math.max(248,$('glchart').clientWidth),h:210,ymax:null,prelimDates:pset});
  const peak=reported.reduce((m,p)=>p[1]>m[1]?p:m,reported[0]);
  $('glcaveat').innerHTML='For context, '+VNAME[k]+' ED visits peaked at <b>'+fmt1(peak[1])+'%</b> the week of '+vintLabel(peak[0])+' in this record. The latest 1–2 weeks (shaded) are <b>preliminary</b> and typically revise upward. <span class="badge b-meas">measured</span> NSSP, United States. This is a surveillance share of visits — not the number of people infected.';
 }
@@ -2153,7 +2268,7 @@ function renderWW(){
   covid:{data:S.wval_nat.covid,col:VHEX.covid},
   flu:{data:S.wval_nat.flu,col:VHEX.flu},
   rsv:{data:S.wval_nat.rsv,col:VHEX.rsv}
- },{w:940,h:210,ymax:5,prelimDates:prelimSet(S.wval_nat.covid,2)});
+ },{w:Math.max(248,$('wwchart').clientWidth),h:210,ymax:5,prelimDates:prelimSet(S.wval_nat.covid,2)});
  $('wwleg').innerHTML=order.map(k=>'<span class="chip"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+VHEX[k]+'"></span>'+lab[k]+'</span>').join('')+
    ' <span class="chip muted">1 Very Low · 3 Moderate · 5 Very High</span>';
  const covCur=S.wval_nat.covid.filter(p=>p[1]!=null).slice(-1)[0];
@@ -2309,9 +2424,19 @@ let col=0,selected='',rows=[],full=[],filterText='';
 const filters=add(main,'div','pdFilters'),metricsBar=add(filters,'div','pdSwitch');
 if(metrics.length>1)metrics.forEach((t,i)=>control(metricsBar,t,()=>{col=i;refresh()}));
 const searchBox=add(filters,'input','pdSearch');searchBox.type='search';searchBox.autocomplete='off';searchBox.placeholder='Filter '+"states";searchBox.setAttribute('aria-label',searchBox.placeholder);
+const query=make('div','pdLookup');filters.append(query);query.append(searchBox);
+const clear=control(query,'Clear',()=>{searchBox.value='';searchBox.dispatchEvent(new Event('input'));searchBox.focus()},'pdClear');
+clear.setAttribute('aria-label','Clear filter');
+clear.hidden=true;
+searchBox.addEventListener('input',()=>{clear.hidden=!searchBox.value});
+metricsBar.setAttribute('role','group');
+metricsBar.setAttribute('aria-label','Comparison measure');
+if(!metricsBar.children.length)metricsBar.hidden=true;
 const chartHeading=add(main,'div','pdChartHead'),unit=add(chartHeading,'strong'),count=add(chartHeading,'span');
+count.setAttribute('role','status');
 const graph=add(main,'div','pdChart');graph.setAttribute('role','group');graph.setAttribute('aria-label',heading);
 const focusDetail=control(main,'Selected record',()=>jump(read),'pdReveal');
+read.setAttribute('role','region');read.setAttribute('aria-label','Selected record');
 const metricName=col=>metrics[col];
 graph.before(focusDetail);
 function refresh(){
@@ -2344,6 +2469,11 @@ searchBox.addEventListener('input',()=>{filterText=searchBox.value.trim().toLowe
 refresh();track(pick('#stlead'),refresh);
 const heading1=header.querySelector('h1');if(heading1){const sub=heading1.querySelector('.sub');if(sub)modal.append(sub);if(heading1.id)heading1.hidden=true;else heading1.remove()}
 if(feed)legacy.append(feed);
+const warning=pick('#stalewarn');warning.setAttribute('role','status');status.after(warning);
+for(const [id,render] of [['glchart',renderGlance],['wwchart',renderWW]]){
+ const area=pick('#'+id);let last=0;
+ new ResizeObserver(()=>{if(area.clientWidth&&last!==area.clientWidth){last=area.clientWidth;render()}}).observe(area);
+}
 if(pick('#banner')){pick('#banner').setAttribute('role','region');pick('#banner').setAttribute('aria-label','Scope and limits')}
 if(header.querySelector('#clock')){status.append(pick('#threat'));header.hidden=true}
 if(!header.querySelector('input,select,button'))header.hidden=true;
@@ -2352,9 +2482,57 @@ for(const child of [...body.children])if(child!==frame&&child!==skip&&child!==fi
 frame.append(plan);
 for(const n of legacy.querySelectorAll('footer,header'))n.setAttribute('role','presentation');
 for(const n of all('details.card summary .tools:empty'))n.remove();
-all('#mpLead,#stlead,#cvLead').forEach(n=>{n.tabIndex=0;n.setAttribute('role','region');n.setAttribute('aria-label','Published records')});
+all('#mpLead,#stlead,#cvLead').forEach(n=>{n.tabIndex=0;n.setAttribute('role','region');n.setAttribute('aria-label',n.closest('.card').querySelector('.pdTitle').textContent+' records')});
 all('.scrollbox').forEach(n=>{n.tabIndex=0;n.setAttribute('role','region');n.setAttribute('aria-label','Department rankings')});
 all('details.card summary .seg').forEach(e=>e.closest('summary').after(e));
+const index=make('nav','pdIndex');
+index.setAttribute('aria-label','Detailed panels');
+legacy.prepend(index);
+add(index,'strong','','Panels');
+for(const card of legacy.querySelectorAll('.card')){
+ const name=card.querySelector('.pdTitle');
+ if(!name||!card.id)continue;
+ const link=add(index,'a','',name.textContent);
+ link.href='#'+card.id;
+ link.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  if(card.tagName==='DETAILS')card.open=true;
+  if(location.hash===link.hash){e.preventDefault();jump(card)}
+ });
+ const active=on=>on?link.setAttribute('aria-current','location'):link.removeAttribute('aria-current');
+ const reflect=()=>active(location.hash===link.hash);
+ window.addEventListener('hashchange',()=>{
+   reflect();
+   if(location.hash===link.hash)jump(card);
+ });
+ reflect();
+}
+const listReturn=add(index,'a','','Back to comparison');
+listReturn.href='#pdFocus';
+listReturn.addEventListener('click',()=>mark(start));
+const localChoice=pick('#stsel');
+const optionKeys=['covid','flu','rsv'];
+function markChoice(group){
+ for(const button of group.querySelectorAll('button')){
+  button.setAttribute('aria-pressed',String(button.classList.contains('on')));
+ }
+}
+for(const group of all('.card .seg')){
+ group.setAttribute('role','group');
+ group.setAttribute('aria-label',group===localChoice?'Ranking measure':'Emergency visit indicator');
+ markChoice(group);
+ group.addEventListener('click',e=>{
+  if(!e.target.closest('button'))return;
+  markChoice(group);
+  if(group!==localChoice)return;
+  const i=optionKeys.indexOf(group.querySelector('button.on')?.dataset.k);
+  if(i>=0&&i!==col){col=i;refresh()}
+ });
+}
+metricsBar.addEventListener('click',()=>{
+ const partner=localChoice.querySelector('[data-k="'+optionKeys[col]+'"]');
+ if(partner&&!partner.classList.contains('on'))partner.click();
+});
 if(location.hash&&location.hash!=='#console-response'){const dest=document.getElementById(location.hash.slice(1));if(dest)requestAnimationFrame(()=>jump(dest))}
 })();
 },{once:true});

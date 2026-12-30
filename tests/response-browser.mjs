@@ -29,6 +29,93 @@ async function offline(context){
     return route.fulfill({status:503,contentType:'text/plain',body:'Offline response fixture'});
   });
 }
+// Exercise the theme after the plan has been opened and its audience changed.
+// A working header switch can still leave the plan in a fixed color scheme.
+async function checkPlanTheme(page, entry) {
+  const community = entry.slug === 'community-resilience';
+  const control = page.locator([
+    '#annualTheme', '#theme', '#rs-theme', '.pd-tools button:last-child',
+    'button[aria-label$=" theme"]', 'button[aria-label$=" mode"]'
+  ].join(', ')).first();
+  const heading = community ? '#rs-plan-title' :
+    entry.native ? '#cwr-ten-register > summary' : '#console-response-title';
+  const audience = community ? '#rs-track-public' :
+    entry.native ? '#cwr-operator-track' : '#cr-track-operator';
+
+  async function check(mode) {
+    await page.waitForFunction(expected =>
+      getComputedStyle(document.documentElement).colorScheme === expected,
+      mode, {timeout: 5000});
+    const colors = await page.locator(heading).evaluate(el => {
+      const rgb = value => value.match(/[\d.]+/g).map(Number);
+      let surface = el;
+      while (surface && rgb(getComputedStyle(surface).backgroundColor)[3] === 0)
+        surface = surface.parentElement;
+      return {
+        visible: el.getClientRects().length > 0,
+        ink: rgb(getComputedStyle(el).color).slice(0, 3),
+        paper: surface && rgb(getComputedStyle(surface).backgroundColor).slice(0, 3)
+      };
+    });
+    const sum = values => values.reduce((a,b) => a+b, 0);
+    const message = entry.slug+' '+mode+' plan '+JSON.stringify(colors);
+    assert(colors.visible && colors.paper, message);
+    assert(mode === 'dark' ? sum(colors.ink) > sum(colors.paper) :
+      sum(colors.ink) < sum(colors.paper), message);
+    assert.equal(await page.locator(audience).getAttribute('aria-pressed'), 'true', message);
+  }
+  await check('light');
+  await page.emulateMedia({colorScheme:'dark'});
+  await check('dark');
+  await control.click();
+  await check('light');
+  await page.emulateMedia({colorScheme:'light'});
+  await page.emulateMedia({colorScheme:'dark'});
+  await check('light');
+  await control.press('Space');
+  await check('dark');
+  await control.press('Enter');
+  await check('light');
+}
+
+async function checkAnnualSelection(page) {
+  const year = page.locator('#annualYear');
+  const latest = await page.locator('#annualDate').textContent();
+  await year.press(await year.inputValue() === '0' ? 'End' : 'Home');
+  assert.notEqual(await page.locator('#annualDate').textContent(), latest);
+  await page.locator('#annualLatest').click();
+  assert.equal(await page.locator('#annualDate').textContent(), latest);
+  assert(await year.evaluate(el => el === document.activeElement));
+  const country = page.locator('#cysel');
+  const selected = await country.inputValue();
+  const target = page.locator('.rank-country').filter({visible:true});
+  const destination = await target.evaluateAll((buttons, current) =>
+    buttons.find(el => el.dataset.country !== current)?.dataset.country, selected);
+  assert(destination);
+  await page.locator('.rank-country[data-country="'+destination+'"]:visible').first().click();
+  assert.equal(await country.inputValue(), destination);
+  assert.equal(new URL(page.url()).hash, '#annualHero');
+}
+
+async function checkCoastalSelection(page) {
+  await page.locator('#tab-backtest').click();
+  const chart = page.locator('#rec-chart .ov');
+  await chart.press('End');
+  const end = Number(await chart.getAttribute('aria-valuenow'));
+  assert(end > 0);
+  await chart.press('ArrowLeft');
+  assert.equal(Number(await chart.getAttribute('aria-valuenow')), end - 1);
+  await chart.press('Home');
+  assert.equal(await chart.getAttribute('aria-valuenow'), '0');
+  await chart.press('Escape');
+  assert(await page.locator('#rec-chart .tip').isHidden());
+  await page.locator('#tab-impact').click();
+  await page.locator('#impact-mode').selectOption('manual');
+  await page.locator('#impact-sensitivity').fill('1.5');
+  await page.locator('#impact-clear').click();
+  assert.equal(await page.locator('#impact-sensitivity').inputValue(), '0');
+}
+
 async function fixture(name, verify){
   const context=await browser.newContext({acceptDownloads:true});await offline(context);
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
@@ -126,7 +213,7 @@ try{
   if(!process.argv.includes('--fixtures-only')){
     const only=process.argv.find(arg=>arg.startsWith('--console='))?.slice('--console='.length);
     for(const entry of manifest.consoles.filter(entry=>!only||entry.slug===only)){
-      const context=await browser.newContext({acceptDownloads:true});await offline(context);
+      const context=await browser.newContext({acceptDownloads:true,colorScheme:'light'});await offline(context);
       const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
       try{
         await page.goto(pathToFileURL(resolve(root,'consoles',entry.slug,'index.html')).href,{waitUntil:'domcontentloaded',timeout:90000});
@@ -202,6 +289,9 @@ try{
           const extent=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}));
           assert.ok(extent.document<=extent.viewport+1,entry.slug+' full page reflows at '+width+'px: '+JSON.stringify(extent));
         }
+        if(entry.slug!=='resilience-telemetry')await checkPlanTheme(page,entry);
+        if(entry.slug==='coastal-water-resilience')await checkCoastalSelection(page);
+        if(await page.locator('#annualYear').count())await checkAnnualSelection(page);
         assert.deepEqual(errors,[],entry.slug+' offline runtime errors');
         console.log('PASS response offline: '+entry.slug);passed++;
       }catch(error){

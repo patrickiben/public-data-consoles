@@ -262,6 +262,87 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 .health .pdFrame #console-response :is(#cr-open-priorities,#cr-open-impacts):focus-visible{outline-color:var(--purple)}
 .health .pdFrame .pdMain .pdTags .pdHint:hover{background:var(--pale);color:var(--purple)}
 </style>
+<style>
+.health #pdFocus,.health #pdRecords{font-variant-numeric:tabular-nums}
+.health #pdFocus .pdHead h2,.health #pdRecords .card>h2,.health #pdRecords details.card>summary{color:var(--ink);font:620 20px/1.3 var(--sans);letter-spacing:-.035em}
+.health #pdFocus .pdFilters{gap:8px}
+.health #pdFocus .pdSwitch{gap:6px}
+.health #pdFocus .pdSwitch button{padding-inline:10px}
+.health #pdFocus .pdClear{font-size:13px;color:var(--purple);padding:7px 10px}
+.health #pdFocus .pdFilters .pdField{margin:0;font-weight:550}
+.health #pdFocus .pdSearch{width:100%;padding:7px 10px}
+.health #pdFocus .pdLookup{display:flex;align-items:center;gap:6px;flex:1 1 245px;min-width:0}
+.health #pdFocus .pdLookup:focus-within{isolation:isolate}
+.health #pdFocus .pdRow .pdNumber{color:inherit}
+.health #pdFocus .pdHint{height:36px;width:36px}
+.health #pdFocus .pdRow:focus-visible{outline-offset:-3px!important}
+.health #pdFocus .pdLimit{margin-top:16px}
+.health #pdFocus .pdEyebrow{font-size:13px;color:var(--dim)}
+.health #pdFocus .pdRead h3{font-weight:620}
+.health #pdRecords .pdIndex{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin:16px 0 6px;padding-block:9px;border-block:1px solid var(--line)}
+.health #pdRecords .pdIndex a{display:flex;align-items:center;min-height:44px;padding:8px 10px;border-radius:8px;text-decoration:none;color:var(--dim);font-size:13.5px;font-weight:550}
+.health #pdRecords .pdIndex a:is(:hover,[aria-current]){background:var(--pale);color:var(--purple)}
+.health #pdRecords .pdIndex a[aria-current]{font-weight:650}
+.health #pdRecords .pdIndex strong{font-weight:620;margin:0 6px 0 0}
+.health #pdRecords :is(.card,.strip){margin-top:14px}
+.health #pdRecords .card{min-width:0;overflow:visible;box-shadow:var(--shadow)}
+.health #pdRecords .card :is(.small,.caveat,.note,.src,.sub2,.cap,.legend,.d,.cls,.nums,.f){font-size:13.5px;line-height:1.55}
+.health #pdRecords .card .caveat{border:0;border-top:1px solid var(--line);border-radius:0;padding:13px 0 0;background:transparent!important;color:var(--dim)!important;margin-top:15px}
+.health #pdRecords :is(.card,:is(.lead,.scrollbox)):focus-visible{outline-offset:2px!important}
+.health #pdRecords .card>h2{margin-bottom:9px}
+.health #pdRecords .card:target{box-shadow:0 0 0 2px var(--purple)}
+.health #pdRecords :is(.feed,.pill,.chip,.f){white-space:normal}
+.health #pdRecords footer{font-size:13px;line-height:1.6}
+.health #pdRecords footer a{display:inline-block;min-height:28px;padding-block:4px}
+@media(max-width:640px){
+ .health #pdFocus .pdHead h2,.health #pdRecords .card>h2,.health #pdRecords details.card>summary{font-size:18px}
+ .health #pdFocus .pdLookup{flex-basis:100%}
+ .health #pdFocus .pdSwitch button{flex:1 1 auto}
+ .health #pdFocus .pdSwitch{width:100%}
+ .health #pdRecords .pdIndex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+ .health #pdRecords .pdIndex strong{grid-column:1/-1;margin-bottom:3px}
+ .health #pdRecords .pdIndex a{padding:7px 5px;font-size:13px;color:var(--purple);line-height:1.35}
+ .health #pdRecords .pdIndex a[aria-current]{box-shadow:inset 0 0 0 1px var(--purple)}
+ .health #pdFocus .pdNumber{max-width:120px}
+}
+@media print{.health #pdRecords .pdIndex,.health #pdFocus .pdLookup{display:none!important}.health #pdRecords :is(.scrollbox,.lead){max-height:none;overflow:visible}}
+.health #pdRecords main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);align-items:start;gap:16px;margin-top:0}
+.health #pdRecords :is(#left,#side){width:auto;min-width:0;gap:16px}
+.health #pdRecords main .card{padding:clamp(15px,1.7vw,24px);margin:0}
+.health #pdRecords .card :is(.cap,.legend,.caveat,.met,.kv,.f,.sub){font-size:13.5px;line-height:1.55}
+.health #pdRecords .card .cap{margin-bottom:12px}
+.health #pdRecords .card .rank{display:grid;grid-template-columns:1.5fr minmax(70px,1fr) auto;gap:8px 12px;margin:0;border-top:1px solid var(--line);padding:10px 0}
+.health #pdRecords .card .rank :is(.nm,.val){width:auto!important;max-width:none;min-width:0;font-size:13.5px;line-height:1.45;overflow:visible;white-space:normal}
+.health #pdRecords .card .rank .nm small{display:block;font-size:12.5px;font-weight:500;color:var(--dim)!important}
+.health #pdRecords .card .rank .val{font-weight:620;text-align:right}
+.health #pdRecords .card .barwrap{min-width:0;height:10px}
+.health #pdRecords .card .kv{padding:9px 0;gap:16px}
+.health #pdRecords .card .kv b{text-align:right;font-weight:620}
+.health #pdRecords .card .feeds{gap:8px;display:grid}
+.health #pdRecords .card .f{padding:8px;margin:0;white-space:normal}
+.health #pdRecords .card .f .dot{flex:none}
+.health #pdRecords .card .met{padding:9px 0}
+.health #pdRecords .card .legend{gap:8px 14px}
+.health #pdRecords .card details>summary{font-size:14px;padding:10px 0;min-height:44px;cursor:pointer;color:var(--purple)}
+.health #pdRecords .card #readout{font-size:14px;line-height:1.6}
+.health #pdRecords .card #readout p{margin-bottom:10px}
+.health #pdRecords .card .drill{display:inline-block;color:var(--purple);background:var(--pale);font-size:12px;border-radius:5px;padding:3px 6px;text-transform:none}
+.health #pdRecords main .card h2 :is(.demoflag,.liveflag,.bdg){letter-spacing:0;line-height:1.4;font-size:11.5px;font-weight:600;padding:4px 8px;text-transform:none;border-radius:5px;white-space:normal}
+.health #pdRecords #banner{font-size:13.5px;line-height:1.6;margin:12px 0;border-radius:8px;padding:12px}
+@media(max-width:1000px){.health #pdRecords main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.health #pdRecords .card .rank{grid-template-columns:minmax(0,1fr) auto;gap:7px 12px}.health #pdRecords .card .rank .barwrap{grid-column:1/-1;grid-row:2}.health #pdRecords .card .rank .val{max-width:125px;white-space:normal}.health #pdRecords main .card .kv{flex-wrap:wrap;gap:4px 15px}}
+
+.health #pdRecords .card .gauge .big{font-size:36px;line-height:1.15;font-weight:620;letter-spacing:-.035em}
+.health #pdRecords #hookcard details>div,.health #pdRecords #hookcard code{font-size:13.5px!important;line-height:1.6}
+.health #pdRecords #hookcard code{display:block;overflow-wrap:anywhere;padding:7px 9px}
+.health #pdRecords .card #staff .barwrap{height:9px}
+.health #pdRecords .card #staff .rank .nm,.health #pdRecords .card #units .rank .nm{font-weight:600}
+.health #pdRecords .card .demoflag{color:var(--purple)!important;background:var(--pale)!important;border:0}
+.health #pdFocus .pdScenario label{flex:1 1 180px}
+.health #pdFocus .pdScenario #scen{width:100%}
+@media(max-width:450px){.health #pdRecords .card .gauge{display:block}.health #pdRecords .card .gauge .barwrap{margin-block:12px}.health #pdFocus .pdScenario label{flex-basis:100%}}
+.health #pdRecords .scenarioLink{display:inline-flex;padding-block:10px;align-items:center;min-height:44px;color:var(--purple);font-weight:600}
+</style>
 <!-- CONSOLE_RESPONSE_HEAD_START -->
 <style>
 /* Standalone consoles have several theme selectors. Keep plan tokens private
@@ -1851,7 +1932,7 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
       <option value="board">ED boarding crisis</option>
     </select>
   </label>
-  <button class="ctl" id="reset">Reset</button>
+  <button class="ctl" id="reset" title="Restore the demo baseline and clear operator overrides">Reset demo</button>
   <span class="clock" id="clock"></span>
   <span class="pill" id="threat"><span class="dot"></span><span id="threattx">—</span></span>
 </header>
@@ -1860,22 +1941,22 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 <main>
   <div id="left">
     <div class="card" id="idxcard">
-      <h2>Facility strain index <span class="demoflag">DEMO DATA</span></h2>
+      <h2><span class="pdTitle">Facility strain</span> <span class="demoflag">DEMO DATA</span></h2>
       <div class="cap">Composite 0–100 from unit occupancy, staffing gap, ED boarding and access pressure. A watch tool — clinical judgment decides. Replace demo values with your facility's live feeds via the operator hook (below).</div>
       <div class="gauge"><div><div class="big" id="idxval">—</div><div class="sub" id="idxtier"></div></div><div style="flex:1"><div class="barwrap" style="height:22px"><div class="bar" id="idxbar"></div></div><div class="caveat" id="idxnote"></div></div></div>
     </div>
     <div class="card" id="unitcard">
-      <h2>Unit strain ranking <span class="demoflag">DEMO DATA</span></h2>
-      <div class="cap">Each unit's strain score (worst first), with occupancy and the primary driver. ⚑ = operator override active. Mirrors the St. Pete station-criticality ranking.</div>
+      <h2><span class="pdTitle">Strain by unit</span> <span class="demoflag">DEMO DATA</span></h2>
+      <div class="cap">Each unit's strain score (worst first), with occupancy and the primary driver. ⚑ = operator override active. Each row shows the unit census against capacity.</div>
       <div id="units"></div>
     </div>
     <div class="card" id="edcard">
-      <h2>Emergency Dept &amp; patient flow <span class="demoflag">DEMO DATA</span></h2>
+      <h2><span class="pdTitle">Emergency department flow</span> <span class="demoflag">DEMO DATA</span></h2>
       <div class="cap">The usual strain epicenter: boarding (admitted patients held in the ED for want of an inpatient bed), walkouts, and diversion.</div>
       <div id="ed"></div>
     </div>
     <div class="card" id="mhcard">
-      <h2>Mental-health access <span class="demoflag">DEMO DATA</span> <span class="liveflag">public anchor available</span></h2>
+      <h2><span class="pdTitle">Mental health access</span> <span class="demoflag">DEMO DATA</span> <span class="liveflag">public anchor available</span></h2>
       <div class="cap">A VA-specific priority. New-patient wait, same-day demand, and inpatient psych occupancy. Published facility wait times (access.va.gov) can anchor the wait metric; live in-day demand is operator-supplied.</div>
       <div id="mh"></div>
     </div>
@@ -1883,24 +1964,24 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 
   <div id="side">
     <div class="card" id="readcard">
-      <h2>Charge-nurse / administrator readout</h2>
+      <h2><span class="pdTitle">Shift summary</span> </h2>
       <div class="cap">Auto-written plain-language summary of current strain and the top pressures.</div>
       <div id="readout"></div>
     </div>
     <div class="card" id="staffcard">
-      <h2>Staffing coverage <span class="demoflag">DEMO DATA</span></h2>
+      <h2><span class="pdTitle">Nurse coverage</span> <span class="demoflag">DEMO DATA</span></h2>
       <div class="cap">Actual vs target RN coverage by unit; red = understaffed. Live nurse-staffing/float data is internal — wire via the hook.</div>
       <div id="staff"></div>
     </div>
     <div class="card" id="scencard">
-      <h2>Surge scenario sandbox</h2>
+      <h2><span class="pdTitle">Scenario effects</span> </h2>
       <div class="cap">Pressure-test the response plan: pick a scenario to see how strain propagates. Clearly a drill on synthetic data — never live.</div>
-      <div id="scenout"></div>
+      <div id="scenout" role="status"></div><a class="scenarioLink" href="#scen">Change scenario</a>
     </div>
     <div class="card" id="hookcard">
-      <h2>Operator hook — wire your live feeds</h2>
+      <h2><span class="pdTitle">Operator inputs</span> </h2>
       <details>
-        <summary>How to make this real (no code edits to panels)</summary>
+        <summary>View the input format</summary>
         <div style="margin-top:8px;font-size:11.5px;color:var(--dim)">
           <p>Real-time strain (census, ED boarding, RN staffing) is internal to VHA and not public, so this console ships with <b>clearly-labeled DEMO data</b>. To make it live, push your facility's numbers into the global override object from your own scheduled job / dashboard backend — no edits to the panels needed:</p>
           <p><code>STATUS_OVERRIDE['ICU'] = {census:18, cap:16, rnAct:7, rnTgt:8, tier:'alert'};</code><br>
@@ -1910,7 +1991,7 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
       </details>
     </div>
     <div class="card" id="feedcard">
-      <h2>Data health</h2>
+      <h2><span class="pdTitle">Source status</span> </h2>
       <div class="cap">What's live vs demo vs operator-supplied. A single feed failure never blanks the console.</div>
       <div class="feeds" id="feeds"></div>
     </div>
@@ -2122,9 +2203,19 @@ let col=0,selected='',rows=[],full=[],filterText='';
 const filters=add(main,'div','pdFilters'),metricsBar=add(filters,'div','pdSwitch');
 if(metrics.length>1)metrics.forEach((t,i)=>control(metricsBar,t,()=>{col=i;refresh()}));
 const searchBox=add(filters,'input','pdSearch');searchBox.type='search';searchBox.autocomplete='off';searchBox.placeholder='Filter '+"units";searchBox.setAttribute('aria-label',searchBox.placeholder);
+const query=make('div','pdLookup');filters.append(query);query.append(searchBox);
+const clear=control(query,'Clear',()=>{searchBox.value='';searchBox.dispatchEvent(new Event('input'));searchBox.focus()},'pdClear');
+clear.setAttribute('aria-label','Clear filter');
+clear.hidden=true;
+searchBox.addEventListener('input',()=>{clear.hidden=!searchBox.value});
+metricsBar.setAttribute('role','group');
+metricsBar.setAttribute('aria-label','Comparison measure');
+if(!metricsBar.children.length)metricsBar.hidden=true;
 const chartHeading=add(main,'div','pdChartHead'),unit=add(chartHeading,'strong'),count=add(chartHeading,'span');
+count.setAttribute('role','status');
 const graph=add(main,'div','pdChart');graph.setAttribute('role','group');graph.setAttribute('aria-label',heading);
 const focusDetail=control(main,'Selected record',()=>jump(read),'pdReveal');
+read.setAttribute('role','region');read.setAttribute('aria-label','Selected record');
 const metricName=col=>metrics[col];
 graph.before(focusDetail);
 function refresh(){
@@ -2165,9 +2256,35 @@ for(const child of [...body.children])if(child!==frame&&child!==skip&&child!==fi
 frame.append(plan);
 for(const n of legacy.querySelectorAll('footer,header'))n.setAttribute('role','presentation');
 for(const n of all('details.card summary .tools:empty'))n.remove();
-all('#mpLead,#stlead,#cvLead').forEach(n=>{n.tabIndex=0;n.setAttribute('role','region');n.setAttribute('aria-label','Published records')});
+all('#mpLead,#stlead,#cvLead').forEach(n=>{n.tabIndex=0;n.setAttribute('role','region');n.setAttribute('aria-label',n.closest('.card').querySelector('.pdTitle').textContent+' records')});
 all('.scrollbox').forEach(n=>{n.tabIndex=0;n.setAttribute('role','region');n.setAttribute('aria-label','Department rankings')});
 all('details.card summary .seg').forEach(e=>e.closest('summary').after(e));
+const index=make('nav','pdIndex');
+index.setAttribute('aria-label','Detailed panels');
+legacy.prepend(index);
+add(index,'strong','','Panels');
+for(const card of legacy.querySelectorAll('.card')){
+ const name=card.querySelector('.pdTitle');
+ if(!name||!card.id)continue;
+ const link=add(index,'a','',name.textContent);
+ link.href='#'+card.id;
+ link.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  if(card.tagName==='DETAILS')card.open=true;
+  if(location.hash===link.hash){e.preventDefault();jump(card)}
+ });
+ const active=on=>on?link.setAttribute('aria-current','location'):link.removeAttribute('aria-current');
+ const reflect=()=>active(location.hash===link.hash);
+ window.addEventListener('hashchange',()=>{
+   reflect();
+   if(location.hash===link.hash)jump(card);
+ });
+ reflect();
+}
+const listReturn=add(index,'a','','Back to comparison');
+listReturn.href='#pdFocus';
+listReturn.addEventListener('click',()=>mark(start));
+
 if(location.hash&&location.hash!=='#console-response'){const dest=document.getElementById(location.hash.slice(1));if(dest)requestAnimationFrame(()=>jump(dest))}
 })();
 },{once:true});

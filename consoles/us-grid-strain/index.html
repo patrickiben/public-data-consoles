@@ -65,7 +65,7 @@ button.btn:hover{filter:brightness(1.08)}
 .leg .d{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:-1px}
 footer{color:var(--dim);font-size:12px;margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
 footer .note{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:11px;padding:12px 15px;margin-bottom:10px;color:var(--ink2)}
-.arrowdiv{color:#fff;font-size:13px;text-shadow:0 0 3px #000;line-height:1}
+.arrowdiv{display:grid;place-items:center;width:14px;height:14px;background:#213455;border-radius:50%;color:#fff;font:11px/1 sans-serif}
 </style>
 <!-- CONSOLE_RESPONSE_HEAD_START -->
 <style>
@@ -1650,7 +1650,7 @@ footer .note{background:var(--panel);border:1px solid var(--line);border-left:3p
       <button class="btn" id="refresh"><i class="ti ti-refresh"></i> Check public updates</button>
       <span class="chip" id="upd"><span class="muted">not loaded</span></span>
       <span class="chip" id="natdemand"><span class="muted">—</span></span>
-      <span class="chip"><i class="ti ti-key"></i> <a href="#connection-panel" id="changekey">Optional live API connection</a></span>
+      <span class="chip"><i class="ti ti-key"></i> <a href="#connection-panel" id="changekey" role="button" aria-controls="connection-panel" aria-expanded="false">Optional EIA API connection</a></span>
     </div>
   </header>
 
@@ -1662,15 +1662,16 @@ footer .note{background:var(--panel);border:1px solid var(--line);border-left:3p
     <h2><i class="ti ti-key" style="color:var(--gold)"></i> Optional: connect your personal EIA API key</h2>
     <div class="muted">Public reports update automatically without an account or a key. You can also request hourly reports directly with a free personal EIA key. It is stored in this browser and sent only to <b>api.eia.gov</b> when requesting data; it is not included in this page.</div>
     <div style="margin-top:10px">1. Get a key (instant, free): <a href="https://www.eia.gov/opendata/register.php" target="_blank" rel="noopener">eia.gov/opendata/register <i class="ti ti-external-link"></i></a></div>
+    <label for="keyin">Personal EIA API key</label>
     <input type="password" id="keyin" placeholder="Paste your EIA API key here" autocomplete="off" spellcheck="false">
-    <div class="row"><button class="btn" id="savekey">Connect &amp; refresh</button><button class="btn" id="clearkey">Use public reports</button><button class="btn" id="closeconnection">Close</button><span class="muted" id="keymsg"></span></div>
+    <div class="row"><button class="btn" id="savekey">Connect &amp; refresh</button><button class="btn" id="clearkey">Use public reports</button><button class="btn" id="closeconnection">Close</button><span class="muted" id="keymsg" role="status"></span></div>
   </div>
 
   <div id="app">
     <div class="grid">
       <div class="card">
-        <div class="hd"><i class="ti ti-map-2"></i> Grid map &amp; interchange <span class="sub">marker size = demand · color = strain · arrows = power flow →</span></div>
-        <div id="map"></div>
+        <h2 class="hd"><i class="ti ti-map-2"></i> Grid map &amp; interchange <span class="sub">Larger markers show greater demand. Arrows run from exporters to importers.</span></h2>
+        <div id="map" role="region" aria-label="Electricity interchange and regional demand"></div>
         <div id="map-status" class="map-status" role="status">The basemap needs an internet connection; the data and details work offline.</div>
         <div class="leg body" style="padding-top:10px">
           <span><span class="d" style="background:var(--ok)"></span>&lt;80% of recent peak</span>
@@ -1683,29 +1684,34 @@ footer .note{background:var(--panel);border:1px solid var(--line);border-left:3p
       </div>
       <div>
         <div class="card">
-          <div class="hd"><i class="ti ti-gauge"></i> Reported grid conditions <span class="badge">MEASURED · EIA</span></div>
+          <h2 class="hd"><i class="ti ti-gauge"></i> Reported grid conditions <span class="badge">Measured · EIA</span></h2>
           <div class="body"><div class="kpis" id="kpis"></div></div>
         </div>
         <div class="card" style="margin-top:16px">
-          <div class="hd"><i class="ti ti-list-numbers"></i> Strain leaderboard <span class="badge">INTERPRETIVE</span><span class="sub">% of each region's 7-day peak demand</span></div>
+          <h2 class="hd"><i class="ti ti-list-numbers"></i> Strain leaderboard <span class="badge">Interpretive</span><span class="sub">Select a balancing authority to compare demand with its own seven-day peak.</span></h2>
           <div class="body"><div class="lead" id="lead"><div class="muted"><span class="spin"></span> loading…</div></div></div>
         </div>
       </div>
     </div>
 
-    <div class="card" id="detail">
-      <div class="hd"><i class="ti ti-bolt"></i> <span id="dname">—</span> <span class="sub" id="dsub"></span></div>
+    <div class="card" id="detail" role="region" aria-labelledby="dname" tabindex="-1">
+      <h2 class="hd"><i class="ti ti-bolt"></i> <span id="dname">—</span> <span class="sub" id="dsub"></span></h2>
       <div class="body">
         <div class="dgrid" id="dkpis"></div>
-        <div id="dfuelhd" style="margin-top:14px;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px">Generation by fuel</div>
+        <h3 id="dfuelhd">Generation by fuel</h3>
         <div class="fuel" id="dfuel"></div><div class="flegend" id="dfleg"></div>
-        <div style="margin-top:14px;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.5px">Demand, last 24 reported hours</div>
-        <div class="ramp" id="dramp"></div>
+        <h3>Demand history</h3>
+        <div class="ramp" id="dramp" aria-hidden="true"></div>
+        <p id="dperiod"></p>
+        <details id="hourly"><summary>Reported hourly demand</summary>
+          <table id="hours"><thead><tr><th scope="col">Hour (UTC)</th><th scope="col">Demand (MW)</th></tr></thead><tbody></tbody></table>
+        </details>
+        <button type="button" id="back-reports" class="btn">Back to regions</button>
       </div>
     </div>
 
     <footer>
-      <div class="note"><b>How to read "strain" honestly.</b> The headline number is each region's <b>demand as a % of its own highest reported demand in the snapshot's 7-day window</b> — a <b>pressure proxy</b>, not a reserve margin. A region can sit at 100% of its recent peak and still be fine if it has spare capacity; this dashboard can't see true capacity or reserves (that's the grid operators' real-time data). Treat high numbers as "working hard / worth watching," not "about to fail." The <b>interchange arrows</b> are real, directional public data (region-to-region net power flow), but grid physics is loop-governed (Kirchhoff), so flows distribute across all paths — this is the net result, not a simple upstream→downstream chain.</div>
+      <div class="note"><b>How to read grid strain.</b> The headline number is each region's <b>demand as a % of its own highest reported demand in the snapshot's 7-day window</b> — a <b>pressure proxy</b>, not a reserve margin. A region can sit at 100% of its recent peak and still be fine if it has spare capacity; this dashboard can't see true capacity or reserves (that's the grid operators' real-time data). Treat high numbers as "working hard / worth watching," not "about to fail." The <b>interchange arrows</b> are real, directional public data (region-to-region net power flow), but grid physics is loop-governed (Kirchhoff), so flows distribute across all paths — this is the net result, not a simple upstream→downstream chain.</div>
       <div>Data: <a href="https://www.eia.gov/electricity/gridmonitor/" target="_blank" rel="noopener">EIA Hourly Electric Grid Monitor</a> (EIA-930), raw reported values from the official <a id="balance-source" href="https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2026_Jul_Dec.csv">balance CSV</a> and <a id="interchange-source" href="https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_INTERCHANGE_2026_Jul_Dec.csv">interchange CSV</a>, downloaded <span id="snapshot-capture">23 October 2026</span>. No imputed or adjusted demand is substituted. Reports can lag, have gaps and be revised; each BA has its own timestamp. Published reports are checked automatically; the embedded snapshot remains available if an update cannot be loaded. Fuel bars show positive generation only; storage charging and other negative entries are omitted. Optional personal-key updates use the EIA OpenData v2 API. Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>; <a href="https://operations.osmfoundation.org/policies/tiles/">standard tile policy</a>. Basemap service is best effort.</div>
     </footer>
   </div>
@@ -2697,7 +2703,7 @@ function drawMap(list){
  ed.forEach(e=>{const A=BA_GEO[e.f],B=BA_GEO[e.t];const w=1+3.5*Math.sqrt(e.v/maxv);
   L.polyline([[A.lat,A.lon],[B.lat,B.lon]],{color:'#5e7ea3',weight:w,opacity:.5}).addTo(gLayer);
   const mid=[(A.lat+B.lat)/2,(A.lon+B.lon)/2];const br=bearing(A.lat,A.lon,B.lat,B.lon);
-  L.marker(mid,{icon:L.divIcon({className:'',html:'<div class="arrowdiv" style="transform:rotate('+br+'deg)">➤</div>',iconSize:[14,14]})}).addTo(gLayer);});
+  L.marker(mid,{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:'<div aria-hidden="true" class="arrowdiv" style="transform:rotate('+br+'deg)">➤</div>',iconSize:[14,14]})}).addTo(gLayer);});
  // BA markers
  const maxD=Math.max(...list.map(b=>b.D||0),1);
  list.forEach(b=>{const g=BA_GEO[b.code];if(!g)return;const p=b.pct,col=CATCOL(p);const rad=5+13*Math.sqrt((b.D||0)/maxD);
@@ -2719,7 +2725,21 @@ async function selectBA(code){
  // ramp
  const ramp=b.ramp||[];const rmax=Math.max(...ramp,1);
  $('dramp').innerHTML=ramp.map(v=>'<b style="height:'+(100*v/rmax)+'%" title="'+fmt(v)+' MW"></b>').join('')||'<span class="muted">no series</span>';
- $('detail').scrollIntoView({block:'nearest',behavior:'smooth'});
+ const records=(b.history||[]).slice(0,24).reverse();
+ $('dperiod').textContent=records.length
+  ? records.length+' reported hours · '+utc(records[0].time.slice(0,13))+' to '+utc(records.at(-1).time.slice(0,13))+'. Bars follow report order. Missing hours are omitted.'
+  : 'No hourly demand history available for this authority.';
+ $('hourly').hidden=!records.length;
+ const table=$('hours').tBodies[0];
+ table.replaceChildren();
+ for(const record of records){
+  const row=table.insertRow();
+  row.insertCell().textContent=record.time.slice(0,16).replace('T',' ');
+  row.insertCell().textContent=fmt(record.value);
+ }
+ for(const row of $('lead').querySelectorAll('.row2'))row.setAttribute('aria-pressed',String(row.dataset.c===code));
+ $('dfuelhd').textContent='Generation by fuel';
+ $('detail').focus({preventScroll:true});$('detail').scrollIntoView({block:'start'});
  // fuel mix (on demand)
  $('dfuel').innerHTML='';$('dfleg').innerHTML='<span class="muted"><span class="spin"></span> loading fuel mix…</span>';
  try{
@@ -2739,8 +2759,19 @@ async function selectBA(code){
 }
 
 /* ---- optional personal connection ---- */
-function showConnection(){$('connection-panel').style.display='block';$('keyin').value=KEY;$('keyin').focus();}
-function hideConnection(){$('connection-panel').style.display='none';}
+function showConnection(){$('connection-panel').style.display='block';$('keymsg').textContent='';$('changekey').setAttribute('aria-expanded','true');$('keyin').value=KEY;$('keyin').focus();}
+function hideConnection(){
+ $('connection-panel').style.display='none';
+ $('keyin').value='';
+ $('changekey').setAttribute('aria-expanded','false');
+ $('changekey').focus();
+}
+$('connection-panel').addEventListener('keydown',e=>{if(e.key==='Escape')hideConnection();});
+$('changekey').addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();$('changekey').click();}});
+$('back-reports').onclick=()=>{
+ const selected=$('lead').querySelector('.row2[aria-pressed="true"]:not([hidden])');
+ (selected||$('pd-region')).focus();
+};
 $('savekey').onclick=()=>{if(loading){$('keymsg').textContent='A personal API request is already loading; you can still use public updates.';return;}const k=$('keyin').value.trim();if(k.length<20){$('keymsg').textContent='Paste your full personal EIA key, or use the public snapshot.';return;}KEY=k;storage.set(k);hideConnection();loadGrid();};
 $('clearkey').onclick=()=>{apiRequestId++;KEY='';storage.set('');$('keyin').value='';hideConnection();useSnapshot('Personal API connection removed.');refreshPublished();};
 $('closeconnection').onclick=hideConnection;
@@ -2893,7 +2924,7 @@ html[data-pd] #console-response .pd-filter{color:var(--ink2)}
 }
 @media print{.pd-roof .pd-nav,.pd-tools,.pd-strip,.pd-filter,.pd-panels,.pd-button,.pd-guide{display:none!important}}
 @media(prefers-reduced-motion:reduce){html[data-pd] *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-html[data-pd] #disc a{color:var(--sea)!important}
+html[data-pd] #disc a{display:inline-block;max-width:100%;line-height:2;color:var(--sea)!important;text-decoration:underline;text-underline-offset:3px}
 html[data-pd] :is(.note .badge,.card .bdg){color:var(--ink)!important;background:var(--subtle)!important;font-size:11.5px;white-space:normal;border-radius:6px}
 html[data-pd] .card :is(.bdg.MEASURED,.bdg.MEASURED span){background:var(--pale)!important;color:var(--ok)!important;opacity:1!important}
 html[data-pd] .card .bdg.MODELED{background:var(--tint)!important;color:var(--sea)!important}
@@ -2949,6 +2980,91 @@ html[data-pd] .pd-roof .pd-nav>button:first-child,.rs-header .rs-top a:first-of-
 @media(max-width:760px){html[data-pd] .pd-roof h1,.rs-header .rs-top h1{font-size:15px}}
 @media(max-width:370px){html[data-pd] .pd-roof h1,.rs-header .rs-top h1{font-size:14px}
 html[data-pd] .pd-roof .pd-nav>button,html[data-pd] #console-response-shortcut,.rs-header .rs-top a{font-size:11px}}
+html[data-pd] .card :is(h2,.hd),html[data-pd] #connection-panel h2{font:620 20px/1.3 var(--sans);letter-spacing:-.035em}
+html[data-pd] .card .ch{align-items:baseline;gap:6px 10px}
+html[data-pd] .card .ch :is(.badge,.lvl){text-transform:none;letter-spacing:0;margin-left:0}
+html[data-pd] .card .ch :is(.badge,.lvl){font-weight:600;font-size:12px;line-height:1.4}
+html[data-pd] .card .ch .ic,html[data-pd] .searchbar .lead,html[data-pd] .card .hd>.ti,html[data-pd] .card h2>.ti{display:none}
+html[data-pd] .card .big{font:650 25px/1.25 var(--sans);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+html[data-pd] .card .row{gap:8px 15px;align-items:baseline;padding:9px 0}
+html[data-pd] .card .row .v{font-weight:620;font-variant-numeric:tabular-nums}
+html[data-pd] .card :is(.row,.lvrow,.name){font-size:14px}
+html[data-pd] .pd-nav>:first-child{background:transparent;color:var(--ink2)}
+html[data-pd] .pd-roof .pd-nav .pd-button[aria-current]{background:var(--tint);color:var(--sea);font-weight:650}
+html[data-pd] #map{min-width:0;isolation:isolate}
+html[data-pd] #map.leaflet-container{background:var(--panel2);color:var(--ink);font:13px/1.4 var(--sans)}
+html[data-pd] #map .leaflet-control-attribution{background:var(--panel)!important;color:var(--ink2)!important}
+html[data-pd] #map .leaflet-control-attribution a{color:var(--sea)!important}
+html[data-pd] #map :is(.legend,.basemap-status,.leaflet-popup-content-wrapper,.leaflet-popup-tip,.leaflet-bar a,.leaflet-popup-close-button){color:var(--ink)!important;background:var(--panel)!important;border-color:var(--line)!important;box-shadow:0 2px 10px #15192b20}
+html[data-pd] #map :is(.legend span,.leaflet-popup-content b,.leaflet-popup-content span){color:var(--ink)!important}
+html[data-pd] #map .basemap-status{max-width:min(220px,55vw)!important;font:12px/1.4 var(--sans)!important}
+html[data-pd] #map .leaflet-bar a{width:38px;height:38px;line-height:38px}
+html[data-pd] #map a.leaflet-popup-close-button{width:32px;height:32px;line-height:32px}
+html[data-pd] #map .leaflet-popup-content{min-width:0;max-width:calc(90vw - 55px);padding-right:10px}
+html[data-pd] #map .leaflet-popup-content a{color:var(--sea)}
+html[data-pd] .pd-picks button,.pd-picks a{min-height:40px}
+html[data-pd] #pd-controls .pd-search{min-width:0;flex:1 1 440px}
+html[data-pd] #pd-controls :is(#status,#place){padding:10px 14px;border-inline-start:3px solid var(--sea);background:var(--panel);border-radius:0 9px 9px 0;line-height:1.55}
+html[data-pd] #pd-controls :is(#status,#place):empty{display:none}
+html[data-pd] #pd-controls :is(#status,#place) [style*="color"]{color:var(--ink)!important}
+html[data-pd] :is(.card .sub,.card .muted,.card .small,.card .meta,#foot){line-height:1.55}
+html[data-pd] :is(.card, #map, #foot):focus-visible{outline-offset:2px}
+@media(max-width:600px){
+ html[data-pd] #map .legend{display:flex;flex-wrap:wrap;align-items:center;max-width:calc(94vw - 24px);gap:2px 5px;padding:5px 8px;font-size:11px}
+ html[data-pd] #map .legend i{margin-right:0}
+ html[data-pd] #map .legend br{display:none}
+ html[data-pd] #map.leaflet-container{min-height:355px}
+ html[data-pd] #pd-controls .pd-picks>*{min-height:44px}
+ html[data-pd] .card .row .v{max-width:62%}
+ html[data-pd] .pd-strip .pd-intro{font-size:14px}
+}
+html[data-pd] #app .grid{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start}
+html[data-pd] #app .grid>div{min-width:0}
+html[data-pd] #app .card .hd{padding:15px 17px 12px;gap:6px 10px;align-items:baseline}
+html[data-pd] #app .card .hd .sub{margin:0;width:100%;font-weight:450;letter-spacing:normal}
+html[data-pd] #app .card .hd .badge{font-weight:600;letter-spacing:normal;border-radius:5px}
+html[data-pd] #app .kpi{padding:10px 12px;border-radius:9px;background:var(--subtle);border:0;min-width:0}
+html[data-pd] #app .kpi .l{font:550 13px/1.45 var(--sans);letter-spacing:0;text-transform:none}
+html[data-pd] #app .kpi .v{font:650 21px/1.25 var(--sans);font-variant-numeric:tabular-nums}
+html[data-pd] #app .kpi .v small{font-weight:550}
+html[data-pd] #app #lead{max-height:365px;overscroll-behavior:auto;scroll-padding:6px}
+html[data-pd] #app #lead .row2{padding:10px 7px;gap:6px;border-left:3px solid transparent;line-height:1.5}
+html[data-pd] #app #lead .row2[aria-pressed="true"]{border-left-color:var(--sea);background:var(--tint)}
+html[data-pd] #app :is(#lead,#lead .row2):focus-visible{outline-offset:-3px}
+html[data-pd] #app .row2 .meter{width:20%}
+html[data-pd] #app .row2 .pct{width:56px;font-variant-numeric:tabular-nums}
+html[data-pd] #app .meter .track{background:var(--line)}
+html[data-pd] #app :is(.leg,.flegend){font-size:13px;gap:8px 16px}
+html[data-pd] #app .flegend>span{display:inline-flex;align-items:center;font-variant-numeric:tabular-nums}
+html[data-pd] #app .flegend i{flex:none}
+html[data-pd] #app h3{font:620 16px/1.35 var(--sans);margin:18px 0 5px}
+html[data-pd] #dramp{height:92px;gap:3px;border-bottom:1px solid var(--line2)}
+html[data-pd] #dramp b{min-height:0}
+html[data-pd] #dperiod{font-size:13px;color:var(--ink2);margin:5px 0}
+html[data-pd] #detail summary{min-height:44px;padding:10px 0;font-weight:600;color:var(--sea)}
+html[data-pd] #hours{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+html[data-pd] #hours :is(th,td){text-align:left;padding:6px 10px;border-top:1px solid var(--line)}
+html[data-pd] #hours :is(th,td):last-child{text-align:right}
+html[data-pd] #detail #back-reports{background:var(--tint);color:var(--sea);padding:9px 15px;margin:8px 0 0}
+html[data-pd] #connection-panel{background:var(--panel)}
+html[data-pd] #connection-panel label{display:block;margin-top:12px;font-weight:600}
+html[data-pd] #connection-panel #keyin{margin-top:6px}
+html[data-pd] #keymsg{color:var(--moderate)}
+html[data-pd] #app .grid:has(#map:not(.leaflet-container)) #map{height:auto!important;min-height:0}
+@media(min-width:961px){
+ html[data-pd] #app .grid:has(#map:not(.leaflet-container)){grid-template-columns:minmax(0,1fr)}
+ html[data-pd] #app .grid:has(#map:not(.leaflet-container)) .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:960px){html[data-pd] #app .grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:470px){
+ html[data-pd] #app .card .body{padding:12px}
+ html[data-pd] #app .kpi{padding:10px}
+ html[data-pd] #app .kpi .v{font-size:19px}
+ html[data-pd] #app .row2{display:grid;grid-template-columns:minmax(0,1fr) auto}
+ html[data-pd] #app .row2 .meter{width:100%;grid-column:1/-1;grid-row:2}
+ html[data-pd] #connection-panel .row .btn{flex:1 1 100%}
+ html[data-pd] #pd-region{flex-basis:100%}
+}
 
 </style>
 <script>
@@ -3048,13 +3164,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const b = button(label,()=>{
       const node = one('#'+target)
       if (!node) return
+      for(const item of nav.querySelectorAll('[aria-current]'))item.removeAttribute('aria-current')
+      b.setAttribute('aria-current','location')
       focus(node.closest('.card') || node)
     })
+    b.setAttribute("aria-controls",target)
+    if(!nav.children.length)b.setAttribute("aria-current","location")
     nav.append(b)
   }
   jump(first,'pd-controls')
   routes.forEach(r=>jump(...r))
   nav.append(button('Evidence',()=>one('#cr-open-impacts')?.click()),plan)
+  nav.addEventListener('click',e=>{if(!e.target.closest('[aria-controls]'))nav.querySelector('[aria-current]')?.removeAttribute('aria-current')})
   const strip = make('div','pd-strip')
   const count = button('Check evidence',()=>one('#cr-open-impacts')?.click())
   const near = button('Priorities',()=>one('#cr-open-priorities')?.click())
@@ -3170,6 +3291,8 @@ document.addEventListener('DOMContentLoaded', () => {
       for(const row of list){
         row.hidden = !row.querySelector('.nm').textContent.toLowerCase().includes(term)
         if(!row.hidden) shown++
+        row.setAttribute('aria-controls','detail')
+        row.setAttribute('aria-pressed',String(window.GridResponseSelection===row.dataset.c))
         row.tabIndex=0
         row.setAttribute('role','button')
         row.onkeydown = event=>{

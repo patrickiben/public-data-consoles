@@ -281,6 +281,120 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 .health .pdFrame #console-response :is(#cr-open-priorities,#cr-open-impacts):focus-visible{outline-color:var(--purple)}
 .health .pdFrame .pdMain .pdTags .pdHint:hover{background:var(--pale);color:var(--purple)}
 </style>
+<style>
+.health #pdFocus,.health #pdRecords{font-variant-numeric:tabular-nums}
+.health #pdFocus .pdHead h2,.health #pdRecords .card>h2,.health #pdRecords details.card>summary{color:var(--ink);font:620 20px/1.3 var(--sans);letter-spacing:-.035em}
+.health #pdFocus .pdFilters{gap:8px}
+.health #pdFocus .pdSwitch{gap:6px}
+.health #pdFocus .pdSwitch button{padding-inline:10px}
+.health #pdFocus .pdClear{font-size:13px;color:var(--purple);padding:7px 10px}
+.health #pdFocus .pdFilters .pdField{margin:0;font-weight:550}
+.health #pdFocus .pdSearch{width:100%;padding:7px 10px}
+.health #pdFocus .pdLookup{display:flex;align-items:center;gap:6px;flex:1 1 245px;min-width:0}
+.health #pdFocus .pdLookup:focus-within{isolation:isolate}
+.health #pdFocus .pdRow .pdNumber{color:inherit}
+.health #pdFocus .pdHint{height:36px;width:36px}
+.health #pdFocus .pdRow:focus-visible{outline-offset:-3px!important}
+.health #pdFocus .pdLimit{margin-top:16px}
+.health #pdFocus .pdEyebrow{font-size:13px;color:var(--dim)}
+.health #pdFocus .pdRead h3{font-weight:620}
+.health #pdRecords .pdIndex{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;margin:16px 0 6px;padding-block:9px;border-block:1px solid var(--line)}
+.health #pdRecords .pdIndex a{display:flex;align-items:center;min-height:44px;padding:8px 10px;border-radius:8px;text-decoration:none;color:var(--dim);font-size:13.5px;font-weight:550}
+.health #pdRecords .pdIndex a:is(:hover,[aria-current]){background:var(--pale);color:var(--purple)}
+.health #pdRecords .pdIndex a[aria-current]{font-weight:650}
+.health #pdRecords .pdIndex strong{font-weight:620;margin:0 6px 0 0}
+.health #pdRecords :is(.card,.strip){margin-top:14px}
+.health #pdRecords .card{min-width:0;overflow:visible;box-shadow:var(--shadow)}
+.health #pdRecords .card :is(.small,.caveat,.note,.src,.sub2,.cap,.legend,.d,.cls,.nums,.f){font-size:13.5px;line-height:1.55}
+.health #pdRecords .card .caveat{border:0;border-top:1px solid var(--line);border-radius:0;padding:13px 0 0;background:transparent!important;color:var(--dim)!important;margin-top:15px}
+.health #pdRecords :is(.card,:is(.lead,.scrollbox)):focus-visible{outline-offset:2px!important}
+.health #pdRecords .card>h2{margin-bottom:9px}
+.health #pdRecords .card:target{box-shadow:0 0 0 2px var(--purple)}
+.health #pdRecords :is(.feed,.pill,.chip,.f){white-space:normal}
+.health #pdRecords footer{font-size:13px;line-height:1.6}
+.health #pdRecords footer a{display:inline-block;min-height:28px;padding-block:4px}
+@media(max-width:640px){
+ .health #pdFocus .pdHead h2,.health #pdRecords .card>h2,.health #pdRecords details.card>summary{font-size:18px}
+ .health #pdFocus .pdLookup{flex-basis:100%}
+ .health #pdFocus .pdSwitch button{flex:1 1 auto}
+ .health #pdFocus .pdSwitch{width:100%}
+ .health #pdRecords .pdIndex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+ .health #pdRecords .pdIndex strong{grid-column:1/-1;margin-bottom:3px}
+ .health #pdRecords .pdIndex a{padding:7px 5px;font-size:13px;color:var(--purple);line-height:1.35}
+ .health #pdRecords .pdIndex a[aria-current]{box-shadow:inset 0 0 0 1px var(--purple)}
+ .health #pdFocus .pdNumber{max-width:120px}
+}
+@media print{.health #pdRecords .pdIndex,.health #pdFocus .pdLookup{display:none!important}.health #pdRecords :is(.scrollbox,.lead){max-height:none;overflow:visible}}
+.health #pdRecords .card{--in:clamp(15px,1.8vw,25px)}
+.health #pdRecords details.card>summary{padding:18px var(--in);flex-wrap:wrap;gap:6px 9px;align-items:center;min-height:58px;position:relative;padding-right:52px}
+.health #pdRecords details.card>summary:after{content:'';position:absolute;right:24px;top:24px;width:8px;height:8px;border:solid var(--purple);border-width:0 2px 2px 0;transform:rotate(-45deg)}
+.health #pdRecords details.card[open]>summary:after{transform:rotate(45deg)}
+.health #pdRecords details.card>summary:hover{color:var(--purple)}
+.health #pdRecords details.card>summary .tools:empty{display:none}
+.health #pdRecords details.card>summary .badge{margin-left:0}
+.health #pdRecords .body{padding:0 var(--in) var(--in)}
+.health #pdRecords .stat{border-radius:9px;border:none;display:grid;gap:6px;align-content:start}
+.health #pdRecords .stat .l{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}
+.health #pdRecords .stat .v{font-size:clamp(25px,2vw,30px);font-weight:620;line-height:1.25;letter-spacing:-.03em;margin:0}
+.health #pdRecords .stat .v small{font-weight:550;letter-spacing:0;font-size:14px}
+.health #pdRecords .stat .sub2{margin-top:0}
+.health #pdRecords .stat :is(.l,.sub2){color:var(--dim)}
+.health #pdRecords .badge{font-size:11.5px;letter-spacing:0}
+.health #pdRecords .card .drv .t{font-weight:620;font-size:16px;letter-spacing:-.015em}
+.health #pdRecords .card .drv{padding-block:14px}
+.health #pdRecords .card .drv .d{max-width:86ch;margin-top:4px}
+.health #pdRecords .card .note{background:none!important}
+.health #pdRecords .card :is(.st,.tg,.src){text-transform:none;letter-spacing:0}
+.health #pdRecords .card .tg{font-size:12px}
+.health #pdRecords .card .em{gap:10px;padding-block:14px}
+.health #pdRecords .card .em .nm{font-size:16px;line-height:1.5;font-weight:620}
+.health #pdRecords .card .em .st{display:inline-block;font-size:12px;line-height:1.45;padding:3px 7px;border:0}
+.health #pdRecords .card .em .src{font-size:12.5px}
+.health #pdRecords .card .em .cls{margin-top:4px}
+@media(min-width:940px){.health #pdRecords :is(#drivers,#prevent,#progress,#why,#watch,#emerg,#honesty){display:grid;gap:0 28px;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.health #pdRecords .card .body{padding:0 var(--in) 16px}.health #pdRecords .card .stat{padding:12px}}
+.health #pdRecords .card .seg{margin:0 var(--in) 14px;display:flex;gap:6px;border-radius:0;overflow:visible}
+.health #pdRecords .seg button{font-size:13.5px;border:1px solid var(--line2);color:var(--ink);width:auto}
+.health #pdRecords .row2{display:grid;grid-template-columns:24px minmax(120px,1fr) minmax(100px,2fr) minmax(86px,.55fr) minmax(108px,1fr);gap:8px 14px;align-items:center;padding:11px 4px}
+.health #pdRecords .row2 :is(.rk,.nm,.rate,.cnt,.lvl){width:auto;min-width:0}
+.health #pdRecords .row2 :is(.nm,.rate,.lvl){font-size:14px;font-weight:620}
+.health #pdRecords .row2 .cnt{font-size:13px;line-height:1.5}
+.health #pdRecords .row2 .lvl{background:transparent!important;grid-column:4/-1}
+.health #pdRecords .card .em .dot{margin-top:9px}
+.health #pdRecords .lead{max-height:460px;padding-right:4px}
+.health #pdRecords .lead:focus-visible{outline-offset:2px!important}
+.health #pdRecords .card :is(.wave,.vir){display:grid;grid-template-columns:minmax(138px,1fr) minmax(90px,1.1fr) minmax(105px,.7fr) minmax(96px,.65fr);padding:14px 0;gap:8px 16px}
+.health #pdRecords .card :is(.wave,.vir) :is(.nm,.val,.sp,.ch){width:auto;min-width:0;max-width:none}
+.health #pdRecords .card :is(.wave,.vir) :is(.val,.t){font-size:15px;font-weight:620}
+.health #pdRecords .card :is(.wave,.vir) :is(.c,.ch){font-size:13px}
+.health #pdRecords .card :is(.wave,.vir) .sp svg{width:100%;height:36px}
+.health #pdRecords .card .vir{position:relative;padding-left:14px}
+.health #pdRecords .card .vir .swatch{position:absolute;top:15px;bottom:15px;width:5px;left:0;height:auto}
+.health #pdRecords :is(#sparkMp,#sparkTot,#sparkSyn,#glchart,#wwchart) svg{width:100%;height:clamp(84px,11vw,155px)}
+.health #pdRecords .card svg path[stroke]{vector-effect:non-scaling-stroke;stroke-width:2}
+.health #pdRecords .card .prelim{display:inline-block;text-transform:none;font-size:12px;letter-spacing:0}
+.health #pdRecords .card .lead .row2 .meter .tk{background:var(--line)}
+.health #pdRecords .segNotice{margin-block:0 12px}
+@media(max-width:735px){
+ .health #pdRecords .row2{grid-template-columns:24px minmax(0,1fr) auto;gap:5px 9px}
+ .health #pdRecords .row2 .meter{grid-row:3;grid-column:2/-1}
+ .health #pdRecords .row2 .cnt{grid-row:2;grid-column:2/-1;text-align:left}
+ .health #pdRecords .row2 :is(.rate,.lvl){max-width:105px;grid-column:3}
+ .health #pdRecords .card :is(.wave,.vir){grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .health #pdRecords .card :is(.wave,.vir) .sp{grid-row:2;grid-column:1}
+ .health #pdRecords .card :is(.wave,.vir) .ch{grid-column:2}
+ .health #pdRecords .seg button{flex:1 1 auto;padding-inline:8px}
+ .health #pdRecords .card .wave .val{font-size:14px}
+}
+.health #pdRecords #msBars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(55px,1fr);overflow:auto;align-items:stretch;height:auto;padding:10px 4px;gap:5px;scroll-padding-inline:4px}
+.health #pdRecords #msBars .bar{height:180px}
+.health #pdRecords #msBars .bar>*{flex-shrink:0}
+.health #pdRecords #msBars .bar :is(.vl,.yl){font-size:13px;color:var(--ink)}
+.health #pdRecords #msBars .bar .col{max-width:35px}
+.health #pdRecords #mpsort{margin:8px 0}
+.health #pdRecords #c-mpox .tools{display:block;float:none!important}
+.health #pdRecords #msBars .bar .measure{width:100%;height:122px;display:flex;align-items:flex-end;justify-content:center}
+</style>
 <!-- CONSOLE_RESPONSE_HEAD_START -->
 <style>
 /* Standalone consoles have several theme selectors. Keep plan tokens private
@@ -1873,7 +1987,7 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 
   <!-- MPOX -->
   <details class="card" open id="c-mpox">
-    <summary><span class="ico">●</span> Active outbreak — mpox (monkeypox), global <span class="badge b-meas">measured</span></summary>
+    <summary><span class="pdTitle">Global mpox reports</span> <span class="badge b-meas">measured</span></summary>
     <div class="body">
       <div class="small muted" style="margin-bottom:8px">Cumulative confirmed cases and deaths since the 2022 multi-country outbreak, with the current clade I outbreak centred on the <b>Democratic Republic of the Congo</b> and neighbouring central/east Africa. Source: Our World in Data mpox dataset (compiled from WHO &amp; national reports).</div>
       <div class="grid2">
@@ -1888,10 +2002,10 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
           <div class="sub2" id="mpDeathsSub">—</div>
         </div>
       </div>
-      <div style="margin-top:13px"><div class="small muted">Cumulative global cases, monthly (2024 → latest) — slope is the signal, not the value</div><div id="sparkMp" style="margin-top:4px"></div></div>
+      <div style="margin-top:13px"><div class="small muted">Cumulative global cases, monthly (2024 → latest) — slope is the signal, not the value</div><div role="img" aria-label="Cumulative monthly mpox cases" id="sparkMp" style="margin-top:4px"></div></div>
       <div style="margin-top:14px">
-        <div class="small muted" style="margin-bottom:4px">Selected countries by cumulative reported cases (unequal per-country reporting dates)
-          <span class="tools" style="float:right"><span class="seg" id="mpsort"><button data-k="cases" class="on">cases</button><button data-k="deaths">deaths</button></span></span>
+        <div class="small muted" style="margin-bottom:4px">Country totals by selected measure. Reporting dates vary.
+          <span class="tools" style="float:right"><span class="seg" id="mpsort"><button data-k="cases" class="on">Reported cases</button><button data-k="deaths">Reported deaths</button></span></span>
         </div>
         <div class="lead" id="mpLead"></div>
       </div>
@@ -1901,7 +2015,7 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 
   <!-- MEASLES -->
   <details class="card" open id="c-meas">
-    <summary><span class="ico">▦</span> Dated U.S. measles surveillance <span class="badge b-meas">measured</span></summary>
+    <summary><span class="pdTitle">U.S. measles reports</span> <span class="badge b-meas">measured</span></summary>
     <div class="body">
       <div class="small muted" style="margin-bottom:6px">Confirmed U.S. measles cases reported per year. After elimination was declared in 2000, 2025 saw the largest annual case count in decades, driven by under-vaccinated communities. Source: CDC measles surveillance (annual confirmed-case totals).</div>
       <div class="grid2">
@@ -1916,14 +2030,14 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
           <div class="sub2" id="msCtxSub">—</div>
         </div>
       </div>
-      <div class="bars" id="msBars"></div>
+      <div class="bars" id="msBars" role="region" aria-label="Measles cases by year" tabindex="0"></div>
       <div class="caveat" id="msCaveat">—</div>
     </div>
   </details>
 
   <!-- WATCH LIST -->
   <details class="card" open id="c-watch">
-    <summary><span class="ico">⚠</span> Emerging-threat watch list <span class="badge b-int">interpretive</span></summary>
+    <summary><span class="pdTitle">Emerging threats</span> <span class="badge b-int">interpretive</span></summary>
     <div class="body">
       <div class="small muted" style="margin-bottom:4px">An archived curated set of outbreak / health-emergency topics tracked by WHO Disease Outbreak News, CDC and Africa CDC. This is qualitative early-warning context — <b>not</b> a live count — and reflects status as of the embed date below.</div>
       <div id="watch"></div>
@@ -1933,7 +2047,7 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 
   <!-- COVID CONTEXT -->
   <details class="card" id="c-covid">
-    <summary><span class="ico">◍</span> COVID-19 — still circulating (context) <span class="badge b-meas">measured</span><span class="badge b-mod">modeled</span></summary>
+    <summary><span class="pdTitle">COVID-19 reporting history</span> <span class="badge b-meas">measured</span><span class="badge b-mod">modeled</span></summary>
     <div class="body">
       <div class="small muted" style="margin-bottom:8px">SARS-CoV-2 has not disappeared; it circulates endemically with seasonal waves and evolving variants. The figures below are <b>cumulative pandemic totals since 2020</b> — most countries wound down case-based surveillance in 2023–2024, so these are <b>not</b> current incidence and are best read as historical context. Source: disease.sh aggregator (JHU/WHO-derived).</div>
       <div class="grid2">
@@ -2127,7 +2241,7 @@ function render(){
  $('cvDeaths').innerHTML=fmtBig(C.all.deaths);
  const gcfr=C.all.cases&&C.all.deaths!=null?(100*C.all.deaths/C.all.cases):null;
  $('cvDeathsSub').innerHTML=fmt(C.all.deaths)+' · crude reported case-fatality ~'+(gcfr!=null?gcfr.toFixed(2):'—')+'%';
- $('cvLead').innerHTML=(()=>{const mx=Math.max(...C.countries.map(c=>c.cases),1);return C.countries.map((c,i)=>'<div class="row2"><div class="rk">'+(i+1)+'</div><div class="nm">'+outbreakEscape(c.n)+'</div><div class="meter"><div class="tk"><div class="fl" style="width:'+(100*c.cases/mx).toFixed(1)+'%;background:#26c6da"></div></div></div><div class="rate">'+fmtBig(c.cases)+'</div><div class="cnt">'+fmtBig(c.deaths)+' d</div></div>').join('');})();
+ $('cvLead').innerHTML=(()=>{const mx=Math.max(...C.countries.map(c=>c.cases),1);return C.countries.map((c,i)=>'<div class="row2"><div class="rk">'+(i+1)+'</div><div class="nm">'+outbreakEscape(c.n)+'</div><div class="meter"><div class="tk"><div class="fl" style="width:'+(100*c.cases/mx).toFixed(1)+'%;background:#26c6da"></div></div></div><div class="rate">'+fmtBig(c.cases)+'</div><div class="cnt">'+fmtBig(c.deaths)+' deaths</div></div>').join('');})();
  $('cvCaveat').innerHTML='These are <b>cumulative totals since early 2020</b>, not current activity. Most countries stopped case-based reporting in 2023–2024, so the aggregator is largely <b>frozen historical data</b>; true ongoing circulation is now tracked via wastewater, hospitalizations and variant genomics rather than case counts. <span class="badge b-meas">measured</span> totals from disease.sh; <span class="badge b-mod">modeled</span> case-fatality is a crude reported ratio, not infection-fatality. Reported-case CFR overstates severity because most infections were never counted.';
 }
 
@@ -2139,7 +2253,7 @@ function renderMpCountries(){
   const v=r[MPSORT]||0;
   const col=r.clade1?'#ef5466':'#26c6da';
   const disp=MPSORT==='cases'?fmt(r.cases):fmt(r.deaths)+' <small style="color:var(--dim)">deaths</small>';
-  const sec=MPSORT==='cases'?fmt(r.deaths)+' d':fmt(r.cases)+' cases';
+  const sec=MPSORT==='cases'?fmt(r.deaths)+' deaths':fmt(r.cases)+' cases';
   const tag=r.clade1?' <small style="color:#ef9aa4">clade-I country context</small>':'';
   return '<div class="row2"><div class="rk">'+(i+1)+'</div><div class="nm">'+outbreakEscape(r.n)+tag+'<br><small>as of '+r.asof+'</small></div>'+
    '<div class="meter"><div class="tk"><div class="fl" style="width:'+(100*v/max).toFixed(1)+'%;background:'+col+'"></div></div></div>'+
@@ -2154,7 +2268,7 @@ function renderMeaslesBars(){
   const h=Math.max(2,Math.round(100*y.cases/mx));
   const col=+y.y>=2025?'#ef5466':(y.cases>=200?'#f3833b':(y.cases>=50?'#f5b945':'#3ddc97'));
   const op=y.partial?'opacity:.55':'';
-  return '<div class="bar"><div class="vl">'+fmt(y.cases)+'</div><div class="col" style="height:'+h+'%;background:'+col+';'+op+'"></div><div class="yl">'+y.y+(y.partial?'*':'')+'</div></div>';
+  return '<div class="bar"><div class="vl">'+fmt(y.cases)+'</div><div class="measure"><div class="col" style="height:'+h+'%;background:'+col+';'+op+'"></div></div><div class="yl">'+y.y+(y.partial?'*':'')+'</div></div>';
  }).join('')+'<div style="position:absolute"></div>';
 }
 
@@ -2361,9 +2475,19 @@ let col=0,selected='',rows=[],full=[],filterText='';
 const filters=add(main,'div','pdFilters'),metricsBar=add(filters,'div','pdSwitch');
 if(metrics.length>1)metrics.forEach((t,i)=>control(metricsBar,t,()=>{col=i;refresh()}));
 const searchBox=add(filters,'input','pdSearch');searchBox.type='search';searchBox.autocomplete='off';searchBox.placeholder='Filter '+"countries";searchBox.setAttribute('aria-label',searchBox.placeholder);
+const query=make('div','pdLookup');filters.append(query);query.append(searchBox);
+const clear=control(query,'Clear',()=>{searchBox.value='';searchBox.dispatchEvent(new Event('input'));searchBox.focus()},'pdClear');
+clear.setAttribute('aria-label','Clear filter');
+clear.hidden=true;
+searchBox.addEventListener('input',()=>{clear.hidden=!searchBox.value});
+metricsBar.setAttribute('role','group');
+metricsBar.setAttribute('aria-label','Comparison measure');
+if(!metricsBar.children.length)metricsBar.hidden=true;
 const chartHeading=add(main,'div','pdChartHead'),unit=add(chartHeading,'strong'),count=add(chartHeading,'span');
+count.setAttribute('role','status');
 const graph=add(main,'div','pdChart');graph.setAttribute('role','group');graph.setAttribute('aria-label',heading);
 const focusDetail=control(main,'Selected record',()=>jump(read),'pdReveal');
+read.setAttribute('role','region');read.setAttribute('aria-label','Selected record');
 const metricName=col=>metrics[col];
 graph.before(focusDetail);
 function refresh(){
@@ -2404,9 +2528,57 @@ for(const child of [...body.children])if(child!==frame&&child!==skip&&child!==fi
 frame.append(plan);
 for(const n of legacy.querySelectorAll('footer,header'))n.setAttribute('role','presentation');
 for(const n of all('details.card summary .tools:empty'))n.remove();
-all('#mpLead,#stlead,#cvLead').forEach(n=>{n.tabIndex=0;n.setAttribute('role','region');n.setAttribute('aria-label','Published records')});
+all('#mpLead,#stlead,#cvLead').forEach(n=>{n.tabIndex=0;n.setAttribute('role','region');n.setAttribute('aria-label',n.closest('.card').querySelector('.pdTitle').textContent+' records')});
 all('.scrollbox').forEach(n=>{n.tabIndex=0;n.setAttribute('role','region');n.setAttribute('aria-label','Department rankings')});
 all('details.card summary .seg').forEach(e=>e.closest('summary').after(e));
+const index=make('nav','pdIndex');
+index.setAttribute('aria-label','Detailed panels');
+legacy.prepend(index);
+add(index,'strong','','Panels');
+for(const card of legacy.querySelectorAll('.card')){
+ const name=card.querySelector('.pdTitle');
+ if(!name||!card.id)continue;
+ const link=add(index,'a','',name.textContent);
+ link.href='#'+card.id;
+ link.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+  if(card.tagName==='DETAILS')card.open=true;
+  if(location.hash===link.hash){e.preventDefault();jump(card)}
+ });
+ const active=on=>on?link.setAttribute('aria-current','location'):link.removeAttribute('aria-current');
+ const reflect=()=>active(location.hash===link.hash);
+ window.addEventListener('hashchange',()=>{
+   reflect();
+   if(location.hash===link.hash)jump(card);
+ });
+ reflect();
+}
+const listReturn=add(index,'a','','Back to comparison');
+listReturn.href='#pdFocus';
+listReturn.addEventListener('click',()=>mark(start));
+const localChoice=pick('#mpsort');
+const optionKeys=['cases','deaths'];
+function markChoice(group){
+ for(const button of group.querySelectorAll('button')){
+  button.setAttribute('aria-pressed',String(button.classList.contains('on')));
+ }
+}
+for(const group of all('.card .seg')){
+ group.setAttribute('role','group');
+ group.setAttribute('aria-label',group===localChoice?'Ranking measure':'Emergency visit indicator');
+ markChoice(group);
+ group.addEventListener('click',e=>{
+  if(!e.target.closest('button'))return;
+  markChoice(group);
+  if(group!==localChoice)return;
+  const i=optionKeys.indexOf(group.querySelector('button.on')?.dataset.k);
+  if(i>=0&&i!==col){col=i;refresh()}
+ });
+}
+metricsBar.addEventListener('click',()=>{
+ const partner=localChoice.querySelector('[data-k="'+optionKeys[col]+'"]');
+ if(partner&&!partner.classList.contains('on'))partner.click();
+});
 if(location.hash&&location.hash!=='#console-response'){const dest=document.getElementById(location.hash.slice(1));if(dest)requestAnimationFrame(()=>jump(dest))}
 })();
 },{once:true});

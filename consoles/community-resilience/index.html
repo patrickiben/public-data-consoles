@@ -11,7 +11,7 @@
 :root{
  --bg:#0f1b2a;--panel:#16273d;--panel2:#1b3050;--panel-end:#14253b;--ink:#eaf1f8;--ink2:#b3c3d5;--dim:#91a5bd;
  --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);
- --sea:#5cb6f7;--sea2:#1f7fd6;--ok:#34c98a;--info:#6ea8dc;--watch:#f0b429;--alert:#ff7a73;
+ --sea:#5cb6f7;--sea2:#1f7fd6;--ok:#34c98a;--info:#abd9ff;--watch:#f0b429;--alert:#ff7a73;
  --ok-bg:rgba(52,201,138,.14);--watch-bg:rgba(240,180,41,.14);--alert-bg:rgba(239,83,80,.16);--dim-bg:rgba(145,165,189,.15);--info-bg:rgba(110,168,220,.16);
  --disc-bg:#0a1422;--disc-ink:#c6d6e8;--h1a:#eaf1f8;--h1b:#9fd8f0;
  --go-bg:linear-gradient(135deg,#5cb6f7,#3a96e6);--go-ink:#021526;--btn2-bg:#1b3050;--btn2-hover:#22406a;
@@ -481,18 +481,35 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
       </div>
     </form>
   </header>
-  <nav id="rs-nav" aria-label="Sections of this page" hidden><a href="#rs-live">Alerts</a><a href="#rs-plan">Response plan</a><a href="#rs-ranking">Hazards</a><a href="#rs-lifelines">Lifelines</a><a href="#rs-map-title">Map</a><a href="#rs-sources">Sources</a></nav>
+  <nav id="rs-nav" aria-label="Community sections" hidden>
+    <a href="#rs-live">Alerts</a><a href="#rs-plan">Response plan</a><a href="#rs-ranking">Hazards</a><a href="#rs-lifelines">Lifelines</a><a href="#rs-map-title">Map</a><a href="#rs-sources">Sources</a>
+    <label for="rs-jump">Find a panel</label><select id="rs-jump">
+      <option value="rs-live">Alerts and reports</option>
+      <option value="rs-plan">Response plan</option>
+      <option value="rs-ranking">Hazard ranking</option>
+      <option value="rs-lifelines">Community lifelines</option>
+      <option value="rs-modules">Hazard details</option>
+      <option value="rs-local">Local assets</option>
+      <option value="rs-context">Community context</option>
+      <option value="rs-geo">Geographic scope</option>
+      <option value="rs-map-title">Map</option>
+      <option value="rs-metrics">Diagnostics</option>
+      <option value="rs-sources">Source status</option>
+      <option value="rs-about">Methods and limits</option>
+    </select>
+    <button class="rs-btn" id="rs-open" type="button">Open panel</button>
+  </nav>
   <main id="rs-main">
 
   <div id="rs-noplace" class="rs-section rs-noplace" role="status"></div>
 
   <section id="rs-chooser" class="rs-section" aria-labelledby="rs-chooser-title" hidden>
-    <h2 id="rs-chooser-title" tabindex="-1">Which place did you mean?</h2>
+    <h2 id="rs-chooser-title" tabindex="-1">Matching places</h2>
     <div id="rs-chooser-body"></div>
   </section>
 
   <section id="rs-live" class="rs-section rs-needs-place" aria-labelledby="rs-live-title">
-    <h2 id="rs-live-title">Live now</h2>
+    <h2 id="rs-live-title">Alerts and reports</h2>
     <p class="rs-lede">Active National Weather Service alerts and the live feeds for the leading hazards, each with its source and time.</p>
     <div id="rs-live-body"></div>
   </section>
@@ -511,26 +528,26 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
   </section>
 
   <section id="rs-ranking" class="rs-section rs-needs-place" aria-labelledby="rs-ranking-title">
-    <h2 id="rs-ranking-title">Hazards that matter here</h2>
+    <h2 id="rs-ranking-title">Hazard ranking</h2>
     <p class="rs-lede">Ranked by FEMA National Risk Index expected annual loss (dollars per year), with the NRI rating beside it.</p>
     <div id="rs-ranking-body"></div>
   </section>
 
   <section id="rs-lifelines" class="rs-section rs-needs-place" aria-labelledby="rs-lifelines-title">
-    <h2 id="rs-lifelines-title">What these hazards would strain</h2>
+    <h2 id="rs-lifelines-title">Community lifelines</h2>
     <p class="rs-lede">Six community lifelines, nearest listed facility first. A listing is a record, not live operating condition. A badge says only whether a data source answered, never whether the lifeline is working.</p>
     <div id="rs-lifelines-body"></div>
   </section>
 
   <section id="rs-modules" class="rs-section rs-needs-place" aria-labelledby="rs-modules-title">
-    <h2 id="rs-modules-title">Hazard modules</h2>
+    <h2 id="rs-modules-title">Hazard details</h2>
     <p class="rs-lede">Leading hazards first. Open a card for its national data, local data when a place configuration adds it, and the lifelines the hazard would strain.</p>
     <div id="rs-modules-body"></div>
   </section>
 
   <section id="rs-local" class="rs-section rs-needs-place" aria-labelledby="rs-local-title">
-    <h2 id="rs-local-title">Local data for this place</h2>
-    <p class="rs-lede">Asset data that a place configuration adds on top of the national tier.</p>
+    <h2 id="rs-local-title">Local assets</h2>
+    <p class="rs-lede">Records published for the selected place, separate from national data.</p>
     <div id="rs-local-body"></div>
   </section>
 
@@ -542,7 +559,7 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
 
   <div class="rs-two">
     <section id="rs-geo" class="rs-section" aria-labelledby="rs-geo-title">
-      <h2 id="rs-geo-title">Geography used</h2>
+      <h2 id="rs-geo-title">Geographic scope</h2>
       <p class="rs-lede">The place, county and census tract behind every figure on this page.</p>
       <div id="rs-geo-body"></div>
     </section>
@@ -555,29 +572,30 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
   </div>
 
   <section id="rs-metrics" class="rs-section" aria-labelledby="rs-metrics-title">
-    <h2 id="rs-metrics-title">Diagnostics for planners: ten metrics</h2>
+    <h2 id="rs-metrics-title">Planning diagnostics</h2>
     <p id="rs-metrics-line" class="rs-note" role="status"></p>
-    <details id="rs-metrics-fold" class="rs-fold"><summary>Show the diagnostics: asset set, hazard screen and the ten metrics</summary>
-    <p class="rs-lede">Pick a set of assets and a hazard screen, then press Run. Screens query public services only when you press Run.</p>
+    <details id="rs-metrics-fold" class="rs-fold"><summary>Choose assets and inspect ten metrics</summary>
+    <p class="rs-lede">Choose assets and a hazard, then select Run screen. Changing either selection clears the previous results from the plan. Queries run only when requested.</p>
     <div class="rs-controls">
       <div><label for="rs-asset-set">Asset set</label><select id="rs-asset-set"></select></div>
       <div><label for="rs-screen">Hazard screen</label><select id="rs-screen"></select></div>
       <div><button id="rs-run" type="button" class="rs-btn">Run</button></div>
     </div>
+    <p id="rs-selection" role="status"></p>
     <div id="rs-metrics-body"></div>
     </details>
   </section>
 
   <section id="rs-sources" class="rs-section" aria-labelledby="rs-sources-title">
-    <h2 id="rs-sources-title">Sources and status</h2>
+    <h2 id="rs-sources-title">Source status</h2>
     <p class="rs-lede">Every source, checked on its own. A source that fails is marked unavailable; it never counts as zero or as none listed.</p>
     <div id="rs-sources-body"></div>
   </section>
 
   <section id="rs-about" class="rs-section rs-about" aria-labelledby="rs-about-title">
-    <h2 id="rs-about-title">About and limits</h2>
+    <h2 id="rs-about-title">Methods and limits</h2>
     <p class="rs-note">An unofficial planning view from public federal data, not a warning. Empty means none listed in a source; asset records are not live operating condition.</p>
-    <details id="rs-about-fold" class="rs-fold"><summary>Show the method, what this page does not cover, privacy, attribution and how to extend it</summary>
+    <details id="rs-about-fold" class="rs-fold"><summary>Review scope, privacy and data sources</summary>
     <div id="rs-about-body"><h3>Method</h3>
       <p class="rs-note">The page finds the census geography for your search (Census TIGERweb), then ranks the 18 natural hazards in the FEMA National Risk Index by county expected annual loss, the long-term average dollar loss a year to buildings, people and agriculture. The NRI rating beside each hazard is its percentile class among U.S. counties. Tract figures are shown as local detail and never replace county figures. Puerto Rico has expected annual loss but no NRI ratings, so it is ranked by loss alone. The top five hazards with expected loss above zero lead; an active National Weather Service alert moves its hazard to the top. Live feeds load for the leading hazards; open any other card to load its feeds. The ten diagnostics compare asset records against an exposure screen you choose, using the same hazard-neutral formulas as the Coastal Water Resilience console. The response plan sets its phase from active NWS alerts for the leading hazards only and lists actions from records found for this place, with general guidance labeled as such.</p>
       <h3>What this page does not cover</h3>
@@ -2804,16 +2822,34 @@ function announceSettled(){
 setInterval(()=>{if(state.place)schedule();},60000);
 
 /* ---------- theme (no storage: the choice lasts for this page view) ---------- */
-const THEMES=['auto','light','dark'];let theme='auto';
+let theme='auto';
+function systemTheme(){
+ if(theme!=='auto')return;
+ const next=matchMedia('(prefers-color-scheme: dark)').matches?'Light mode':'Dark mode';
+ $('rs-theme').textContent=next;
+ $('rs-theme').setAttribute('aria-label','Switch to '+next.toLowerCase());
+}
+systemTheme();
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',systemTheme);
 $('rs-theme').addEventListener('click',()=>{
- theme=THEMES[(THEMES.indexOf(theme)+1)%THEMES.length];
- if(theme==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',theme);
- const label={auto:'Auto',light:'Light',dark:'Dark'}[theme];
- $('rs-theme').textContent='Theme: '+label;
- $('rs-theme').setAttribute('aria-label','Theme: '+label+(theme==='auto'?', follows your device':'')+'. Activate to switch.');
+  const dark=theme==='auto'?matchMedia('(prefers-color-scheme: dark)').matches:theme==='dark';
+ theme=dark?'light':'dark';
+ document.documentElement.setAttribute('data-theme',theme);
+ const label=theme==='dark'?'Light mode':'Dark mode';
+ $('rs-theme').textContent=label;
+ $('rs-theme').setAttribute('aria-label','Switch to '+label.toLowerCase());
 });
 
 /* ---------- wiring ---------- */
+$('rs-open').addEventListener('click',()=>{
+ const id=$('rs-jump').value,el=$(id);
+ if(!el)return;
+ if(id==='rs-metrics'||id==='rs-about')$(id+'-fold').open=true;
+ const heading=el.querySelector('h2')||el;
+ heading.tabIndex=-1;
+ heading.focus({preventScroll:true});
+ el.scrollIntoView({block:'start'});
+});
 $('rs-search-form').addEventListener('submit',e=>{e.preventDefault();search();});
 $('rs-locate').addEventListener('click',useLocation);
 // In-page links move focus to the target section heading, not only the scroll position.
@@ -3242,9 +3278,11 @@ function renderControls(){
  const ah=opt(aOpts,state.diag.asset,state.place?'Choose an asset set':'Search for a place first'),sh=opt(sOpts,state.diag.screen,state.place?'Choose a hazard screen':'Search for a place first');
  if(painted.aSel!==ah){painted.aSel=ah;aSel.innerHTML=ah;}
  if(painted.sSel!==sh){painted.sSel=sh;sSel.innerHTML=sh;}
- aSel.disabled=sSel.disabled=!state.place;
+ aSel.disabled=sSel.disabled=!state.place||state.diag.status==='running';
+ const selection=[aSel,sSel].filter(el=>el.value).map(el=>el.selectedOptions[0]?.textContent).join(' · ');
+ if($('rs-selection').textContent!==selection)$('rs-selection').textContent=selection;
  $('rs-run').disabled=!state.place||!state.diag.asset||!state.diag.screen||state.diag.status==='running';
- $('rs-run').textContent=state.diag.status==='running'?'Running...':'Run';
+ $('rs-run').textContent=state.diag.status==='running'?'Running…':'Run screen';
 }
 function placeholderMetrics(reason){
  const base=E.computeMetrics({assets:[],screen:{}});
@@ -3334,7 +3372,7 @@ function renderPlan(){
  if(!state.ranking)html+='<p class="rs-note rs-muted">The hazard ranking is still loading; the plan updates as data arrives.</p>';
  html+='<div class="rs-phases" role="group" aria-label="Plan phase">'+plan.phases.map(x=>'<button type="button" class="rs-btn rs-ph" data-plan-phase="'+esc(x.id)+'" data-focus="phase-'+esc(x.id)+'" aria-pressed="'+(x.id===selected.id)+'">'+esc(x.label)+(x.suggested?' <span class="rs-ph-now">now</span>':'')+'</button>').join('')+'</div>';
  html+='<p class="rs-note"><b>'+esc(selected.label)+':</b> '+esc(selected.when)+(nowLabel&&!selected.suggested?' The sources point to '+esc(nowLabel)+' right now.':'')+'</p>';
- html+='<h3>Checklist for this phase</h3>'+(plan.stepNote?'<p class="rs-note">'+esc(plan.stepNote)+'</p>':'')+selected.modules.map(m=>'<div class="rs-check-mod" data-rs-plan-module="'+esc(m.id)+'"><h4 class="rs-h4">'+esc(m.name)+'</h4><ul class="rs-checks">'+m.items.map(it=>'<li><label><input type="checkbox" data-plan-check="'+esc(it.id)+'" data-focus="chk-'+esc(it.id)+'"'+(state.planChecks.has(it.id)?' checked':'')+'> <span>'+esc(it.text)+'</span></label></li>').join('')+'</ul><p class="rs-src">'+esc(m.basis)+': '+[extLink(m.authority,m.authorityName)].concat(m.also.map(a=>extLink(a.link,a.source))).join(', ')+'.</p></div>').join('');
+ html+='<h3>Checklist for this phase</h3><span id="rs-progress" role="status"></span>'+(plan.stepNote?'<p class="rs-note">'+esc(plan.stepNote)+'</p>':'')+selected.modules.map(m=>'<div class="rs-check-mod" data-rs-plan-module="'+esc(m.id)+'"><h4 class="rs-h4">'+esc(m.name)+'</h4><ul class="rs-checks">'+m.items.map(it=>'<li><label><input type="checkbox" data-plan-check="'+esc(it.id)+'" data-focus="chk-'+esc(it.id)+'"'+(state.planChecks.has(it.id)?' checked':'')+'> <span>'+esc(it.text)+'</span></label></li>').join('')+'</ul><p class="rs-src">'+esc(m.basis)+': '+[extLink(m.authority,m.authorityName)].concat(m.also.map(a=>extLink(a.link,a.source))).join(', ')+'.</p></div>').join('');
  html+='<p class="rs-muted">Checks are for your own review in this tab. They are not saved, they clear when the evidence changes, and they do not mean a step was done.</p>';
  // Flagged dimensions for this phase, with what triggered them.
  const flagged=plan.dimensions.filter(d=>d.review&&d.phases.includes(selected.id));
@@ -3344,7 +3382,7 @@ function renderPlan(){
  const actionSrc=a=>'<p class="rs-src">Source: '+esc(a.source||'not stated')+'. '+esc(a.dataDate?'Data date '+when(a.dataDate):a.dataDateText||S.NO_DATE)+'.'+(a.checkedAt?' Checked '+esc(when(a.checkedAt))+'.':'')+(a.escalateTo?' Escalate to: '+esc(a.escalateTo)+'.':'')+(a.reviewAfter?' Review after '+esc(when(a.reviewAfter))+'.':'')+'</p>';
  const actionLi=a=>'<li data-rs-action="'+esc(a.id)+'"><b>'+esc(a.module==='alerts'?'Active alert':(MODULE_DEF[a.module]||{}).name||a.module)+':</b> '+esc(a.text)+(isPhone()?'<details class="rs-srcfold" data-keep="act-'+esc(a.id)+'"><summary>Source and date</summary>'+actionSrc(a)+'</details>':actionSrc(a))+'</li>';
  const firstActions=isPhone()?plan.actions.slice(0,4):plan.actions,moreActions=isPhone()?plan.actions.slice(4):[];
- html+='<h3>What the data says here now</h3>'+(plan.actions.length?'<ul class="rs-facts">'+firstActions.map(actionLi).join('')+'</ul>'+(moreActions.length?'<details class="rs-more" data-keep="plan-more"><summary>Show '+esc(moreActions.length)+' more</summary><ul class="rs-facts">'+moreActions.map(actionLi).join('')+'</ul></details>':''):'<ul class="rs-status">'+stRow('Actions',state.ranking?(state.ranking.status==='ok'?'empty':'unavailable'):'loading',state.ranking?(state.ranking.status==='ok'?'No leading hazard here, so no hazard actions were generated.':'The actions could not be built, because the hazard ranking did not load. This says nothing about the hazards here.'):'Waiting for the hazard ranking.')+'</ul>');
+ html+='<h3>Local observations</h3><p class="rs-note">What the data says here now depends on the coverage and dates shown with each source.</p>'+(plan.actions.length?'<ul class="rs-facts">'+firstActions.map(actionLi).join('')+'</ul>'+(moreActions.length?'<details class="rs-more" data-keep="plan-more"><summary>Show '+esc(moreActions.length)+' more</summary><ul class="rs-facts">'+moreActions.map(actionLi).join('')+'</ul></details>':''):'<ul class="rs-status">'+stRow('Actions',state.ranking?(state.ranking.status==='ok'?'empty':'unavailable'):'loading',state.ranking?(state.ranking.status==='ok'?'No leading hazard here, so no hazard actions were generated.':'The actions could not be built, because the hazard ranking did not load. This says nothing about the hazards here.'):'Waiting for the hazard ranking.')+'</ul>');
  // Assets behind the plan.
  const lc=localData(),cfg=localModule(),screened=lc&&cfg?localScreen(localLevel()):null;
  html+='<h3>Assets behind this plan</h3><p class="rs-note">'+(screened?screenLine(screened,cfg,lc)+' ':'')+'See <a href="#rs-lifelines">what these hazards would strain</a>'+(state.place&&state.place.local?' and <a href="#rs-local">local data</a>':'')+'. These are records, not reported failures or live operating condition.</p>';
@@ -3352,6 +3390,7 @@ function renderPlan(){
  html+='<details class="rs-more" data-keep="plan-dims"><summary><b>All ten dimensions: metric, condition, mitigation, action and phase</b> ('+(plan.dimensions.some(d=>d.status==='computed')?esc(plan.dimensions.filter(d=>d.status==='computed').length)+' computed, ':'not run yet, ')+esc(unknown.length)+' still need evidence)</summary>'+dimensionsHtml(plan.dimensions)+'</details>';
  html+='<details class="rs-more" data-keep="plan-limits"><summary><b>Limits of this plan</b> ('+esc(plan.limitations.length)+'): a long-term average, not a forecast; records, not live condition</summary><ul class="rs-list">'+plan.limitations.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul></details>';
  paint('rs-plan-body',html);
+ updateChecklist();
 }
 function exportPlan(){
  const plan=currentPlan();if(!plan)return null;
@@ -3407,13 +3446,30 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 $('rs-local').addEventListener('click',e=>{
  const s=e.target.closest('[data-scope]'),l=e.target.closest('[data-level]');
  if(s){state.local.scope=s.getAttribute('data-scope');updateOfsPeak();schedule();}
- if(l){state.local.level=+l.getAttribute('data-level');schedule();}
+ if(l){
+  const level=+l.getAttribute('data-level');
+  if(level!==localLevel()&&state.diag.screen==='coastal')reviseScreen();
+  state.local.level=level;schedule();
+ }
 });
-$('rs-asset-set').addEventListener('change',e=>{state.diag.asset=e.target.value;schedule();});
-$('rs-screen').addEventListener('change',e=>{state.diag.screen=e.target.value;schedule();});
+function reviseScreen(){
+ state.diag={asset:$('rs-asset-set').value,screen:$('rs-screen').value,status:'idle',result:null,screen_:null,note:null};
+ renderMetrics();
+ renderPlan();
+}
+$('rs-asset-set').addEventListener('change',reviseScreen);
+$('rs-screen').addEventListener('change',reviseScreen);
 $('rs-run').addEventListener('click',runDiagnostics);
 $('rs-plan').addEventListener('click',e=>{const b=e.target.closest('[data-plan-phase]');if(b){state.planPhase=b.getAttribute('data-plan-phase');schedule();}});
-$('rs-plan').addEventListener('change',e=>{const c=e.target.closest('[data-plan-check]');if(!c)return;const id=c.getAttribute('data-plan-check');if(c.checked)state.planChecks.add(id);else state.planChecks.delete(id);});
+function updateChecklist(){
+ const progress=$('rs-progress');
+ if(!progress)return;
+ const checks=$('rs-plan').querySelectorAll('[data-plan-check]');
+ const count=Array.from(checks).filter(item=>item.checked).length;
+ const line=count+' of '+checks.length+' items reviewed in this phase';
+ if(progress.textContent!==line)progress.textContent=line;
+}
+$('rs-plan').addEventListener('change',e=>{const c=e.target.closest('[data-plan-check]');if(!c)return;const id=c.getAttribute('data-plan-check');if(c.checked)state.planChecks.add(id);else state.planChecks.delete(id);updateChecklist();});
 // Printing keeps the plan and leaves the rest of the page out.
 $('rs-print-plan').addEventListener('click',()=>{const r=document.documentElement,open=[...$('rs-plan').querySelectorAll('details:not([open])')];open.forEach(d=>{d.open=true;});r.classList.add('rs-printing-plan');const done=()=>{r.classList.remove('rs-printing-plan');open.forEach(d=>{d.open=false;});window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);window.print();});
 $('rs-track-public').addEventListener('click',()=>{state.track='public';schedule();});
@@ -3461,6 +3517,86 @@ html[data-pd] .pd-roof .pd-nav>button:first-child,.rs-header .rs-top a:first-of-
 @media(max-width:760px){html[data-pd] .pd-roof h1,.rs-header .rs-top h1{font-size:15px}}
 @media(max-width:370px){html[data-pd] .pd-roof h1,.rs-header .rs-top h1{font-size:14px}
 html[data-pd] .pd-roof .pd-nav>button,html[data-pd] #console-response-shortcut,.rs-header .rs-top a{font-size:11px}}
+html:root{--shadow:0 3px 16px #10152c08;--sea2:var(--sea)}
+html:root[data-theme=dark]{--ink:#faf9ff;--ink2:#d6d9e9;--dim:#bdc6df;--panel2:#262f48;--btn2-bg:var(--panel2);--btn2-hover:#313b56;--disc-bg:var(--panel);--line:#39435d;--line2:#78819a}
+@media(prefers-color-scheme:dark){
+ html:root:not([data-theme]){--page-bg:#131827;--panel:#1d2336;--panel-end:var(--panel);--ink:#faf9ff;--ink2:#d6d9e9;--dim:#bdc6df;--sea:#c2b4ff;--go-bg:var(--sea);--go-ink:#131827;--panel2:#262f48;--btn2-bg:var(--panel2);--btn2-hover:#313b56;--disc-bg:var(--panel);--line:#39435d;--line2:#78819a}
+}
+html body .rs-wrap{width:min(1360px,94%);max-width:none;padding:0}
+.rs-header .rs-top h1{margin-block:0;background:none;color:var(--ink);-webkit-text-fill-color:currentColor}
+.rs-header .rs-top{gap:5px}
+.rs-header .rs-top a{color:var(--sea)}
+.rs-section>h2{font:620 20px/1.3 var(--sans);letter-spacing:-.035em}
+.rs-section :is(h3,.rs-h4){font-weight:620;line-height:1.35;letter-spacing:-.015em}
+.rs-section .rs-lede{max-width:80ch;margin:5px 0 14px;line-height:1.55;font-size:14px}
+.rs-section :is(.rs-note,.rs-mstatus,.rs-muted,.rs-more,.rs-confirm,.rs-reason,.rs-src){line-height:1.55}
+.rs-section .rs-table{font-size:14px;font-variant-numeric:tabular-nums}
+.rs-section .rs-table th{font-size:13px;background:var(--panel2)}
+.rs-section .rs-grid{gap:14px}
+.rs-section .rs-card{background:var(--panel);min-width:0}
+.rs-section .rs-card[data-status=leading]{background:var(--info-bg)}
+.rs-wrap .rs-btn,.rs-wrap .rs-chip,.rs-wrap select,.rs-wrap button{font-family:var(--sans);line-height:1.35;min-height:42px}
+.rs-wrap .rs-btn{font-weight:620;font-size:13.5px}
+.rs-wrap select{width:100%;min-width:0;border-radius:8px;max-width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line2);font-size:14px;padding:8px 10px}
+.rs-wrap :is(button,select,summary,a,input):focus-visible{outline:3px solid var(--sea);outline-offset:2px}
+.rs-wrap .rs-btn[aria-pressed=true],.rs-wrap #rs-run:enabled,.rs-wrap #rs-open{color:var(--go-ink);background:var(--go-bg);border-color:var(--go-bg);box-shadow:none}
+.rs-wrap .rs-btn:disabled{opacity:1;color:var(--dim);background:var(--panel2)}
+.rs-wrap .rs-badge{white-space:normal;max-width:100%;border-radius:6px;line-height:1.4;overflow-wrap:anywhere}
+.rs-wrap summary{cursor:pointer;min-height:40px;line-height:1.5;padding-block:9px}
+.rs-wrap .rs-more>summary,.rs-wrap .rs-fold>summary{color:var(--sea)}
+.rs-wrap .rs-more>summary .rs-reason{color:var(--ink2)}
+.rs-wrap #rs-place{text-align:left;padding-left:4px}
+.rs-wrap .rs-section>.rs-row{gap:7px}
+.rs-wrap .rs-phases{margin-block:14px 10px}
+.rs-wrap .rs-check-mod{padding:12px 16px;border-radius:10px;background:var(--panel2)}
+.rs-wrap .rs-check-mod h4{margin-block:0 5px}
+.rs-wrap .rs-checks label{padding-block:5px;line-height:1.5}
+.rs-wrap .rs-checks input{accent-color:var(--sea)}
+.rs-wrap .rs-checks li{margin:0}
+.rs-wrap .rs-checks label:has(:checked){color:var(--ink2)}
+.rs-wrap #rs-progress{display:block;color:var(--ink2);margin:4px 0 9px;font-variant-numeric:tabular-nums}
+.rs-wrap .rs-controls{grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+.rs-wrap .rs-controls>div{min-width:0}
+.rs-wrap .rs-controls select{max-width:min(100%,85vw)}
+#rs-selection{font-size:14px;color:var(--ink2);line-height:1.5;margin:6px 0}
+.rs-wrap .rs-dl{row-gap:9px}
+.rs-wrap #rs-live-body>.rs-feedfold{padding:6px 12px;border:1px solid var(--line);border-radius:9px}
+.rs-wrap .rs-st{gap:6px 12px;align-items:baseline;padding:11px 0}
+.rs-wrap .rs-st-text{min-width:0}
+.rs-wrap .rs-legend{font-size:13px}
+.rs-wrap #rs-map:not(.leaflet-container){height:auto}
+.rs-wrap #rs-nav{padding:7px 10px;gap:6px;justify-content:flex-start;max-width:none;z-index:1200;margin:0 auto 16px;box-shadow:var(--shadow)}
+.rs-wrap #rs-nav a{display:inline-flex;align-items:center;min-height:42px;border-radius:6px}
+.rs-wrap #rs-nav a:hover{background:var(--info-bg)}
+.rs-wrap #rs-nav select{flex:1 1 160px;max-width:255px}
+.rs-wrap #rs-nav label{margin-left:auto;font-size:13px;font-weight:620}
+.rs-wrap :is(.rs-section,.rs-section h2,.rs-section h3){scroll-margin-block-start:80px}
+@media(max-width:1050px){
+ .rs-wrap #rs-nav{position:static}
+ .rs-wrap #rs-nav label{margin-left:0}
+ .rs-wrap :is(.rs-section,.rs-section h2,.rs-section h3){scroll-margin-block-start:12px}
+}
+@media(max-width:700px){
+ .rs-wrap #rs-nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .rs-wrap #rs-nav[hidden]{display:none}
+ .rs-wrap #rs-nav a{justify-content:center;padding:6px 0}
+ .rs-wrap #rs-nav :is(label,select,button){grid-column:1/-1;max-width:100%}
+ .rs-wrap :is(.rs-btn,.rs-chip,button,select){min-height:44px}
+ .rs-wrap .rs-controls{grid-template-columns:minmax(0,1fr)}
+ .rs-wrap :is(.rs-phases,.rs-row) .rs-btn{flex:1 1 110px}
+ .rs-wrap .rs-check-mod{padding:10px}
+ .rs-wrap .rs-checks label{align-items:flex-start;min-height:44px;padding:10px 0}
+ .rs-wrap .rs-header .rs-search{width:100%}
+ .rs-wrap .rs-header .rs-top a{padding:6px 4px;min-height:44px}
+ .rs-wrap .rs-table.rs-rank tr{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .rs-wrap .rs-table.rs-rank td{overflow-wrap:anywhere}
+ .rs-wrap .rs-st{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ .rs-wrap .rs-st>.rs-badge{justify-self:end}
+ .rs-wrap select{font-size:16px}
+ .rs-wrap .rs-section .rs-table{font-size:13px}
+ .rs-wrap #rs-q{width:100%}
+}
+@media print{.rs-wrap #rs-nav{display:none}}
 </style>
 <script>
 (() => {

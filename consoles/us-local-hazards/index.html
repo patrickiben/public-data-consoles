@@ -1645,9 +1645,9 @@ header .s{color:var(--ink2);font-size:15px;margin:8px auto 0;max-width:620px}
       <button id="go">Search</button>
     </div>
     <div id="place"></div>
-    <div id="chips"></div>
+    <nav id="chips" aria-label="Local hazard panels"></nav>
   </header>
-  <div id="map"></div>
+  <div id="map" role="region" aria-label="Hazard reports and searched location"></div>
   <div id="map-status" class="muted" role="status" hidden style="margin:-10px 0 18px"></div>
   <div id="grid" class="grid"></div>
   <div id="foot">
@@ -1697,26 +1697,26 @@ const G={pt:L.layerGroup().addTo(map),flood:L.layerGroup().addTo(map),poly:L.lay
 
 /* ---------- card scaffold ---------- */
 const CARDS=[
- ['alerts','ti-alert-triangle','Active warnings','National Weather Service'],
- ['wx','ti-cloud','Local weather forecast','NWS forecast; not a current observation'],
- ['spc','ti-bolt','Severe weather outlook','NOAA SPC, today'],
- ['air','ti-lungs','Air quality','MEASURED · AirNow reporting-area observations'],
- ['water','ti-ripple','Flood &amp; water','FEMA · NOAA'],
- ['fire','ti-flame','Wildfire','NIFC'],
- ['quake','ti-activity-heartbeat','Earthquakes','USGS, 30 days'],
- ['drought','ti-droplet-off','Drought','U.S. Drought Monitor'],
- ['tropics','ti-hurricane','Tropical systems','NOAA NHC'],
- ['volcano','ti-mountain','Volcanoes','USGS, elevated alerts'],
+ ['alerts','ti-alert-triangle','Active alerts','National Weather Service · selected point'],
+ ['wx','ti-cloud','Local weather forecast','National Weather Service · forecast period'],
+ ['spc','ti-bolt','Severe weather outlook','NOAA Storm Prediction Center · today'],
+ ['air','ti-lungs','Air quality','AirNow · measured by reporting area'],
+ ['water','ti-ripple','Flood &amp; water','FEMA flood zones · NOAA gauges'],
+ ['fire','ti-flame','Wildfire','NIFC · incident reports within 80 miles'],
+ ['quake','ti-activity-heartbeat','Earthquakes','USGS · magnitude 2.5+ within 300 km'],
+ ['drought','ti-droplet-off','Drought','U.S. Drought Monitor · county coverage'],
+ ['tropics','ti-hurricane','Tropical systems','NOAA and JTWC · worldwide advisories'],
+ ['volcano','ti-mountain','Volcanoes','USGS · national notices'],
 ];
 const ICOL={alerts:C.alert,wx:C.info,spc:C.high,air:C.ok,water:C.info,fire:C.high,quake:C.purple,drought:C.watch,tropics:C.alert,volcano:C.high};
-function buildCards(){$('grid').innerHTML=CARDS.map(c=>`<div class="card" id="card-${c[0]}"><div class="ch"><div class="ic" style="background:${ICOL[c[0]]}22;color:${ICOL[c[0]]}"><i class="ti ${c[1]}" aria-hidden="true"></i></div><div><h2>${c[2]}</h2><div class="sub">${c[3]}</div></div><span class="lvl" id="lvl-${c[0]}" style="display:none"></span></div><div id="${c[0]}"><div class="muted"><span class="spin"></span> loading…</div></div></div>`).join('')
- +`<div class="card wide res-card"><div class="ch"><div class="ic" style="background:#3fa9f522;color:#3fa9f5"><i class="ti ti-shield-half"></i></div><div><h2>Your local resources</h2><div class="sub">official sources for this place</div></div></div><div class="res" id="res"></div></div>`;}
-function lvl(id,txt,col,ink){const e=$('lvl-'+id);if(!e)return;if(!txt){e.style.display='none';return;}e.style.display='';e.textContent=txt;e.style.background=ink?col:col+'22';e.style.color=ink||col;}
+function buildCards(){$('grid').innerHTML=CARDS.map(c=>`<div class="card" tabindex="-1" id="card-${c[0]}"><div class="ch"><div class="ic" style="background:${ICOL[c[0]]}22;color:${ICOL[c[0]]}"><i class="ti ${c[1]}" aria-hidden="true"></i></div><div><h2>${c[2]}</h2><div class="sub">${c[3]}</div></div><span class="lvl" id="lvl-${c[0]}" style="display:none"></span></div><div id="${c[0]}"><div class="muted"><span class="spin"></span> loading…</div></div></div>`).join('')
+ +`<div class="card wide res-card" id="card-res" tabindex="-1"><div class="ch"><div class="ic" style="background:#3fa9f522;color:#3fa9f5"><i class="ti ti-shield-half"></i></div><div><h2>Your local resources</h2><div class="sub">Agency links and related tools</div></div></div><div class="res" id="res"></div></div>`;}
+function lvl(id,txt,col,ink){const e=$('lvl-'+id);if(!e)return;if(!txt){e.style.display='none';return;}e.style.display='';e.textContent=txt;e.style.background=ink?col:col+'22';e.style.color=ink||col;e.style.setProperty('--aqi-ink',ink||'');e.classList.toggle('aqi-badge',!!ink);}
 
 /* ================= NATIONAL DEFAULT VIEW ================= */
 let lastNationalHTML=null;
 async function loadNational(){mode='national';G.nat.clearLayers();
- $('grid').innerHTML=`<div class="card wide" id="natcard"><div class="ch"><div class="ic" style="background:#3fa9f522;color:#3fa9f5"><i class="ti ti-flag"></i></div><div><h2>The U.S. right now</h2><div class="sub">significant hazards nationwide · search above for your local detail</div></div></div><div id="natbody"><div class="muted"><span class="spin"></span> loading national hazards…</div></div></div>`;
+ $('grid').innerHTML=`<div class="card wide" id="natcard"><div class="ch"><div class="ic" style="background:#3fa9f522;color:#3fa9f5"><i class="ti ti-flag"></i></div><div><h2>National overview</h2><div class="sub">Each count has its own time and geographic coverage. A dash means that source is unavailable.</div></div></div><div id="natbody"><div class="muted"><span class="spin"></span> loading national hazards…</div></div></div>`;
  const out={};
  const tasks=[
   sourceJSON('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson').then(j=>{if(mode!=='national')return;out.quakes=(j.features||[]);
@@ -1761,7 +1761,7 @@ async function loadAlerts(lat,lon,runId){const el=$('alerts'),checkedAt=new Date
  responseState.alerts={features:fs,checkedAt,updated:j.updated||null};
  const sev={Extreme:'alert',Severe:'alert',Moderate:'watch',Minor:'watch'};
  fs.forEach(f=>{if(f.geometry)L.geoJSON(f.geometry,{style:{color:C.alert,weight:1,fillColor:C.alert,fillOpacity:.1}}).addTo(G.poly);});
- if(fs.length){const worst=fs.some(f=>['Extreme','Severe'].includes(f.properties.severity));lvl('alerts',fs.length+' active',worst?C.alert:C.watch);}else lvl('alerts','clear',C.ok);
+ if(fs.length){const worst=fs.some(f=>['Extreme','Severe'].includes(f.properties.severity));lvl('alerts',fs.length+' active',worst?C.alert:C.watch);}else lvl('alerts','none returned',C.ok);
  here.redflag=fs.some(f=>/red flag|fire weather/i.test(f.properties.event));
  el.innerHTML=fs.length?fs.slice(0,8).map(f=>{const p=f.properties,t=sev[p.severity]||'watch';return '<div class="al'+(t==='alert'?' sev':'')+'"><div class="t">'+airEscape(p.event||'Alert')+'</div><div class="m">'+airEscape(p.headline||'')+'</div><div class="m">'+airEscape(p.severity||'Unknown severity')+' · '+airEscape(p.urgency||'Unknown urgency')+(p.expires?' · expires '+airEscape(p.expires):'')+'</div>'+(p.instruction?'<details><summary>Official NWS instructions</summary><div class="small">'+airEscape(p.instruction)+'</div></details>':'')+'</div>';}).join(''):'<div class="muted">No active National Weather Service watches or warnings returned at this point. This does not establish safety from every hazard.</div>';
  }catch(e){if(!sameLocation(lat,lon,runId))return;responseState.alerts=null;lvl('alerts','unavailable',C.dim);feedFailure('alerts','Alert feed unavailable — see weather.gov.');}}
@@ -1771,6 +1771,7 @@ async function loadWX(lat,lon,runId){const el=$('wx');try{
  const pt=j.properties;if(!pt?.forecast)throw new Error('Missing forecast URL');here.office=pt.cwa;here.rel=pt.relativeLocation?.properties||{};
  const f=await sourceJSON(pt.forecast,{headers:UA});if(!sameLocation(lat,lon,runId))return;
  const cur=f.properties?.periods?.find(p=>Date.parse(p.endTime)>Date.now());if(!cur)throw new Error('No valid forecast period');
+ lvl('wx','forecast',C.info);
  el.innerHTML='<div class="big">'+airEscape(cur.temperature)+'°'+airEscape(cur.temperatureUnit)+' · '+airEscape(cur.shortForecast)+'</div><div class="small">'+airEscape(cur.detailedForecast||'')+'</div>'+sourceNote('NWS forecast; period '+cur.startTime+' to '+cur.endTime,f.properties?.updateTime||f.properties?.generatedAt);buildResources(lat,lon);
  }catch(e){if(sameLocation(lat,lon,runId))feedFailure('wx','Local weather forecast unavailable.');}}
 
@@ -1877,7 +1878,7 @@ async function loadFire(lat,lon,runId){const el=$('fire');try{const d=1.2;
 async function loadQuake(lat,lon,runId){const el=$('quake');try{const t=new Date(Date.now()-30*864e5).toISOString().slice(0,10);
  const j=await sourceJSON('https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude='+lat+'&longitude='+lon+'&maxradiuskm=300&minmagnitude=2.5&starttime='+t+'&orderby=time&limit=8');if(!sameLocation(lat,lon,runId))return;
  const fs=j.features;for(const f of fs){const c=f.geometry?.coordinates;if(c&&c.slice(0,2).every(Number.isFinite))L.circleMarker([c[1],c[0]],{radius:3+Math.max(0,number(f.properties?.mag)||0),fillColor:C.purple,color:'#fff',weight:.6,fillOpacity:.65}).bindPopup('M'+airEscape(f.properties?.mag)+' '+airEscape(f.properties?.place)).addTo(G.pt);}lvl('quake',fs.length?fs.length+' returned':'none returned',fs.some(f=>f.properties.mag>=4)?C.watch:C.dim);
- el.innerHTML='<p>'+fs.length+' events returned (maximum8) at M2.5+ within300km over30days. This recent-event query is not a future earthquake forecast.</p>'+fs.slice(0,4).map(f=>'<p><b>M'+airEscape(f.properties.mag)+'</b> '+airEscape(f.properties.place)+' · '+new Date(f.properties.time).toISOString()+'</p>').join('')+sourceNote('USGS event query',j.metadata?.generated?new Date(j.metadata.generated).toISOString():null);
+ el.innerHTML='<p>'+fs.length+' events returned (up to 8) at magnitude 2.5 or greater within 300 km over 30 days. This recent-event query is not a future earthquake forecast.</p>'+fs.slice(0,4).map(f=>'<p><b>M'+airEscape(f.properties.mag)+'</b> '+airEscape(f.properties.place)+' · '+new Date(f.properties.time).toISOString()+'</p>').join('')+sourceNote('USGS event query',j.metadata?.generated?new Date(j.metadata.generated).toISOString():null);
  }catch(e){if(sameLocation(lat,lon,runId))feedFailure('quake','Earthquake source unavailable.');}}
 
 function countyDroughtReport(rows,fips){
@@ -1959,29 +1960,48 @@ function buildResources(lat,lon){const off=(here.office||'').toLowerCase(),rel=h
 }
 
 /* ================= ORCHESTRATION ================= */
-function chips(){const items=[
-  ['alerts','Warnings'],['air','Air'],['water','Flood'],['fire','Fire'],['spc','Storms'],['quake','Quakes'],['drought','Drought'],['tropics','Tropics']];
- $('chips').innerHTML=items.map(([id,lab])=>{const e=$('lvl-'+id);const t=e&&e.style.display!=='none'?e.textContent:'…';const col=e?e.style.color:C.dim;
-  return `<span class="chip"><span class="dot" style="background:${col||C.dim}"></span>${lab} <small>${t}</small></span>`;}).join('');}
+function chips(){
+ const nav=$('chips');
+ const items=[
+  ['alerts','Alerts'],['wx','Forecast'],['spc','Storms'],['air','Air quality'],['water','Flood'],
+  ['fire','Wildfire'],['quake','Earthquakes'],['drought','Drought'],['tropics','Tropics'],['volcano','Volcanoes']];
+ for(const [id,label] of items){
+  const state=$('lvl-'+id);
+  let link=$('open-'+id);
+  if(!link){
+   link=document.createElement('a');link.id='open-'+id;link.className='chip';link.href='#card-'+id;
+   const icon=document.createElement('span');icon.className='dot';icon.setAttribute('aria-hidden','true');
+   link.append(icon,label,document.createElement('small'));nav.append(link);
+  }
+  link.firstElementChild.style.background=state.style.color||C.dim;
+  link.lastElementChild.textContent=state.style.display==='none'?'Checking…':state.textContent;
+ }
+}
 async function loadLocation(loc){const same=mode==='local'&&here?.lat===loc.lat&&here?.lon===loc.lon;mode='local';here={name:loc.name,lat:loc.lat,lon:loc.lon,runId:++localRun};const runId=here.runId;feedFailures.clear();if(!same){Object.keys(lastGood).forEach(k=>delete lastGood[k]);Object.assign(responseState,{alerts:null,air:null,water:null,spc:null,fire:null,drought:null,volcano:null,tropics:null});}Object.assign(responseState,{context:loc.name,location:{lat:loc.lat,lon:loc.lon},loading:true});
  G.nat.clearLayers();G.pt.clearLayers();G.flood.clearLayers();G.poly.clearLayers();
- $('place').innerHTML='<i class="ti ti-map-pin"></i> Showing hazards near <b>'+loc.name+'</b>';
- if(!same)buildCards();
+ $('place').innerHTML='<i class="ti ti-map-pin"></i> Showing hazards near <b>'+airEscape(loc.name)+'</b>';
+ if(!same){buildCards();chips();}
+ buildResources(loc.lat,loc.lon);
  map.setView([loc.lat,loc.lon],10);
- L.circleMarker([loc.lat,loc.lon],{radius:8,fillColor:C.sea,color:'#fff',weight:2,fillOpacity:.95}).addTo(G.pt).bindPopup('<b>'+loc.name+'</b>');
+ L.circleMarker([loc.lat,loc.lon],{radius:8,fillColor:C.sea,color:'#fff',weight:2,fillOpacity:.95}).addTo(G.pt).bindPopup('<b>'+airEscape(loc.name)+'</b>');
  const loaders=[['alerts',loadAlerts],['wx',loadWX],['spc',loadSPC],['air',loadAir],['water',loadWater],['fire',loadFire],['quake',loadQuake],['drought',loadDrought],['volcano',loadVolcano],['tropics',loadTropics]];
  const jobs=loaders.map(async([id,fn])=>{try{await fn(loc.lat,loc.lon,runId);if(!sameLocation(loc.lat,loc.lon,runId))return;if(!feedFailures.has(id))lastGood[id]=$(id).innerHTML;chips();}catch(e){if(sameLocation(loc.lat,loc.lon,runId))feedFailure(id,'Public source unavailable.');}});
  await Promise.all(jobs);if(!sameLocation(loc.lat,loc.lon,runId))return;responseState.loading=false;responseState.checkedAt=new Date().toISOString();$('place').textContent='Showing hazards near '+loc.name+' · checked '+responseState.checkedAt+' · refresh every 5 minutes while visible. Unavailable components are marked.';chips();
 }
 async function refreshSelected(){if(document.hidden||refreshBusy)return;refreshBusy=true;try{if(mode==='local'&&here)await loadLocation({...here});else await loadNational();}finally{refreshBusy=false;}}
+document.addEventListener('hazard-refresh',async()=>{
+ if(refreshBusy||document.hidden)return;
+ document.dispatchEvent(new CustomEvent('hazard-refreshing',{detail:true}));
+ try{await refreshSelected();}finally{document.dispatchEvent(new CustomEvent('hazard-refreshing',{detail:false}));}
+});
 setInterval(refreshSelected,5*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSelected();});
 let searchRun=0;
-async function go(){const searchId=++searchRun,q=$('q').value;if(!q.trim())return;$('place').innerHTML='<span class="muted"><span class="spin"></span> finding '+airEscape(q)+'…</span>';
- const loc=await geocode(q);if(searchId!==searchRun)return;if(!loc){$('place').innerHTML='<span style="color:'+C.alert+'">Couldn\'t find that. Try a 5-digit ZIP, or "Town, ST".</span>';return;}
+async function go(){const searchId=++searchRun,q=$('q').value;if(!q.trim()){$('place').textContent='Enter a ZIP code or town to search. Previous results have not changed.';$('q').focus();return;}$('place').innerHTML='<span class="muted"><span class="spin"></span> finding '+airEscape(q)+'…</span>';
+ const loc=await geocode(q);if(searchId!==searchRun)return;if(!loc||!Number.isFinite(loc.lat)||!Number.isFinite(loc.lon)||Math.abs(loc.lat)>90||Math.abs(loc.lon)>180){$('place').innerHTML='<span style="color:'+C.alert+'">Couldn\'t find that. Try a 5-digit ZIP, or "Town, ST".</span>';return;}
  loadLocation(loc);}
 $('go').onclick=go;$('q').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
-$('loc').onclick=function(){const searchId=++searchRun;if(!navigator.geolocation)return;$('place').innerHTML='<span class="muted"><span class="spin"></span> locating…</span>';
- navigator.geolocation.getCurrentPosition(p=>{if(searchId===searchRun)loadLocation({lat:p.coords.latitude,lon:p.coords.longitude,name:'your location'});},()=>{if(searchId===searchRun)$('place').innerHTML='<span style="color:'+C.alert+'">Location denied — type a ZIP or town.</span>';});};
+$('loc').onclick=function(){const searchId=++searchRun;if(!navigator.geolocation){$('place').textContent='Location unavailable. Enter a ZIP code or town.';$('q').focus();return;}$('place').innerHTML='<span class="muted"><span class="spin"></span> locating…</span>';
+ navigator.geolocation.getCurrentPosition(p=>{if(searchId===searchRun)loadLocation({lat:p.coords.latitude,lon:p.coords.longitude,name:'your location'});},()=>{if(searchId===searchRun)$('place').innerHTML='<span style="color:'+C.alert+'">Location denied — type a ZIP or town.</span>';},{timeout:12000});};
 $('src').innerHTML='Sources (all public, no account): NWS api.weather.gov (warnings, forecast), NOAA SPC severe-weather outlook, EPA AirNow keyless reporting-area observations (preliminary), FEMA National Flood Hazard Layer, NOAA Tides &amp; Currents, NOAA National Water Prediction Service, NIFC/Esri wildfire incidents, USGS earthquakes &amp; volcano alerts, U.S. Drought Monitor, NOAA National Hurricane Center. Geocoding: Zippopotam.us &amp; OpenStreetMap Nominatim. Public services receive your search or coordinates to return local reports. The page saves only your theme preference in this browser.';
 loadNational();
 })();
@@ -2124,7 +2144,7 @@ html[data-pd] #console-response .pd-filter{color:var(--ink2)}
 }
 @media print{.pd-roof .pd-nav,.pd-tools,.pd-strip,.pd-filter,.pd-panels,.pd-button,.pd-guide{display:none!important}}
 @media(prefers-reduced-motion:reduce){html[data-pd] *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-html[data-pd] #disc a{color:var(--sea)!important}
+html[data-pd] #disc a{display:inline-block;max-width:100%;line-height:2;color:var(--sea)!important;text-decoration:underline;text-underline-offset:3px}
 html[data-pd] :is(.note .badge,.card .bdg){color:var(--ink)!important;background:var(--subtle)!important;font-size:11.5px;white-space:normal;border-radius:6px}
 html[data-pd] .card :is(.bdg.MEASURED,.bdg.MEASURED span){background:var(--pale)!important;color:var(--ok)!important;opacity:1!important}
 html[data-pd] .card .bdg.MODELED{background:var(--tint)!important;color:var(--sea)!important}
@@ -2180,6 +2200,75 @@ html[data-pd] .pd-roof .pd-nav>button:first-child,.rs-header .rs-top a:first-of-
 @media(max-width:760px){html[data-pd] .pd-roof h1,.rs-header .rs-top h1{font-size:15px}}
 @media(max-width:370px){html[data-pd] .pd-roof h1,.rs-header .rs-top h1{font-size:14px}
 html[data-pd] .pd-roof .pd-nav>button,html[data-pd] #console-response-shortcut,.rs-header .rs-top a{font-size:11px}}
+html[data-pd] .card :is(h2,.hd),html[data-pd] #connection-panel h2{font:620 20px/1.3 var(--sans);letter-spacing:-.035em}
+html[data-pd] .card .ch{align-items:baseline;gap:6px 10px}
+html[data-pd] .card .ch :is(.badge,.lvl){text-transform:none;letter-spacing:0;margin-left:0}
+html[data-pd] .card .ch :is(.badge,.lvl){font-weight:600;font-size:12px;line-height:1.4}
+html[data-pd] .card .ch .ic,html[data-pd] .searchbar .lead,html[data-pd] .card .hd>.ti,html[data-pd] .card h2>.ti{display:none}
+html[data-pd] .card .big{font:650 25px/1.25 var(--sans);letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+html[data-pd] .card .row{gap:8px 15px;align-items:baseline;padding:9px 0}
+html[data-pd] .card .row .v{font-weight:620;font-variant-numeric:tabular-nums}
+html[data-pd] .card :is(.row,.lvrow,.name){font-size:14px}
+html[data-pd] .pd-nav>:first-child{background:transparent;color:var(--ink2)}
+html[data-pd] .pd-roof .pd-nav .pd-button[aria-current]{background:var(--tint);color:var(--sea);font-weight:650}
+html[data-pd] #map{min-width:0;isolation:isolate}
+html[data-pd] #map.leaflet-container{background:var(--panel2);color:var(--ink);font:13px/1.4 var(--sans)}
+html[data-pd] #map .leaflet-control-attribution{background:var(--panel)!important;color:var(--ink2)!important}
+html[data-pd] #map .leaflet-control-attribution a{color:var(--sea)!important}
+html[data-pd] #map :is(.legend,.basemap-status,.leaflet-popup-content-wrapper,.leaflet-popup-tip,.leaflet-bar a,.leaflet-popup-close-button){color:var(--ink)!important;background:var(--panel)!important;border-color:var(--line)!important;box-shadow:0 2px 10px #15192b20}
+html[data-pd] #map :is(.legend span,.leaflet-popup-content b,.leaflet-popup-content span){color:var(--ink)!important}
+html[data-pd] #map .basemap-status{max-width:min(220px,55vw)!important;font:12px/1.4 var(--sans)!important}
+html[data-pd] #map .leaflet-bar a{width:38px;height:38px;line-height:38px}
+html[data-pd] #map a.leaflet-popup-close-button{width:32px;height:32px;line-height:32px}
+html[data-pd] #map .leaflet-popup-content{min-width:0;max-width:calc(90vw - 55px);padding-right:10px}
+html[data-pd] #map .leaflet-popup-content a{color:var(--sea)}
+html[data-pd] .pd-picks button,.pd-picks a{min-height:40px}
+html[data-pd] #pd-controls .pd-search{min-width:0;flex:1 1 440px}
+html[data-pd] #pd-controls :is(#status,#place){padding:10px 14px;border-inline-start:3px solid var(--sea);background:var(--panel);border-radius:0 9px 9px 0;line-height:1.55}
+html[data-pd] #pd-controls :is(#status,#place):empty{display:none}
+html[data-pd] #pd-controls :is(#status,#place) [style*="color"]{color:var(--ink)!important}
+html[data-pd] :is(.card .sub,.card .muted,.card .small,.card .meta,#foot){line-height:1.55}
+html[data-pd] :is(.card, #map, #foot):focus-visible{outline-offset:2px}
+@media(max-width:600px){
+ html[data-pd] #map .legend{display:flex;flex-wrap:wrap;align-items:center;max-width:calc(94vw - 24px);gap:2px 5px;padding:5px 8px;font-size:11px}
+ html[data-pd] #map .legend i{margin-right:0}
+ html[data-pd] #map .legend br{display:none}
+ html[data-pd] #map.leaflet-container{min-height:355px}
+ html[data-pd] #pd-controls .pd-picks>*{min-height:44px}
+ html[data-pd] .card .row .v{max-width:62%}
+ html[data-pd] .pd-strip .pd-intro{font-size:14px}
+}
+html[data-pd] #pd-controls #chips{margin:4px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;max-width:none}
+html[data-pd] #pd-controls #chips:empty{display:none}
+html[data-pd] #chips .chip{display:grid;grid-template-columns:10px minmax(0,1fr);gap:2px 8px;align-content:start;min-height:48px;padding:8px 11px;border-radius:9px;color:var(--sea);font:620 14px/1.35 var(--sans);text-decoration:none}
+html[data-pd] #chips .chip:hover,html[data-pd] #chips .chip:focus-visible{background:var(--tint);border-color:var(--sea)}
+html[data-pd] #chips .chip small{grid-column:2;font-size:13px;line-height:1.45;color:var(--ink2)}
+html[data-pd] #grid .card:target{border-color:var(--sea)}
+html[data-pd] #grid .ch .lvl{border-radius:6px}
+html[data-pd] #grid .ch .lvl.aqi-badge{color:var(--aqi-ink)!important}
+html[data-pd] #grid .ch .lvl:not(.aqi-badge){background:var(--subtle)!important;color:var(--ink)!important}
+html[data-pd] #grid #card-alerts:has(.al.sev){border-left:4px solid var(--moderate)}
+html[data-pd] #grid .al{padding:12px 14px}
+html[data-pd] #grid .al .m{font-size:13px}
+html[data-pd] #grid .al summary{padding:10px 0;color:var(--ink);font-weight:620;min-height:44px}
+html[data-pd] #grid .card .big{font-size:21px}
+html[data-pd] #grid .card>div:last-child>p:last-child{margin-bottom:0}
+html[data-pd] #grid .card>div:last-child>p.small.muted{margin:12px 0 6px;padding-top:10px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+html[data-pd] #grid .res a{align-items:start;padding:12px;background:var(--subtle);text-decoration:none;font-size:14px}
+html[data-pd] #grid .res a:hover{border-color:var(--sea);background:var(--tint)}
+html[data-pd] #grid .res a small{font-size:13px}
+html[data-pd] #grid .res .ti{display:none}
+html[data-pd] #grid .res{grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr))}
+html[data-pd] #natbody .row{gap:14px}
+html[data-pd] #natbody .row .v{font-size:18px}
+html[data-pd] #natbody .row .l{max-width:65ch}
+html[data-pd] #map-status{margin:0 0 16px!important}
+html[data-pd] #map:not(.leaflet-container){min-height:0!important}
+@media(max-width:900px){html[data-pd] #pd-controls #chips{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){html[data-pd] #pd-controls #chips{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-pd] #chips .chip{padding:8px}
+ html[data-pd] #grid .card .ch{justify-content:space-between}
+}
 
 </style>
 <script>
@@ -2279,13 +2368,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const b = button(label,()=>{
       const node = one('#'+target)
       if (!node) return
+      for(const item of nav.querySelectorAll('[aria-current]'))item.removeAttribute('aria-current')
+      b.setAttribute('aria-current','location')
       focus(node.closest('.card') || node)
     })
+    b.setAttribute("aria-controls",target)
+    if(!nav.children.length)b.setAttribute("aria-current","location")
     nav.append(b)
   }
   jump(first,'pd-controls')
   routes.forEach(r=>jump(...r))
   nav.append(button('Evidence',()=>one('#cr-open-impacts')?.click()),plan)
+  nav.addEventListener('click',e=>{if(!e.target.closest('[aria-controls]'))nav.querySelector('[aria-current]')?.removeAttribute('aria-current')})
   const strip = make('div','pd-strip')
   const count = button('Check evidence',()=>one('#cr-open-impacts')?.click())
   const near = button('Priorities',()=>one('#cr-open-priorities')?.click())
@@ -2353,6 +2447,9 @@ document.addEventListener('DOMContentLoaded', () => {
     picks.append(make('span','','Examples'))
     for(const example of samples) picks.append(button(example,()=>{search.value=example;search.focus()}))
     block.append(picks)
+    const again=button('Refresh reports',()=>document.dispatchEvent(new Event('hazard-refresh')))
+    picks.append(again)
+    document.addEventListener('hazard-refreshing',e=>{again.disabled=e.detail;again.textContent=e.detail?'Refreshing…':'Refresh reports'})
     const signal = one('#status') || one('#place')
     signal.setAttribute('role','status')
     if(!local){
