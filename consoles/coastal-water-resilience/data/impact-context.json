@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "capturedAt": "2026-12-29T21:50:48.218594Z",
+  "capturedAt": "2026-12-30T00:13:32.732042Z",
   "refreshEveryHours": 168,
   "inventoryFingerprint": {
-    "capturedAt": "2026-12-29T21:50:48Z",
-    "sha256": "5bc0d24e233bf2997668338302e62d609e8b1bcdc02fb545712c8664818610e8"
+    "capturedAt": "2026-12-30T00:13:32Z",
+    "sha256": "40ad649278b740fbfc9779e4fdad04c9ddca7373bc63d6b12d4677f42b4be5f7"
   },
   "sources": [
     {
@@ -12,8 +12,8 @@
       "url": "https://services2.arcgis.com/9qPLjNtocjo438CJ/arcgis/rest/services/PublicWastewater/FeatureServer/9",
       "title": "City of St. Petersburg PublicWastewater \u00b7 Sewer Sub Basin",
       "referencePeriod": "Current public GIS inventory; not operational telemetry",
-      "retrievedAt": "2026-12-29T21:50:48Z",
-      "sha256": "37d3d6ba8d607e4d5c4c35aaedb6ad430ec5eb6bbd976fb07dd51df6667edc9a",
+      "retrievedAt": "2026-12-30T00:13:32Z",
+      "sha256": "51d93012a2194b01d378ca3d7e1e87f4ec91c3d58abbe72717929b69b8aa8444",
       "hashBasis": "SHA256 of canonical JSON capture manifest (URL, response SHA256 and byte length)",
       "captures": [
         {
@@ -23,8 +23,8 @@
         },
         {
           "url": "https://services2.arcgis.com/9qPLjNtocjo438CJ/arcgis/rest/services/PublicWastewater/FeatureServer/9/query?where=1%3D1&returnCountOnly=true&f=json",
-          "sha256": "3ccd53ad9be9b437223d041a2fd1721205d38d0d87de80869565026a5f029114",
-          "byteLength": 15
+          "sha256": "7ec031b689bd38a785e7cb59d9fef9bbb751a98d5893037331eb451d247433f6",
+          "byteLength": 13
         },
         {
           "url": "https://services2.arcgis.com/9qPLjNtocjo438CJ/arcgis/rest/services/PublicWastewater/FeatureServer/9/query?where=1%3D1&returnIdsOnly=true&f=json",
@@ -38,8 +38,8 @@
         },
         {
           "url": "https://services2.arcgis.com/9qPLjNtocjo438CJ/arcgis/rest/services/PublicWastewater/FeatureServer/9/query?where=1%3D1&returnCountOnly=true&f=json",
-          "sha256": "3ccd53ad9be9b437223d041a2fd1721205d38d0d87de80869565026a5f029114",
-          "byteLength": 15
+          "sha256": "7ec031b689bd38a785e7cb59d9fef9bbb751a98d5893037331eb451d247433f6",
+          "byteLength": 13
         }
       ],
       "method": "Exact station basin label to BASINID match; multipart source features unioned; no inferred hydraulic crosswalk.",
@@ -50,7 +50,7 @@
       "url": "https://tigerweb.geo.census.gov/arcgis/rest/services/Census2020/tigerWMS_Census2020/MapServer/10",
       "title": "U.S. Census Bureau TIGERweb \u00b7 2020 Census Blocks \u00b7 POP100/HU100",
       "referencePeriod": "2020 Census population/housing counts; January 1, 2020 geographic vintage",
-      "retrievedAt": "2026-12-29T21:50:48Z",
+      "retrievedAt": "2026-12-30T00:13:32Z",
       "sha256": "d44cd3818195db92c498f78329f31fb01d8f986d742c998df10e7f2d43b0b6c7",
       "hashBasis": "SHA256 of canonical JSON capture manifest (URL, response SHA256 and byte length)",
       "captures": [
@@ -108,15 +108,15 @@
       "url": "https://services2.arcgis.com/9qPLjNtocjo438CJ/arcgis/rest/services/PublicWastewater/FeatureServer/1",
       "title": "City publicly published station basin labels",
       "referencePeriod": "Public GIS asset register; not service/customer measurements",
-      "retrievedAt": "2026-12-29T21:50:48Z",
-      "sha256": "5bc0d24e233bf2997668338302e62d609e8b1bcdc02fb545712c8664818610e8",
+      "retrievedAt": "2026-12-30T00:13:32Z",
+      "sha256": "40ad649278b740fbfc9779e4fdad04c9ddca7373bc63d6b12d4677f42b4be5f7",
       "hashBasis": "SHA256 of canonical JSON parsed public-stations.json input"
     },
     {
       "id": "fdep-reuse-listing",
       "url": "https://floridadep.gov/water/domestic-wastewater/content/reuse-inventory-database-and-annual-report",
       "title": "FDEP annual reuse inventory listing",
-      "retrievedAt": "2026-12-29T21:50:48.218594Z",
+      "retrievedAt": "2026-12-30T00:13:32.732042Z",
       "sha256": "5449cfb67d869b695f12d718c879428099cbcbab126aa677408ea60f77f44da5",
       "reportYear": 2025,
       "period": "2024-10-01 to 2025-09-30 (FDEP 2025 annual average)",
@@ -129,7 +129,7 @@
       "id": "fdep-reuse-2025-document",
       "url": "https://floridadep.gov/water/domestic-wastewater/documents/2025-reuse-inventory-report-appendices",
       "title": "FDEP 2025 reuse appendix document",
-      "retrievedAt": "2026-12-29T21:50:48.218594Z",
+      "retrievedAt": "2026-12-30T00:13:32.732042Z",
       "sha256": "4afcaa2b989f40a72951553570d22ad4ac7f955cb3668c2370dfa0cc1ca7e5f1",
       "reportYear": 2025,
       "period": "2024-10-01 to 2025-09-30 (FDEP 2025 annual average)",
@@ -142,7 +142,7 @@
       "id": "fdep-reuse-2025-workbook",
       "url": "https://floridadep.gov/sites/default/files/2025%20Reuse%20Inventory%20Report%20Appendices_0.xlsx",
       "title": "FDEP 2025 Reuse Inventory Report Appendices",
-      "retrievedAt": "2026-12-29T21:50:48.218594Z",
+      "retrievedAt": "2026-12-30T00:13:32.732042Z",
       "sha256": "7da6d2747157977ac3bd4e723b1c5eacee119364588e514136234d21fe04ddbb",
       "reportYear": 2025,
       "period": "2024-10-01 to 2025-09-30 (FDEP 2025 annual average)",
