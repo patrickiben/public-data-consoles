@@ -298,10 +298,11 @@
 // @switch
         if (button.dataset.crTrack) {
           track = button.dataset.crTrack;
-          // The five operator views share evidence between audiences. Other
+          // The operator views share evidence between audiences. Other
           // shells (including the plain-language finders) expect a full remount.
           if (payload && ['antimicrobial-resistance', 'global-outbreak-tracker', 'quake-consequence',
-              'resilience-telemetry', 'usaid-consequence'].includes(payload.slug)) set(payload, true);
+              'resilience-telemetry', 'usaid-consequence',
+              'us-grid-strain', 'us-local-hazards', 'river-flood-network', 'river-flood-propagation'].includes(payload.slug)) set(payload, true);
           else render();
         }
 /* @full

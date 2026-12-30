@@ -828,10 +828,11 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
         if (!button) return;
         if (button.dataset.crTrack) {
           track = button.dataset.crTrack;
-          // The five operator views share evidence between audiences. Other
+          // The operator views share evidence between audiences. Other
           // shells (including the plain-language finders) expect a full remount.
           if (payload && ['antimicrobial-resistance', 'global-outbreak-tracker', 'quake-consequence',
-              'resilience-telemetry', 'usaid-consequence'].includes(payload.slug)) set(payload, true);
+              'resilience-telemetry', 'usaid-consequence',
+              'us-grid-strain', 'us-local-hazards', 'river-flood-network', 'river-flood-propagation'].includes(payload.slug)) set(payload, true);
           else render();
         }
         if (button.hasAttribute('data-cr-print')) root.print();
@@ -1703,7 +1704,7 @@ const modal=add(frame,'dialog','pdGuide');modal.setAttribute('aria-label',produc
 const modalTitle=add(modal,'div','pdHead');add(modalTitle,'h2','',product+' guide');control(modalTitle,'Close',()=>modal.close());
 add(modal,'h3','','First steps');add(modal,'p','',tip);add(modal,'h3','','Coverage and limits');add(modal,'p','',limit);
 if(originalBanner)modal.append(originalBanner);
-if(true)add(modal,'p','','Bar lengths are scaled to the largest value in the current measure. Filtering the list preserves this scale.');
+add(modal,'p','','Bar lengths are scaled to the largest value in the current measure. Filtering the list preserves this scale.');
 add(modal,'h3','','Response plan');add(modal,'p','','Open the response plan to review the public and operator checklists, supporting evidence and limitations. The plan uses its stated scope. A selection here only changes the comparison unless the plan itself reports a new context.');
 const guide=control(tools,'Guide',()=>modal.showModal());icon(guide,'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14');
 const qHelp=control(tags,'?',()=>modal.showModal(),'pdHint');qHelp.setAttribute('aria-label','Help with '+heading.toLowerCase());
@@ -1740,13 +1741,10 @@ window.addEventListener('storage',e=>{
 })
 window.addEventListener('pageshow',e=>{ if (e.persisted) syncTheme() })
 function show(a,b,info){read.replaceChildren();add(read,'div','pdEyebrow',a);add(read,'h3','',b);for(const [label,val] of info){const row=add(read,'div','pdLine');add(row,'span','',label);add(row,'strong','',val)}}
-function track(el,fn){if(el)new MutationObserver(fn).observe(el,{childList:true,characterData:true,subtree:true})}
-function label(el,txt){const l=make('label','pdField',txt);el.before(l);l.htmlFor=el.id;return l}
-function keyboard(el){el.setAttribute('role','button');el.tabIndex=0;el.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();el.click()}})}
-function dateLine(prefix,s){const input=s?.length===7?s+'-01':s,age=Date.now()-Date.parse(input);vintage.textContent=prefix+' '+(s||'date unknown')+(age>=30*86400000?' • Historical':'');}
-if(feed&&pick('#srcchip')){const refresh=pick('#refresh');if(refresh)status.append(refresh);
-const state=add(status,'span','pdFeed');const src=pick('#srcchip');const update=()=>{const t=src.textContent;state.textContent=/checking/i.test(t)?'Checking sources':/unavailable|retained|failed/i.test(t)?'Check failed or partial • Dated reports retained':/downloaded/i.test(t)?'Source checked':'Dated snapshot';state.title=t};track(src,update);update()}
-const amt=x=>Number.isFinite(x)?x.toLocaleString('en-US',{maximumFractionDigits:1}):'Not reported',usd=x=>'$'+amt(x);
+const formatAmount=typeof Intl!=='undefined'&&Intl.NumberFormat
+ ?new Intl.NumberFormat('en-US',{maximumFractionDigits:1}).format
+ :x=>x.toLocaleString('en-US',{maximumFractionDigits:1});
+const amt=x=>Number.isFinite(x)?formatAmount(x):'Not reported';
 const tidy=t=>t.replace(/<[^>]*>/g,'').replaceAll('&amp;','&');
 const metrics=["Deaths per 100,000","Deaths by pathogen"];
 let col=0,selected='',rows=[],full=[],filterText='';
@@ -1769,9 +1767,14 @@ read.setAttribute('role','region');read.setAttribute('aria-label','Selected reco
 const metricName=col=>metrics[col];
 graph.before(focusDetail);
 function refresh(){
-full=(col?PATHO:REGIONS).map(([n,v],i)=>({name:tidy(n),v,info:[['Estimate year','2019'],['Attributable deaths',amt(v)+(col?'':' per 100,000')],['Scope',col?'Global':'Regional'],['Position in this list',(i+1)+' of '+(col?PATHO:REGIONS).length]]}));
+full=(col?PATHO:REGIONS).map(([n,v],i)=>{const print=amt(v);return {name:tidy(n),v,print,info:[['Estimate year','2019'],['Attributable deaths',print+(col?'':' per 100,000')],['Scope',col?'Global':'Regional'],['Position in this list',(i+1)+' of '+(col?PATHO:REGIONS).length]]}});
 full.sort((a,b)=>Number.isFinite(b.v)?Number.isFinite(a.v)?(b.v-a.v)*1:1:Number.isFinite(a.v)?-1:0);
-rows=full.filter(r=>(r.name+' '+(r.sub||'')).toLowerCase().includes(filterText));
+drawRows();
+}
+// Changing the text filter leaves the source, units and ranking intact.
+function drawRows(){
+const firstDraw=!graph.hasChildNodes();
+rows=filterText?full.filter(r=>(r.name+' '+(r.sub||'')).toLowerCase().includes(filterText)):full;
 if(!rows.some(r=>r.name===selected))selected=rows[0]?.name||'';
 Array.from(metricsBar.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(col===i)));
 unit.textContent=metricName(col);count.textContent=rows.length+' of '+full.length;
@@ -1784,8 +1787,11 @@ for(const row of rows){
  add(btn,'b','pdNumber',row.print||amt(row.v));
 }
 if(!rows.length)add(graph,'p','','No matching records. Clear the filter to see all available entries.');
-detail();graph.scrollTop=0;
-const active=graph.querySelector('[aria-pressed="true"]');if(active)graph.scrollTop=Math.max(0,active.offsetTop-active.offsetHeight);
+detail();
+if(!firstDraw){
+ const active=graph.querySelector('[aria-pressed="true"]');
+ graph.scrollTop=active&&active!==graph.firstElementChild?Math.max(0,active.offsetTop-active.offsetHeight):0;
+}
 }
 function detail(){
 const r=rows.find(x=>x.name===selected);
@@ -1794,21 +1800,15 @@ focusDetail.hidden=!r;
 if(r)focusDetail.textContent='Details for '+r.name;
 Array.from(graph.children).forEach((b,i)=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',String(rows[i].name===selected))});
 }
-searchBox.addEventListener('input',()=>{filterText=searchBox.value.trim().toLowerCase();refresh()});
+searchBox.addEventListener('input',()=>{filterText=searchBox.value.trim().toLowerCase();drawRows()});
 refresh();
 const heading1=header.querySelector('h1');if(heading1){const sub=heading1.querySelector('.sub');if(sub)modal.append(sub);if(heading1.id)heading1.hidden=true;else heading1.remove()}
 if(feed)legacy.append(feed);
-if(pick('#banner')){pick('#banner').setAttribute('role','region');pick('#banner').setAttribute('aria-label','Scope and limits')}
-if(header.querySelector('#clock')){status.append(pick('#threat'));header.hidden=true}
 if(!header.querySelector('input,select,button'))header.hidden=true;
 frame.append(legacy);if(!pick('main'))legacy.setAttribute('role','region');else legacy.setAttribute('role','presentation');if(legacy.getAttribute('role')==='region')legacy.setAttribute('aria-label','Details and sources');
 for(const child of [...body.children])if(child!==frame&&child!==skip&&child!==first&&child!==plan&&child!==shortcut&&child.id!=='splash'&&child.id!=='console-metric-tooltip'&&!['SCRIPT','STYLE','LINK'].includes(child.tagName))legacy.append(child);
 frame.append(plan);
 for(const n of legacy.querySelectorAll('footer,header'))n.setAttribute('role','presentation');
-for(const n of all('details.card summary .tools:empty'))n.remove();
-all('#mpLead,#stlead,#cvLead').forEach(n=>{n.tabIndex=0;n.setAttribute('role','region');n.setAttribute('aria-label',n.closest('.card').querySelector('.pdTitle').textContent+' records')});
-all('.scrollbox').forEach(n=>{n.tabIndex=0;n.setAttribute('role','region');n.setAttribute('aria-label','Department rankings')});
-all('details.card summary .seg').forEach(e=>e.closest('summary').after(e));
 const index=make('nav','pdIndex');
 index.setAttribute('aria-label','Detailed panels');
 legacy.prepend(index);

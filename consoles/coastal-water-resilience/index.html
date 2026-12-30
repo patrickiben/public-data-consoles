@@ -2043,7 +2043,7 @@ function preserveMetricHelpFocus(id,render){
  var replacement=Array.from(container.querySelectorAll('[data-metric-help]')).find(function(button){return metricHelpIdentity(button,container)===identity;});
  if(replacement)replacement.focus({preventScroll:true});
 }
-function renderSurge(){keepFocus(function(){surgeRendered=true;renderLadders();renderCheck();renderTimeline();renderProjectedImpact();});}
+function renderSurge(){keepFocus(function(){surgeRendered=true;renderLadders();renderPlanViews();renderProjectedImpact();});}
 function renderLadders(){['ladder2'].forEach(function(id){var el=$(id);if(!el.children.length)el.innerHTML=SURGE_LEVELS.map(function(l){return '<button type="button" class="lv" data-lv="'+l+'">'+l+' ft</button>';}).join('');
   el.querySelectorAll('.lv').forEach(function(b){var l=+b.getAttribute('data-lv');b.setAttribute('aria-pressed',String(l===surgeSel));b.setAttribute('aria-label',l+' ft above MLLW');});});
  $('ladder-note').textContent=surgeNote;}
@@ -2056,9 +2056,9 @@ function precisionFt(v){return v.toFixed(Math.round(v*100)/100===v?2:3);}
 function sharedWaterContext(){var source=$('plan-water-source').value,window=source==='ofs'?usableOFSWindow():null,level=source==='selected'?surgeSel:window?window.peak.v:null;return {waterSource:source,levelFtMLLW:level,planeFtNAVD88:level==null?null:minus(level,MLLW_TO_NAVD),forecastValidAt:window?new Date(window.peak.t).toISOString():null,window:window};}
 function analyzePublicStations(scope,level,forecast){return window.CWRPublicPlanning.analyze({stations:publicScopeRecords(scope),levelFtMLLW:level,datumOffsetFt:MLLW_TO_NAVD,levels:SURGE_LEVELS,context:IMPACT_CONTEXT,now:Date.now(),forecastRows:forecast?forecast.rows.map(function(r){return {t:r.t,v:r.v,unit:'ft',datum:'MLLW'};}):[]});}
 function publicPlanAnalysis(){var water=sharedWaterContext();return analyzePublicStations(planDataset(),water.levelFtMLLW,water.window);}
-function getPlanMetrics(){
+function getPlanMetrics(analysis){
  
- return publicPlanAnalysis().metrics.map(function(metric){var base=TM_TEXT[metric.n-1];return Object.assign({name:base[0],pillar:base[1],pillarName:PILLARS[base[1]],cond:metric.threshold},metric);});
+ return analysis.metrics.map(function(metric){var base=TM_TEXT[metric.n-1];return Object.assign({name:base[0],pillar:base[1],pillarName:PILLARS[base[1]],cond:metric.threshold},metric);});
 }
 function metricStatus(r){return r.status||(r.bad==null?'unknown':r.bad?'review':'context');}
 function metricStatusLabel(r){var status=metricStatus(r);return status==='unknown'?'Not Assessable':status==='review'?'Planning Review':'Descriptive Context';}
@@ -2083,7 +2083,7 @@ var PUBLIC_PHASES={pre:'Review official household/community preparedness resourc
 var REAL_OPERATOR_PHASES={pre:'Review inventory identities, raster acquisition dates, zone classifications and the public basin crosswalk; reconcile locally held equipment heights and operating contacts',t120:'Check the issue and valid times of official forecasts and confirm responsible utility and emergency-management coordination',t72:'Review the listed real stations against the selected plane and sensitivity bands; compare surveyed equipment elevations and approved local procedures',t48:'Recheck stations near the plane and newly included by the +2 ft sensitivity screen; use approved access and resource plans',t24:'Confirm current utility telemetry and authority instructions before authorizing field activity; historical terrain alone cannot establish access or operability',land:'Use authorized operating systems and official emergency procedures; report verified conditions through established channels',post:'Reconcile field observations with this dated screen; establish actual service interruption, safe access and restoration status from authorized records',rec:'Document verified damage, restoration, service impacts and costs separately from planning geometry; update source discrepancies'};
 function phaseDecision(p){return planTrack==='public'?PUBLIC_PHASES[p.id]:REAL_OPERATOR_PHASES[p.id];}
 function nativePlan(){renderFeedClock();var analysis=publicPlanAnalysis(),water=sharedWaterContext(),records=publicScopeRecords(planDataset()),terrainKnown=records.filter(validPublicTerrain).length;
- return {stationPriorities:decisionExport(),scenario:true,track:planTrack,dataset:planDataset(),waterSource:water.waterSource,levelFtMLLW:water.levelFtMLLW,planeFtNAVD88:water.planeFtNAVD88,forecastValidAt:water.forecastValidAt||null,assetsInScope:records.length,terrainKnown:terrainKnown,terrainUnknown:records.length-terrainKnown,stationIds:records.map(function(s){return s.id||s.fid;}),stationResults:analysis?analysis.stationRows:[],coverage:analysis?analysis.coverage:null,forecastExposure:analysis?analysis.forecastExposure:null,projectedImpact:computeProjectedImpact(impactOptions()),publicContextReports:Object.keys(CONTEXT_STATE).map(function(id){var state=CONTEXT_STATE[id];return {sourceId:id,status:state.status,checkedAt:state.checkedAt,dataRetrievedAt:state.dataRetrievedAt,recordCount:state.features?state.features.length:null,note:state.note,error:state.error};}),publicInventoryContext:{capturedAt:PUBLIC_INVENTORY.capturedAt,inventoryFingerprint:IMPACT_CONTEXT.inventoryFingerprint||null,stationCount:PUBLIC_INVENTORY.stations.length,completeness:PUBLIC_INVENTORY.completeness,sources:PUBLIC_INVENTORY.sources,limitations:PUBLIC_INVENTORY.limitations,note:'Real agency-published stations; terrain and geographic diagnostics are planning screens, not operating telemetry.'},zoneModel:realZoneContext(planDataset()),surgeFtMLLW:water.levelFtMLLW,phase:phaseSel,suggestedPhase:phaseSugg,metrics:getPlanMetrics().map(function(r){return {metricId:r.n,name:r.name,value:r.value,display:r.display,unit:r.unit||null,requiredInputs:r.requiredInputs||null,status:metricStatus(r),condition:r.cond,analyticalMitigation:r.anal,operationalAction:planTrack==='public'?PUBLIC_ACTIONS[r.n-1]:r.oper,threshold:metricCriterion(r),method:r.method||r.anal,evidenceIds:r.evidenceIds||[],phases:PHASES.filter(function(p){return p.dims.indexOf(r.n)>=0;}).map(function(p){return p.label;}),escalateWhen:'Verified local observations and the responsible authority’s procedure determine operational escalation.',authorityUrl:'https://www.weather.gov/tbw/'};}),evidence:Object.keys(FEEDS).map(function(k){return {feed:k,state:FEEDS[k].state,dataTime:FEEDS[k].dataTime};}),acknowledgments:Object.keys(CHECKED).filter(function(k){return CHECKED[k];}),note:'Planning screen from real public station records and explicitly named geographic/terrain proxies; not an outage, damage or hydraulic forecast. Acknowledgments record review, not completed operations.'};}
+ return {stationPriorities:decisionExport(),scenario:true,track:planTrack,dataset:planDataset(),waterSource:water.waterSource,levelFtMLLW:water.levelFtMLLW,planeFtNAVD88:water.planeFtNAVD88,forecastValidAt:water.forecastValidAt||null,assetsInScope:records.length,terrainKnown:terrainKnown,terrainUnknown:records.length-terrainKnown,stationIds:records.map(function(s){return s.id||s.fid;}),stationResults:analysis?analysis.stationRows:[],coverage:analysis?analysis.coverage:null,forecastExposure:analysis?analysis.forecastExposure:null,projectedImpact:computeProjectedImpact(impactOptions()),publicContextReports:Object.keys(CONTEXT_STATE).map(function(id){var state=CONTEXT_STATE[id];return {sourceId:id,status:state.status,checkedAt:state.checkedAt,dataRetrievedAt:state.dataRetrievedAt,recordCount:state.features?state.features.length:null,note:state.note,error:state.error};}),publicInventoryContext:{capturedAt:PUBLIC_INVENTORY.capturedAt,inventoryFingerprint:IMPACT_CONTEXT.inventoryFingerprint||null,stationCount:PUBLIC_INVENTORY.stations.length,completeness:PUBLIC_INVENTORY.completeness,sources:PUBLIC_INVENTORY.sources,limitations:PUBLIC_INVENTORY.limitations,note:'Real agency-published stations; terrain and geographic diagnostics are planning screens, not operating telemetry.'},zoneModel:realZoneContext(planDataset()),surgeFtMLLW:water.levelFtMLLW,phase:phaseSel,suggestedPhase:phaseSugg,metrics:getPlanMetrics(analysis).map(function(r){return {metricId:r.n,name:r.name,value:r.value,display:r.display,unit:r.unit||null,requiredInputs:r.requiredInputs||null,status:metricStatus(r),condition:r.cond,analyticalMitigation:r.anal,operationalAction:planTrack==='public'?PUBLIC_ACTIONS[r.n-1]:r.oper,threshold:metricCriterion(r),method:r.method||r.anal,evidenceIds:r.evidenceIds||[],phases:PHASES.filter(function(p){return p.dims.indexOf(r.n)>=0;}).map(function(p){return p.label;}),escalateWhen:'Verified local observations and the responsible authority’s procedure determine operational escalation.',authorityUrl:'https://www.weather.gov/tbw/'};}),evidence:Object.keys(FEEDS).map(function(k){return {feed:k,state:FEEDS[k].state,dataTime:FEEDS[k].dataTime};}),acknowledgments:Object.keys(CHECKED).filter(function(k){return CHECKED[k];}),note:'Planning screen from real public station records and explicitly named geographic/terrain proxies; not an outage, damage or hydraulic forecast. Acknowledgments record review, not completed operations.'};}
 
 function planItem(r,id){return '<div class="chk"><input type="checkbox" id="'+id+'" aria-label="'+esc('Acknowledge local planning review: #'+r.n+' '+r.name)+'"'+(CHECKED[id]?' checked':'')+'><span><b>'+metricLabel(r.n,'#'+r.n+' '+r.name,metricHelpContext(r,planDataset()))+'.</b> <label for="'+id+'">'+esc(planTrack==='public'?PUBLIC_ACTIONS[r.n-1]:'Operator SOP review: '+r.oper)+'<br><small>Trigger: '+esc(r.display)+'; '+esc(metricCriterion(r))+'. Analytical review: '+esc(r.anal)+' Escalate only when verified local telemetry and the procedure of the responsible authority justify action. <a href="https://www.weather.gov/tbw/" target="_blank" rel="noopener">Official NWS information</a>. This check acknowledges local planning review.</small></label></span></div>';}
 function suggestPhase(){refreshNHCClock();if(!NHCS)return {id:null,why:FEEDS.nhc.state==='loading'?'Waiting for the NHC feed.':'Suggestion unavailable: the NHC feed is unavailable. Pick a phase manually.'};
@@ -2098,10 +2098,18 @@ function renderPhase_(){var sg=suggestPhase();phaseSugg=sg.id;phaseWhy=sg.why;if
  $('phase-sugg').innerHTML='<div class="row"><span class="l">Suggested Phase '+stateTag('nhc')+'</span><span class="v">'+(phaseSugg?PHASES.filter(function(p){return p.id===phaseSugg;})[0].label:'none')+'</span></div><div class="muted" style="margin:4px 0 6px">'+sg.why+'</div>';
  var ph=$('phases');if(!ph.children.length)ph.innerHTML=PHASES.map(function(p){return '<button type="button" class="ph" data-ph="'+p.id+'">'+p.label+'</button>';}).join('');
  ph.querySelectorAll('.ph').forEach(function(b){var id=b.getAttribute('data-ph');b.setAttribute('aria-pressed',String(id===phaseSel));b.classList.toggle('sugg',id===phaseSugg);b.setAttribute('aria-label',b.textContent+(id===phaseSugg?' (suggested)':''));});
- if(surgeRendered){renderCheck();renderTimeline();}}
-function renderCheck(){preserveMetricHelpFocus('check',renderCheck_);}
-function renderCheck_(){renderPriorities();var register=$('cwr-ten-register'),registerOpen=register&&register.open,metrics=getPlanMetrics();if(!metrics.length)return;renderRealPlanSummary();$('cwr-plan-basis').textContent='Modeled · Real Public Station Screen';
- var revision=JSON.stringify({levelBand:$('dp-band').value,scope:planDataset(),water:sharedWaterContext().waterSource,level:sharedWaterContext().levelFtMLLW,inventory:PUBLIC_INVENTORY.capturedAt,context:IMPACT_CONTEXT.capturedAt,surge:surgeSel,phase:phaseSel,metrics:metrics.map(function(r){return [r.value,r.bad];}),feeds:Object.keys(FEEDS).map(function(k){return [k,FEEDS[k].state,FEEDS[k].dataTime];})});if(revision!==planRevision){revisionChanged=!!planRevision;CHECKED={};planRevision=revision;}
+ if(surgeRendered){renderPlanViews();}}
+// Share this screen only within one synchronous render. The next action
+// or clock tick always rechecks the forecast and current scope.
+function renderCheck(){renderPlanViews(false);}
+function renderPlanViews(timeline){
+ renderPriorities();
+ var water=sharedWaterContext(),analysis=analyzePublicStations(planDataset(),water.levelFtMLLW,water.window),metrics=getPlanMetrics(analysis);
+ preserveMetricHelpFocus('check',function(){renderCheck_(metrics,analysis,water);});
+ if(timeline!==false)preserveMetricHelpFocus('timeline',function(){renderTimeline_(metrics);});
+}
+function renderCheck_(metrics,analysis,water){var register=$('cwr-ten-register'),registerOpen=register&&register.open;if(!metrics.length)return;renderRealPlanSummary(analysis,water);$('cwr-plan-basis').textContent='Modeled · Real Public Station Screen';
+ var revision=JSON.stringify({levelBand:$('dp-band').value,scope:planDataset(),water:water.waterSource,level:water.levelFtMLLW,inventory:PUBLIC_INVENTORY.capturedAt,context:IMPACT_CONTEXT.capturedAt,surge:surgeSel,phase:phaseSel,metrics:metrics.map(function(r){return [r.value,r.bad];}),feeds:Object.keys(FEEDS).map(function(k){return [k,FEEDS[k].state,FEEDS[k].dataTime];})});if(revision!==planRevision){revisionChanged=!!planRevision;CHECKED={};planRevision=revision;}
  $('cwr-public-track').setAttribute('aria-pressed',String(planTrack==='public'));$('cwr-operator-track').setAttribute('aria-pressed',String(planTrack==='operator'));
  $('cwr-plan-revision').textContent=(revisionChanged?'Evidence or scenario changed: review acknowledgments reset. ':'')+'Checks record your review, not completed operations.'+(planTrack==='operator'?' Operator steps need utility telemetry and an approved SOP.':'');
  var bad=metrics.filter(function(r){return r.bad;}),badN={};bad.forEach(function(r){badN[r.n]=r;});var acts=0;
@@ -2218,14 +2226,14 @@ var TIMELINE_RELEVANCE={
   }
  }
 };
-function renderTimeline(){preserveMetricHelpFocus('timeline',renderTimeline_);}
+
 function timelineStatus(r){
  if(r.bad==null)return 'Not Assessable';
  return metricStatusLabel(r);
 }
 function timelineReason(p,r){var why=TIMELINE_RELEVANCE[p.id][r.n];return why.realWhy;}
 function timelineHelp(p,r){var why=TIMELINE_RELEVANCE[p.id][r.n];return timelineReason(p,r)+' '+(planTrack==='public'?'Public / local review: '+why.publicNext:'Operator review: '+why.operatorNext)+' '+metricHelpContext(r,planDataset());}
-function renderTimeline_(){var metrics=getPlanMetrics();if(!metrics.length)return;
+function renderTimeline_(metrics){if(!metrics.length)return;
  var key='<div class="timeline-key" aria-label="Timeline Status Meanings">'+
    '<p><span class="timeline-status review">Planning Review</span> The current screen calls for a closer look; it does not confirm a failure.</p><p><span class="timeline-status context">Descriptive Context</span> A comparison is available, with no validated operating cutoff or all-clear.</p>'+
   '<p><span class="timeline-status unknown">Not Assessable</span> Required evidence is missing; the phase explains what needs checking.</p></div>';
@@ -2577,7 +2585,7 @@ function renderImpactRefresh(){var el=$('impact-context-status');if(!el)return;v
 function refreshImpactContext(){
  if(location.protocol==='file:'){IMPACT_REFRESH.state='offline';renderImpactRefresh();return Promise.resolve(false);}if(impactRefreshPromise)return impactRefreshPromise;
  IMPACT_REFRESH.state='checking';IMPACT_REFRESH.checkedAt=new Date().toISOString();IMPACT_REFRESH.error=null;renderImpactRefresh();
- impactRefreshPromise=(async function(){var controller=new AbortController(),timer=setTimeout(function(){controller.abort();},12000);try{var response=await fetch('./data/impact-context.json',{signal:controller.signal,cache:'no-store',headers:{Accept:'application/json'}});if(!response.ok)throw new Error('HTTP '+response.status);var candidate=validateImpactContext(await response.json());IMPACT_CONTEXT=candidate;if(window.CWR)window.CWR.impactContext=IMPACT_CONTEXT;IMPACT_REFRESH.state='published';IMPACT_REFRESH.lastSuccessAt=new Date().toISOString();return true;}catch(error){IMPACT_REFRESH.state='unavailable';IMPACT_REFRESH.error=error&&error.name==='AbortError'?'Check timed out after12s':error.message||'Request failed';return false;}finally{clearTimeout(timer);impactRefreshPromise=null;renderImpactRefresh();renderProjectedImpact();renderCheck();renderTimeline();}})();return impactRefreshPromise;
+ impactRefreshPromise=(async function(){var controller=new AbortController(),timer=setTimeout(function(){controller.abort();},12000);try{var response=await fetch('./data/impact-context.json',{signal:controller.signal,cache:'no-store',headers:{Accept:'application/json'}});if(!response.ok)throw new Error('HTTP '+response.status);var candidate=validateImpactContext(await response.json());IMPACT_CONTEXT=candidate;if(window.CWR)window.CWR.impactContext=IMPACT_CONTEXT;IMPACT_REFRESH.state='published';IMPACT_REFRESH.lastSuccessAt=new Date().toISOString();return true;}catch(error){IMPACT_REFRESH.state='unavailable';IMPACT_REFRESH.error=error&&error.name==='AbortError'?'Check timed out after12s':error.message||'Request failed';return false;}finally{clearTimeout(timer);impactRefreshPromise=null;renderImpactRefresh();renderProjectedImpact();renderPlanViews();}})();return impactRefreshPromise;
 }
 $('impact-context-refresh').onclick=refreshImpactContext;
 
@@ -2636,9 +2644,9 @@ $('impact-mode').addEventListener('change',function(){if(this.value==='manual')$
 function screenRowsForScope(scope,plane){return publicScopeRecords(scope).map(function(st){var elevation=validPublicTerrain(st)?st.groundElevationFt:null,margin=plane==null||elevation==null?null:minus(elevation,plane);return {id:st.id,name:st.name||'',elevation:elevation,margin:margin,status:margin==null?'Not assessed':margin<=0?'At/below plane':margin<=2?'Above plane; within +2 ft':'Above plane',station:st};}).sort(function(a,b){return (a.margin==null?Infinity:a.margin)-(b.margin==null?Infinity:b.margin)||a.id.localeCompare(b.id);});}
 function screenCounts(rows){return {known:rows.filter(function(r){return r.elevation!=null;}).length,screened:rows.filter(function(r){return r.margin!=null&&r.margin<=0;}).length,near:rows.filter(function(r){return r.margin!=null&&Math.abs(r.margin)<=1;}).length,added:rows.filter(function(r){return r.margin!=null&&r.margin>0&&r.margin<=2;}).length,unassessed:rows.filter(function(r){return r.margin==null;}).length};}
 function recordButtons(rows){return rows.map(function(r){return '<button type="button" data-review-station="'+esc(r.id)+'">'+esc(r.id)+(r.name?' · '+esc(r.name):'')+'</button>';}).join(' ');}
-function renderRealPlanSummary(){
- var water=sharedWaterContext();$('plan-water-source').disabled=false;$('ladder2').hidden=water.waterSource!=='selected';$('ladder-note').hidden=$('ladder2').hidden;
- var rows=screenRowsForScope(planDataset(),water.planeFtNAVD88),count=screenCounts(rows),analysis=publicPlanAnalysis();
+function renderRealPlanSummary(analysis,water){
+ $('plan-water-source').disabled=false;$('ladder2').hidden=water.waterSource!=='selected';$('ladder-note').hidden=$('ladder2').hidden;
+ var rows=screenRowsForScope(planDataset(),water.planeFtNAVD88),count=screenCounts(rows);
  $('cwr-plan-summary').innerHTML='<b>'+rows.length+' real public stations</b> · '+(planDataset()==='city'?'City-owned/maintained':'all agency-published ownerships')+'<br>'+(water.levelFtMLLW==null?'<span class="warn">Future NOAA forecast unavailable. No scenario level is substituted. Select a scenario level for a dated terrain screen.</span>':precisionFt(water.levelFtMLLW)+' ft MLLW → '+precisionFt(water.planeFtNAVD88)+' ft NAVD88 · '+(water.waterSource==='ofs'?'exact NOAA forecast peak, valid '+esc(fmtUTC(Date.parse(water.forecastValidAt))):'selected scenario; not a forecast')+'<br>'+count.screened+' terrain points at/below the plane; '+count.near+' within ±1 ft; '+count.added+' additional points in the +2 ft sensitivity band.')+'<p>'+count.known+' of '+rows.length+' terrain records usable; '+(rows.length-count.known)+' terrain records missing/invalid. Register snapshot '+esc(fmtDate(PUBLIC_INVENTORY.capturedAt))+'. Raster acquisition '+esc(terrainVintageText())+'. '+esc(publicSnapshotWarning())+'</p><p>Scope and water source are shared with Projected impact. No verified real pipe graph or operating feed is inferred.</p>';
  var focus=rows.filter(function(r){return r.margin!=null&&(r.margin<=0||Math.abs(r.margin)<=1);});
  var html='<p>'+ (water.levelFtMLLW==null?'No current level-dependent station screen is available.':focus.length+' station records are at/below the plane or within the ±1 ft review band. These are geometric review candidates, not reported failures.')+'</p><div class="station-links">'+recordButtons(focus.slice(0,8))+'</div>';
@@ -2740,14 +2748,14 @@ function officialZoneText(st){
 }
 function publicSnapshotWarning(){var age=(Date.now()-Date.parse(PUBLIC_INVENTORY.capturedAt))/864e5;return !isFinite(age)?'PUBLIC SNAPSHOT DATE UNAVAILABLE: verify the original register.':age>=30?'AGING PUBLIC SNAPSHOT: captured '+Math.floor(age)+' days ago; recheck current agency records before use.':'';}
 function terrainVintageText(){return ((PUBLIC_INVENTORY.elevation||{}).sourceAcquisitionRanges||[]).map(function(row){return row.start+' to '+row.end;}).join('; ')||'not supplied';}
-function publicInventoryRows(){return (PUBLIC_INVENTORY.stations||[]).filter(function(st){return $('public-ownership').value==='all'||st.isCityOwned===true||(st.isCityOwned==null&&st.owner==='City of St. Petersburg');});}
-function publicRows(){var q=($('public-station-search').value||'').trim().toLowerCase();return publicInventoryRows().filter(function(st){return !q||(String(st.id)+' '+String(st.facilityId||'')+' '+String(st.displayAssetId||'')+' '+String(st.name||'')).toLowerCase().indexOf(q)>=0;});}
+function publicInventoryRows(){return publicScopeRecords($('public-ownership').value);}
+function publicRows(all){var q=($('public-station-search').value||'').trim().toLowerCase();return all.filter(function(st){return !q||(String(st.id)+' '+String(st.facilityId||'')+' '+String(st.displayAssetId||'')+' '+String(st.name||'')).toLowerCase().indexOf(q)>=0;});}
 function renderPublicInventory(){
- var all=publicInventoryRows(),rows=publicRows(),captured=PUBLIC_INVENTORY.capturedAt;
+ var all=publicInventoryRows(),rows=publicRows(all),captured=PUBLIC_INVENTORY.capturedAt;
  $('public-inventory-summary').textContent=all.length+' stations in scope · '+(PUBLIC_INVENTORY.stations||[]).length+' public records · '+(captured?fmtDate(captured):'Date unavailable')+(rows.length!==all.length?' · '+rows.length+' matching search':'')+' '+publicSnapshotWarning();
  if(!rows.some(function(st){return st.id===publicSelected;}))publicSelected=rows.length?rows[0].id:null;
  $('public-station-pick').innerHTML=rows.map(function(st){return '<option value="'+esc(st.id)+'"'+(st.id===publicSelected?' selected':'')+'>'+(st.name?esc(st.name)+' · ':'')+esc(st.id)+'</option>';}).join('');
- var st=rows.filter(function(row){return row.id===publicSelected;})[0];
+ var st=rows.find(function(row){return row.id===publicSelected;});
  var detail=$('public-station-detail'),expanded=detail.querySelector('details[open]')?.dataset.station===publicSelected;
  function fact(label,value){return '<dt>'+label+'</dt><dd>'+esc(value==null?'Not supplied':value)+'</dd>';}
  detail.innerHTML=st?'<h3>'+esc(st.name||'Station')+'</h3><div class="muted">'+esc(st.id)+'</div>'+
@@ -2911,7 +2919,7 @@ function dpChoose(val){
 }
 $('dp-levels').onclick=e=>{if(e.target.tagName==='BUTTON'){ $('dp-value').value='';dpChoose(e.target.value); }};
 $('dp-exact').onsubmit=e=>{e.preventDefault();dpChoose($('dp-value').value);};
-$('dp-band').onchange=()=>{renderPriorities();renderCheck();};
+$('dp-band').onchange=()=>{renderCheck();};
 $('dp-filter').onchange=dpTable;
 $('dp-scope').onchange=e=>syncPlanningScope(e.target.value);
 $('dp-plan').onclick=()=>setPage('plan');
@@ -3008,7 +3016,7 @@ function setPage(p){if(PAGES.indexOf(p)<0)p='inventory';document.querySelectorAl
   if(previous.getBoundingClientRect().top<$('disc').offsetHeight)window.scrollTo({top:0,behavior:'instant'});
  }
  try{if(location.hash!=='#'+p)history.replaceState(null,'','#'+p);}catch(e){}
- if(p==='priorities'){renderPriorities();$('dp-stations').hidden=!dpResult;}if(p==='monitor'){renderWaterTiles();drawWaterChart();}if(p==='inventory')renderPublicInventory();if(surgeRendered&&p==='impact')renderProjectedImpact();if(surgeRendered&&p==='plan'){renderCheck();renderTimeline();}if(p==='backtest')drawStormChart();if(p==='context'&&!$('context-map').innerHTML)contextMap([],{name:'loaded records'},function(){return '';});}
+ if(p==='priorities'){renderPriorities();$('dp-stations').hidden=!dpResult;}if(p==='monitor'){renderWaterTiles();drawWaterChart();}if(p==='inventory')renderPublicInventory();if(surgeRendered&&p==='impact')renderProjectedImpact();if(surgeRendered&&p==='plan'){renderPlanViews();}if(p==='backtest')drawStormChart();if(p==='context'&&!$('context-map').innerHTML)contextMap([],{name:'loaded records'},function(){return '';});}
 window.setPage=setPage;
 document.querySelectorAll('.tab').forEach(function(b,index){
  b.addEventListener('click',function(){setPage(b.getAttribute('data-tab'));});
@@ -3031,12 +3039,12 @@ var rz=null;window.addEventListener('resize',function(){clearTimeout(rz);rz=setT
 var feedRefreshRun=0,lastFeedRefresh=0;
 function refreshAll(){var run=++feedRefreshRun;lastFeedRefresh=Date.now();$('refreshed').textContent='Refreshing feeds...';
  var a=Promise.all([loadWL().then(renderGauge),loadPred().then(renderGauge)]);
- return Promise.all([a,loadOFS(),loadNHC(),loadNWS()]).then(function(){if(run!==feedRefreshRun)return;refreshFeedClocks();renderProjectedImpact();renderCheck();renderTimeline();renderPublicInventory();$('refreshed').textContent='Last check '+fmtUTC(Date.now())+'. Each feed retains its own source time/status; refresh every 6 minutes while visible.';});}
+ return Promise.all([a,loadOFS(),loadNHC(),loadNWS()]).then(function(){if(run!==feedRefreshRun)return;refreshFeedClocks();renderProjectedImpact();renderPlanViews();renderPublicInventory();$('refreshed').textContent='Last check '+fmtUTC(Date.now())+'. Each feed retains its own source time/status; refresh every 6 minutes while visible.';});}
 function refreshFeedClocks(){var now=Date.now();if(WL&&!FEEDS.wl.retained)FEEDS.wl.state=now-WL.last.t>WL_STALE_MIN*60000?'stale':'live';if(PRED&&!FEEDS.pred.retained)FEEDS.pred.state=PRED.first<=now&&PRED.last>=now?'live':'stale';refreshOFSClock();refreshNHCClock();if(NWSA&&!FEEDS.nws.retained&&now-NWSA.checkedAt>30*60e3)FEEDS.nws.state='stale';}
-function renderFeedClock(){refreshFeedClocks();renderStrip();renderGauge();renderOFS();renderNHC();renderNWS();renderPhase();renderProjectedImpact();renderCheck();renderTimeline();}
+function renderFeedClock(){refreshFeedClocks();renderStrip();renderGauge();renderOFS();renderNHC();renderNWS();renderPhase();renderProjectedImpact();if(!surgeRendered)renderPlanViews();}
 $('refresh').addEventListener('click',refreshAll);
-function syncPlanningScope(value){$('impact-scope').value=value;$('plan-data-scope').value=value;renderProjectedImpact();renderCheck();renderTimeline();}
-function syncPlanningWater(value){$('impact-water-source').value=value;$('plan-water-source').value=value;renderProjectedImpact();renderCheck();renderTimeline();}
+function syncPlanningScope(value){$('impact-scope').value=value;$('plan-data-scope').value=value;renderProjectedImpact();renderPlanViews();}
+function syncPlanningWater(value){$('impact-water-source').value=value;$('plan-water-source').value=value;renderProjectedImpact();renderPlanViews();}
 $('plan-data-scope').onchange=function(){syncPlanningScope(this.value);};
 $('impact-scope').addEventListener('change',function(){syncPlanningScope(this.value);});
 $('plan-water-source').onchange=function(){syncPlanningWater(this.value);};
@@ -3047,7 +3055,7 @@ function reviewInventoryScope(page){syncPlanningScope($('public-ownership').valu
 $('inventory-priorities').onclick=function(){reviewInventoryScope('priorities');$('tab-priorities').focus();};
 $('inventory-review-impact').onclick=function(){reviewInventoryScope('impact');};
 $('inventory-review-plan').onclick=function(){reviewInventoryScope('plan');};
-$('cwr-public-track').onclick=function(){planTrack='public';renderCheck();renderTimeline();};$('cwr-operator-track').onclick=function(){planTrack='operator';renderCheck();renderTimeline();};
+$('cwr-public-track').onclick=function(){planTrack='public';renderPlanViews();};$('cwr-operator-track').onclick=function(){planTrack='operator';renderPlanViews();};
 $('cwr-export-plan').onclick=function(){var blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),plan:nativePlan()},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='coastal-response-plan.json';a.click();setTimeout(function(){URL.revokeObjectURL(u);},1000);};$('cwr-print-plan').onclick=function(){window.print();};
 
 window.addEventListener('hashchange',function(){setPage((location.hash||'').slice(1));});

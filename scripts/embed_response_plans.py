@@ -103,6 +103,7 @@ def fragments(data, spans):
 OPERATOR_VIEWS = {
     "antimicrobial-resistance", "global-outbreak-tracker", "quake-consequence",
     "resilience-telemetry", "usaid-consequence",
+    "us-grid-strain", "us-local-hazards", "river-flood-network", "river-flood-propagation",
 }
 
 
@@ -118,16 +119,6 @@ def renderer(slug, source):
                              code, flags=re.M | re.S)
     if (choices, sections) != (16, 3) or re.search(r"^(/\* @full|// @switch|@end |// @shared-indented|// @end-shared)", code, re.M):
         raise ValueError("Invalid audience renderer boundaries")
-    return code
-
-
-def finder_wording(slug, source):
-    """Reuse repeated labels in the clinic checklist without growing other finders."""
-    code, count = re.subn(r"^// @repeated\n(.*?)^/\* @direct\n(.*?)^@end \*/\n",
-                          lambda m: m[1] if slug == "free-clinic-finder" else m[2],
-                          source, flags=re.M | re.S)
-    if count != 1 or re.search(r"^(// @repeated|/\* @direct|@end \*/)", code, re.M):
-        raise ValueError("Invalid finder wording boundaries")
     return code
 
 
@@ -241,7 +232,7 @@ def generate(root=ROOT, check=False):
                 adapter = priority.read_text() + "\n" + adapter
         if entry.get("plainWording"):
             wording = (source / "plain-wording.js").read_text()
-            adapter = adapter + "\n" + finder_wording(entry["slug"], wording)
+            adapter = adapter + "\n" + wording
         original = page.read_text()
         page_help = help_script
         if entry["slug"] in NO_EM_DASH_PAGES:

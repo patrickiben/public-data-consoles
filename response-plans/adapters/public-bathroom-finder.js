@@ -123,6 +123,21 @@
       limitations:[cfg.limit,'Many restrooms in businesses, libraries, parks and transit stations are not listed. Confirm access, hours and cost with the place before you go.']};
     return payload;
   }
-  ConsoleResponse.connect(read,['#status','#results','#place']);
+  // Batch partial results as before so brief loading states do not replace
+  // the previous search in the change history. Publish settled results promptly.
+  var events = typeof window.addEventListener === 'function' && typeof window.CustomEvent === 'function';
+  ConsoleResponse.connect(read,['#status','#results','#place'], { observeDom: !events });
+  if (events) {
+    var pending;
+    window.addEventListener('restroom-response', function () {
+      if (document.readyState === 'loading') return;
+      window.clearTimeout(pending);
+      var snapshot = window.RestroomResponse;
+      pending = window.setTimeout(function () {
+        try { ConsoleResponse.set(read()); }
+        catch (error) { ConsoleResponse.set({ title: 'Response plan', context: 'Evidence reader unavailable', limitations: ['The console evidence could not be read. Verify the original sources before deciding.'] }); }
+      }, snapshot && snapshot.state === 'settled' ? 0 : 80);
+    });
+  }
 
 })();

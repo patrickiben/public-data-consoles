@@ -1714,7 +1714,7 @@ const nav=add(mast,'nav','pdNav');nav.setAttribute('aria-label','Console section
 const tools=add(mast,'div','pdTools');
 const status=add(frame,'div','pdStatus'),agency=add(status,'b','',source),vintage=add(status,'span','pdDate',date);
 if(pick('main'))status.setAttribute('role','status');
-const originalBanner=pick('header .banner'),feed=pick('header .strip');
+const originalBanner=pick('header .banner');
 const area=add(frame,'div','pdFocus');area.id='pdFocus';area.tabIndex=-1;area.setAttribute('role','region');area.setAttribute('aria-label',heading);
 const main=add(area,'div','pdMain'),bar=add(main,'div','pdHead');
 add(bar,'h2','',heading);const tags=add(bar,'div','pdTags');add(tags,'span','pdTag',basis);
@@ -1736,7 +1736,6 @@ const modal=add(frame,'dialog','pdGuide');modal.setAttribute('aria-label',produc
 const modalTitle=add(modal,'div','pdHead');add(modalTitle,'h2','',product+' guide');control(modalTitle,'Close',()=>modal.close());
 add(modal,'h3','','First steps');add(modal,'p','',tip);add(modal,'h3','','Coverage and limits');add(modal,'p','',limit);
 if(originalBanner)modal.append(originalBanner);
-if(false)add(modal,'p','','Bar lengths are scaled to the largest value in the current measure. Filtering the list preserves this scale.');
 add(modal,'h3','','Response plan');add(modal,'p','','Open the response plan to review the public and operator checklists, supporting evidence and limitations. The plan uses its stated scope. A selection here only changes the comparison unless the plan itself reports a new context.');
 const guide=control(tools,'Guide',()=>modal.showModal());icon(guide,'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14');
 const qHelp=control(tags,'?',()=>modal.showModal(),'pdHint');qHelp.setAttribute('aria-label','Help with '+heading.toLowerCase());
@@ -1772,13 +1771,8 @@ window.addEventListener('storage',e=>{
   if (e.key === 'pdc-theme' || e.key === null) syncTheme()
 })
 window.addEventListener('pageshow',e=>{ if (e.persisted) syncTheme() })
-function show(a,b,info){read.replaceChildren();add(read,'div','pdEyebrow',a);add(read,'h3','',b);for(const [label,val] of info){const row=add(read,'div','pdLine');add(row,'span','',label);add(row,'strong','',val)}}
-function track(el,fn){if(el)new MutationObserver(fn).observe(el,{childList:true,characterData:true,subtree:true})}
 function label(el,txt){const l=make('label','pdField',txt);el.before(l);l.htmlFor=el.id;return l}
 function keyboard(el){el.setAttribute('role','button');el.tabIndex=0;el.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();el.click()}})}
-function dateLine(prefix,s){const input=s?.length===7?s+'-01':s,age=Date.now()-Date.parse(input);vintage.textContent=prefix+' '+(s||'date unknown')+(age>=30*86400000?' • Historical':'');}
-if(feed&&pick('#srcchip')){const refresh=pick('#refresh');if(refresh)status.append(refresh);
-const state=add(status,'span','pdFeed');const src=pick('#srcchip');const update=()=>{const t=src.textContent;state.textContent=/checking/i.test(t)?'Checking sources':/unavailable|retained|failed/i.test(t)?'Check failed or partial • Dated reports retained':/downloaded/i.test(t)?'Source checked':'Dated snapshot';state.title=t};track(src,update);update()}
 main.append(pick('.searchbar'),pick('#query-note'),pick('.ex'),pick('#result'));
 label(pick('#q'),'Medication name');pick('#q').placeholder='Brand or generic name';
 pick('.searchbar').before(make('p','pdLimit','Online searches send the drug name to public services. Enter only the drug name.'));
@@ -1788,27 +1782,26 @@ const list=add(read,'div','pdResource');add(list,'h3','','Assistance directory')
 add(list,'p','','Available offline. External links need a connection.');
 const topicList=add(list,'div','pdOptions');const result=add(list,'p','pdAnswer');result.id='topic-answer';
 const labels=['Generic options','Pharmacies','Discount cards','Direct pricing','Generic lists','Copay cards','Assistance','Alternatives','Medicare','Health centers'];
+const topics=pick('#strats').children;
+let activeTopic;
+function selectTopic(button,i){
+ if(activeTopic===button)return;
+ if(activeTopic)activeTopic.setAttribute('aria-pressed','false');
+ button.setAttribute('aria-pressed','true');
+ activeTopic=button;
+ result.textContent=topics[i].querySelector('.d').textContent;
+}
 labels.forEach((text,i)=>{
- const b=control(topicList,text,()=>{
-  result.textContent=pick('#strats').children[i].querySelector('.d').textContent;
-  Array.from(topicList.children).forEach(v=>v.setAttribute('aria-pressed',String(v===b)));
- });
+ const b=control(topicList,text,()=>selectTopic(b,i));
  b.setAttribute('aria-controls',result.id);
- if(!i)b.click();
+ if(i===0)selectTopic(b,i);else b.setAttribute('aria-pressed','false');
 });
 const heading1=header.querySelector('h1');if(heading1){const sub=heading1.querySelector('.sub');if(sub)modal.append(sub);if(heading1.id)heading1.hidden=true;else heading1.remove()}
-if(feed)legacy.append(feed);
-if(pick('#banner')){pick('#banner').setAttribute('role','region');pick('#banner').setAttribute('aria-label','Scope and limits')}
-if(header.querySelector('#clock')){status.append(pick('#threat'));header.hidden=true}
 if(!header.querySelector('input,select,button'))header.hidden=true;
 frame.append(legacy);if(!pick('main'))legacy.setAttribute('role','region');else legacy.setAttribute('role','presentation');if(legacy.getAttribute('role')==='region')legacy.setAttribute('aria-label','Details and sources');
 for(const child of [...body.children])if(child!==frame&&child!==skip&&child!==first&&child!==plan&&child!==shortcut&&child.id!=='splash'&&child.id!=='console-metric-tooltip'&&!['SCRIPT','STYLE','LINK'].includes(child.tagName))legacy.append(child);
 frame.append(plan);
 for(const n of legacy.querySelectorAll('footer,header'))n.setAttribute('role','presentation');
-for(const n of all('details.card summary .tools:empty'))n.remove();
-all('#mpLead,#stlead,#cvLead').forEach(n=>{n.tabIndex=0;n.setAttribute('role','region');n.setAttribute('aria-label','Published records')});
-all('.scrollbox').forEach(n=>{n.tabIndex=0;n.setAttribute('role','region');n.setAttribute('aria-label','Department rankings')});
-all('details.card summary .seg').forEach(e=>e.closest('summary').after(e));
 if(location.hash&&location.hash!=='#console-response'){const dest=document.getElementById(location.hash.slice(1));if(dest)requestAnimationFrame(()=>jump(dest))}
 })();
 },{once:true});

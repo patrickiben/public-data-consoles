@@ -1796,10 +1796,15 @@ let SNAP={"vintage":"2024","embedded":"2026-12-30","years":["2000","2001","2002"
 let LIVE=false;
 
 // ---- helpers
+const annualFormats=[];
+function annualNumber(value,dec){
+ const format=annualFormats[dec]??=new Intl.NumberFormat(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec});
+ return format.format(value);
+}
 function fmtVal(v,k){
  if(v==null||!isFinite(v))return '—';
  const dec=(SNAP.indMeta[k]&&SNAP.indMeta[k].dec)||0;
- return Number(v).toLocaleString(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec});
+ return annualNumber(Number(v),dec);
 }
 function unitOf(k){return SNAP.indMeta[k]?SNAP.indMeta[k].unit:'';}
 function nameOf(k){return SNAP.indMeta[k]?SNAP.indMeta[k].name:k;}
@@ -1846,7 +1851,7 @@ function changeHtml(arr,k){
  const ar=diff>0?'▲':(diff<0?'▼':'■');
  const cls=better?'dn':'up';
  const dec=(SNAP.indMeta[k]&&SNAP.indMeta[k].dec)||0;
- const mag=Math.abs(diff).toLocaleString(undefined,{minimumFractionDigits:dec,maximumFractionDigits:dec});
+ const mag=annualNumber(Math.abs(diff),dec);
  return '<span class="delta '+cls+'">'+ar+' '+mag+'</span>';
 }
 function valColor(v,k){
@@ -1908,8 +1913,8 @@ function renderLead(){
 // ---- INEQUALITY
 let INEQMODE='inc';
 function fillIneqSelect(){
- const sel=$('ineqind');sel.innerHTML='';
- Object.keys(SNAP.indMeta).forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=nameOf(k);sel.appendChild(o);});
+ const sel=$('ineqind');
+ sel.replaceChildren(...Object.keys(SNAP.indMeta).map(k=>new Option(nameOf(k),k)));
  sel.value='pm25';
 }
 function renderIneq(){
@@ -1947,9 +1952,9 @@ $('ineqind').onchange=renderIneq;
 const PROFINDS=['pm25','pm25ex','airmort','cleanfuel'];
 let CMPK='pm25';
 function fillCySelect(){
- const sel=$('cysel');sel.innerHTML='';
+ const sel=$('cysel');
  const arr=COUNTRIES.map(iso=>({iso,name:(SNAP.cty[iso]||{}).name||iso})).sort((a,b)=>a.name.localeCompare(b.name));
- arr.forEach(o=>{const op=document.createElement('option');op.value=o.iso;op.textContent=o.name;sel.appendChild(op);});
+ sel.replaceChildren(...arr.map(o=>new Option(o.name,o.iso)));
  sel.value='IND';
 }
 function renderProfile(){
@@ -1997,6 +2002,7 @@ $('cysel').onchange=renderProfile;
 [...document.querySelectorAll('#cmpind button')].forEach(b=>b.onclick=()=>{CMPK=b.dataset.k;[...document.querySelectorAll('#cmpind button')].forEach(x=>x.classList.toggle('on',x===b));renderCmp();});
 
 // ---- master render
+let renderedSeries;
 function render(){
  $('vintchip').innerHTML='<b>latest reported year '+SNAP.vintage+'</b>';
  $('vintfoot').textContent=WorldBankPublicData.vintageText(SNAP);
@@ -2004,7 +2010,12 @@ function render(){
  const embedYr=SNAP.embedded?+SNAP.embedded.slice(0,4):null;
  const vintYr=+(''+SNAP.vintage).slice(0,4);
  if(embedYr&&vintYr&&(embedYr-vintYr)>2){$('vintchip').innerHTML+=' <span class="stale">data lag '+(embedYr-vintYr)+'y</span>';}
+ // Context updates and failed refreshes keep the same indicator series.
+ // A successful World Bank refresh replaces the series even for a revised year.
+ const {cty,agg,years,indMeta}=SNAP;
+ if(renderedSeries&&renderedSeries.cty===cty&&renderedSeries.agg===agg&&renderedSeries.years===years&&renderedSeries.indMeta===indMeta)return;
  renderGlobal();renderLead();renderIneq();renderProfile();
+ renderedSeries={cty,agg,years,indMeta};
 }
 
 // ---- LIVE FETCH (graceful)
@@ -2033,11 +2044,11 @@ if(document.readyState!=='loading')boot();else document.addEventListener('DOMCon
  const fields={"pm25":"pm25","airmort":"airmort"};
  const country=by('cysel'),metric=by('annualMetric'),peer=by('annualPeer'),slider=by('annualYear');
  const finite=Number.isFinite;
- const option=(menu,v,label)=>menu.append(new Option(label,v));
  const elem=(tag,label)=>{const el=document.createElement(tag);el.textContent=label;return el;};
  const date=value=>value?String(value).slice(0,10):'Unavailable';
  const aged=value=>Date.now()-Date.parse(value)>=30*864e5;
- const pretty=(v,d)=>finite(v)?v.toLocaleString(undefined,{maximumFractionDigits:d,minimumFractionDigits:d}):'No data';
+ const pretty=(v,d)=>finite(v)?annualNumber(v,d):'No data';
+ const tickFormat=new Intl.NumberFormat('en-US',{notation:'compact',maximumSignificantDigits:4});
  const state=(id,err,live,stamp,count=0)=>{
    const age=aged(stamp),tag=err?'Unavailable · retained':live?'Updated':'Snapshot';
    put(id,tag+' '+date(stamp)+(age?' · over 30 days':'')+(count?' · '+count+' retained':''));
@@ -2112,13 +2123,12 @@ if(document.readyState!=='loading')boot();else document.addEventListener('DOMCon
  const updateButtons=()=>document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('on'))));
  document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',updateButtons));
  function buildMenu(){
-   const previous=peer.value;
-   peer.replaceChildren();
-   option(peer,'WLD','World');
-   const c=SNAP.cty[country.value];
-   if(SNAP.agg[c.income])option(peer,'income','Income group');
-   if(SNAP.agg[c.region])option(peer,'region','Region');
-   for(const op of country.options)if(op.value!==country.value)option(peer,op.value,op.textContent);
+   const previous=peer.value,iso=country.value,c=SNAP.cty[iso];
+   const choices=[new Option('World','WLD')];
+   if(SNAP.agg[c.income])choices.push(new Option('Income group','income'));
+   if(SNAP.agg[c.region])choices.push(new Option('Region','region'));
+   for(const op of country.options)if(op.value!==iso)choices.push(op.cloneNode(true));
+   peer.replaceChildren(...choices);
    peer.value=previous;if(!peer.value)peer.selectedIndex=0;
  }
  function series(code,k){
@@ -2127,7 +2137,9 @@ if(document.readyState!=='loading')boot();else document.addEventListener('DOMCon
    return SNAP.years.map((y,i)=>c?.[fields[k]]?.[i]??(String(latest?.y)===String(y)?latest.v:null));
  }
  function chart(a,b,idx,desc){
-   const box=by('annualGraph'),w=Math.max(222,box.clientWidth),h=w<460?211:288,base=h-32,top=18;
+   const box=by('annualGraph');
+   previousWidth=box.clientWidth;
+   const w=Math.max(222,previousWidth),h=w<460?211:288,base=h-32,top=18;
    const values=a.concat(b).filter(finite),years=SNAP.years;
    box.replaceChildren();
    if(!values.length){box.append(elem('p','No reported observations for this selection. Choose another indicator or country.'));return;}
@@ -2147,7 +2159,7 @@ if(document.readyState!=='loading')boot();else document.addEventListener('DOMCon
    const min=Math.min(...values),max=Math.max(...values),gap=(max-min)||Math.max(1,Math.abs(max)*.2);
    const lo=Math.max(0,min-.09*gap),hi=max+.09*gap,range=hi-lo;
    const labels=[0,1,2,3,4].map(j=>lo+range*j/4);
-   const ticks=labels.map(v=>v.toLocaleString('en-US',{notation:'compact',maximumSignificantDigits:4}));
+   const ticks=labels.map(tickFormat.format);
    const left=15+Math.max(...ticks.map(v=>v.length))*7.7,right=w-19;
    const x=i=>left+(right-left)*i/Math.max(1,years.length-1),y=v=>base-(base-top)*(v-lo)/range;
    labels.forEach((v,j)=>{
@@ -2171,7 +2183,7 @@ if(document.readyState!=='loading')boot();else document.addEventListener('DOMCon
  function draw(){
    const iso=country.value,c=SNAP.cty[iso],key=CMPK,m=SNAP.indMeta[key];if(!c||!m)return;
    if(!metric.options.length){
-     for(const [id,meta] of Object.entries(SNAP.indMeta))option(metric,id,meta.name);
+     metric.replaceChildren(...Object.entries(SNAP.indMeta).map(([id,meta])=>new Option(meta.name,id)));
      for(const opt of document.querySelectorAll('#annualMetric option,#ineqind option'))if(opt.value==='pm25ex')opt.textContent='Population above 10 µg/m³';
    }
    metric.value=key;
@@ -2286,8 +2298,9 @@ if(document.readyState!=='loading')boot();else document.addEventListener('DOMCon
      markSelection();filter();
    }
    function markSelection(){
+     const iso=country.value;
      for(const btn of list.querySelectorAll('.rank-country')){
-       const on=btn.dataset.country===country.value;
+       const on=btn.dataset.country===iso;
        btn.closest('.row2').classList.toggle('current',on);
        if(on)btn.setAttribute('aria-current','true');else btn.removeAttribute('aria-current');
      }
@@ -2323,8 +2336,17 @@ if(document.readyState!=='loading')boot();else document.addEventListener('DOMCon
    group.setAttribute('role','group');
    group.setAttribute('aria-label',({leadind:'Ranking indicator',leadsex:'Sex',cmpind:'Profile indicator',ineqmode:'Group type',leadord:'Ranking order',riskind:'Risk factor',structmode:'Population grouping',dbmode:'Nutrition grouping',workind:'Capacity indicator',oopmode:'Payment grouping'})[group.id]||'Indicator');
  }
- let previousWidth;
- new ResizeObserver(()=>{let w=by('annualGraph').clientWidth;if(w!==previousWidth){previousWidth=w;draw()}}).observe(by('annualGraph'));
+ const graph=by('annualGraph');
+ let previousWidth,resizePending=false;
+ new ResizeObserver(()=>{
+   if(resizePending||graph.clientWidth===previousWidth)return;
+   // A width change can also change chart height. Redraw outside resize delivery.
+   resizePending=true;
+   requestAnimationFrame(()=>{
+     resizePending=false;
+     if(graph.clientWidth!==previousWidth)draw();
+   });
+ }).observe(graph);
  const observer=new MutationObserver(()=>draw());
  for(const id of ['srcchip','profmeta','cmpbars'])observer.observe(by(id),{childList:true});
  draw();

@@ -13,15 +13,16 @@ SPEC.loader.exec_module(embed)
 
 
 class ResponseEmbedding(unittest.TestCase):
-    def test_finder_wording_keeps_per_render_reuse_scoped(self):
+    def test_repeated_labels_are_local_to_each_finder_render(self):
         source = (ROOT / "response-plans" / "plain-wording.js").read_text()
-        clinic = embed.finder_wording("free-clinic-finder", source)
-        self.assertIn("var labels = new Map();", clinic.split("function apply(panel)")[1])
-        for slug in ("public-bathroom-finder", "food-desert-oases"):
-            self.assertNotIn("labels.get(text)", embed.finder_wording(slug, source))
-        for broken in (source * 2, source.replace("// @repeated", ""), source.replace("/* @direct", "")):
-            with self.assertRaises(ValueError):
-                embed.finder_wording("free-clinic-finder", broken)
+        body = source.split("function apply(panel)")[1].split("function start()")[0]
+        self.assertEqual(body.count("var labels = new Map();"), 1)
+        self.assertIn("labels.get(text)", body)
+        self.assertIn("labels.set(text, next)", body)
+        manifest = json.loads((ROOT / "response-plans" / "manifest.json").read_text())
+        for row in manifest["consoles"]:
+            page = (ROOT / "consoles" / row["slug"] / "index.html").read_text()
+            self.assertEqual(source.strip() in page, bool(row.get("plainWording")), row["slug"])
 
     def test_rust_kernel_inputs_and_assembly(self):
         folder = ROOT / "scripts" / "console-kernels"
@@ -69,6 +70,8 @@ class ResponseEmbedding(unittest.TestCase):
                 continue
             body = embed.renderer(slug, source)
             self.assertEqual("if (swap)" in body, slug in embed.OPERATOR_VIEWS, slug)
+            if slug in embed.OPERATOR_VIEWS:
+                self.assertIn("'" + slug + "'", body.split("if (payload && [")[1].split("].includes(payload.slug)")[0])
             self.assertNotIn("@switch", body)
             self.assertNotIn("@full", body)
         for marker in ("// @switch", "/* @full", "@end */", "// @shared-indented", "// @end-shared"):

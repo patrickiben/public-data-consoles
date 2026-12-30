@@ -2476,7 +2476,12 @@ const dist=km=>fmt.distance(km);
 const STATE_TZ={AL:'America/Chicago',AR:'America/Chicago',CA:'America/Los_Angeles',CO:'America/Denver',CT:'America/New_York',DE:'America/New_York',DC:'America/New_York',GA:'America/New_York',HI:'Pacific/Honolulu',IL:'America/Chicago',IA:'America/Chicago',LA:'America/Chicago',ME:'America/New_York',MD:'America/New_York',MA:'America/New_York',MN:'America/Chicago',MS:'America/Chicago',MO:'America/Chicago',MT:'America/Denver',NH:'America/New_York',NJ:'America/New_York',NM:'America/Denver',NY:'America/New_York',NC:'America/New_York',OH:'America/New_York',OK:'America/Chicago',PA:'America/New_York',RI:'America/New_York',SC:'America/New_York',UT:'America/Denver',VT:'America/New_York',VA:'America/New_York',WA:'America/Los_Angeles',WV:'America/New_York',WI:'America/Chicago',WY:'America/Denver',PR:'America/Puerto_Rico',VI:'America/St_Thomas',GU:'Pacific/Guam',AS:'Pacific/Pago_Pago',MP:'Pacific/Saipan'};
 const placeTz=()=>state&&state.place&&state.place.timeZone||undefined;
 const when=v=>fmt.date(v,placeTz());
-const num=(v,d)=>finite(v)?v.toLocaleString('en-US',{maximumFractionDigits:d==null?0:d}):'Not listed';
+const numberFormats=[];
+function num(v,d=0){
+ if(!finite(v))return 'Not listed';
+ const digits=d??0;
+ return (numberFormats[digits]??=new Intl.NumberFormat('en-US',{maximumFractionDigits:digits})).format(v);
+}
 const EM_DASH=new RegExp('\\s*'+String.fromCharCode(8212)+'\\s*','g');
 // Agency text: collapse whitespace, shorten, and show any em dash as " - ".
 function clean(v,max){if(v==null)return '';const s=String(v).replace(EM_DASH,' - ').replace(/\s+/g,' ').trim();return max&&s.length>max?s.slice(0,max)+'...':s;}
@@ -2587,12 +2592,13 @@ const painted={};
 // Repaint a panel only when its HTML changed, so focus and open cards survive unrelated updates.
 function paint(id,html){
  if(painted[id]===html)return;
+ const source=html;
  // A name that ends in a period (Tesla Inc.) must not read as two.
  html=String(html).replace(/([A-Za-z])\.\.(?=[\s<])/g,'$1.');
  const el=$(id),ae=document.activeElement,key=ae&&el.contains(ae)?ae.getAttribute('data-focus'):null;
  // Disclosures marked data-keep keep the visitor's open or closed choice across repaints.
  const keep=new Map([...el.querySelectorAll('details[data-keep]')].map(d=>[d.getAttribute('data-keep'),d.open]));
- painted[id]=html;el.innerHTML=html;
+ painted[id]=source;el.innerHTML=html;
  keep.forEach((open,k)=>{const d=el.querySelector('details[data-keep="'+k+'"]');if(d&&d.open!==open)d.open=open;});
  if(key){const t=el.querySelector('[data-focus="'+key+'"]');if(t)t.focus({preventScroll:true});}
 }
@@ -3070,7 +3076,8 @@ const res=m=>state.results[m];
 const okData=m=>{const r=res(m);return r&&r.status==='ok'&&r.data?r.data:null;};
 const HEAT_NAMES=['Little to no risk','Minor','Moderate','Major','Extreme'];
 const SPC_NAMES={TSTM:'General thunderstorms',MRGL:'Marginal risk',SLGT:'Slight risk',ENH:'Enhanced risk',MDT:'Moderate risk',HIGH:'High risk'};
-function dayName(iso){const t=Date.parse(iso);if(!finite(t))return 'Day not listed';return new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(t));}
+let weekdayFormat;
+function dayName(iso){const t=Date.parse(iso);if(!finite(t))return 'Day not listed';return (weekdayFormat??=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'})).format(new Date(t));}
 function items(list,n,fn){return list&&list.length?'<ul class="rs-list">'+list.slice(0,n).map(fn).join('')+'</ul>'+(list.length>n?'<p class="rs-muted">'+esc(list.length-n)+' more not shown.</p>':''):'';}
 /* Plain-language detail for a source that answered with data. Values are records or model output, never operating condition. */
 const DETAIL={
@@ -3219,7 +3226,8 @@ const SCREEN_NAMES={screenNriTract:'FEMA NRI tract score',screenFloodZones:'FEMA
 const localModule=()=>{const c=state.place&&state.place.local;return c&&Array.isArray(c.modules)?c.modules.find(m=>m.id===c.leadingLocalModule)||c.modules[0]||null:null;};
 const localData=()=>okData('loadLocal');
 const localCache={key:'',screens:{}};
-const dayOnly=v=>{const t=Date.parse(v);return finite(t)?new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}).format(new Date(t)):'date not listed';};
+let dateFormat;
+const dayOnly=v=>{const t=Date.parse(v);return finite(t)?(dateFormat??=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})).format(new Date(t)):'date not listed';};
 // Same inputs as the Coastal console: published register, 2020 block context (only with a matching fingerprint), 1.48 ft datum offset.
 function localScreen(level){
  const lc=localData(),cfg=localModule();

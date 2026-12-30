@@ -5,9 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>U.S. Grid Strain — public EIA data</title>
 <meta name="description" content="U.S. electrical grid strain from automatically updated public EIA reports, with dated embedded data available offline and no key required. Demand by balancing authority, recent-peak pressure, forecast surprise, fuel mix, and directed interchange. Unofficial.">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+// Start the optional map downloads together without holding up the page.
+const mapAssets=new Promise(resolve=>{
+ const css=document.createElement('link'),js=document.createElement('script');
+ css.rel='stylesheet';css.media='print';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+ css.integrity='sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+ js.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';js.async=true;
+ js.integrity='sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+ css.crossOrigin=js.crossOrigin='anonymous';
+ let waiting=2;
+ function loaded(){if(--waiting===0)resolve(true);}
+ css.onload=()=>{css.media='all';loaded();};
+ js.onload=loaded;
+ css.onerror=js.onerror=()=>resolve(false);
+ document.head.prepend(css,js);
+});
+</script>
+<link media="print" onload="this.media='all'" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+
 <style>
 :root{--bg:#0f1b2a;--panel:#16273d;--panel2:#14253b;--ink:#eaf1f8;--ink2:#aebfd2;--dim:#7e93ad;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
  --sea:#3fa9f5;--ok:#34c98a;--gold:#f0b429;--orange:#f97b3d;--red:#ef5350;--violet:#b46ff0;--r:14px;--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
@@ -530,7 +547,15 @@ footer .note{background:var(--panel);border:1px solid var(--line);border-left:3p
       panel.addEventListener('click', function (event) {
         var button = event.target.closest('[data-cr-track],[data-cr-export],[data-cr-print],[data-cr-open-impact],[data-cr-open-priorities]');
         if (!button) return;
-        if (button.dataset.crTrack) { track = button.dataset.crTrack; render(); }
+        if (button.dataset.crTrack) {
+          track = button.dataset.crTrack;
+          // The operator views share evidence between audiences. Other
+          // shells (including the plain-language finders) expect a full remount.
+          if (payload && ['antimicrobial-resistance', 'global-outbreak-tracker', 'quake-consequence',
+              'resilience-telemetry', 'usaid-consequence',
+              'us-grid-strain', 'us-local-hazards', 'river-flood-network', 'river-flood-propagation'].includes(payload.slug)) set(payload, true);
+          else render();
+        }
         if (button.hasAttribute('data-cr-print')) root.print();
         if (button.hasAttribute('data-cr-export')) download();
         if (button.hasAttribute('data-cr-open-priorities')) {
@@ -599,25 +624,37 @@ footer .note{background:var(--panel);border:1px solid var(--line);border-left:3p
     plan.manualAssessments = Array.from(manualReview).sort(function (a, b) { return a - b; }).map(function (n) { return { metricId: n, assessment: 'review needed', basis: 'self-reported local planning' }; });
     return plan;
   }
-  function render(assessment) {
+  function render(assessment, switching) {
     if (!doc) return;
     var panel = doc.getElementById('console-response'); if (!panel || !panel.dataset.mounted) return;
     var plan = currentPlan(assessment), unknown = plan.diagnostics.filter(function (d) { return d.metricId && d.status === 'unknown'; }).length;
     var selected = plan.actions.filter(function (a) { return a.track === track && a.selected; });
     var open = new Set(Array.from(panel.querySelectorAll('details[open]')).map(function (d) { return d.dataset.crSection; }));
     var focused = doc.activeElement && panel.contains(doc.activeElement) ? focusKey(doc.activeElement) : '';
-    panel.dataset.rendered = 'true';
-    var h = '<header class="cr-head"><div><h2 id="console-response-title" tabindex="-1">' + esc(plan.title) + '</h2><p class="cr-context">' + esc(plan.context) + '</p></div>' + badge('interpretive') + '</header>';
-    h += '<p class="cr-summary" role="status">' + (plan.scenario ? 'PRACTICE / SCENARIO · ' : '') + unknown + ' of 10 dimensions unknown. Unknown does not mean safe.<span class="cr-wide"> People and responsible authorities decide.</span></p>';
+    var previewNode = switching && panel.querySelector('.cr-priority-preview');
+    var actionNode = switching && panel.querySelector('[data-cr-section="actions"]');
+    var diagnosticNode = switching && panel.querySelector('[data-cr-section="diagnostics"]');
+    var changeNode = switching && panel.querySelector('[data-cr-section="changes"]');
     var featured = selected.filter(function (a) { return a.featured; });
+    var swap = switching && actionNode && diagnosticNode &&
+      !!previewNode === !!featured.length && !!changes === !!changeNode;
+    var h = '', preview = '';
+    if (!swap) {
+      panel.dataset.rendered = 'true';
+      h = '<header class="cr-head"><div><h2 id="console-response-title" tabindex="-1">' + esc(plan.title) + '</h2><p class="cr-context">' + esc(plan.context) + '</p></div>' + badge('interpretive') + '</header>';
+      h += '<p class="cr-summary" role="status">' + (plan.scenario ? 'PRACTICE / SCENARIO · ' : '') + unknown + ' of 10 dimensions unknown. Unknown does not mean safe.<span class="cr-wide"> People and responsible authorities decide.</span></p>';
+    }
     if (featured.length) {
       var first = featured[0], periods = Array.from(new Set(first.sources.map(function (s) { return s.measuredAt; }).filter(Boolean)));
-      h += '<div class="cr-priority-preview"><div><b>Do next · ' + esc(track === 'operator' ? 'Operators' : 'Public / local decisions') + '</b><p>' + esc(first.title) + '</p><span class="cr-preview-target">' + esc(first.target) + '</span><span class="cr-wide"> · ' + esc(first.timing) + '</span><small class="cr-preview-period">' + (periods.length ? 'Source period: ' + esc(periods.slice(0, 2).join('; ')) + (periods.length > 2 ? ' · more in checklist' : '') : 'Source gap · verify the original report') + '</small></div><button id="cr-open-priorities" data-cr-open-priorities>View actions (' + featured.length + ')</button></div>';
+      preview = '<div><b>Do next · ' + esc(track === 'operator' ? 'Operators' : 'Public / local decisions') + '</b><p>' + esc(first.title) + '</p><span class="cr-preview-target">' + esc(first.target) + '</span><span class="cr-wide"> · ' + esc(first.timing) + '</span><small class="cr-preview-period">' + (periods.length ? 'Source period: ' + esc(periods.slice(0, 2).join('; ')) + (periods.length > 2 ? ' · more in checklist' : '') : 'Source gap · verify the original report') + '</small></div><button id="cr-open-priorities" data-cr-open-priorities>View actions (' + featured.length + ')</button>';
     }
-    var impactRows = plan.impacts.items.concat(plan.impacts.records), availableImpacts = impactRows.filter(function (r) { return r.status === 'available'; }).length;
-    h += '<div class="cr-impact-preview"><span>' + availableImpacts + ' available impact/context ' + (availableImpacts === 1 ? 'item' : 'items') + ' · ' + impactRows.filter(function (r) { return r.status === 'unknown'; }).length + ' unavailable.<span class="cr-wide"> Scope: ' + esc(plan.impacts.scope) + '.</span></span><button id="cr-open-impacts" data-cr-open-impact>View impacts and sources</button></div>';
-    h += '<details class="cr-plan-group" data-cr-section="plan"' + (open.has('plan') ? ' open' : '') + '><summary>Response plan and ten-parameter detail</summary><p><b>Selection:</b> ' + esc(plan.context) + '</p>';
-    h += '<div class="cr-toolbar" role="group" aria-label="Response audience"><button id="cr-track-public" data-cr-track="public" aria-pressed="' + (track === 'public') + '">Public / local decision makers</button><button id="cr-track-operator" data-cr-track="operator" aria-pressed="' + (track === 'operator') + '">Professional operators</button><button id="cr-export" data-cr-export>Export local plan</button><button id="cr-print" data-cr-print>Print</button></div>';
+    if (!swap) {
+      if (preview) h += '<div class="cr-priority-preview">' + preview + '</div>';
+      var impactRows = plan.impacts.items.concat(plan.impacts.records), availableImpacts = impactRows.filter(function (r) { return r.status === 'available'; }).length;
+      h += '<div class="cr-impact-preview"><span>' + availableImpacts + ' available impact/context ' + (availableImpacts === 1 ? 'item' : 'items') + ' · ' + impactRows.filter(function (r) { return r.status === 'unknown'; }).length + ' unavailable.<span class="cr-wide"> Scope: ' + esc(plan.impacts.scope) + '.</span></span><button id="cr-open-impacts" data-cr-open-impact>View impacts and sources</button></div>';
+      h += '<details class="cr-plan-group" data-cr-section="plan"' + (open.has('plan') ? ' open' : '') + '><summary>Response plan and ten-parameter detail</summary><p><b>Selection:</b> ' + esc(plan.context) + '</p>';
+      h += '<div class="cr-toolbar" role="group" aria-label="Response audience"><button id="cr-track-public" data-cr-track="public" aria-pressed="' + (track === 'public') + '">Public / local decision makers</button><button id="cr-track-operator" data-cr-track="operator" aria-pressed="' + (track === 'operator') + '">Professional operators</button><button id="cr-export" data-cr-export>Export local plan</button><button id="cr-print" data-cr-print>Print</button></div>';
+    }
     function section(id, title, body, basis) { return '<details data-cr-section="' + id + '"' + (open.has(id) ? ' open' : '') + '><summary>' + title + ' ' + badge(basis) + '</summary>' + body + '</details>'; }
     if (changes) {
       var changeHTML = '<p>Compared with the previous evidence revision in this tab at ' + esc(changes.at) + '. Review notes reset when the evidence or selection changes.</p>';
@@ -628,22 +665,25 @@ footer .note{background:var(--panel);border:1px solid var(--line);border-left:3p
         if (audienceChanges.length) changeHTML += '<p><b>Priority changes for this audience:</b></p><ul>' + audienceChanges.map(function (a) { return '<li>' + esc(a.title) + ': ' + esc(a.change) + (a.reason ? '. ' + esc(a.reason) : '') + '</li>'; }).join('') + '</ul>';
         if (!changes.evidence.length && !audienceChanges.length) changeHTML += '<p>Supporting calculations or applicability changed; review the updated plan below.</p>';
       }
-      h += section('changes', 'What changed since the previous update', changeHTML, 'interpretive');
+      var changeSection = section('changes', 'What changed since the previous update', changeHTML, 'interpretive');
+      if (!swap) h += changeSection;
     }
     function impactSources(row) {
       return '<ul class="cr-impact-sources">' + row.sources.map(function (s) { return '<li data-cr-source="' + esc(s.id) + '">' + sourceLink(s.source, s.label || s.id) + ' · observed/reported: ' + esc(s.measuredAt || 'not supplied') + ' · ' + esc(s.quality) + (s.checkedAt ? '; checked: ' + esc(s.checkedAt) : '') + '</li>'; }).join('') + '</ul>';
     }
     function impactBadge(row) { return row.status === 'unknown' ? '<span class="cr-badge cr-unknown">UNKNOWN' + (row.practice ? ' · PRACTICE ONLY' : ' · inputs incomplete') + '</span>' : badge(row.basis); }
     function impactReasons(row) { return row.reasons.length ? '<details data-cr-section="impact-gaps-' + esc(row.id) + '"' + (open.has('impact-gaps-' + row.id) ? ' open' : '') + '><summary>Why this is unavailable</summary><p class="cr-unknown">' + esc(row.reasons.join(' ')) + '</p></details>' : ''; }
-    var impactHTML = '<h3>' + esc(plan.impacts.title) + '</h3><p><b>Current scope:</b> ' + esc(plan.impacts.scope) + '</p><p>' + esc(plan.impacts.summary) + '</p><p class="cr-note">Observations, official forecasts and historical context retain their own dates and meanings. A public-data screen alone does not establish an outage, individual harm or completed response.</p><div class="cr-impact-grid">';
-    plan.impacts.items.forEach(function (r) {
-      impactHTML += '<article class="cr-impact-item" data-cr-impact="' + esc(r.id) + '"><h4>' + esc(r.label) + '</h4>' + impactBadge(r) + ' <span class="cr-badge">' + esc(r.kind.toUpperCase()) + '</span><p class="cr-impact-value">' + (r.status === 'unknown' ? 'Not assessable' : esc(typeof r.value === 'number' ? r.value.toLocaleString(undefined, { maximumSignificantDigits: 6 }) : r.value) + (r.unit ? ' ' + esc(r.unit) : '')) + '</p>' + (r.validAt ? '<p>' + (r.kind === 'forecast' ? 'Forecast valid: ' : 'Record / valid time: ') + esc(r.validAt) + '</p>' : '') + (r.method ? '<p><b>Method:</b> ' + esc(r.method) + '</p>' : '') + (r.note ? '<p>' + esc(r.note) + '</p>' : '') + impactReasons(r) + impactSources(r) + '</article>';
-    });
-    impactHTML += '</div>';
-    if (plan.impacts.records.length) impactHTML += '<h3>Public records behind this view</h3><div class="cr-impact-records">' + plan.impacts.records.map(function (r) { return '<article data-cr-impact-record="' + esc(r.id) + '"><h4>' + esc(r.label) + '</h4><p class="cr-note">Record ID: ' + esc(r.id) + '</p>' + impactBadge(r) + ' <span class="cr-badge">' + esc(r.kind.toUpperCase()) + '</span><p>' + (r.status === 'unknown' ? '<b>Not assessable.</b> ' : '') + esc(r.status === 'unknown' ? 'This record cannot support the selected impact with the available evidence.' : r.summary) + '</p>' + (r.validAt ? '<p>' + (r.kind === 'forecast' ? 'Forecast valid: ' : 'Record / valid time: ') + esc(r.validAt) + '</p>' : '') + impactReasons(r) + impactSources(r) + '</article>'; }).join('') + '</div>';
-    if (!impactRows.length) impactHTML += '<p class="cr-unknown">No applicable public impact records or quantified projection are available for this selection.</p>';
-    impactHTML += '<ul>' + plan.impacts.limitations.map(function (limit) { return '<li>' + esc(limit) + '</li>'; }).join('') + '</ul>';
-    var impactSection = section('impacts', 'Projected impacts and public-data context', impactHTML, 'interpretive');
+    if (!swap) {
+      var impactHTML = '<h3>' + esc(plan.impacts.title) + '</h3><p><b>Current scope:</b> ' + esc(plan.impacts.scope) + '</p><p>' + esc(plan.impacts.summary) + '</p><p class="cr-note">Observations, official forecasts and historical context retain their own dates and meanings. A public-data screen alone does not establish an outage, individual harm or completed response.</p><div class="cr-impact-grid">';
+      plan.impacts.items.forEach(function (r) {
+        impactHTML += '<article class="cr-impact-item" data-cr-impact="' + esc(r.id) + '"><h4>' + esc(r.label) + '</h4>' + impactBadge(r) + ' <span class="cr-badge">' + esc(r.kind.toUpperCase()) + '</span><p class="cr-impact-value">' + (r.status === 'unknown' ? 'Not assessable' : esc(typeof r.value === 'number' ? r.value.toLocaleString(undefined, { maximumSignificantDigits: 6 }) : r.value) + (r.unit ? ' ' + esc(r.unit) : '')) + '</p>' + (r.validAt ? '<p>' + (r.kind === 'forecast' ? 'Forecast valid: ' : 'Record / valid time: ') + esc(r.validAt) + '</p>' : '') + (r.method ? '<p><b>Method:</b> ' + esc(r.method) + '</p>' : '') + (r.note ? '<p>' + esc(r.note) + '</p>' : '') + impactReasons(r) + impactSources(r) + '</article>';
+      });
+      impactHTML += '</div>';
+      if (plan.impacts.records.length) impactHTML += '<h3>Public records behind this view</h3><div class="cr-impact-records">' + plan.impacts.records.map(function (r) { return '<article data-cr-impact-record="' + esc(r.id) + '"><h4>' + esc(r.label) + '</h4><p class="cr-note">Record ID: ' + esc(r.id) + '</p>' + impactBadge(r) + ' <span class="cr-badge">' + esc(r.kind.toUpperCase()) + '</span><p>' + (r.status === 'unknown' ? '<b>Not assessable.</b> ' : '') + esc(r.status === 'unknown' ? 'This record cannot support the selected impact with the available evidence.' : r.summary) + '</p>' + (r.validAt ? '<p>' + (r.kind === 'forecast' ? 'Forecast valid: ' : 'Record / valid time: ') + esc(r.validAt) + '</p>' : '') + impactReasons(r) + impactSources(r) + '</article>'; }).join('') + '</div>';
+      if (!impactRows.length) impactHTML += '<p class="cr-unknown">No applicable public impact records or quantified projection are available for this selection.</p>';
+      impactHTML += '<ul>' + plan.impacts.limitations.map(function (limit) { return '<li>' + esc(limit) + '</li>'; }).join('') + '</ul>';
+      var impactSection = section('impacts', 'Projected impacts and public-data context', impactHTML, 'interpretive');
+    }
     var actionHTML = '<p>These are planning prompts, not instructions to dispatch, switch equipment, prescribe, trade or evacuate. ' + (track === 'operator' ? 'Use your organization’s verified telemetry, SOP and decision authority.' : 'Follow current official instructions for your location.') + '</p>';
     if (featured.length) {
       actionHTML += '<h3>Prioritized live action checklist</h3><p class="cr-note">Ordered for this selection and audience. Timing is an interpretive review prompt unless attributed to a current official notice. Source periods remain visible; older reports support planning.</p><ol class="cr-priority-list">';
@@ -665,10 +705,12 @@ footer .note{background:var(--panel);border:1px solid var(--line);border-left:3p
     actionHTML += featured.length ? section('followup', 'Dimension-by-dimension follow-up', followupHTML, 'interpretive') : followupHTML;
     if (!selected.length) actionHTML += '<p class="cr-unknown">No supported conditional action is available for this track. Verify missing evidence and consult the responsible authority; this is not an all-clear.</p>';
     actionHTML += '<p class="cr-note">Checks are temporary local planning notes, not completed operations. Context or evidence changes reset them. Nothing is transmitted or stored by this response layer.</p>';
-    h += section('actions', featured.length ? '1. Prioritized response plan' : '1. Condition-dependent response plan', actionHTML, 'interpretive');
-    h += impactSection;
-    var evidenceHTML = plan.evidence.length ? '<ul>' + plan.evidence.map(function (f) { return '<li data-cr-evidence="' + esc(f.id) + '"><b>' + esc(f.label || f.id) + ':</b> ' + esc(f.quality === 'missing' ? 'Unavailable' : f.value) + (f.unit ? ' ' + esc(f.unit) : '') + ' ' + badge(f.basis) + ' <span class="cr-quality">' + esc(f.quality) + '</span><br>Observed / reported: ' + esc(f.measuredAt || 'not supplied') + '; checked: ' + esc(f.checkedAt || 'not supplied') + '. ' + sourceLink(f.source) + (f.note ? '<br>' + esc(f.note) : '') + '</li>'; }).join('') + '</ul>' : '<p class="cr-unknown">Evidence unavailable. No current incident status can be inferred.</p>';
-    h += section('evidence', '2. Evidence, dates and sources', evidenceHTML, 'interpretive');
+    var actionSection = section('actions', featured.length ? '1. Prioritized response plan' : '1. Condition-dependent response plan', actionHTML, 'interpretive');
+    if (!swap) {
+      h += actionSection + impactSection;
+      var evidenceHTML = plan.evidence.length ? '<ul>' + plan.evidence.map(function (f) { return '<li data-cr-evidence="' + esc(f.id) + '"><b>' + esc(f.label || f.id) + ':</b> ' + esc(f.quality === 'missing' ? 'Unavailable' : f.value) + (f.unit ? ' ' + esc(f.unit) : '') + ' ' + badge(f.basis) + ' <span class="cr-quality">' + esc(f.quality) + '</span><br>Observed / reported: ' + esc(f.measuredAt || 'not supplied') + '; checked: ' + esc(f.checkedAt || 'not supplied') + '. ' + sourceLink(f.source) + (f.note ? '<br>' + esc(f.note) : '') + '</li>'; }).join('') + '</ul>' : '<p class="cr-unknown">Evidence unavailable. No current incident status can be inferred.</p>';
+      h += section('evidence', '2. Evidence, dates and sources', evidenceHTML, 'interpretive');
+    }
     var diagnosticHTML = ['comparison', 'structure', 'spillover'].map(function (pillar) {
       var ds = plan.diagnostics.filter(function (d) { return d.pillar === pillar; });
       return '<h3>' + ({ comparison: 'Comparison and balance', structure: 'Structure and coverage', spillover: 'Spillover and dependence' })[pillar] + '</h3>' + (ds.length ? ds.map(function (d) {
@@ -682,7 +724,21 @@ footer .note{background:var(--panel);border:1px solid var(--line);border-left:3p
         return '<article class="cr-diagnostic cr-' + d.status + '" data-cr-diagnostic="' + esc(d.id) + '"' + (d.metricId ? ' data-cr-metric="' + d.metricId + '"' : '') + '><h4>' + metricLabel(d, null, helpContext) + esc(separator()) + esc(diagnosticAssessment(d)) + '</h4>' + badge('interpretive') + (d.scope === 'planning' ? ' · planning context' : '') + '<p><b>Metric / proxy value:</b> ' + esc(d.status === 'unknown' ? 'Not assessable from the currently applicable evidence.' : (typeof d.value === 'number' && Number.isFinite(d.value)) || typeof d.value === 'string' ? text(d.value) + (d.unit ? ' ' + d.unit : '') : 'No numerical metric supplied; assess the stated domain condition and evidence.') + '</p><p><b>Domain condition / proxy:</b> ' + esc(d.label) + '. ' + esc(d.rule) + ' ' + esc(d.explanation) + (d.reasons.length ? ' ' + esc(d.reasons.join(' ')) : '') + '</p><p><b>Supporting evidence:</b> ' + esc(supporting || 'Unavailable; obtain the named required inputs.') + '</p><p><b>Required inputs:</b> ' + esc(Array.isArray(d.requiredInputs) ? d.requiredInputs.join('; ') : d.requiredInputs) + '</p><p><b>Analytical mitigation:</b> ' + esc(d.analyticalMitigation) + '</p>' + diagnosticActions(d, related) + (track === 'operator' && d.metricId ? '<label>Local assessment (self-reported, never changes machine evidence): <select id="cr-assess-' + d.metricId + '" data-cr-assess="' + d.metricId + '"><option value="">Unassessed</option><option value="review"' + (manualReview.has(d.metricId) ? ' selected' : '') + '>Review needed</option></select></label>' : '') + '</article>';
       }).join('') : '<p class="cr-unknown">Not assessed: applicable inputs are not supplied.</p>');
     }).join('');
-    h += section('diagnostics', '3. Research-informed diagnostics', diagnosticHTML, 'interpretive');
+    var diagnosticSection = section('diagnostics', '3. Research-informed diagnostics', diagnosticHTML, 'interpretive');
+    if (swap) {
+      // Do not replace the toolbar or the impact filter. Refresh every piece
+      // that depends on the audience, including help text and priority changes.
+      if (previewNode) previewNode.innerHTML = preview;
+      if (changeNode) changeNode.outerHTML = changeSection;
+      actionNode.outerHTML = actionSection;
+      diagnosticNode.outerHTML = diagnosticSection;
+      panel.querySelectorAll('[data-cr-track]').forEach(function (button) {
+        button.setAttribute('aria-pressed', String(button.dataset.crTrack === track));
+      });
+      if (focused && !panel.contains(doc.activeElement)) restoreFocus(panel, focused);
+      return;
+    }
+    h += diagnosticSection;
     var net = plan.network, networkHTML;
     if (!net) networkHTML = '<p class="cr-unknown">Directed network information is unavailable. No source/sink, causal route or restoration gain is inferred.</p>';
     else {
@@ -695,10 +751,14 @@ footer .note{background:var(--panel);border:1px solid var(--line);border-left:3p
       // A finder page (it sets data-cr-after) leaves out the research links: they would mean nothing to someone looking for a clinic.
     h += '</details>';
     panel.innerHTML = h;
-    if (focused) {
-      var nextFocus = Array.from(panel.querySelectorAll('[id],summary,a,[data-metric-help]')).find(function (el) { return focusKey(el) === focused; }) || doc.getElementById('console-response-title');
-      if (nextFocus) nextFocus.focus({ preventScroll: true });
+    if (focused) restoreFocus(panel, focused);
+  }
+  function restoreFocus(panel, focused) {
+    var nextFocus = focused.startsWith('id:') && doc.getElementById(focused.slice(3));
+    if (!nextFocus || !panel.contains(nextFocus)) {
+      nextFocus = Array.from(panel.querySelectorAll('[id],summary,a,[data-metric-help]')).find(function (el) { return focusKey(el) === focused; }) || doc.getElementById('console-response-title');
     }
+    if (nextFocus) nextFocus.focus({ preventScroll: true });
   }
   function describeFact(f) {
     if (!f) return 'not in this view';
@@ -722,14 +782,19 @@ footer .note{background:var(--panel);border:1px solid var(--line);border-left:3p
     });
     return out;
   }
-  function set(input) {
+  function set(input, switching) {
     // A forecast can expire while its source payload is unchanged. Make that
     // transition an evidence revision on the existing visible-minute refresh.
     var impact = input && input.impacts || {};
     var clockState = (impact.items || []).concat(impact.records || []).filter(function (r) { return r && r.kind === 'forecast' && r.validAt != null; }).map(function (r) { var at = Date.parse(r.validAt); return [r.id, Number.isFinite(at) && at > Date.now()]; });
     var assessment = evaluate(input), priorities = assessment.actions.filter(function (a) { return a.featured; });
+    // Future observations can become admissible without a new source payload.
+    clockState.push(assessment.evidence.map(function (f) { return f.quality; }));
     var nextRevision = signature([input || {}, clockState, priorities]);
-    if (nextRevision === revision) return;
+    if (nextRevision === revision) {
+      if (switching === true) render(assessment, true);
+      return;
+    }
     function evidenceOnly(value) {
       if (Array.isArray(value)) return value.map(evidenceOnly);
       if (value && typeof value === 'object') { var out = {}; Object.keys(value).forEach(function (key) { if (key !== 'checkedAt') out[key] = evidenceOnly(value[key]); }); return out; }
@@ -1268,7 +1333,7 @@ footer .note{background:var(--panel);border:1px solid var(--line);border-left:3p
     <div class="grid">
       <div class="card">
         <h2 class="hd"><i class="ti ti-map-2"></i> Grid map &amp; interchange <span class="sub">Larger markers show greater demand. Arrows run from exporters to importers.</span></h2>
-        <div id="map" role="region" aria-label="Electricity interchange and regional demand"></div>
+        <div id="map" role="region" aria-label="Electricity interchange and regional demand"><p role="status" style="padding:20px">Loading the map…</p></div>
         <div id="map-status" class="map-status" role="status">The basemap needs an internet connection; the data and details work offline.</div>
         <div class="leg body" style="padding-top:10px">
           <span><span class="d" style="background:var(--ok)"></span>&lt;80% of recent peak</span>
@@ -2146,7 +2211,8 @@ const BA_GEO={
 };
 /* BA_GEO_END */
 
-const fmt=n=>n==null||!isFinite(n)?'—':Math.round(n).toLocaleString();
+const integerFormat=new Intl.NumberFormat();
+const fmt=n=>n==null||!isFinite(n)?'—':integerFormat.format(Math.round(n));
 const gw=n=>n==null||!isFinite(n)?'—':(n/1000).toFixed(1);
 async function eia(path,params,key=KEY){
  const u=new URL(BASE+path);u.searchParams.set('api_key',key);u.searchParams.set('frequency','hourly');u.searchParams.append('data[0]','value');
@@ -2170,14 +2236,40 @@ const CATCOL=p=>!hasPct(p)?'#7e93ad':p>=98?'#ef5350':p>=90?'#f97b3d':p>=80?'#f0b
 const CATLAB=p=>!hasPct(p)?'baseline unavailable':p>=98?'at/near recent peak':p>=90?'elevated':p>=80?'busy':'normal';
 
 let map,gLayer,STATE={};
+function mapNotice(){$('map').innerHTML='<div class="body muted">Interactive map unavailable. Select any balancing authority in the leaderboard for its demand and fuel details.</div>';$('map-status').textContent='Map library unavailable. The measured data and leaderboard remain usable.';}
+// Data and search are usable while the optional map downloads.
+async function loadOptionalMap(){
+ const host=$('map');
+ let timer=setTimeout(()=>{timer=0;mapNotice();},15000);
+ const ready=await mapAssets;
+ clearTimeout(timer);
+ function fail(){
+  pendingMap=null;
+  if(map){try{map.remove();}catch{}map=null;}
+  if(timer)mapNotice();
+ }
+ if(!ready||!window.L?.map){fail();return;}
+ host.replaceChildren();
+ try{initMap();}catch{if(!timer)mapNotice();fail();return;}
+ const draws=pendingMap;pendingMap=null;
+ for(const draw of draws)onMap(draw);
+}
+// Drop superseded work when a newer location or report replaces it.
+let pendingMap=[];
+function onMap(draw){
+ if(!map){pendingMap?.push(draw);return;}
+ try{draw();}catch{$('map').setAttribute('aria-description','Some map features are unavailable.');}
+}
+document.addEventListener('DOMContentLoaded',loadOptionalMap,{once:true});
 function initMap(){
- if(!window.L){$('map').innerHTML='<div class="body muted">Interactive map unavailable. Select any balancing authority in the leaderboard for its demand and fuel details.</div>';$('map-status').textContent='Map library unavailable. The measured data and leaderboard remain usable.';$('map').style.height='150px';return;}
+ $('map-status').textContent='The basemap needs an internet connection; the data and details work offline.';
  map=L.map('map',{zoomControl:true,preferCanvas:true,worldCopyJump:false}).setView([39.5,-97],4);
  const tiles=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',maxZoom:9,minZoom:3});
  tiles.on('tileerror',()=>{$('map-status').textContent='Basemap unavailable. Grid markers, interchange overlays and the measured-data leaderboard remain usable.';});
  // OSM web requests need a Referer; local-file viewing cannot provide one.
  if(/^https?:$/.test(location.protocol))tiles.addTo(map);else $('map-status').textContent='Basemap unavailable for local-file viewing. Serve this page over HTTP(S) for map tiles; the grid overlays and data remain usable.';
  gLayer=L.layerGroup().addTo(map);
+ requestAnimationFrame(()=>map?.invalidateSize());
 }
 function bearing(a,b,c,d){const y=Math.sin((d-b)*Math.PI/180)*Math.cos(c*Math.PI/180);const x=Math.cos(a*Math.PI/180)*Math.sin(c*Math.PI/180)-Math.sin(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.cos((d-b)*Math.PI/180);return Math.atan2(y,x)*180/Math.PI;}
 
@@ -2284,8 +2376,11 @@ function render(){
    '<div class="meter"><div class="track"><div class="fill" style="width:'+(hasPct(p)?Math.max(0,Math.min(100,p)):0)+'%;background:'+col+'"></div></div></div>'+
    '<div class="pct" style="color:'+col+'">'+pctText(p)+'</div></div>';}).join('')||'<div class="muted">No data returned.</div>';
  [...document.querySelectorAll('.row2')].forEach(r=>r.onclick=()=>selectBA(r.dataset.c));
- drawMap(list);
- if(map&&!$('map-status').textContent.includes('unavailable'))$('map-status').textContent=list.filter(b=>BA_GEO[b.code]).length+' of '+list.length+' balancing authorities have map locations; all reports are available in the leaderboard. The basemap needs internet access.';
+ pendingMap?.splice(0);
+ onMap(()=>{
+  drawMap(list);
+  if(map&&!$('map-status').textContent.includes('unavailable'))$('map-status').textContent=list.filter(b=>BA_GEO[b.code]).length+' of '+list.length+' balancing authorities have map locations; all reports are available in the leaderboard. The basemap needs internet access.';
+ });
 }
 function kpi(l,v){return '<div class="kpi"><div class="l">'+l+'</div><div class="v">'+v+'</div></div>';}
 
@@ -2377,7 +2472,7 @@ $('changekey').onclick=e=>{e.preventDefault();showConnection();};
 $('refresh').onclick=refreshPublished;
 
 // The embedded public measurements render immediately, even with no network, map library or key.
-initMap();useSnapshot();if(map)setTimeout(()=>map.invalidateSize(),60);
+useSnapshot();
 // A saved personal key never suppresses anonymous public updates or triggers API calls by itself.
 refreshPublished();
 setInterval(()=>{if(!document.hidden)refreshPublished();},15*60000);

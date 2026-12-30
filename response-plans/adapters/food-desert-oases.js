@@ -150,6 +150,21 @@
       limitations:[cfg.limit,'Farmers markets shown are only those authorized to accept SNAP. OpenStreetMap food bank tags are partial, and there is no complete national pantry list; dial 2-1-1 for local help.']};
     return payload;
   }
-  ConsoleResponse.connect(read,['#status','#area','#results','#place']);
+  // Batch partial results as before so brief loading states do not replace
+  // the previous search in the change history. Publish settled results promptly.
+  var events = typeof window.addEventListener === 'function' && typeof window.CustomEvent === 'function';
+  ConsoleResponse.connect(read,['#status','#area','#results','#place'], { observeDom: !events });
+  if (events) {
+    var pending;
+    window.addEventListener('food-access-response', function () {
+      if (document.readyState === 'loading') return;
+      window.clearTimeout(pending);
+      var snapshot = window.FoodAccessResponse;
+      pending = window.setTimeout(function () {
+        try { ConsoleResponse.set(read()); }
+        catch (error) { ConsoleResponse.set({ title: 'Response plan', context: 'Evidence reader unavailable', limitations: ['The console evidence could not be read. Verify the original sources before deciding.'] }); }
+      }, snapshot && snapshot.state === 'settled' ? 0 : 80);
+    });
+  }
 
 })();

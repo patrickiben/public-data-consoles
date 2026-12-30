@@ -118,7 +118,6 @@
     var changes = panel.querySelector('[data-cr-section="changes"]'); if (changes) changes.remove();
     panel.querySelectorAll('[data-cr-impact-record] > .cr-note').forEach(function (note) { if (/^Record ID:/.test(note.textContent)) note.remove(); });
     var walker = doc.createTreeWalker(panel, root.NodeFilter.SHOW_TEXT), node;
-// @repeated
     // Scope the cache to this render. A new search, clock or locale starts fresh.
     var labels = new Map();
     while ((node = walker.nextNode())) {
@@ -130,9 +129,6 @@
       }
       if (next !== text) node.nodeValue = next;
     }
-/* @direct
-    while ((node = walker.nextNode())) { var next = plain(node.nodeValue); if (next !== node.nodeValue) node.nodeValue = next; }
-@end */
   }
   function start() {
     var panel = doc.getElementById('console-response'); if (!panel) return;

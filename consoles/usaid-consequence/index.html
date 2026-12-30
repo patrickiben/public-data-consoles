@@ -689,10 +689,11 @@
         if (!button) return;
         if (button.dataset.crTrack) {
           track = button.dataset.crTrack;
-          // The five operator views share evidence between audiences. Other
+          // The operator views share evidence between audiences. Other
           // shells (including the plain-language finders) expect a full remount.
           if (payload && ['antimicrobial-resistance', 'global-outbreak-tracker', 'quake-consequence',
-              'resilience-telemetry', 'usaid-consequence'].includes(payload.slug)) set(payload, true);
+              'resilience-telemetry', 'usaid-consequence',
+              'us-grid-strain', 'us-local-hazards', 'river-flood-network', 'river-flood-propagation'].includes(payload.slug)) set(payload, true);
           else render();
         }
         if (button.hasAttribute('data-cr-print')) root.print();
@@ -1594,7 +1595,8 @@ function drawFeeds(){const map={USAspending:'USAspending.gov (funding)',Snapshot
   h+=`<div class="f"><span class="dot" style="background:var(--teal)"></span>vintage ${DATA.vintage}</div>`;
   $('#feeds').innerHTML=h;}
 
-function renderAll(){drawFund();drawCountries();drawFlow();drawDeaths();drawSignals();drawFrag();drawGeo();drawReadout();drawFeeds();escalate();}
+function renderAgency(){drawFund();drawReadout();drawFeeds();escalate();}
+function renderAll(){renderAgency();drawCountries();drawFlow();drawDeaths();drawSignals();drawFrag();drawGeo();}
 
 /* ---------- live USAspending refresh (CORS-open, fail-silent) ---------- */
 async function fetchT(u,ms){const c=new AbortController(),timer=setTimeout(()=>c.abort(),ms||12000);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw Error('Agency HTTP '+r.status);return await r.json();}finally{clearTimeout(timer);}}
@@ -1615,7 +1617,7 @@ async function refreshAgencyOnce(){feedStatus.USAspending='loading';budgetChecke
     const nextStatus={fy:String(u.active_fy),q:String(u.active_fq),oblig:+(u.obligated_amount/1e9).toFixed(2),ba:+(u.budget_authority_amount/1e9).toFixed(2)};
     DATA.oblig=nextOblig;DATA.status=nextStatus;budgetPublicRecords=nextPublic;budgetPublicStatus={fy:+u.active_fy,q:+u.active_fq,obligationsUSD:+u.obligated_amount,budgetaryResourcesUSD:+u.budget_authority_amount,outlaysUSD:numeric(u.outlay_amount)?+u.outlay_amount:null};budgetDownloadedAt=new Date().toISOString();feedStatus.USAspending='live';
   }catch(e){feedStatus.USAspending='unavailable';console.warn('USAspending',e);}
-  renderAll();}
+  renderAgency();}
 
 const refresh=WorldBankPublicData.installRefresh(refreshAgencyOnce);
 function clockTick(){$('#clock').textContent=new Date().toISOString().replace('T',' ').slice(0,19)+' UTC';}

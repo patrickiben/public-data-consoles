@@ -5,8 +5,25 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Earthquake Consequence Console — global, live</title>
 <meta name="description" content="An unofficial situational-awareness console for any significant earthquake on Earth: shaking footprint, USGS PAGER modeled impact, population exposure, lifeline (hospital/power/water/road) cascade, humanitarian reports and ground deformation — built from public data, with honesty badges (measured / modeled / interpretive). Decision-support for responders; not an official source.">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
+
+<script>
+// Start the optional map downloads together without holding up the page.
+const mapAssets=new Promise(resolve=>{
+ const css=document.createElement('link'),js=document.createElement('script');
+ css.rel='stylesheet';css.media='print';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+ css.integrity='sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+ js.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';js.async=true;
+ js.integrity='sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+ css.crossOrigin=js.crossOrigin='anonymous';
+ let waiting=2;
+ function loaded(){if(--waiting===0)resolve(true);}
+ css.onload=()=>{css.media='all';loaded();};
+ js.onload=loaded;
+ css.onerror=js.onerror=()=>resolve(false);
+ document.head.prepend(css,js);
+});
+</script>
+<link media="print" onload="this.media='all'" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css">
 <style>
 :root{--bg:#0e1622;--panel:#15233a;--panel2:#1a2d4a;--ink:#eaf1f8;--ink2:#aebfd2;--dim:#7e93ad;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
  --sea:#3fa9f5;--meas:#34c98a;--model:#f0b429;--interp:#b46ff0;--a1:#f0b429;--a2:#f97316;--a3:#ef5350;--a4:#c0344f;--r:15px;--sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
@@ -504,10 +521,11 @@ header .s{color:var(--ink2);font-size:13.5px;margin-top:6px;max-width:640px}
         if (!button) return;
         if (button.dataset.crTrack) {
           track = button.dataset.crTrack;
-          // The five operator views share evidence between audiences. Other
+          // The operator views share evidence between audiences. Other
           // shells (including the plain-language finders) expect a full remount.
           if (payload && ['antimicrobial-resistance', 'global-outbreak-tracker', 'quake-consequence',
-              'resilience-telemetry', 'usaid-consequence'].includes(payload.slug)) set(payload, true);
+              'resilience-telemetry', 'usaid-consequence',
+              'us-grid-strain', 'us-local-hazards', 'river-flood-network', 'river-flood-propagation'].includes(payload.slug)) set(payload, true);
           else render();
         }
         if (button.hasAttribute('data-cr-print')) root.print();
@@ -1343,7 +1361,7 @@ header .s{color:var(--ink2);font-size:13.5px;margin-top:6px;max-width:640px}
   </header>
   <nav class="quake-nav" aria-label="Earthquake panels"><a href="#quake-event">Event</a><a href="#quake-pager">Losses</a><a href="#quake-exposure">Exposure</a><a href="#quake-lifelines">Lifelines</a><a href="#quake-humanitarian">Reports</a><a href="#quake-insar">Radar</a></nav>
   <div id="grid">
-    <div id="map" role="region" aria-label="Earthquake epicenter and overlays"></div>
+    <div id="map" role="region" aria-label="Earthquake epicenter and overlays"><p role="status" style="padding:20px">Loading the map…</p></div>
     <div class="col">
       <div class="card" id="quake-event" tabindex="-1" role="region" aria-label="Earthquake details"><div class="ch"><div class="ic" style="background:#34c98a22;color:#34c98a"><i class="ti ti-activity-heartbeat"></i></div><h2>Earthquake details</h2><span class="badge b-meas">measured</span></div><p class="q-sub">USGS reports the location, magnitude and origin time.</p><div id="event"><div class="muted"><span class="spin"></span> loading…</div></div></div>
       <div class="card" id="quake-pager" tabindex="-1" role="region" aria-label="Loss estimates"><div class="ch"><div class="ic" style="background:#f0b42922;color:#f0b429"><i class="ti ti-urgent"></i></div><h2>Loss estimates</h2><span class="badge b-model">modeled · USGS PAGER</span></div><p class="q-sub">Each bar shows the probability of one range. Ranges with a probability of 0.5% or less are omitted.</p><div id="pager"><div class="muted">pending…</div></div></div>
@@ -1355,32 +1373,60 @@ header .s{color:var(--ink2);font-size:13.5px;margin-top:6px;max-width:640px}
   </div>
   <div id="foot"><div class="note"><b>About &amp; honesty.</b> This reorganizes public data into one response picture for any significant quake worldwide. Badges mark what each figure <em>is</em>: <span class="badge b-meas">measured</span> (sensors/observations), <span class="badge b-model">modeled</span> (estimates with uncertainty — e.g. PAGER fatalities/loss), <span class="badge b-interp">interpretive</span> (inferred, e.g. the lifeline cascade on approximate dependency data). It never invents casualty counts. It does not replace official agencies or on-the-ground assessment — it aims response sooner.</div><div id="src"></div></div>
 </div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 <script>
 (function(){
 // Map rendering is optional: data panels keep working if the mapping library is blocked.
-const hasMap=!!window.L;
-function noMapLayer(){const layer={};['setView','addTo','bindPopup','bindTooltip','clearLayers','on','fitBounds','getBounds','pad'].forEach(k=>layer[k]=()=>layer);return layer;}
-const L=hasMap?window.L:{map:noMapLayer,tileLayer:noMapLayer,layerGroup:noMapLayer,circleMarker:noMapLayer,geoJSON:noMapLayer,polyline:noMapLayer,marker:noMapLayer,divIcon:noMapLayer,latLngBounds:noMapLayer,control:noMapLayer,DomUtil:{create:(tag,cls)=>{const el=document.createElement(tag);el.className=cls;return el;}}};
-if(!hasMap){const el=document.getElementById('map');el.style.minHeight='100px';el.style.height='auto';el.innerHTML='<p role="status" style="padding:20px">Map unavailable. Data panels and official-source links remain available below.</p>';}
+let map,LY;
+function mapNotice(){const el=document.getElementById('map');el.innerHTML='<p role="status" style="padding:20px">Map unavailable. Data panels and official-source links remain available below.</p>';}
+// Data and search are usable while the optional map downloads.
+async function loadOptionalMap(){
+ const host=$('map');
+ let timer=setTimeout(()=>{timer=0;mapNotice();},15000);
+ const ready=await mapAssets;
+ clearTimeout(timer);
+ function fail(){
+  pendingMap=null;
+  if(map){try{map.remove();}catch{}map=null;}
+  if(timer)mapNotice();
+ }
+ if(!ready||!window.L?.map){fail();return;}
+ host.replaceChildren();
+ try{initMap();}catch{if(!timer)mapNotice();fail();return;}
+ const draws=pendingMap;pendingMap=null;
+ for(const draw of draws)onMap(draw);
+}
+// Drop superseded work when a newer location or report replaces it.
+let pendingMap=[];
+function onMap(draw){
+ if(!map){pendingMap?.push(draw);return;}
+ try{draw();}catch{$('map').setAttribute('aria-description','Some map features are unavailable.');}
+}
+document.addEventListener('DOMContentLoaded',loadOptionalMap,{once:true});
+
+
+
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DEFAULT_EVENT='us6000t7zp'; // M7.5 Venezuela, 2026-06-24 — load this first
 const PAGER_COL={green:'#34c98a',yellow:'#f0b429',orange:'#f97316',red:'#ef5350'};
 const PAGER_MEAN={green:'USGS low modeled-impact alert; review the separate loss distributions',yellow:'USGS yellow modeled-impact alert; review the separate loss distributions',orange:'USGS orange modeled-impact alert; review the separate loss distributions',red:'USGS high modeled-impact alert; review separate fatality and economic-loss distributions'};
 const fmtT=t=>{const d=(Date.now()-t)/3600000;return d<1?Math.round(d*60)+' min ago':d<48?Math.round(d)+' h ago':Math.round(d/24)+' d ago';};
-let map=L.map('map',{zoomControl:true,worldCopyJump:true}).setView([20,0],2);
-// Standard public OSM tiles need no account or API key. Browser caching and Referer stay intact.
-// Request only the visible viewport; no offline tile download or prefetch.
-let basemapNotice;
-const basemapStatus=L.control({position:'topright'});
-basemapStatus.onAdd=function(){basemapNotice=L.DomUtil.create('div','basemap-status');basemapNotice.setAttribute('role','status');basemapNotice.style.cssText='display:none;max-width:240px;padding:8px 10px;background:#16273d;color:#eaf1f8;border:1px solid #7e93ad;border-radius:8px;font:12px/1.4 system-ui';return basemapNotice;};basemapStatus.addTo(map);
-const basemap=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,keepBuffer:1,updateWhenIdle:true,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
-basemap.on('loading',()=>{basemapNotice.style.display='none';});
-basemap.on('tileerror',()=>{basemapNotice.textContent='Some basemap tiles are unavailable. Data panels and overlays remain available.';basemapNotice.style.display='block';});
-if(/^https?:$/.test(location.protocol))basemap.addTo(map);else if(basemapNotice){basemapNotice.textContent='Map tiles are available over HTTP(S). Data panels and overlays remain usable in this local file.';basemapNotice.style.display='block';}
-let LY={shake:L.layerGroup().addTo(map),after:L.layerGroup().addTo(map),epi:L.layerGroup().addTo(map),life:L.layerGroup().addTo(map)};
-const lg=L.control({position:'bottomright'});lg.onAdd=function(){const d=L.DomUtil.create('div','legend');d.innerHTML='<i style="background:#ef5350"></i>epicenter<br><i style="background:#f0b429"></i>aftershocks<br><i style="background:#b46ff0"></i>hospitals / lifelines';return d;};lg.addTo(map);
+function initMap(){
+ map=L.map('map',{zoomControl:true,worldCopyJump:true}).setView([20,0],2);
+ // Standard public OSM tiles need no account or API key. Browser caching and Referer stay intact.
+ // Request only the visible viewport; no offline tile download or prefetch.
+ let basemapNotice;
+ const basemapStatus=L.control({position:'topright'});
+ basemapStatus.onAdd=function(){basemapNotice=L.DomUtil.create('div','basemap-status');basemapNotice.setAttribute('role','status');basemapNotice.style.cssText='display:none;max-width:240px;padding:8px 10px;background:#16273d;color:#eaf1f8;border:1px solid #7e93ad;border-radius:8px;font:12px/1.4 system-ui';return basemapNotice;};basemapStatus.addTo(map);
+ const basemap=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,keepBuffer:1,updateWhenIdle:true,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'});
+ basemap.on('loading',()=>{basemapNotice.style.display='none';});
+ basemap.on('tileerror',()=>{basemapNotice.textContent='Some basemap tiles are unavailable. Data panels and overlays remain available.';basemapNotice.style.display='block';});
+ if(/^https?:$/.test(location.protocol))basemap.addTo(map);else if(basemapNotice){basemapNotice.textContent='Map tiles are available over HTTP(S). Data panels and overlays remain usable in this local file.';basemapNotice.style.display='block';}
+ LY={shake:L.layerGroup().addTo(map),after:L.layerGroup().addTo(map),epi:L.layerGroup().addTo(map),life:L.layerGroup().addTo(map)};
+ const lg=L.control({position:'bottomright'});lg.onAdd=function(){const d=L.DomUtil.create('div','legend');d.innerHTML='<i style="background:#ef5350"></i>epicenter<br><i style="background:#f0b429"></i>aftershocks<br><i style="background:#b46ff0"></i>hospitals / lifelines';return d;};lg.addTo(map);
+}
+function clearMap(){pendingMap?.splice(0);if(LY)Object.values(LY).forEach(l=>l.clearLayers());}
 $('src').innerHTML='Sources (public): USGS Earthquake Hazards Program (ComCat events, PAGER, ShakeMap, ground-failure), GDACS, ReliefWeb/OCHA, OpenStreetMap (lifelines), ESA/NASA Sentinel-1 via ASF (radar). Geocoding/links to official agencies. The page saves only your theme preference in this browser. Event links include the public event ID.';
 
 async function jget(u,opt,timeout=12000){const c=new AbortController(),to=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(u,Object.assign({signal:c.signal},opt||{}));if(!r.ok)return null;const j=await r.json();return j?.error?null:j;}catch(e){return null;}finally{clearTimeout(to);}}
@@ -1436,17 +1482,19 @@ window.QuakeResponse=Object.freeze({read(){
 }});
 async function selectEvent(id){
  const requestId=++EVENT_REQUEST,same=CUR?.id===id;
- if(!same){Object.values(LY).forEach(l=>l.clearLayers());CUR=null;RESPONSE_LIFELINES=null;RESPONSE_EXPOSURE=null;RESPONSE_PAGER=null;Object.keys(LAST_PANELS).forEach(k=>delete LAST_PANELS[k]);['event','pager','exposure','lifelines','humanitarian','insar'].forEach(p=>$(p).innerHTML='<div class="muted"><span class="spin"></span> loading…</div>');}
+ if(!same){clearMap();CUR=null;RESPONSE_LIFELINES=null;RESPONSE_EXPOSURE=null;RESPONSE_PAGER=null;Object.keys(LAST_PANELS).forEach(k=>delete LAST_PANELS[k]);['event','pager','exposure','lifelines','humanitarian','insar'].forEach(p=>$(p).innerHTML='<div class="muted"><span class="spin"></span> loading…</div>');}
  const d=await jget('https://earthquake.usgs.gov/fdsnws/event/1/query?eventid='+id+'&format=geojson');
  if(requestId!==EVENT_REQUEST)return;
  if(!d||d.error||d.id!==id||!d.properties||!Array.isArray(d.geometry?.coordinates)||!Number.isFinite(d.properties.time)||d.properties.time>Date.now()+3600000||!d.geometry.coordinates.slice(0,2).every(Number.isFinite)||same&&Number.isFinite(CUR.properties.updated)&&(!Number.isFinite(d.properties.updated)||d.properties.updated<CUR.properties.updated)){panelFail('event','Event refresh unavailable, mismatched or older than the last accepted event. Check the official USGS event page.');if(!same)['pager','exposure','lifelines','humanitarian','insar'].forEach(p=>panelFail(p,'No event details are available.'));return;}
- Object.values(LY).forEach(l=>l.clearLayers());
+ clearMap();
  CUR=d;const p=d.properties,g=d.geometry.coordinates,lat=g[1],lon=g[0],depth=g[2];
  const prods=p.products||{};
  // map: epicenter
- map.setView([lat,lon],7);
- L.circleMarker([lat,lon],{radius:12,fillColor:'#ef5350',color:'#fff',weight:2,fillOpacity:.6}).addTo(LY.epi).bindPopup('<b>M'+p.mag+' — '+p.place+'</b>');
- L.circleMarker([lat,lon],{radius:5,fillColor:'#fff',color:'#ef5350',weight:2,fillOpacity:1}).addTo(LY.epi);
+ onMap(()=>{
+  map.setView([lat,lon],7);
+  L.circleMarker([lat,lon],{radius:12,fillColor:'#ef5350',color:'#fff',weight:2,fillOpacity:.6}).addTo(LY.epi).bindPopup('<b>M'+p.mag+' — '+p.place+'</b>');
+  L.circleMarker([lat,lon],{radius:5,fillColor:'#fff',color:'#ef5350',weight:2,fillOpacity:1}).addTo(LY.epi);
+ });
  // event facts
  const alert=p.alert;
  $('event').innerHTML=
@@ -1473,7 +1521,9 @@ async function loadAftershocks(lat,lon,t){
  const j=await jget('https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude='+lat+'&longitude='+lon+'&maxradiuskm=200&minmagnitude=3.5&starttime='+new Date(t).toISOString().slice(0,19)+'&orderby=time&limit=200');
  if(requestId!==EVENT_REQUEST||!CUR)return;
  const fs=(j&&j.features)||[];
- fs.forEach(f=>{const c=f.geometry.coordinates;if(c[1]===CUR.geometry.coordinates[1])return;L.circleMarker([c[1],c[0]],{radius:2+f.properties.mag,fillColor:'#f0b429',color:'#0b1220',weight:.6,fillOpacity:.6}).addTo(LY.after).bindPopup('<b>M'+f.properties.mag+'</b> aftershock<br>'+fmtT(f.properties.time));});
+ onMap(()=>{
+  fs.forEach(f=>{const c=f.geometry.coordinates;if(c[1]===CUR.geometry.coordinates[1])return;L.circleMarker([c[1],c[0]],{radius:2+f.properties.mag,fillColor:'#f0b429',color:'#0b1220',weight:.6,fillOpacity:.6}).addTo(LY.after).bindPopup('<b>M'+f.properties.mag+'</b> aftershock<br>'+fmtT(f.properties.time));});
+ });
 }
 
 /* ===== data panels (verified specs, research wf_a9da911d) ===== */
@@ -1486,7 +1536,9 @@ async function loadShakeMap(prods){const sm=prods.shakemap&&prods.shakemap[0];if
  const requestId=EVENT_REQUEST;
  const cont=await jget(purl(sm,'download/cont_mi.json')||purl(sm,'cont_mi.json'));
  if(requestId!==EVENT_REQUEST)return null;
- if(cont&&cont.features)L.geoJSON(cont,{style:f=>({color:f.properties.color||'#f0b429',weight:f.properties.weight||2,opacity:.85}),onEachFeature:(f,l)=>l.bindTooltip('Shaking — MMI '+f.properties.value,{sticky:true})}).addTo(LY.shake);
+ onMap(()=>{
+  if(cont&&cont.features)L.geoJSON(cont,{style:f=>({color:f.properties.color||'#f0b429',weight:f.properties.weight||2,opacity:.85}),onEachFeature:(f,l)=>l.bindTooltip('Shaking — MMI '+f.properties.value,{sticky:true})}).addTo(LY.shake);
+ });
  return cont;}
 
 async function loadPAGER(prods){const el=$('pager');const lp=prods.losspager&&prods.losspager[0];
@@ -1591,11 +1643,14 @@ async function loadLifelines(lat,lon,shakeP,eventId){const el=$('lifelines');
  if(requestId!==EVENT_REQUEST||CUR?.id!==eventId)return;
  const epi=CUR?[CUR.geometry.coordinates[1],CUR.geometry.coordinates[0],CUR.properties.mmi||7]:null;
  const graph=buildLifelineGraph(osm||[]);
- const mmiOf=n=>mmiAt(n.lat,n.lon,cont,epi);
+ const intensities=new Map(graph.nodes.map(n=>[n,mmiAt(n.lat,n.lon,cont,epi)]));
+ const mmiOf=n=>intensities.get(n);
  const byId={};graph.nodes.forEach(n=>byId[n.id]=n);
  // draw directed dependency edges + nodes
- graph.edges.forEach(([a,b])=>{const A=byId[a],B=byId[b];if(A&&B)L.polyline([[A.lat,A.lon],[B.lat,B.lon]],{color:'#6b7d99',weight:1,opacity:.45,dashArray:'3 4'}).addTo(LY.life);});
- graph.nodes.forEach(n=>{const m=mmiOf(n);L.circleMarker([n.lat,n.lon],{radius:n.type==='hospital'?6:5,fillColor:LIFE_COL[n.type],color:m>=6?'#ef5350':'#0b1220',weight:m>=6?2:1,fillOpacity:.92}).addTo(LY.life).bindPopup('<b>'+n.name+'</b><br>'+n.type+(n.weight?' · ~'+n.weight+' scenario bed weights':'')+'<br>shaking ~MMI '+m.toFixed(1));});
+ onMap(()=>{
+  graph.edges.forEach(([a,b])=>{const A=byId[a],B=byId[b];if(A&&B)L.polyline([[A.lat,A.lon],[B.lat,B.lon]],{color:'#6b7d99',weight:1,opacity:.45,dashArray:'3 4'}).addTo(LY.life);});
+  graph.nodes.forEach(n=>{const m=mmiOf(n);L.circleMarker([n.lat,n.lon],{radius:n.type==='hospital'?6:5,fillColor:LIFE_COL[n.type],color:m>=6?'#ef5350':'#0b1220',weight:m>=6?2:1,fillOpacity:.92}).addTo(LY.life).bindPopup('<b>'+n.name+'</b><br>'+n.type+(n.weight?' · ~'+n.weight+' scenario bed weights':'')+'<br>shaking ~MMI '+m.toFixed(1));});
+ });
  const counts={hospital:graph.sinks.length,power:graph.nodes.filter(n=>n.type==='power').length,water:graph.nodes.filter(n=>n.type==='water').length};
  // damage: power/water at MMI≥6, hospitals (built stronger) at MMI≥7 — a shaking proxy, not confirmed status
  const damaged=new Set(graph.nodes.filter(n=>mmiOf(n)>=(n.type==='hospital'?7:6)).map(n=>n.id));
@@ -1603,10 +1658,12 @@ async function loadLifelines(lat,lon,shakeP,eventId){const el=$('lifelines');
  RESPONSE_LIFELINES={eventId,supplied:graph.supplied,hasShakeMap:!!(cont&&cont.features?.length),nodes:graph.nodes.map(n=>({id:n.id,type:n.type,mmi:mmiOf(n),screened:damaged.has(n.id)})),edges:graph.edges.map(e=>e.slice()),screened:damaged.size,hospitals:graph.sinks.length,modeledUnavailable:modeled.down,topRestores:modeled.ranking[0]?.restores||0};
  const inv='<div class="row"><span class="l"><i aria-hidden="true" style="display:inline-block;width:.82em;height:.82em;border:1px solid var(--ink);border-radius:50%;background:#b46ff0"></i> Hospitals &amp; clinics</span><span class="v">'+counts.hospital+'</span></div><div class="row"><span class="l"><i aria-hidden="true" style="display:inline-block;width:.82em;height:.82em;border:1px solid var(--ink);border-radius:50%;background:#f0b429"></i> Power plants / substations</span><span class="v">'+counts.power+'</span></div><div class="row"><span class="l"><i aria-hidden="true" style="display:inline-block;width:.82em;height:.82em;border:1px solid var(--ink);border-radius:50%;background:#3fa9f5"></i> Water works / towers</span><span class="v">'+counts.water+'</span></div>';
  if(!graph.sinks.length||!damaged.size){el.innerHTML=inv+'<div class="small muted" style="margin-top:8px">'+(graph.supplied?'Locally supplied dependency scenario.':'Illustrative proximity scenario.')+' No mapped assets cross the declared shaking screen. This is not a verified service-status report.</div>';panelDone('lifelines');return;}
- const {ranking,down}=restorationRanking(graph,damaged,mmiOf);
+ const {ranking,down}=modeled;
  const top=ranking.filter(r=>r.restores>0).slice(0,5);
  const loudest=graph.nodes.filter(n=>damaged.has(n.id)).sort((a,b)=>mmiOf(b)-mmiOf(a))[0];
- if(top[0]){const t=top[0].node;L.circleMarker([t.lat,t.lon],{radius:13,fillColor:'#34c98a',color:'#34c98a',weight:3,opacity:.95,fillOpacity:.12}).addTo(LY.life).bindPopup('<b>Highest modeled dependency sensitivity</b><br>'+t.name);}
+ onMap(()=>{
+  if(top[0]){const t=top[0].node;L.circleMarker([t.lat,t.lon],{radius:13,fillColor:'#34c98a',color:'#34c98a',weight:3,opacity:.95,fillOpacity:.12}).addTo(LY.life).bindPopup('<b>Highest modeled dependency sensitivity</b><br>'+t.name);}
+ });
  el.innerHTML=inv+
   '<div class="row"><span class="l">Modeled impairment screen</span><span class="v" style="color:#ef5350">'+damaged.size+' assets · '+down+' hospitals modeled unavailable</span></div>'+
   (top.length?'<div class="muted small" style="margin:10px 0 4px">Scenario review order — modeled downstream hospital dependencies</div>'+

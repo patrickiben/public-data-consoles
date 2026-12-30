@@ -1547,7 +1547,7 @@ html body.service :is(.fa-section,.pb-section){background:var(--paper)}
       <li id="status-geocoder" class="pb-st" data-state="idle"><span class="pb-st-name">Place search (U.S. Census for ZIP codes, OpenStreetMap Nominatim for the rest)</span><span class="pb-badge">Waiting</span><span class="pb-st-text">Waiting for a search.</span></li>
       <li id="status-refuge" class="pb-st" data-state="idle"><span class="pb-st-name">Refuge Restrooms (crowd-sourced)</span><span class="pb-badge">Waiting</span><span class="pb-st-text">Waiting for a search.</span></li>
       <li id="status-osm" class="pb-st" data-state="idle"><span class="pb-st-name">OpenStreetMap toilets (Overpass)</span><span class="pb-badge">Waiting</span><span class="pb-st-text">Waiting for a search.</span></li>
-      <li id="status-map" class="pb-st" data-state="loading"><span class="pb-st-name">Map (OpenStreetMap tiles)</span><span class="pb-badge">Loading</span><span class="pb-st-text">Loading the map library...</span></li>
+      <li id="status-map" class="pb-st" data-state="loading"><span class="pb-st-name">Map (OpenStreetMap tiles)</span><span class="pb-badge"><span class="pb-spin" aria-hidden="true"></span>Loading</span><span class="pb-st-text">Loading the map library...</span></li>
     </ul>
   </section>
 
@@ -2261,7 +2261,8 @@ $('results').addEventListener('toggle',e=>{const d=e.target;if(!d||!d.getAttribu
 /* ---------- wiring ---------- */
 $('search-form').addEventListener('submit',e=>{e.preventDefault();search();});
 $('loc').addEventListener('click',useLocation);
-renderAllStatus();publish();
+// The initial source rows already reflect the idle search.
+publish();
 // Start the map after the page has loaded, so a slow map library never keeps the page loading.
 mapNote('<span class="pb-spin" aria-hidden="true"></span> Loading the map...');
 if(document.readyState==='complete')loadLeaflet();else window.addEventListener('load',loadLeaflet,{once:true});
@@ -2274,12 +2275,12 @@ if(document.readyState==='complete')loadLeaflet();else window.addEventListener('
 const root=document.documentElement;
 const $=x=>document.querySelector(x), all=x=>Array.from(document.querySelectorAll(x));
 const theme=$('#theme');
-const finder=document.body.classList.contains('service');
 function use(t){
+ if(root.dataset.theme===t&&theme.title)return;
  root.dataset.theme=t;
  const verb=t==='light'?'Switch to dark mode':'Switch to light mode';
  theme.setAttribute('aria-label',verb);
- theme.title=verb+(finder?' for this page':'');
+ theme.title=verb+' for this page';
 }
 const deviceMode=matchMedia('(prefers-color-scheme: dark)');
 let pageMode=null;
@@ -2291,8 +2292,7 @@ theme.onclick=()=>{
  pageMode=root.dataset.theme==='light'?'dark':'light';
  syncPageMode();
 };
-if(location.protocol==='file:')all('a[href]').forEach(a=>{if(/^(?:\.\.\/|\.\/)?consoles\/[\w-]+\/$/.test(a.getAttribute('href')))a.href+='index.html'});
-if(finder){
+{
  const shortcuts=all('[data-plan]');
  shortcuts.forEach(a=>a.addEventListener('click',e=>{const link=$('#console-response-shortcut');if(link){e.preventDefault();link.click()}}));
  const states=$('#service-status'), strip=$('#status');
@@ -2309,18 +2309,21 @@ if(finder){
  strip.before(overview);
  function paint(){
    for(const {row,link,state} of sources){
-     link.dataset.state=row.dataset.state;
-     state.textContent=row.querySelector('.fa-badge,.pb-badge')?.textContent||'Waiting';
+     if(link.dataset.state!==row.dataset.state){
+       link.dataset.state=row.dataset.state;
+       state.textContent=row.querySelector('.pb-badge').textContent;
+     }
      const retry=row.querySelector('[data-retry]');
      if(retry)retry.setAttribute('aria-label','Try again · '+link.firstChild.textContent);
    }
-   const rows=all('#status li[data-state]'),problem=rows.filter(x=>['failed','partial','invalid','notcovered'].includes(x.dataset.state)).length,waiting=rows.filter(x=>x.dataset.state==='loading').length;
-   const measure=rows.filter(x=>['ok','empty'].includes(x.dataset.state)&&x.id!=='status-map').length;
+   const problem=sources.filter(({row})=>['failed','partial','invalid','notcovered'].includes(row.dataset.state)).length;
+   const waiting=sources.some(({row})=>row.dataset.state==='loading');
+   const measure=sources.some(({row})=>['ok','empty'].includes(row.dataset.state)&&row.id!=='status-map');
    states.dataset.tone=problem?'warn':measure?'ok':'idle';
    states.textContent=problem?(problem===1?'One source needs review':problem+' sources need review'):waiting?'Checking sources':measure?'Sources checked':'Ready to search';
  }
  new MutationObserver(paint).observe(strip,{childList:true,subtree:true,attributes:true,attributeFilter:['data-state']});paint();
- const pane=$('#choice'),entries='.fa-results > li.fa-card,.pb-results > li.pb-card';
+ const pane=$('#choice'),entries='.pb-results > li.pb-card';
  const add=(name,txt,cls)=>{const node=document.createElement(name);node.textContent=txt;if(cls)node.className=cls;pane.append(node);return node};
  let current,src;
  const keyFor=card=>card.dataset.k||JSON.stringify([card.querySelector('h3,h4').textContent,card.querySelector('.fa-type')?.textContent,card.querySelector('.fa-line')?.textContent,card.querySelector('.fa-dir')?.href]);
@@ -2358,40 +2361,8 @@ if(finder){
    });
    if(restore)restore();
  }
- const obs=new MutationObserver(annotate);all('.fa-results,.pb-results').forEach(n=>obs.observe(n,{childList:true}));annotate();
- return;
+ const obs=new MutationObserver(annotate);all('.pb-results').forEach(n=>obs.observe(n,{childList:true}));
 }
-all('table').forEach(t=>{const labels=Array.from(t.tHead.rows[0].cells,c=>c.textContent);Array.from(t.tBodies[0].rows).forEach(row=>Array.from(row.cells).forEach((c,i)=>{c.dataset.label=labels[i]}))});
-all('[data-case]').forEach(btn=>btn.onclick=()=>{all('[data-case]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));$('#caseText').textContent=btn.dataset.case});
-if($('.toc')){
- function mark(){all('.toc a').forEach(a=>{if(a.hash===(location.hash||'#evidence'))a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}
- mark();window.addEventListener('hashchange',mark);return;
-}
-const catalog=!!$('.grid'),input=$('#find'), list=all(catalog?'.module':'tbody tr'),topics=all('.secthead');
-const fold=x=>x.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/\bu\.s\./g,'us').replace(/[^a-z0-9]+/g,' ').trim();
-let selected='all';
-const index=list.map((row,i)=>{
- const group=catalog?String(topics.indexOf(row.parentElement.previousElementSibling)):row.dataset.mode;
- const words=fold([row.textContent,row.dataset.words||'',...Array.from(row.querySelectorAll('a'),a=>a.getAttribute('href')),catalog?topics[+group].querySelector('h2').textContent:''].join(' '));
- return {row,group,words}
-});
-function draw(){
- const terms=fold(input.value).split(' ').filter(v=>!['my','to','the','in','i','a','near','me','need','find','for','where','can','get','is','an','and'].includes(v));
- let n=0;
- index.forEach(({row,group,words})=>{
-  row.hidden=(selected!=='all'&&group!==selected)||!terms.every(term=>words.includes(term));
-  if(!row.hidden)n+=catalog?1:row.querySelectorAll('th a').length;
- });
- topics.forEach(h=>{const grid=h.nextElementSibling,visible=grid.querySelectorAll('article:not([hidden])').length;h.hidden=grid.hidden=!visible;h.querySelector('.count').textContent=visible});
- all('[data-filter-group]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filterGroup===selected)));
- $('#matches').textContent=n+' of 36 consoles'+(catalog?'':' in '+list.filter(x=>!x.hidden).length+' source groups');
- $('#empty').hidden=n>0;
- if(!catalog)$('.scroll').hidden=!n;
-}
-all('[data-filter-group]').forEach(b=>b.onclick=()=>{selected=b.dataset.filterGroup;draw()});
-$('#clear').onclick=()=>{input.value='';selected='all';draw();input.focus()};
-input.addEventListener('input',draw);input.addEventListener('keydown',e=>{if(e.key==='Enter'){const a=list.find(x=>!x.hidden)?.querySelector('a');if(a)a.focus()}});
-draw();
 })();
 
 </script>
@@ -2587,7 +2558,22 @@ draw();
       limitations:[cfg.limit,'Many restrooms in businesses, libraries, parks and transit stations are not listed. Confirm access, hours and cost with the place before you go.']};
     return payload;
   }
-  ConsoleResponse.connect(read,['#status','#results','#place']);
+  // Batch partial results as before so brief loading states do not replace
+  // the previous search in the change history. Publish settled results promptly.
+  var events = typeof window.addEventListener === 'function' && typeof window.CustomEvent === 'function';
+  ConsoleResponse.connect(read,['#status','#results','#place'], { observeDom: !events });
+  if (events) {
+    var pending;
+    window.addEventListener('restroom-response', function () {
+      if (document.readyState === 'loading') return;
+      window.clearTimeout(pending);
+      var snapshot = window.RestroomResponse;
+      pending = window.setTimeout(function () {
+        try { ConsoleResponse.set(read()); }
+        catch (error) { ConsoleResponse.set({ title: 'Response plan', context: 'Evidence reader unavailable', limitations: ['The console evidence could not be read. Verify the original sources before deciding.'] }); }
+      }, snapshot && snapshot.state === 'settled' ? 0 : 80);
+    });
+  }
 
 })();
 
@@ -2711,7 +2697,17 @@ draw();
     var changes = panel.querySelector('[data-cr-section="changes"]'); if (changes) changes.remove();
     panel.querySelectorAll('[data-cr-impact-record] > .cr-note').forEach(function (note) { if (/^Record ID:/.test(note.textContent)) note.remove(); });
     var walker = doc.createTreeWalker(panel, root.NodeFilter.SHOW_TEXT), node;
-    while ((node = walker.nextNode())) { var next = plain(node.nodeValue); if (next !== node.nodeValue) node.nodeValue = next; }
+    // Scope the cache to this render. A new search, clock or locale starts fresh.
+    var labels = new Map();
+    while ((node = walker.nextNode())) {
+      var text = node.nodeValue;
+      var next = labels.get(text);
+      if (next === undefined) {
+        next = plain(text);
+        labels.set(text, next);
+      }
+      if (next !== text) node.nodeValue = next;
+    }
   }
   function start() {
     var panel = doc.getElementById('console-response'); if (!panel) return;
