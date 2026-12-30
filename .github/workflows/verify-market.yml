@@ -1,0 +1,45 @@
+name: Overnight market verification
+on:
+  schedule:
+    # 05:47 EST or 06:47 EDT, after the preceding US trading day.
+    - cron: '47 10 * * 2-6'
+  workflow_dispatch:
+    inputs:
+      session:
+        description: 'Optional recent US session (YYYY-MM-DD). Leave blank for the latest overnight target.'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: overnight-market-verification
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Compare the 43 US closing prices
+    runs-on: ubuntu-24.04
+    # Leave room for the bounded HTTPS retries and build on a cold runner.
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+        working-directory: scripts/market-backup
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Test the price checks and the symbol list
+        run: cargo test --locked --all-targets
+      - name: Compare five prior sessions and the target close
+        env:
+          SESSION: ${{ inputs.session }}
+        run: |
+          set -euo pipefail
+          set --
+          if [[ -n "$SESSION" ]]; then
+            set -- --session "$SESSION"
+          fi
+          cargo run --locked --quiet --bin verify_closes -- "$@" | tee -a "$GITHUB_STEP_SUMMARY"
