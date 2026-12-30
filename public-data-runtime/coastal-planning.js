@@ -20,16 +20,19 @@
  // distances across level changes, never a prior screen or its outputs.
  let spatialCache=null;
  function spatialMetrics(rows,radius,lo,hi){
-  const kernel=globalThis.ConsoleKernels,n=rows.length;
+  const n=rows.length;
+  const kernel=globalThis.ConsoleKernels;
   if(!kernel?.api?.spatial||n<1||n>700||!finite(radius)||!finite(hi)||!finite(lo)||!(radius>0&&hi>lo&&lo>=0))return null;
   try{
    const {api,data}=kernel;
    if(!spatialCache||spatialCache.points.length!==n||rows.some((r,i)=>{
     const old=spatialCache.points[i];return old.lat!==r.lat||old.lon!==r.lon;
    })){
-    const km=new Float64Array(n*(n-1)/2);
-    let k=0;
-    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)km[k++]=distance(rows[i],rows[j]);
+    const pairs=n*(n-1)/2;
+    if(typeof api.pack_distances!=='function'||data.length<Math.max(n*2,3+n+pairs))return null;
+    for(let i=0;i<n;i++){data[i*2]=rows[i].lat;data[i*2+1]=rows[i].lon;}
+    if(api.pack_distances(n)!==1)return null;
+    const km=data.slice(0,pairs);
     spatialCache={points:rows.map(r=>({lat:r.lat,lon:r.lon})),km};
    }
    if(data.length<3+n+spatialCache.km.length)return null;
@@ -89,6 +92,8 @@
   }
   const populationBalance=complete?population(stationRows,options.context,options.now):{value:null,status:'unknown',reason:'Complete compatible station terrain and a declared level are required before assigning source basins'};
   metric(1,populationBalance.value,populationBalance.value==null?'Not assessable':populationBalance.value.toFixed(2)+' pp geographic population-share minus distinct-basin-share contrast',finite(populationBalance.value)&&Math.abs(populationBalance.value)>1e-10,'Compare distinct source-basin footprints, deduplicate Census blocks and report the common Census year. '+(populationBalance.method||populationBalance.reason),'Review whether preparedness communications cover the named geographic footprints. Verify actual service customers separately; do not allocate pumping, crews or clinical resources from this contrast.','Complete exact basin matches, disjoint selected/comparison Census-block footprints, one reference year and positive geographic population denominator',{evidenceIds:populationBalance.sourceIds||[],threshold:'Any nonzero descriptive geographic-share contrast prompts evidence review; not a service-loss or equity alarm',extra:{method:populationBalance.method}});
+  // Use the same engine for the first terrain comparison and its spatial screen.
+  if(complete&&coverage.completeGeometry&&stationRows.length<=700&&!globalThis.ConsoleKernels)globalThis.prepareSpatialKernel?.();
   const w=w1(T.map(r=>r.groundElevationFt),C.map(r=>r.groundElevationFt));
   metric(2,w,w==null?'':w.toFixed(3)+' ft exact empirical terrain W1',false,'Compare exact terrain CDFs of screened and above-plane points. The split itself is defined by elevation; separation is descriptive, not evidence of a new event.','Review low-terrain public records and current official warnings; obtain surveyed equipment heights before station protection decisions.','Both terrain groups must be nonempty');
   const spatial=complete&&coverage.completeGeometry?spatialMetrics(stationRows,1.5,.5,5):null;

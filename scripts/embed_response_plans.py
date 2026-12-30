@@ -100,6 +100,27 @@ def fragments(data, spans):
     return parts
 
 
+OPERATOR_VIEWS = {
+    "antimicrobial-resistance", "global-outbreak-tracker", "quake-consequence",
+    "resilience-telemetry", "usaid-consequence",
+}
+
+
+def renderer(slug, source):
+    """Select only the renderer used on this page. Keep shared markup in one place."""
+    partial = slug in OPERATOR_VIEWS
+    # core.js also runs directly in the browser fixtures. Its switch path is
+    # executable JS and the equivalent full-render branches are block comments.
+    code, choices = re.subn(r"^// @switch\n(.*?)^/\* @full\n(.*?)^@end \*/\n",
+                            lambda m: m[1] if partial else m[2], source, flags=re.M | re.S)
+    code, sections = re.subn(r"^// @shared-indented\n(.*?)^// @end-shared\n",
+                             lambda m: m[1] if partial else re.sub(r"^  ", "", m[1], flags=re.M),
+                             code, flags=re.M | re.S)
+    if (choices, sections) != (16, 3) or re.search(r"^(/\* @full|// @switch|@end |// @shared-indented|// @end-shared)", code, re.M):
+        raise ValueError("Invalid audience renderer boundaries")
+    return code
+
+
 def specialize(slug, row, inputs, adapter, common, domain, observed):
     if not re.fullmatch(r"[a-z0-9-]+", slug) or not re.fullmatch(r"[a-z]+", row["handler"]):
         raise ValueError("Invalid response bundle binding")
@@ -113,7 +134,7 @@ def specialize(slug, row, inputs, adapter, common, domain, observed):
     if handler == "reference" and row["source"] == "priorities/tools.js":
         handler = f"input=>reference(input,references['{slug}'])"
     parts.insert(-1, f"  R.registerPrioritizer('{slug}',{handler});\n")
-    core = [common, context]
+    core = [renderer(slug, common), context]
     if row["domain"]:
         core.append(domain)
     if row["observed"]:
@@ -121,31 +142,58 @@ def specialize(slug, row, inputs, adapter, common, domain, observed):
     return "\n".join(core), "".join(parts) + "\n" + adapter
 
 
+# Prepare after paint for pages with automatic numerical reads or remote updates.
+# Wait for user intent where there is no useful recurring job on a passive visit.
+IDLE_KERNELS = {
+    "global-demographic-transition", "global-health-atlas", "global-health-systems",
+    "global-immunization", "global-maternal-child-health", "global-mental-health",
+    "global-ncd-burden", "global-wash", "global-outbreak-tracker",
+    "us-respiratory-surveillance", "usaid-consequence",
+    "quake-consequence", "river-flood-network", "river-flood-propagation",
+    "us-local-hazards", "prescription-savings",
+}
+INTENT_KERNELS = {
+    "antimicrobial-resistance", "global-cancer", "global-ntds",
+    "medical-cost-abroad", "medical-debt-assistant", "free-clinic-finder",
+    "va-strain",
+}
+SPATIAL_KERNELS = {"coastal-water-resilience", "community-resilience"}
+
+
 def kernel_script(root, slug):
     directory = root / "scripts" / "console-kernels"
-    name = {"coastal-water-resilience": "spatial", "community-resilience": "spatial",
-            "resilience-telemetry": "market"}.get(slug, "core")
+    name = "spatial" if slug in SPATIAL_KERNELS else "market" if slug == "resilience-telemetry" else "core"
     template = (directory / "loader.js").read_text(encoding="utf-8")
     payload = (directory / (name + ".b64")).read_text(encoding="ascii").strip()
     if template.count("__CONSOLE_WASM__") != 1 or not base64.b64decode(payload, validate=True).startswith(b"\x00asm\x01\x00\x00\x00"):
         raise ValueError("Invalid console module " + name)
-    script = template.replace("__CONSOLE_WASM__", payload) + "\n"
-    if slug == "community-resilience":
-        # No spatial inputs exist until a place has been chosen. Prepare after
-        # navigation, or immediately on first access if the user gets there first.
-        script = """(function (root) {
-  if (typeof WebAssembly === 'undefined') return;
-  function prepare() {
-    delete root.ConsoleKernels;
-""" + script + """    return root.ConsoleKernels;
-  }
-  Object.defineProperty(root, 'ConsoleKernels', {configurable:true, get:prepare});
-  root.addEventListener('load', function () {
-    root.setTimeout(function () { void root.ConsoleKernels; }, 0);
-  }, {once:true});
-})(globalThis);
-"""
-    return script
+    if template.count("__CONSOLE_INSTANCE__") != 1:
+        raise ValueError("Missing or duplicate module initializer")
+    body = template.replace("__CONSOLE_WASM__", payload)
+    imports = "{env: {log: Math.log, sqrt: Math.sqrt}}"
+    if slug in SPATIAL_KERNELS:
+        boundary = (directory / "spatial-loader.js").read_text(encoding="utf-8")
+        # The forecast can supply a level automatically, including on
+        # Inventory. Give Coastal a post-frame task even on a busy tab.
+        schedule = "root.setTimeout(prepare, 0);"
+        if slug == "community-resilience":
+            schedule = "if (root.requestIdleCallback) root.requestIdleCallback(prepare, {timeout: 1500});\n      else " + schedule
+        boundary = boundary.replace("__SPATIAL_SCHEDULE__", schedule)
+        imports = "{env: {sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, asin: Math.asin}}"
+        instance = "new WebAssembly.Instance(new WebAssembly.Module(bytes), " + imports + ").exports"
+        return boundary.replace("__CONSOLE_LOADER__", body.replace("__CONSOLE_INSTANCE__", instance).rstrip()) + "\n"
+    if slug in IDLE_KERNELS or slug in INTENT_KERNELS:
+        boundary = (directory / "deferred.js").read_text(encoding="utf-8")
+        instance = "(await WebAssembly.instantiate(bytes, " + imports + ")).instance.exports"
+        return (boundary.replace("__ON_INTENT__", json.dumps(slug in INTENT_KERNELS))
+                .replace("__CONSOLE_LOADER__", body.replace("__CONSOLE_INSTANCE__", instance).rstrip()) + "\n")
+    instance = "new WebAssembly.Instance(new WebAssembly.Module(bytes),\n      " + imports + ").exports"
+    comment, body = body.split("\n", 1)
+    return comment + """
+(function(root) {
+  'use strict';
+  if (typeof WebAssembly === 'undefined' || typeof atob !== 'function') return;
+""" + body.replace("__CONSOLE_INSTANCE__", instance) + "})(globalThis);\n\n"
 
 
 def generate(root=ROOT, check=False):

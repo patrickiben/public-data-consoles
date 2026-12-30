@@ -10,6 +10,16 @@ All 36 standalone consoles include a small WebAssembly module built from [lib.rs
 
 The modules perform synchronous calculations in a single page. The buffer is scratch space. Copy results before invoking another function. The market module imports the browser’s logarithm and square root. These must be synchronous built-ins without callbacks. Inputs beyond a module’s supported size use the previous path. Source requests, dates, interaction and drawing remain in the host application.
 
+## When the module runs
+
+The [page builder](../embed_response_plans.py) chooses when each page prepares its module. For pages in `IDLE_KERNELS`, the browser waits for the load event and a frame, then schedules asynchronous compilation in idle time. Pages in `INTENT_KERNELS` wait for interaction first. Both paths keep the original calculation available immediately, including while compilation is pending or if it fails. Neither reruns the plan when the module becomes ready. A later calculation uses Rust automatically.
+
+Coastal prepares the spatial module in a separate task after load and a frame because the forecast can trigger a calculation automatically. Community waits for idle time. If a complete spatial calculation arrives first after load, it can prepare the module directly. Rust packs the distances between stations using the browser's sine, cosine, arcsine and square root functions. It recalculates them whenever the ordered coordinates change. Every screen supplies fresh classifications and thresholds. The original calculation remains available on browsers that block the module.
+
+Only the five pages in `OPERATOR_VIEWS` include code to update individual response sections. In `core.js`, each `@switch` block runs directly in the shared fixtures. The assembler selects its commented `@full` alternative on the other pages. The `@shared-indented` blocks retain one copy of the markup shared between both renderers.
+
+The other pages still prepare the module immediately. For example, Market Stress Telemetry uses it in the initial network calculation. All paths retain an embedded payload, so its transfer cost remains.
+
 ## Verify a rebuild
 
 From the repository root use Rust 1.100.1, the `wasm32-unknown-unknown` target and a fresh temporary directory. The commands below use Bash and the system SHA-256 and Base64 utilities on macOS. On Linux use `base64 -d` in place of `base64 -D`.

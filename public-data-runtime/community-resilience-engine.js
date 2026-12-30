@@ -137,16 +137,20 @@
  // distances across level changes, never a prior screen or its outputs.
  let spatialCache=null;
  function spatialMetrics(rows,radius,lo,hi){
-  const kernel=globalThis.ConsoleKernels,n=rows.length;
+  const n=rows.length;
+  if(n>0&&n<=700&&!globalThis.ConsoleKernels)globalThis.prepareSpatialKernel?.();
+  const kernel=globalThis.ConsoleKernels;
   if(!kernel?.api?.spatial||n<1||n>700||!finite(radius)||!finite(hi)||!finite(lo)||!(radius>0&&hi>lo&&lo>=0))return null;
   try{
    const {api,data}=kernel;
    if(!spatialCache||spatialCache.points.length!==n||rows.some((r,i)=>{
     const old=spatialCache.points[i];return old.lat!==r.lat||old.lon!==r.lon;
    })){
-    const km=new Float64Array(n*(n-1)/2);
-    let k=0;
-    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)km[k++]=distance(rows[i],rows[j]);
+    const pairs=n*(n-1)/2;
+    if(typeof api.pack_distances!=='function'||data.length<Math.max(n*2,3+n+pairs))return null;
+    for(let i=0;i<n;i++){data[i*2]=rows[i].lat;data[i*2+1]=rows[i].lon;}
+    if(api.pack_distances(n)!==1)return null;
+    const km=data.slice(0,pairs);
     spatialCache={points:rows.map(r=>({lat:r.lat,lon:r.lon})),km};
    }
    if(data.length<3+n+spatialCache.km.length)return null;

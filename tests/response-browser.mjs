@@ -262,7 +262,17 @@ try{
       const context=await browser.newContext({acceptDownloads:true,colorScheme:'light'});await offline(context);
       const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
       try{
+        // Sample before any page load handlers. A getter would make this
+        // observation itself perform the work we want to exclude.
+        await page.addInitScript(()=>{
+          addEventListener('load',()=>{
+            window.kernelAtLoad=!!Object.getOwnPropertyDescriptor(window,'ConsoleKernels');
+          },{once:true});
+        });
         await page.goto(pathToFileURL(resolve(root,'consoles',entry.slug,'index.html')).href,{waitUntil:'domcontentloaded',timeout:90000});
+        await page.waitForLoadState('load');
+        const deferred=entry.native||await page.evaluate(()=>Array.from(document.scripts).some(s=>s.textContent.includes('await WebAssembly.instantiate(bytes,')));
+        assert.equal(await page.evaluate(()=>window.kernelAtLoad),!deferred,entry.slug+' startup policy');
         if(entry.slug==='community-resilience'){
           // Native community plan: its own panel renders offline before any search, with no shared response panel.
           await page.waitForFunction(()=>document.querySelectorAll('#rs-plan [data-rs-dimension]').length===10,{timeout:45000});
@@ -334,10 +344,25 @@ try{
           await page.locator('#cr-open-impacts').click();
           assert.equal(await page.locator('[data-cr-section="impacts"]').getAttribute('open'),'');
           await page.locator('#console-response-shortcut').click();
+          if(['antimicrobial-resistance','global-outbreak-tracker','quake-consequence','resilience-telemetry','usaid-consequence'].includes(entry.slug)){
+            const retained=await page.evaluate(()=>{
+              const panel=document.querySelector('#console-response');
+              const sections=['impacts','evidence','network'].map(s=>panel.querySelector('[data-cr-section="'+s+'"]'));
+              const button=panel.querySelector('#cr-track-operator');
+              button.focus();
+              button.click();
+              return [button===document.activeElement,...sections.map(s=>!!s&&s.isConnected),
+                panel.querySelectorAll('[data-cr-assess]').length,ConsoleResponse.exportPlan().track];
+            });
+            assert.deepEqual(retained,[true,true,true,true,10,'operator'],entry.slug+' keeps focus and evidence');
+            await page.locator('#cr-track-public').click();
+            assert.equal(await page.locator('[data-cr-assess]').count(),0);
+          }
           await page.locator('#cr-track-operator').click({timeout:60000});
           assert.equal(await page.locator('#cr-track-operator').getAttribute('aria-pressed'),'true');
           assert.equal(await page.locator('#cr-export').count(),1);
         }
+        await page.waitForFunction(()=>typeof window.ConsoleKernels?.api?.index_metrics==='function',null,{timeout:10000});
         for(const width of [320,390]){
           await page.setViewportSize({width,height:844});
           const extent=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}));

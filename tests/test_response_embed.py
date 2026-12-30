@@ -15,8 +15,8 @@ SPEC.loader.exec_module(embed)
 class ResponseEmbedding(unittest.TestCase):
     def test_rust_kernel_inputs_and_assembly(self):
         folder = ROOT / "scripts" / "console-kernels"
-        expected = {"lib.rs", "market.rs", "market_tests.rs", "spatial.rs", "loader.js",
-                    "core.b64", "market.b64", "spatial.b64", "../response_bundles.rs",
+        expected = {"lib.rs", "market.rs", "market_tests.rs", "spatial.rs", "loader.js", "deferred.js",
+                    "core.b64", "market.b64", "spatial.b64", "spatial-loader.js", "../response_bundles.rs",
                     "../../response-plans/bundle-index.json"}
         for line in (folder / "SHA256SUMS").read_text().splitlines():
             checksum, name = line.split("  ", 1)
@@ -24,12 +24,46 @@ class ResponseEmbedding(unittest.TestCase):
             expected.remove(name)
             self.assertEqual(hashlib.sha256((folder / name).read_bytes()).hexdigest(), checksum, name)
         self.assertFalse(expected)
-        for page in (ROOT / "consoles").glob("*/index.html"):
+        self.assertFalse(embed.IDLE_KERNELS & embed.INTENT_KERNELS)
+        deferred = embed.IDLE_KERNELS | embed.INTENT_KERNELS
+        pages = list((ROOT / "consoles").glob("*/index.html"))
+        self.assertFalse(deferred & embed.SPATIAL_KERNELS)
+        self.assertEqual(len(deferred | embed.SPATIAL_KERNELS), 25)
+        self.assertLessEqual(deferred, {p.parent.name for p in pages})
+        for page in pages:
             with self.subTest(slug=page.parent.name):
                 text = page.read_text()
                 self.assertEqual(text.count(embed.kernel_script(ROOT, page.parent.name)), 1)
                 self.assertNotIn("__CONSOLE_WASM__", text)
                 self.assertEqual(text.count("root.ConsoleKernels = {"), 1)
+                loader = embed.kernel_script(ROOT, page.parent.name)
+                lazy = page.parent.name in deferred
+                self.assertEqual("await WebAssembly.instantiate(" in loader, lazy)
+                self.assertEqual("new WebAssembly.Module(" in loader, not lazy)
+                self.assertEqual("root.prepareSpatialKernel = prepare" in loader,
+                                 page.parent.name in embed.SPATIAL_KERNELS)
+                self.assertEqual("root.requestAnimationFrame" in loader,
+                                 lazy or page.parent.name in embed.SPATIAL_KERNELS)
+                self.assertNotIn("__CONSOLE_", loader)
+                self.assertNotIn("__ON_INTENT__", loader)
+                self.assertNotIn("__SPATIAL_SCHEDULE__", loader)
+                if page.parent.name in embed.SPATIAL_KERNELS:
+                    self.assertEqual("requestIdleCallback" in loader, page.parent.name == "community-resilience")
+                self.assertNotIn("get:prepare", loader)
+
+    def test_only_operator_views_include_partial_renderer(self):
+        source = (ROOT / "response-plans/core.js").read_text()
+        for entry in json.loads((ROOT / "response-plans/manifest.json").read_text())["consoles"]:
+            slug = entry["slug"]
+            if entry.get("native"):
+                continue
+            body = embed.renderer(slug, source)
+            self.assertEqual("if (swap)" in body, slug in embed.OPERATOR_VIEWS, slug)
+            self.assertNotIn("@switch", body)
+            self.assertNotIn("@full", body)
+        for marker in ("// @switch", "/* @full", "@end */", "// @shared-indented", "// @end-shared"):
+            with self.assertRaises(ValueError):
+                embed.renderer("quake-consequence", source.replace(marker, "", 1))
 
     def test_specialized_response_pages(self):
         source = ROOT / "response-plans"

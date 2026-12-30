@@ -1,7 +1,56 @@
 // Geographic diagnostics for Coastal and Community. Distances in km are
-// packed once by the browser using the exact existing haversine primitive.
+// packed once per geometry with the browser's existing haversine operations.
 // No coordinate or screen state survives an invocation of this kernel.
 const MAX_POINTS: usize = 700;
+
+#[cfg(target_arch = "wasm32")]
+#[link(wasm_import_module = "env")]
+extern "C" {
+    #[link_name = "sin"] fn sine(x: f64) -> f64;
+    #[link_name = "cos"] fn cosine(x: f64) -> f64;
+    #[link_name = "asin"] fn arcsine(x: f64) -> f64;
+    #[link_name = "sqrt"] fn root(x: f64) -> f64;
+}
+
+// First 2n slots are latitude/longitude pairs. Copy and validate all points
+// before overwriting the start of the buffer with the upper triangle.
+fn pack(buf: &mut [f64], n: usize) -> bool {
+    if n == 0 || n > MAX_POINTS || buf.len() < (2*n).max(n*(n-1)/2) { return false; }
+    const RAD: f64 = core::f64::consts::PI / 180.0;
+    let mut points = [[0.0; 3]; MAX_POINTS];
+    for (p, pair) in points[..n].iter_mut().zip(buf.chunks_exact(2)) {
+        let (lat, lon) = (pair[0], pair[1]);
+        if !(-90.0..=90.0).contains(&lat) || !(-180.0..=180.0).contains(&lon) { return false; }
+        // SAFETY: imports are the synchronous browser Math primitives.
+        #[cfg(target_arch = "wasm32")]
+        let c = unsafe { cosine(lat * RAD) };
+        #[cfg(not(target_arch = "wasm32"))]
+        let c = (lat * RAD).cos();
+        *p = [lat, lon, c];
+    }
+    let mut out = buf.iter_mut();
+    for (i, &[lat, lon, c]) in points[..n].iter().enumerate() {
+        for &[lat2, lon2, c2] in &points[i+1..n] {
+            let u = (lat2-lat)*RAD/2.0;
+            let v = (lon2-lon)*RAD/2.0;
+            #[cfg(target_arch = "wasm32")]
+            let (a, b) = unsafe { (sine(u), sine(v)) };
+            #[cfg(not(target_arch = "wasm32"))]
+            let (a, b) = (u.sin(), v.sin());
+            let x = (a*a + c*c2*(b*b)).clamp(0.0, 1.0);
+            #[cfg(target_arch = "wasm32")]
+            let angle = unsafe { arcsine(root(x)) };
+            #[cfg(not(target_arch = "wasm32"))]
+            let angle = x.sqrt().asin();
+            *out.next().unwrap() = 6371.0088 * 2.0 * angle;
+        }
+    }
+    true
+}
+
+#[cfg(target_arch = "wasm32")]
+#[no_mangle]
+pub extern "C" fn pack_distances(n: usize) -> i32 { pack(crate::scratch(), n) as i32 }
 
 fn representative(mut i: usize, parents: &mut [usize]) -> usize {
     while parents[i] != i {
@@ -97,6 +146,28 @@ pub extern "C" fn spatial(n: i32, radius: f64, lo: f64, hi: f64) -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn packed_order_bounds_and_inclusive_coordinates() {
+        let mut pairs = [0.,0.,0.,90.,0.,180.,0.,0.];
+        assert!(pack(&mut pairs, 4));
+        let quarter = 6371.0088 * core::f64::consts::FRAC_PI_2;
+        for (km, multiple) in pairs.iter().zip([1.,2.,0.,1.,1.,2.]) {
+            assert!((*km - multiple*quarter).abs() < 1e-9);
+        }
+        let mut bad = [0.,0.,90.,-180.,91.,0.];
+        let copy = bad;
+        assert!(!pack(&mut bad, 3));
+        assert_eq!(bad, copy);
+        assert!(!pack(&mut bad, 0));
+        assert!(!pack(&mut bad, 701));
+        assert!(!pack(&mut bad[..3], 2));
+        assert!(!pack(&mut [0.,f64::NAN], 1));
+        assert!(pack(&mut [90.,-180.], 1));
+        let mut maximum = vec![0.; 700 * 699 / 2];
+        assert!(pack(&mut maximum, 700));
+        assert!(maximum.iter().all(|&x| x == 0.));
+    }
 
     #[test]
     fn interleaved_groups_and_inclusive_radius() {

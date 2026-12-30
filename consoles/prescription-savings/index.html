@@ -1252,17 +1252,17 @@ body.health{background:var(--bg)}
 @media print {.cmh-button,#console-metric-tooltip {display:none!important}}
 </style>
 <script>
-// Browser boundary for the self-contained Rust module. No external requests.
 (function(root) {
   'use strict';
   if (typeof WebAssembly === 'undefined' || typeof atob !== 'function') return;
+  async function prepare() {
+// Browser boundary for the self-contained Rust module. No external requests.
   try {
     const encoded = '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';
     const bytes = typeof Uint8Array.fromBase64 === 'function'
       ? Uint8Array.fromBase64(encoded)
       : Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
-    const api = new WebAssembly.Instance(new WebAssembly.Module(bytes),
-      {env: {log: Math.log, sqrt: Math.sqrt}}).exports;
+    const api = (await WebAssembly.instantiate(bytes, {env: {log: Math.log, sqrt: Math.sqrt}})).instance.exports;
     const data = new Float64Array(api.memory.buffer, api.offset(), api.capacity());
     root.ConsoleKernels = {
       api, data,
@@ -1277,6 +1277,24 @@ body.health{background:var(--bg)}
   } catch {
     // Offline readers and browsers that restrict Wasm use the existing path.
   }
+  }
+  function schedule() {
+    // A frame first, then a separate task. Inputs never wait for the module.
+    root.requestAnimationFrame(function () {
+      if (root.requestIdleCallback) root.requestIdleCallback(prepare, {timeout: 1500});
+      else root.setTimeout(prepare, 0);
+    });
+  }
+  root.addEventListener('load', function () {
+    if (!false) return schedule();
+    // Static references and place-dependent tools need no work for a passive visit.
+    const triggers = ['pointerdown', 'keydown', 'focusin', 'click', 'change'];
+    function intent() {
+      for (const type of triggers) root.removeEventListener(type, intent, true);
+      schedule();
+    }
+    for (const type of triggers) root.addEventListener(type, intent, true);
+  }, {once: true});
 })(globalThis);
 
 /* Shared, self-contained plain-language help. No data, scoring or network access. */
