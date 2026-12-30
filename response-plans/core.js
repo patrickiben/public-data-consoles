@@ -31,7 +31,12 @@
   ];
   var basisNames = { measured: 'MEASURED', modeled: 'MODELED', interpretive: 'INTERPRETIVE', demo: 'DEMO · practice only' };
   function text(value) { return value == null ? '' : String(value); }
-  function esc(value) { return text(value).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function entity(c) { return entities[c]; }
+  function esc(value) {
+    var s = text(value);
+    return /[&<>"']/.test(s) ? s.replace(/[&<>"']/g, entity) : s;
+  }
   // Label separator: a console page may set <html data-cr-separator=": ">; otherwise the long-standing spaced dash is kept.
   function separator() { var value = doc && doc.documentElement ? doc.documentElement.getAttribute('data-cr-separator') : null; return value ? value : ' \u2014 '; }
   function url(value) { return /^https?:\/\/[^\s]+$/i.test(text(value)) ? text(value) : ''; }
@@ -145,7 +150,8 @@
     // Rust indexes canonical IDs once per evaluation. Copy the ten slots
     // before any nested evaluation can reuse the shared buffer.
     var kernels = root.ConsoleKernels, slots = null;
-    if (kernels && diagnostics.length <= kernels.data.length) {
+    if (kernels && kernels.api && typeof kernels.api.index_metrics === 'function' &&
+        kernels.data && kernels.data.length >= Math.max(10, diagnostics.length)) {
       for (var k = 0; k < diagnostics.length; ++k) kernels.data[k] = diagnostics[k].metricId || 0;
       if (kernels.api.index_metrics(diagnostics.length)) slots = kernels.data.slice(0, 10);
     }
@@ -311,6 +317,7 @@
       });
       var shortcut = doc.getElementById('console-response-shortcut');
       if (shortcut) shortcut.addEventListener('click', function (event) {
+        if (!panel.dataset.rendered) render();
         var group = panel.querySelector('[data-cr-section="plan"]'); if (group) group.open = true;
         event.preventDefault(); var checklist = panel.querySelector('[data-cr-section="actions"]'); if (checklist) checklist.open = true;
         scrollToSection(panel);
@@ -334,10 +341,15 @@
         if (printMedia.addEventListener) printMedia.addEventListener('change', function (event) { if (event.matches) beginPrint(); else endPrint(); });
       }
     }
-    render();
+    // The adapter normally supplies evidence during this same DOMContentLoaded
+    // dispatch. Keep the unknown state for standalone or late adapters.
+    if (payload) render();
+    else root.setTimeout(function () { if (!payload) render(); }, 0);
   }
-  function currentPlan() {
-    var plan = evaluate(payload);
+  function currentPlan(assessment) {
+    // Reuse only this synchronous update. Local flags must never mutate the
+    // evidence used for change detection, including when a check renews it.
+    var plan = assessment ? Object.assign({}, assessment, { actions: assessment.actions.slice() }) : evaluate(payload);
     manualReview.forEach(function (n) {
       var d = plan.diagnostics.find(function (item) { return item.metricId === n; }); if (!d) return;
       var authority = plan.actions.find(function (a) { return a.track === 'operator' && a.diagnosticIds.includes(d.id) && a.authorityUrl; });
@@ -352,10 +364,10 @@
     plan.manualAssessments = Array.from(manualReview).sort(function (a, b) { return a - b; }).map(function (n) { return { metricId: n, assessment: 'review needed', basis: 'self-reported local planning' }; });
     return plan;
   }
-  function render() {
+  function render(assessment) {
     if (!doc) return;
     var panel = doc.getElementById('console-response'); if (!panel || !panel.dataset.mounted) return;
-    var plan = currentPlan(), unknown = plan.diagnostics.filter(function (d) { return d.metricId && d.status === 'unknown'; }).length;
+    var plan = currentPlan(assessment), unknown = plan.diagnostics.filter(function (d) { return d.metricId && d.status === 'unknown'; }).length;
     var selected = plan.actions.filter(function (a) { return a.track === track && a.selected; });
     var open = new Set(Array.from(panel.querySelectorAll('details[open]')).map(function (d) { return d.dataset.crSection; }));
     var focused = doc.activeElement && panel.contains(doc.activeElement) ? focusKey(doc.activeElement) : '';
@@ -502,9 +514,9 @@
       lastAssessment = assessment;
       acknowledgments.clear(); manualReview.clear();
     }
-    evidenceRevision = nextEvidence; revision = nextRevision; payload = input || {}; render();
+    evidenceRevision = nextEvidence; revision = nextRevision; payload = input || {}; render(assessment);
   }
-  function connect(read, selectors) {
+  function connect(read, selectors, options) {
     var stopped = false, timer = null, interval = null, observer = null, targets = Array.isArray(selectors) ? selectors : selectors ? [selectors] : [];
     function update() {
       if (stopped) return;
@@ -514,8 +526,13 @@
     function start() {
       if (stopped) return;
       update();
-      if (!doc || !root.MutationObserver) return;
-      observer = new root.MutationObserver(function (records) {
+      if (!doc) return;
+      interval = root.setInterval(function () { if (!doc.hidden) update(); }, 60000);
+      doc.addEventListener('visibilitychange', visible);
+      // Public reference text can age, but edits to the private form cannot change it.
+      // An empty selector list still watches all changes unless explicitly disabled.
+      if (options && options.observeDom === false) return;
+      if (root.MutationObserver) observer = new root.MutationObserver(function (records) {
         var relevant = records.some(function (record) {
           var el = record.target.nodeType === 1 ? record.target : record.target.parentElement;
           if (!el || el.closest('#console-response,#console-metric-tooltip')) return false;
@@ -523,9 +540,7 @@
         });
         if (relevant) { root.clearTimeout(timer); timer = root.setTimeout(update, 80); }
       });
-      observer.observe(doc.body, { subtree: true, childList: true, characterData: true, attributes: true });
-      interval = root.setInterval(function () { if (!doc.hidden) update(); }, 60000);
-      doc.addEventListener('visibilitychange', visible);
+      if (observer) observer.observe(doc.body, { subtree: true, childList: true, characterData: true, attributes: true });
       doc.addEventListener('change', changed);
       doc.addEventListener('input', changed);
     }
@@ -547,7 +562,7 @@
   function wasserstein1(left, right) {
     if (!Array.isArray(left) || !Array.isArray(right) || !left.length || !right.length ||
         !left.every(Number.isFinite) || !right.every(Number.isFinite)) return null;
-    if (root.ConsoleKernels) {
+    if (root.ConsoleKernels && typeof root.ConsoleKernels.distance === 'function') {
       var accelerated = root.ConsoleKernels.distance(left, right);
       if (accelerated !== undefined) return accelerated;
     }

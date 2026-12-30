@@ -450,7 +450,10 @@ To reproduce the basemap, obtain the seven pinned ZIP files in
 and ROADS directories. Run the script with the archive directory and a fresh output
 filename. It subtracts water polygons from Florida, simplifies the coast, and draws
 roads in the Tampa Bay area, with local streets around St. Petersburg. The stored
-paths use relative Web Mercator coordinates. Compare the result with
+paths use relative Web Mercator coordinates. Compile the lossless SVG filter with
+`rustc --edition=2021 -O scripts/pack_coastal_basemap.rs -o pack_map` and run
+`./pack_map < fresh.json > packed.json` on the new file. It verifies that removing
+spaces before negative numbers preserves every coordinate. Compare the result with
 `consoles/coastal-water-resilience/data/basemap-land.json` and its inline copy in the
 console. The browser tests cover both as well as land and water control points.
 Map points are official published locations; no real pipe connections are inferred.

@@ -3,8 +3,10 @@
   'use strict';
   if (typeof WebAssembly === 'undefined' || typeof atob !== 'function') return;
   try {
-    const raw = atob('__CONSOLE_WASM__');
-    const bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
+    const encoded = '__CONSOLE_WASM__';
+    const bytes = typeof Uint8Array.fromBase64 === 'function'
+      ? Uint8Array.fromBase64(encoded)
+      : Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
     const api = new WebAssembly.Instance(new WebAssembly.Module(bytes),
       {env: {log: Math.log, sqrt: Math.sqrt}}).exports;
     const data = new Float64Array(api.memory.buffer, api.offset(), api.capacity());

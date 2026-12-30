@@ -356,6 +356,12 @@
   const m=fl&&finite(fl.mllwInStationDatum)?fl.mllwInStationDatum:null,cv=v=>m!=null&&finite(v)?Math.round((v-m)*100)/100:null;
   return {available:m!=null,mllwInStationDatum:m,nwsMinor:cv(fl?.nwsMinor),nwsModerate:cv(fl?.nwsModerate),nwsMajor:cv(fl?.nwsMajor),nosMinor:cv(fl?.nosMinor),nosModerate:cv(fl?.nosModerate),nosMajor:cv(fl?.nosMajor)};
  }
+ function planDimensions(tr,mlist=[],summary=null){
+  const screenLine=summary&&finite(summary.exposed)?' ('+summary.exposed+' of '+summary.total+' assets exposed by the '+summary.label+' screen'+(typeof summary.source==='string'?', '+summary.source:'')+')':'';
+  return DIMENSIONS.map((d,i)=>{const n=i+1,m=mlist.find(x=>x.id===n),status=m?m.status:'not-available';
+   const condition=!m?'Not available here: '+(n===7?NEVER_7:n===10?NEVER_10:'no exposure screen has been run for this place')+'.':status==='computed'?'Computed here: '+m.display+screenLine+'.'+(m.review?' Flagged for review.':''):(status==='not-applicable'?'Not applicable here: ':'Not available here: ')+m.reason+'.';
+   return {id:n,name:METRIC_NAMES[i],technicalName:METRIC_TECH[i],pillar:pillarOf(n),phases:DIM_PHASES[n].slice(),review:!!m?.review,status,condition,inputs:m?.requires||'',mitigation:d.mitigation,nextSteps:d[tr]};});
+ }
  function buildPlan({place,ranking,modules,results,metrics,track,now,timeZone}={}){
   const tz=timeZone||place?.timeZone||undefined;
   const tr=track==='operator'?'operator':'public',res=results||{},get=n=>res[n]||null,ok=n=>get(n)?.status==='ok'&&get(n).data?get(n):null,fd=v=>format.date(v,tz),dist=v=>format.distance(v);
@@ -374,10 +380,7 @@
    :{id:'prepare',label:'Prepare',basis:'No active NWS watch or warning at this point.'+advLine,until:null,alertId:null};
   /* Dimensions */
   const mlist=Array.isArray(metrics?.metrics)?metrics.metrics:[],summary=metrics?.screenSummary||null;
-  const screenLine=summary&&finite(summary.exposed)?' ('+summary.exposed+' of '+summary.total+' assets exposed by the '+summary.label+' screen'+(typeof summary.source==='string'?', '+summary.source:'')+')':'';
-  const dimensions=DIMENSIONS.map((d,i)=>{const n=i+1,m=mlist.find(x=>x.id===n),status=m?m.status:'not-available';
-   const condition=!m?'Not available here: '+(n===7?NEVER_7:n===10?NEVER_10:'no exposure screen has been run for this place')+'.':status==='computed'?'Computed here: '+m.display+screenLine+'.'+(m.review?' Flagged for review.':''):(status==='not-applicable'?'Not applicable here: ':'Not available here: ')+m.reason+'.';
-   return {id:n,name:METRIC_NAMES[i],technicalName:METRIC_TECH[i],pillar:pillarOf(n),phases:DIM_PHASES[n].slice(),review:!!m?.review,status,condition,inputs:m?.requires||'',mitigation:d.mitigation,nextSteps:d[tr]};});
+  const dimensions=planDimensions(tr,mlist,summary);
   /* Actions: real records first, then labeled general guidance */
   const mods=(Array.isArray(modules)?modules:moduleStatus({ranking,place,results:res})).filter(m=>m.status==='leading'),actions=[],used=new Set();
   const add=(module,key,o)=>{const r=res[key]&&typeof res[key]==='object'?res[key]:null,general=o.source==='General guidance';actions.push({id:module+'-'+key+'-'+actions.length,track:tr,module,text:o.text,basis:o.basis||null,source:o.source||null,dataDate:o.dataDate||null,dataDateText:general?null:o.dataDate?null:r?.dataDateText||'Data date not published by this source',checkedAt:general?null:r?.fetchedAt||null,escalateTo:o.escalateTo||null,reviewAfter:o.reviewAfter||null});};
@@ -438,5 +441,5 @@
   return {phase,suggestedPhase,phases,stepNote:STEP_NOTE[tr],dimensions,actions,limitations,revision:'rev-'+fnv(JSON.stringify(evidence))};
  }
 
- root.CREngine={HAZARDS,MODULES,LIFELINES,PILLARS,METRIC_NAMES,METRIC_TECH,PLAN_PHASES,PLAYBOOK,alertHazards,rankHazards,moduleStatus,sourceCoverage,screenFrom,nfhlRank,spcRank,computeMetrics,coastalScope,coastalLevelScreen,ofsPeak,buildPlan,floodLevelsMllw,format,distanceKm,nearest};
+ root.CREngine={HAZARDS,MODULES,LIFELINES,PILLARS,METRIC_NAMES,METRIC_TECH,PLAN_PHASES,PLAYBOOK,alertHazards,rankHazards,moduleStatus,sourceCoverage,screenFrom,nfhlRank,spcRank,computeMetrics,coastalScope,coastalLevelScreen,ofsPeak,planDimensions,buildPlan,floodLevelsMllw,format,distanceKm,nearest};
 })(typeof window!=='undefined'?window:globalThis);

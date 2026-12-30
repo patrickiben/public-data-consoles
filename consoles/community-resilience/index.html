@@ -300,13 +300,19 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
 @media print {.cmh-button,#console-metric-tooltip {display:none!important}}
 </style>
 <script>
+(function (root) {
+  if (typeof WebAssembly === 'undefined') return;
+  function prepare() {
+    delete root.ConsoleKernels;
 // Browser boundary for the self-contained Rust module. No external requests.
 (function(root) {
   'use strict';
   if (typeof WebAssembly === 'undefined' || typeof atob !== 'function') return;
   try {
-    const raw = atob('AGFzbQEAAAABJAdgAn9/AGAAAX9gAX8Bf2AAAGAEf3x8fAF/YAJ/fwF8YAF/AAMLCgAAAQIDAQQFBgMFAwEAMAYJAX8BQYCAwAALBz0GBm1lbW9yeQIACGNhcGFjaXR5AAINaW5kZXhfbWV0cmljcwADBm9mZnNldAAFB3NwYXRpYWwABgJ3MQAHCpweCvQDBQJ/AXwDfwF8AX4gAUEBaiECIAAhAwJAAkACQANAIAJBf2oiAkECSQ0BIAMrAwAhBCADQQhqIgUhAyAEIAUrAwBlDQALAkACQCABQQF2IgZFDQAgBiEHAkADQCAHQX9qIgchAgJAA0AgAkEBdCIFQQFyIQMCQCAFQQJqIgUgAU8NACAAIAVBA3RqKwMAIAAgA0EDdGorAwBkRQ0AIAUhAwsgAiABTw0BIAMgAU8NAwJAIAAgAkEDdGoiAisDACIEIAAgA0EDdGoiBSsDACIIZg0AIAIgCDkDACAFIAQ5AwAgAyECIAMgBkkNAQsLIAcNAQwECwsgAiABEIGAgIAAAAsgAyABEIGAgIAAAAsgAUEBTQ0BCwNAIAApAwAhCSAAIAAgAUF/aiIBQQN0aiIDKQMANwMAIAMgCTcDAAJAIAFBAXYiBkUNAEEAIQIDQCACQQF0IgVBAXIhAwJAIAVBAmoiBSABTw0AIAAgBUEDdGorAwAgACADQQN0aisDAGRFDQAgBSEDCyACIAFPDQQgAyABTw0FIAAgAkEDdGoiAisDACIEIAAgA0EDdGoiBSsDACIIZg0BIAIgCDkDACAFIAQ5AwAgAyECIAMgBkkNAAsLIAFBAUsNAAsLDwsgAiABEIGAgIAAAAsgAyABEIGAgIAAAAsJABCJgICAAAALBgBBgIAQC70EAwJ/CnwDfyOAgICAAEEwayIBJICAgIAAQQAhAgJAIABBgIAQSw0AIAFCfzcDKCABQn83AyAgAUJ/NwMYIAFCfzcDECABQn83AwgCQAJAIAANAEQAAAAAAADwvyEDRAAAAAAAAPC/IQREAAAAAAAA8L8hBUQAAAAAAADwvyEGRAAAAAAAAPC/IQdEAAAAAAAA8L8hCEQAAAAAAADwvyEJRAAAAAAAAPC/IQpEAAAAAAAA8L8hC0QAAAAAAADwvyEMDAELIABBA3QhDUEAIQBBACECA0ACQCAAQYCAwIAAaisDACIDRAAAAAAAAPA/ZkUNACADRAAAAAAAACRAZUUNACADIAP8AyIOuGINAAJAIA5FDQAgDkF/aiEPAkAgDkELTw0AIAFBCGogD0ECdGoiDiACQX4gDigCAEF/Rhs2AgAMAgsgD0EKEIGAgIAAAAsQhICAgAAACyACQQFqIQIgDSAAQQhqIgBHDQALIAEoAiy3IQMgASgCKLchBCABKAIktyEFIAEoAiC3IQYgASgCHLchByABKAIYtyEIIAEoAhS3IQkgASgCELchCiABKAIMtyELIAEoAgi3IQwLQQAgAzkDyIDAgABBACAEOQPAgMCAAEEAIAU5A7iAwIAAQQAgBjkDsIDAgABBACAHOQOogMCAAEEAIAg5A6CAwIAAQQAgCTkDmIDAgABBACAKOQOQgMCAAEEAIAs5A4iAwIAAQQAgDDkDgIDAgABBASECCyABQTBqJICAgIAAIAILCQAQiYCAgAAACwgAQYCAwIAAC9YQBgJ/An4FfwF8CH8DfCOAgICAAEHQ7QBrIgQkgICAgABBACEFAkACQAJAAkAgAyACZQ0AIAJEAAAAAAAAAABjDQAgAEHDempBxHpJDQAgAb0iBkL///////////8AgyIHUCAHQn98Qv////////8HVCAGQgBTIghxciAHQoCAgICAgID4/wBRciAHQoCAgICAgID4/wBVciAHQoCAgICAgIB4fEKAgICAgICA8P8AVCAIcXINACACvUIBhkL/////////b1YNACADvUIBhkL/////////b1YNACAEQQhqQQBB8BX8CwBBoFQhCQNAIARB+BVqIAlqIghBkCxqQoCAgICAgID4/wA3AwAgCEGILGpCgICAgICAgPj/ADcDACAIQYAsakKAgICAgICA+P8ANwMAIAhB+CtqQoCAgICAgID4/wA3AwAgCEHwK2pCgICAgICAgPj/ADcDACAIQegrakKAgICAgICA+P8ANwMAIAhB4CtqQoCAgICAgID4/wA3AwAgCUE4aiIJDQALQaBUIQkDQCAEQdjBAGogCWoiCEGQLGpCgICAgICAgPj/ADcDACAIQYgsakKAgICAgICA+P8ANwMAIAhBgCxqQoCAgICAgID4/wA3AwAgCEH4K2pCgICAgICAgPj/ADcDACAIQfArakKAgICAgICA+P8ANwMAIAhB6CtqQoCAgICAgID4/wA3AwAgCEHgK2pCgICAgICAgPj/ADcDACAJQThqIgkNAAsgBEIANwO4bUH9/w8gAGshCiAAQQN0IQsgBEEIaiEJQQAhBUEAIQhBACEMA0ACQCAIQZiAwIAAaisDACINRAAAAAAAAAAAYQ0AIA1EAAAAAAAA8D9iDQILIA38AyIOQQFLDQQgBEG47QBqIA5BAnRqIg4oAgAiD0F/Rg0DIAkgDDYCACAOIA9BAWo2AgAgDEEBaiEMIAlBBGohCSALIAhBCGoiCEcNAAsgC0GYgMCAAGohEEEAIREgBCgCvG0iEiETQQAhCQNAAkAgESILQQFqIhEgAE8NACALQQN0IghBmIDAgABqIRQgBEH4FWogCGohFSARIQwCQAJAAkACQANAIAkgCiAJIApLGyEFIBAgCUEDdGohDiAMQQN0QZiAwIAAaiEPIAwhCAJAA0AgBSAJRg0BAkAgDisDACINvSIGQv///////////wCDIgdCf3xC/////////wdUIAZCAFMiDHEgB0KAgICAgICA+P8AUXIgB0KAgICAgICA+P8AVXIgB0KAgICAgICAeHxCgICAgICAgPD/AFQgDHFyRQ0AQQAhBQwKCyAIQQFqIQwgCUEBaiEJAkAgFCsDACIWIA8rAwBiDQAgFSANIBUrAwAiFyAXIBdiGyIXIBcgDSANIA1iIg4bIhggFyAYYxs5AwAgCEG7BUsNBCAEQfgVaiAIQQN0aiIPIA0gDysDACIXIBcgF2IbIhcgFyANIA4bIhggFyAYYxs5AwACQCANIAFlRQ0AIBZEAAAAAAAA8D9iDQAgCyEOAkADQCAEQQhqIA5BAnRqIgUoAgAiDyAORg0BIA9BuwVLDQggBSAEQQhqIA9BAnRqKAIAIg42AgAgDkG8BUkNAAsgDkG8BRCBgICAAAALAkADQCAEQQhqIAhBAnRqIgUoAgAiDyAIRg0BIA9BuwVLDQkgBSAEQQhqIA9BAnRqKAIAIgg2AgAgCEG8BUkNAAsgCEG8BRCBgICAAAALIA4gCEYNACAFIA42AgAgE0UNDSATQX9qIRMLIAwgAE8NCAwDCyALIAggFkQAAAAAAAAAAGEbIghBuwVLDQYgBEHYwQBqIAhBA3RqIgggDSAIKwMAIhYgFiAWYhsiFiAWIA0gDSANYhsiDSAWIA1jGzkDACAOQQhqIQ4gD0EIaiEPIAwhCCAMIABPDQcMAAsLCyAJIAoQgYCAgAAACyAIQbwFEIGAgIAAAAsgD0G8BRCBgICAAAALIA9BvAUQgYCAgAAACyAIQbwFEIGAgIAAAAsgESAARw0ACyAEQgA3A8htIARCADcDwG0CQAJAIBJFDQAgAyACoSEXQQAhCEQAAAAAAAAAACEBA0AgCEGYgMCAAGorAwAiDfwDIglBAUsNBCAEQcDtAGogCUEDdGoiCSAEQfgVaiAIaisDACAJKwMAoDkDAAJAIA1EAAAAAAAAAABiDQAgAUQAAAAAAADwP0QAAAAAAAAAACADIARB2MEAaiAIaisDACINIAIgAiACYhsiFiAWIA0gDSANYhsiDSAWIA1kG6EgF6MiDSANRAAAAAAAAAAAYxsiDSANRAAAAAAAAPA/ZBugIQELIAhBCGohCCAAQX9qIgANAAwCCwtBACEIA0AgCEGYgMCAAGorAwD8AyIJQQFLDQMgBEHA7QBqIAlBA3RqIgkgBEH4FWogCGorAwAgCSsDAKA5AwAgCEEIaiEIIABBf2oiAA0AC0QAAAAAAAAAACEBC0EAQoCAgICAgID4v383A4CAwIAAIAQoArhtIQgCQCASQQJJDQAgCEECSQ0AIAQrA8BtIg1EAAAAAAAAAABkRQ0AIAQrA8htIhZEAAAAAAAAAABkRQ0ARAAAAAAAAPA/RAAAAAAAAPA/IBYgErijoyIWRAAAAAAAAPA/IA0gCLijoyINoZkgFiANoKOhIg29QgGGQv////////9vVg0AQQAgDTkDgIDAgAALQQAgE7g5A4iAwIAARAAAAAAAAPC/IQ0CQCASRQ0AIAhFDQAgASAIuKMhDQtBACANOQOQgMCAAEEBIQULIARB0O0AaiSAgICAACAFDwsgCUECEIGAgIAAAAsQhICAgAAACyAOQQIQgYCAgAAAC9oEBgF8BH8BfgJ8AX8DfEQAAAAAAAD4fyECAkAgAEGAgBBLDQAgAUGAgBAgAGtLDQACQCABIABqIgMgAUkNAAJAIANBgYAQTw0AIABFDQIgAUUNAiAAQQN0QYCAwIAAaiEEIABBA3QhBUEAIQMCQANAAkAgBSADRw0AIAFBA3QhAyAEIQYDQCADRQ0DIANBeGohAyAGKQMAIQcgBkEIaiEGIAdCAYZC/////////29YDQAMBgsLIANBgIDAgABqIQYgA0EIaiEDIAYpAwBCAYZC/////////29YDQAMBAsLQYCAwIAAIAAQgICAgAAgBCABEICAgIAAQQAhBSAEKwMAIghBACsDgIDAgAAiCSAJIAliGyIJIAkgCCAIIAhiGyIIIAkgCGMbIQggAEEDdEGAgMCAAGohCiABuCELIAC4IQxEAAAAAAAAAAAhAkEAIQYDQAJAAkAgBiAATw0AIAZBA3RBgIDAgABqIQMDQAJAIAMrAwAgCGUNAEEBIQQMAwsgA0EIaiEDIAAgBkEBaiIGRw0ACyAAIQYLQQAhBAsCQAJAAkAgBSABTw0AIAogBUEDdGohAwNAIAMrAwAiCSAIZUUNAiADQQhqIQMgASAFQQFqIgVHDQALIAEhBQsgBEUNBSAGQQN0KwOAgMCAACEJDAELIARFDQAgCSAGQQN0KwOAgMCAACINIA0gDWIbIg0gDSAJIAkgCWIbIgkgDSAJYxshCQsgAiAJIAihIAa4IAyjIAW4IAujoZmioCECIAkhCAwACwsgAxCIgICAAAALEISAgIAAAAsgAgsJABCJgICAAAALAwAACw==');
-    const bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
+    const encoded = 'AGFzbQEAAAABJAdgAn9/AGAAAX9gAX8Bf2AAAGAEf3x8fAF/YAJ/fwF8YAF/AAMLCgAAAQIDAQQFBgMFAwEAMAYJAX8BQYCAwAALBz0GBm1lbW9yeQIACGNhcGFjaXR5AAINaW5kZXhfbWV0cmljcwADBm9mZnNldAAFB3NwYXRpYWwABgJ3MQAHCpweCvQDBQJ/AXwDfwF8AX4gAUEBaiECIAAhAwJAAkACQANAIAJBf2oiAkECSQ0BIAMrAwAhBCADQQhqIgUhAyAEIAUrAwBlDQALAkACQCABQQF2IgZFDQAgBiEHAkADQCAHQX9qIgchAgJAA0AgAkEBdCIFQQFyIQMCQCAFQQJqIgUgAU8NACAAIAVBA3RqKwMAIAAgA0EDdGorAwBkRQ0AIAUhAwsgAiABTw0BIAMgAU8NAwJAIAAgAkEDdGoiAisDACIEIAAgA0EDdGoiBSsDACIIZg0AIAIgCDkDACAFIAQ5AwAgAyECIAMgBkkNAQsLIAcNAQwECwsgAiABEIGAgIAAAAsgAyABEIGAgIAAAAsgAUEBTQ0BCwNAIAApAwAhCSAAIAAgAUF/aiIBQQN0aiIDKQMANwMAIAMgCTcDAAJAIAFBAXYiBkUNAEEAIQIDQCACQQF0IgVBAXIhAwJAIAVBAmoiBSABTw0AIAAgBUEDdGorAwAgACADQQN0aisDAGRFDQAgBSEDCyACIAFPDQQgAyABTw0FIAAgAkEDdGoiAisDACIEIAAgA0EDdGoiBSsDACIIZg0BIAIgCDkDACAFIAQ5AwAgAyECIAMgBkkNAAsLIAFBAUsNAAsLDwsgAiABEIGAgIAAAAsgAyABEIGAgIAAAAsJABCJgICAAAALBgBBgIAQC70EAwJ/CnwDfyOAgICAAEEwayIBJICAgIAAQQAhAgJAIABBgIAQSw0AIAFCfzcDKCABQn83AyAgAUJ/NwMYIAFCfzcDECABQn83AwgCQAJAIAANAEQAAAAAAADwvyEDRAAAAAAAAPC/IQREAAAAAAAA8L8hBUQAAAAAAADwvyEGRAAAAAAAAPC/IQdEAAAAAAAA8L8hCEQAAAAAAADwvyEJRAAAAAAAAPC/IQpEAAAAAAAA8L8hC0QAAAAAAADwvyEMDAELIABBA3QhDUEAIQBBACECA0ACQCAAQYCAwIAAaisDACIDRAAAAAAAAPA/ZkUNACADRAAAAAAAACRAZUUNACADIAP8AyIOuGINAAJAIA5FDQAgDkF/aiEPAkAgDkELTw0AIAFBCGogD0ECdGoiDiACQX4gDigCAEF/Rhs2AgAMAgsgD0EKEIGAgIAAAAsQhICAgAAACyACQQFqIQIgDSAAQQhqIgBHDQALIAEoAiy3IQMgASgCKLchBCABKAIktyEFIAEoAiC3IQYgASgCHLchByABKAIYtyEIIAEoAhS3IQkgASgCELchCiABKAIMtyELIAEoAgi3IQwLQQAgAzkDyIDAgABBACAEOQPAgMCAAEEAIAU5A7iAwIAAQQAgBjkDsIDAgABBACAHOQOogMCAAEEAIAg5A6CAwIAAQQAgCTkDmIDAgABBACAKOQOQgMCAAEEAIAs5A4iAwIAAQQAgDDkDgIDAgABBASECCyABQTBqJICAgIAAIAILCQAQiYCAgAAACwgAQYCAwIAAC9YQBgJ/An4FfwF8CH8DfCOAgICAAEHQ7QBrIgQkgICAgABBACEFAkACQAJAAkAgAyACZQ0AIAJEAAAAAAAAAABjDQAgAEHDempBxHpJDQAgAb0iBkL///////////8AgyIHUCAHQn98Qv////////8HVCAGQgBTIghxciAHQoCAgICAgID4/wBRciAHQoCAgICAgID4/wBVciAHQoCAgICAgIB4fEKAgICAgICA8P8AVCAIcXINACACvUIBhkL/////////b1YNACADvUIBhkL/////////b1YNACAEQQhqQQBB8BX8CwBBoFQhCQNAIARB+BVqIAlqIghBkCxqQoCAgICAgID4/wA3AwAgCEGILGpCgICAgICAgPj/ADcDACAIQYAsakKAgICAgICA+P8ANwMAIAhB+CtqQoCAgICAgID4/wA3AwAgCEHwK2pCgICAgICAgPj/ADcDACAIQegrakKAgICAgICA+P8ANwMAIAhB4CtqQoCAgICAgID4/wA3AwAgCUE4aiIJDQALQaBUIQkDQCAEQdjBAGogCWoiCEGQLGpCgICAgICAgPj/ADcDACAIQYgsakKAgICAgICA+P8ANwMAIAhBgCxqQoCAgICAgID4/wA3AwAgCEH4K2pCgICAgICAgPj/ADcDACAIQfArakKAgICAgICA+P8ANwMAIAhB6CtqQoCAgICAgID4/wA3AwAgCEHgK2pCgICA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';
+    const bytes = typeof Uint8Array.fromBase64 === 'function'
+      ? Uint8Array.fromBase64(encoded)
+      : Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
     const api = new WebAssembly.Instance(new WebAssembly.Module(bytes),
       {env: {log: Math.log, sqrt: Math.sqrt}}).exports;
     const data = new Float64Array(api.memory.buffer, api.offset(), api.capacity());
@@ -325,6 +331,13 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
   }
 })(globalThis);
 
+    return root.ConsoleKernels;
+  }
+  Object.defineProperty(root, 'ConsoleKernels', {configurable:true, get:prepare});
+  root.addEventListener('load', function () {
+    root.setTimeout(function () { void root.ConsoleKernels; }, 0);
+  }, {once:true});
+})(globalThis);
 /* Shared, self-contained plain-language help. No data, scoring or network access. */
 (function(root){
  'use strict';
@@ -1009,6 +1022,12 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
   const m=fl&&finite(fl.mllwInStationDatum)?fl.mllwInStationDatum:null,cv=v=>m!=null&&finite(v)?Math.round((v-m)*100)/100:null;
   return {available:m!=null,mllwInStationDatum:m,nwsMinor:cv(fl?.nwsMinor),nwsModerate:cv(fl?.nwsModerate),nwsMajor:cv(fl?.nwsMajor),nosMinor:cv(fl?.nosMinor),nosModerate:cv(fl?.nosModerate),nosMajor:cv(fl?.nosMajor)};
  }
+ function planDimensions(tr,mlist=[],summary=null){
+  const screenLine=summary&&finite(summary.exposed)?' ('+summary.exposed+' of '+summary.total+' assets exposed by the '+summary.label+' screen'+(typeof summary.source==='string'?', '+summary.source:'')+')':'';
+  return DIMENSIONS.map((d,i)=>{const n=i+1,m=mlist.find(x=>x.id===n),status=m?m.status:'not-available';
+   const condition=!m?'Not available here: '+(n===7?NEVER_7:n===10?NEVER_10:'no exposure screen has been run for this place')+'.':status==='computed'?'Computed here: '+m.display+screenLine+'.'+(m.review?' Flagged for review.':''):(status==='not-applicable'?'Not applicable here: ':'Not available here: ')+m.reason+'.';
+   return {id:n,name:METRIC_NAMES[i],technicalName:METRIC_TECH[i],pillar:pillarOf(n),phases:DIM_PHASES[n].slice(),review:!!m?.review,status,condition,inputs:m?.requires||'',mitigation:d.mitigation,nextSteps:d[tr]};});
+ }
  function buildPlan({place,ranking,modules,results,metrics,track,now,timeZone}={}){
   const tz=timeZone||place?.timeZone||undefined;
   const tr=track==='operator'?'operator':'public',res=results||{},get=n=>res[n]||null,ok=n=>get(n)?.status==='ok'&&get(n).data?get(n):null,fd=v=>format.date(v,tz),dist=v=>format.distance(v);
@@ -1027,10 +1046,7 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
    :{id:'prepare',label:'Prepare',basis:'No active NWS watch or warning at this point.'+advLine,until:null,alertId:null};
   /* Dimensions */
   const mlist=Array.isArray(metrics?.metrics)?metrics.metrics:[],summary=metrics?.screenSummary||null;
-  const screenLine=summary&&finite(summary.exposed)?' ('+summary.exposed+' of '+summary.total+' assets exposed by the '+summary.label+' screen'+(typeof summary.source==='string'?', '+summary.source:'')+')':'';
-  const dimensions=DIMENSIONS.map((d,i)=>{const n=i+1,m=mlist.find(x=>x.id===n),status=m?m.status:'not-available';
-   const condition=!m?'Not available here: '+(n===7?NEVER_7:n===10?NEVER_10:'no exposure screen has been run for this place')+'.':status==='computed'?'Computed here: '+m.display+screenLine+'.'+(m.review?' Flagged for review.':''):(status==='not-applicable'?'Not applicable here: ':'Not available here: ')+m.reason+'.';
-   return {id:n,name:METRIC_NAMES[i],technicalName:METRIC_TECH[i],pillar:pillarOf(n),phases:DIM_PHASES[n].slice(),review:!!m?.review,status,condition,inputs:m?.requires||'',mitigation:d.mitigation,nextSteps:d[tr]};});
+  const dimensions=planDimensions(tr,mlist,summary);
   /* Actions: real records first, then labeled general guidance */
   const mods=(Array.isArray(modules)?modules:moduleStatus({ranking,place,results:res})).filter(m=>m.status==='leading'),actions=[],used=new Set();
   const add=(module,key,o)=>{const r=res[key]&&typeof res[key]==='object'?res[key]:null,general=o.source==='General guidance';actions.push({id:module+'-'+key+'-'+actions.length,track:tr,module,text:o.text,basis:o.basis||null,source:o.source||null,dataDate:o.dataDate||null,dataDateText:general?null:o.dataDate?null:r?.dataDateText||'Data date not published by this source',checkedAt:general?null:r?.fetchedAt||null,escalateTo:o.escalateTo||null,reviewAfter:o.reviewAfter||null});};
@@ -1091,7 +1107,7 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
   return {phase,suggestedPhase,phases,stepNote:STEP_NOTE[tr],dimensions,actions,limitations,revision:'rev-'+fnv(JSON.stringify(evidence))};
  }
 
- root.CREngine={HAZARDS,MODULES,LIFELINES,PILLARS,METRIC_NAMES,METRIC_TECH,PLAN_PHASES,PLAYBOOK,alertHazards,rankHazards,moduleStatus,sourceCoverage,screenFrom,nfhlRank,spcRank,computeMetrics,coastalScope,coastalLevelScreen,ofsPeak,buildPlan,floodLevelsMllw,format,distanceKm,nearest};
+ root.CREngine={HAZARDS,MODULES,LIFELINES,PILLARS,METRIC_NAMES,METRIC_TECH,PLAN_PHASES,PLAYBOOK,alertHazards,rankHazards,moduleStatus,sourceCoverage,screenFrom,nfhlRank,spcRank,computeMetrics,coastalScope,coastalLevelScreen,ofsPeak,planDimensions,buildPlan,floodLevelsMllw,format,distanceKm,nearest};
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <!-- END COMMUNITY RESILIENCE ENGINE -->
@@ -2822,22 +2838,23 @@ function sourceStatus(id){
 }
 function renderSources(){
  const ids=Object.keys(S.SOURCES).concat('map');
- const rows=ids.map(id=>{
+ const statuses=ids.map(sourceStatus);
+ const sourceRow=({id,i})=>{
   const d=id==='map'?{title:'Map tiles and map library',owner:'OpenStreetMap contributors; Leaflet',link:'https://www.openstreetmap.org/copyright',coverage:'Map images only; the map is optional and every panel works without it.'}:S.SOURCES[id];
-  const s=sourceStatus(id),r=s.r;
+  const s=statuses[i],r=s.r;
   const date=r?r.dataDateText:id==='map'?'Live tiles, no release date':'Shown after it runs';
   return '<tr data-rs-source="'+esc(id)+'" data-status="'+esc(s.status)+'"><td data-label="Source"><b>'+extLink(r&&r.link||d.link,r&&r.title||d.title)+'</b><br>'+labels(r||d)+'</td>'+
    '<td data-label="Status">'+badge(s.status)+'<br><span class="rs-muted">'+esc(s.text)+'</span></td>'+
    '<td data-label="Data date">'+esc(date)+'</td><td data-label="Owner">'+esc(r&&r.owner||d.owner)+'</td>'+
    '<td data-label="Coverage">'+esc(r&&r.coverage||d.coverage)+'</td></tr>';
- });
+ };
  // Failures first, then partial or not covered, so they are seen before the long list.
  const RANK={unavailable:0,partial:1,'not-covered':2,loading:3};
- const order=ids.map((id,i)=>({id,i,st:sourceStatus(id).status})).sort((a,b)=>(RANK[a.st]??9)-(RANK[b.st]??9)||a.i-b.i);
- const sorted=order.map(o=>rows[o.i]),attention=order.filter(o=>o.st==='unavailable'||o.st==='partial');
- const counts={};ids.forEach(id=>{const st=sourceStatus(id).status;counts[st]=(counts[st]||0)+1;});
+ const order=ids.map((id,i)=>({id,i,st:statuses[i].status})).sort((a,b)=>(RANK[a.st]??9)-(RANK[b.st]??9)||a.i-b.i);
+ const sorted=order.map(sourceRow),attention=order.filter(o=>o.st==='unavailable'||o.st==='partial');
+ const counts={};statuses.forEach(({status:st})=>{counts[st]=(counts[st]||0)+1;});
  const summary=Object.keys(counts).map(k=>counts[k]+' '+(STATUS_LABEL[k]||k).toLowerCase()).join(', ');
- const attn=attention.length?'<ul class="rs-status">'+attention.map(o=>{const d=o.id==='map'?{title:'Map tiles and map library'}:S.SOURCES[o.id],st=sourceStatus(o.id);return stRow(esc(st.r&&st.r.title||d.title),st.status,esc(st.text));}).join('')+'</ul>':'<p class="rs-muted">No source has failed for this search.</p>';
+ const attn=attention.length?'<ul class="rs-status">'+attention.map(o=>{const d=o.id==='map'?{title:'Map tiles and map library'}:S.SOURCES[o.id],st=statuses[o.i];return stRow(esc(st.r&&st.r.title||d.title),st.status,esc(st.text));}).join('')+'</ul>':'<p class="rs-muted">No source has failed for this search.</p>';
  paint('rs-sources-body','<p class="rs-note">'+esc(ids.length+' sources: '+summary)+'.</p>'+(state.place?'<h3>Sources that failed or answered in part</h3>'+attn:waitingBox())+'<details class="rs-more" data-keep="sources-all"><summary>Show all '+esc(ids.length)+' sources with status, data date, owner and coverage</summary><div class="rs-table-wrap"><table class="rs-table rs-stack rs-sources-table"><thead><tr><th scope="col">Source</th><th scope="col">Status</th><th scope="col">Data date</th><th scope="col">Owner</th><th scope="col">Coverage</th></tr></thead><tbody>'+sorted.join('')+'</tbody></table></div></details>');
 }
 
@@ -2904,7 +2921,7 @@ function drawMap(){
 
 /* ---------- render everything that changed ---------- */
 // A short summary right under the place line: leading hazards, alerts and failed sources, each with its status.
-function renderSummary(){
+function renderSummary(getPlan=currentPlan){
  const p=state.place,el=$('rs-summary');
  if(!p||state.phase!=='place'){el.hidden=true;$('rs-nav').hidden=true;paint('rs-summary','');return;}
  el.hidden=false;
@@ -2927,9 +2944,12 @@ function renderSummary(){
  if(eq&&finite(eq.count))chips.push(nowChip('Earthquakes, 30 days',String(eq.count),'muted'));
  if(ou&&ou.duke)chips.push(nowChip('Duke Energy',num(ou.duke.out)+(ou.duke.out===1?' customer':' customers')+' without power in Pinellas County',ou.duke.out?'warn':'muted'));
  else if(ou&&ou.items&&ou.items.length){const meters=ou.items.reduce((s,x)=>s+(finite(x.metersAffected)?x.metersAffected:0),0);chips.push(nowChip('Outages',num(meters)+(meters===1?' meter':' meters'),'warn'));}
- paint('rs-summary','<div class="rs-now-row" data-rs-now>'+chips.join('')+'</div><dl class="rs-dl"><dt>Active alerts</dt><dd'+(urgent?' class="rs-err"':'')+'>'+(urgent?'<b>'+esc(al)+'</b>':esc(al))+' <a href="#rs-live">Live now</a></dd><dt>Response plan</dt><dd>'+esc(state.ranking?'Phase: '+currentPlan().phase.label.replace(/^Phase not set: .*$/,'not set')+'.':'Loading.')+' <a href="#rs-plan">Open the plan</a></dd><dt>Leading hazards, by county-wide yearly loss</dt><dd>'+hz+' <a href="#rs-ranking">Ranking</a></dd><dt>Sources</dt><dd>'+(down?'<b>'+esc(plural(down,'source'))+' unavailable.</b> ':'None unavailable so far. ')+'<a href="#rs-sources">Sources and status</a></dd></dl>');
+ paint('rs-summary','<div class="rs-now-row" data-rs-now>'+chips.join('')+'</div><dl class="rs-dl"><dt>Active alerts</dt><dd'+(urgent?' class="rs-err"':'')+'>'+(urgent?'<b>'+esc(al)+'</b>':esc(al))+' <a href="#rs-live">Live now</a></dd><dt>Response plan</dt><dd>'+esc(state.ranking?'Phase: '+getPlan().phase.label.replace(/^Phase not set: .*$/,'not set')+'.':'Loading.')+' <a href="#rs-plan">Open the plan</a></dd><dt>Leading hazards, by county-wide yearly loss</dt><dd>'+hz+' <a href="#rs-ranking">Ranking</a></dd><dt>Sources</dt><dd>'+(down?'<b>'+esc(plural(down,'source'))+' unavailable.</b> ':'None unavailable so far. ')+'<a href="#rs-sources">Sources and status</a></dd></dl>');
 }
 const RENDERERS=[renderSummary,renderChooser,renderGeo,renderRanking,renderLive,renderModules,renderLocal,renderLifelines,renderContext,renderMetrics,renderPlan,renderSources];
+// Before the very first search the banner replaces six hidden place panels.
+// Keep the full source table ready even for the first keyboard interaction.
+const INITIAL_RENDERERS=[renderSummary,renderChooser,renderGeo,renderMetrics,renderPlan,renderSources];
 // Until a place is found, one banner stands in for the place panels (they would each say the same thing).
 function renderNoPlace(){
  const idle=!state.place||state.phase!=='place',main=$('rs-main');
@@ -2944,7 +2964,11 @@ function renderAll(){
  const busy=state.phase==='geocoding'||state.phase==='locating',btn=$('rs-search');
  if(btn.textContent!==(busy?'Searching...':'Search')){btn.textContent=busy?'Searching...':'Search';btn.setAttribute('aria-busy',busy?'true':'false');}
  announceSettled();
- RENDERERS.forEach(fn=>{try{fn();}catch(e){console.error(e);}});
+ // One snapshot for the phase badge and its checklist during this render only.
+ let snapshot;
+ const getPlan=()=>snapshot||(snapshot=currentPlan());
+ const renderers=!state.run&&state.phase==='idle'&&!state.place?INITIAL_RENDERERS:RENDERERS;
+ renderers.forEach(fn=>{try{if(fn===renderSummary||fn===renderPlan)fn(getPlan);else fn();}catch(e){console.error(e);}});
  try{drawMap();}catch(e){hasMap=false;mapDown('The map could not be drawn.');}
 }
 function say(text){$('rs-live-say').textContent=text;}
@@ -3496,17 +3520,17 @@ function dimensionsHtml(dims){
  const help=window.ConsoleMetricHelp;
  return dims.map(dm=>'<div class="rs-dim" data-rs-dimension="'+dm.id+'" data-status="'+esc(dm.status)+'"><h4>'+dm.id+'. '+(help?help.label(dm.id,dm.name,dm.condition):esc(dm.name))+' <span class="rs-muted">('+esc(dm.pillar)+')</span></h4><p>'+esc(dm.condition)+'</p><p><b>How it is used:</b> '+esc(dm.mitigation)+'</p><p><b>Next steps:</b> '+esc(dm.nextSteps)+'</p>'+(dm.phases&&dm.phases.length?'<p><b>Phases:</b> '+esc(dm.phases.map(id=>(E.PLAN_PHASES.find(x=>x.id===id)||{}).label).join(', '))+'</p>':'')+'</div>').join('');
 }
-function renderPlan(){
+function renderPlan(getPlan=currentPlan){
  $('rs-track-public').setAttribute('aria-pressed',String(state.track==='public'));
  $('rs-track-operator').setAttribute('aria-pressed',String(state.track==='operator'));
  $('rs-export-plan').disabled=$('rs-export-text').disabled=!state.place;
  if(!state.place){
   // The plan shell renders before any search (and offline): the ten dimensions, each not available until a place is found.
   state.plan=null;
-  const shell=E.buildPlan({place:null,ranking:null,modules:[],results:{},track:state.track,now:Date.now()}).dimensions.map(dm=>Object.assign({},dm,{condition:dm.id===7||dm.id===10?dm.condition:'Not available here: search for a place first; the diagnostics then need a run exposure screen.'}));
+  const shell=E.planDimensions(state.track).map(dm=>Object.assign({},dm,{condition:dm.id===7||dm.id===10?dm.condition:'Not available here: search for a place first; the diagnostics then need a run exposure screen.'}));
   paint('rs-plan-body',waitingBox()+'<details class="rs-more" data-keep="plan-dims"><summary><b>Ten dimensions</b> (search for a place first)</summary>'+dimensionsHtml(shell)+'</details>');return;
  }
- const plan=state.plan=currentPlan(),ph=plan.phase;
+ const plan=state.plan=getPlan(),ph=plan.phase;
  // As on the Coastal plan, a check is a review of this evidence, so new evidence clears the checks. Nothing is saved.
  if(state.planRevision!==plan.revision){state.planRevision=plan.revision;state.planChecks=new Set();}
  const selected=plan.phases.find(x=>x.id===(state.planPhase||plan.suggestedPhase||'prepare'))||plan.phases[0];

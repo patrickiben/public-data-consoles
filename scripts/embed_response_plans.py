@@ -129,7 +129,23 @@ def kernel_script(root, slug):
     payload = (directory / (name + ".b64")).read_text(encoding="ascii").strip()
     if template.count("__CONSOLE_WASM__") != 1 or not base64.b64decode(payload, validate=True).startswith(b"\x00asm\x01\x00\x00\x00"):
         raise ValueError("Invalid console module " + name)
-    return template.replace("__CONSOLE_WASM__", payload) + "\n"
+    script = template.replace("__CONSOLE_WASM__", payload) + "\n"
+    if slug == "community-resilience":
+        # No spatial inputs exist until a place has been chosen. Prepare after
+        # navigation, or immediately on first access if the user gets there first.
+        script = """(function (root) {
+  if (typeof WebAssembly === 'undefined') return;
+  function prepare() {
+    delete root.ConsoleKernels;
+""" + script + """    return root.ConsoleKernels;
+  }
+  Object.defineProperty(root, 'ConsoleKernels', {configurable:true, get:prepare});
+  root.addEventListener('load', function () {
+    root.setTimeout(function () { void root.ConsoleKernels; }, 0);
+  }, {once:true});
+})(globalThis);
+"""
+    return script
 
 
 def generate(root=ROOT, check=False):

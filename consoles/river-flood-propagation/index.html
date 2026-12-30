@@ -240,7 +240,12 @@ header .s{color:var(--ink2);font-size:14.5px;margin-top:7px;max-width:760px}
   ];
   var basisNames = { measured: 'MEASURED', modeled: 'MODELED', interpretive: 'INTERPRETIVE', demo: 'DEMO · practice only' };
   function text(value) { return value == null ? '' : String(value); }
-  function esc(value) { return text(value).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  function entity(c) { return entities[c]; }
+  function esc(value) {
+    var s = text(value);
+    return /[&<>"']/.test(s) ? s.replace(/[&<>"']/g, entity) : s;
+  }
   // Label separator: a console page may set <html data-cr-separator=": ">; otherwise the long-standing spaced dash is kept.
   function separator() { var value = doc && doc.documentElement ? doc.documentElement.getAttribute('data-cr-separator') : null; return value ? value : ' \u2014 '; }
   function url(value) { return /^https?:\/\/[^\s]+$/i.test(text(value)) ? text(value) : ''; }
@@ -354,7 +359,8 @@ header .s{color:var(--ink2);font-size:14.5px;margin-top:7px;max-width:760px}
     // Rust indexes canonical IDs once per evaluation. Copy the ten slots
     // before any nested evaluation can reuse the shared buffer.
     var kernels = root.ConsoleKernels, slots = null;
-    if (kernels && diagnostics.length <= kernels.data.length) {
+    if (kernels && kernels.api && typeof kernels.api.index_metrics === 'function' &&
+        kernels.data && kernels.data.length >= Math.max(10, diagnostics.length)) {
       for (var k = 0; k < diagnostics.length; ++k) kernels.data[k] = diagnostics[k].metricId || 0;
       if (kernels.api.index_metrics(diagnostics.length)) slots = kernels.data.slice(0, 10);
     }
@@ -520,6 +526,7 @@ header .s{color:var(--ink2);font-size:14.5px;margin-top:7px;max-width:760px}
       });
       var shortcut = doc.getElementById('console-response-shortcut');
       if (shortcut) shortcut.addEventListener('click', function (event) {
+        if (!panel.dataset.rendered) render();
         var group = panel.querySelector('[data-cr-section="plan"]'); if (group) group.open = true;
         event.preventDefault(); var checklist = panel.querySelector('[data-cr-section="actions"]'); if (checklist) checklist.open = true;
         scrollToSection(panel);
@@ -543,10 +550,15 @@ header .s{color:var(--ink2);font-size:14.5px;margin-top:7px;max-width:760px}
         if (printMedia.addEventListener) printMedia.addEventListener('change', function (event) { if (event.matches) beginPrint(); else endPrint(); });
       }
     }
-    render();
+    // The adapter normally supplies evidence during this same DOMContentLoaded
+    // dispatch. Keep the unknown state for standalone or late adapters.
+    if (payload) render();
+    else root.setTimeout(function () { if (!payload) render(); }, 0);
   }
-  function currentPlan() {
-    var plan = evaluate(payload);
+  function currentPlan(assessment) {
+    // Reuse only this synchronous update. Local flags must never mutate the
+    // evidence used for change detection, including when a check renews it.
+    var plan = assessment ? Object.assign({}, assessment, { actions: assessment.actions.slice() }) : evaluate(payload);
     manualReview.forEach(function (n) {
       var d = plan.diagnostics.find(function (item) { return item.metricId === n; }); if (!d) return;
       var authority = plan.actions.find(function (a) { return a.track === 'operator' && a.diagnosticIds.includes(d.id) && a.authorityUrl; });
@@ -561,10 +573,10 @@ header .s{color:var(--ink2);font-size:14.5px;margin-top:7px;max-width:760px}
     plan.manualAssessments = Array.from(manualReview).sort(function (a, b) { return a - b; }).map(function (n) { return { metricId: n, assessment: 'review needed', basis: 'self-reported local planning' }; });
     return plan;
   }
-  function render() {
+  function render(assessment) {
     if (!doc) return;
     var panel = doc.getElementById('console-response'); if (!panel || !panel.dataset.mounted) return;
-    var plan = currentPlan(), unknown = plan.diagnostics.filter(function (d) { return d.metricId && d.status === 'unknown'; }).length;
+    var plan = currentPlan(assessment), unknown = plan.diagnostics.filter(function (d) { return d.metricId && d.status === 'unknown'; }).length;
     var selected = plan.actions.filter(function (a) { return a.track === track && a.selected; });
     var open = new Set(Array.from(panel.querySelectorAll('details[open]')).map(function (d) { return d.dataset.crSection; }));
     var focused = doc.activeElement && panel.contains(doc.activeElement) ? focusKey(doc.activeElement) : '';
@@ -711,9 +723,9 @@ header .s{color:var(--ink2);font-size:14.5px;margin-top:7px;max-width:760px}
       lastAssessment = assessment;
       acknowledgments.clear(); manualReview.clear();
     }
-    evidenceRevision = nextEvidence; revision = nextRevision; payload = input || {}; render();
+    evidenceRevision = nextEvidence; revision = nextRevision; payload = input || {}; render(assessment);
   }
-  function connect(read, selectors) {
+  function connect(read, selectors, options) {
     var stopped = false, timer = null, interval = null, observer = null, targets = Array.isArray(selectors) ? selectors : selectors ? [selectors] : [];
     function update() {
       if (stopped) return;
@@ -723,8 +735,13 @@ header .s{color:var(--ink2);font-size:14.5px;margin-top:7px;max-width:760px}
     function start() {
       if (stopped) return;
       update();
-      if (!doc || !root.MutationObserver) return;
-      observer = new root.MutationObserver(function (records) {
+      if (!doc) return;
+      interval = root.setInterval(function () { if (!doc.hidden) update(); }, 60000);
+      doc.addEventListener('visibilitychange', visible);
+      // Public reference text can age, but edits to the private form cannot change it.
+      // An empty selector list still watches all changes unless explicitly disabled.
+      if (options && options.observeDom === false) return;
+      if (root.MutationObserver) observer = new root.MutationObserver(function (records) {
         var relevant = records.some(function (record) {
           var el = record.target.nodeType === 1 ? record.target : record.target.parentElement;
           if (!el || el.closest('#console-response,#console-metric-tooltip')) return false;
@@ -732,9 +749,7 @@ header .s{color:var(--ink2);font-size:14.5px;margin-top:7px;max-width:760px}
         });
         if (relevant) { root.clearTimeout(timer); timer = root.setTimeout(update, 80); }
       });
-      observer.observe(doc.body, { subtree: true, childList: true, characterData: true, attributes: true });
-      interval = root.setInterval(function () { if (!doc.hidden) update(); }, 60000);
-      doc.addEventListener('visibilitychange', visible);
+      if (observer) observer.observe(doc.body, { subtree: true, childList: true, characterData: true, attributes: true });
       doc.addEventListener('change', changed);
       doc.addEventListener('input', changed);
     }
@@ -756,7 +771,7 @@ header .s{color:var(--ink2);font-size:14.5px;margin-top:7px;max-width:760px}
   function wasserstein1(left, right) {
     if (!Array.isArray(left) || !Array.isArray(right) || !left.length || !right.length ||
         !left.every(Number.isFinite) || !right.every(Number.isFinite)) return null;
-    if (root.ConsoleKernels) {
+    if (root.ConsoleKernels && typeof root.ConsoleKernels.distance === 'function') {
       var accelerated = root.ConsoleKernels.distance(left, right);
       if (accelerated !== undefined) return accelerated;
     }
@@ -1028,8 +1043,10 @@ header .s{color:var(--ink2);font-size:14.5px;margin-top:7px;max-width:760px}
   'use strict';
   if (typeof WebAssembly === 'undefined' || typeof atob !== 'function') return;
   try {
-    const raw = atob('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');
-    const bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
+    const encoded = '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';
+    const bytes = typeof Uint8Array.fromBase64 === 'function'
+      ? Uint8Array.fromBase64(encoded)
+      : Uint8Array.from(atob(encoded), c => c.charCodeAt(0));
     const api = new WebAssembly.Instance(new WebAssembly.Module(bytes),
       {env: {log: Math.log, sqrt: Math.sqrt}}).exports;
     const data = new Float64Array(api.memory.buffer, api.offset(), api.capacity());

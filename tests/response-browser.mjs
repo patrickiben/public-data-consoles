@@ -87,12 +87,36 @@ async function checkAnnualSelection(page) {
   assert.equal(await page.locator('#annualDate').textContent(), latest);
   assert(await year.evaluate(el => el === document.activeElement));
   const country = page.locator('#cysel');
+  const sync=await page.evaluate(()=>{
+    const indicator=document.getElementById('annualMetric');
+    const target=[...indicator.options].find(o=>o.value!==indicator.value);
+    if(!target)throw new Error('Missing alternative indicator');
+    indicator.value=target.value;
+    indicator.dispatchEvent(new Event('change',{bubbles:true}));
+    const selected=JSON.parse(ConsoleResponse.exportPlan().plan.selectionKey);
+    return [selected[1],selected[2],document.getElementById('cysel').value,indicator.value];
+  });
+  assert.deepEqual(sync.slice(0,2),sync.slice(2),'A same-turn export must use the selected country and indicator');
+  const direct=await page.evaluate(()=>{
+    const indicator=document.getElementById('annualMetric');
+    const btn=[...document.querySelectorAll('#cmpind button')].find(b=>b.dataset.k!==indicator.value);
+    if(!btn)throw new Error('Missing profile indicator');
+    btn.click();
+    return [JSON.parse(ConsoleResponse.exportPlan().plan.selectionKey)[2],indicator.value,btn.dataset.k];
+  });
+  assert.deepEqual(direct,[direct[2],direct[2],direct[2]],'Profile and export follow the same indicator');
   const selected = await country.inputValue();
   const target = page.locator('.rank-country').filter({visible:true});
   const destination = await target.evaluateAll((buttons, current) =>
     buttons.find(el => el.dataset.country !== current)?.dataset.country, selected);
   assert(destination);
-  await page.locator('.rank-country[data-country="'+destination+'"]:visible').first().click();
+  const row=page.locator('.rank-country[data-country="'+destination+'"]:visible').first();
+  await row.evaluate(button=>button.addEventListener('click',()=>{
+    window.rankResult=[JSON.parse(ConsoleResponse.exportPlan().plan.selectionKey).slice(1,3),document.getElementById('annualMetric').value];
+  },{once:true}));
+  await row.click();
+  const rank=await page.evaluate(()=>window.rankResult);
+  assert.deepEqual(rank[0],[destination,rank[1]],'Ranked row and immediate export agree');
   assert.equal(await country.inputValue(), destination);
   assert.equal(new URL(page.url()).hash, '#annualHero');
 }
@@ -160,6 +184,11 @@ try{
     assert.equal(exported.plan.manualAssessments[0].metricId,2);
     assert.equal(exported.plan.actions.find(a=>a.id==='manual-review-2').phase,'verify');
     assert.match(await page.locator('[data-cr-metric="2"]').textContent(),/Required inputs:.*Analytical mitigation:.*How this parameter informs the plan.*Verify inputs.*Next:/s);
+    const renewed=plan();renewed.evidence[0].checkedAt='2026-10-23T14:00:00Z';
+    await page.evaluate(p=>ConsoleResponse.set(p),renewed);
+    assert.equal(await page.locator('[data-cr-action="manual-review-2"]').count(),1);
+    await page.evaluate(p=>ConsoleResponse.set(p),plan(20));
+    assert.equal(await page.locator('[data-cr-action="manual-review-2"]').count(),0);
   });
   await fixture('acknowledgments survive check-only updates and reset for evidence/context changes',async page=>{
     await page.locator('[data-cr-ack="watch"]').check();
@@ -172,6 +201,23 @@ try{
     await page.locator('[data-cr-ack="watch"]').check();checked.context='Public fixture B';
     await page.evaluate(p=>ConsoleResponse.set(p),checked);
     assert.equal(await page.locator('[data-cr-ack="watch"]').isChecked(),false);
+  });
+  await fixture('partial modules and missing mutation observation keep the fallback and clock active',async page=>{
+    const result=await page.evaluate(p=>{
+      const original=window.MutationObserver,modules=window.ConsoleKernels,interval=window.setInterval;
+      let unsubscribe,tick,reads=0;
+      try{
+        window.MutationObserver=undefined;window.ConsoleKernels={api:{}};
+        window.setInterval=(callback,delay)=>{if(delay===60000)tick=callback;return 0;};
+        unsubscribe=ConsoleResponse.connect(()=>{reads++;return p;},[],{observeDom:false});
+        tick();unsubscribe();tick();
+        return [reads,ConsoleResponse.math.wasserstein1([1],[3]),ConsoleResponse.exportPlan().plan.diagnostics.length];
+      }finally{
+        if(unsubscribe)unsubscribe();
+        window.MutationObserver=original;window.ConsoleKernels=modules;window.setInterval=interval;
+      }
+    },plan());
+    assert.deepEqual(result,[2,2,10]);
   });
   await fixture('export downloads local structured evidence and print remains accessible',async page=>{
     await page.locator('[data-cr-ack="watch"]').check();
@@ -230,6 +276,14 @@ try{
           }
           assert.equal(await page.locator('#rs-export-plan').count(),1);
           assert.equal(await page.evaluate(()=>window.CRPage.exportPlan()),null,'No plan is exported before a place is found');
+          const sourceList=page.locator('[data-keep="sources-all"]');
+          const sourceCount=await sourceList.locator('tbody tr').count();
+          assert.ok(sourceCount>30,'Initial source list is ready before a search');
+          const summary=sourceList.locator('summary');
+          await summary.focus();await summary.press('Enter');
+          assert.equal(await sourceList.getAttribute('open'),'');
+          assert.equal(await sourceList.locator('tbody tr').count(),sourceCount);
+          assert.ok(await summary.evaluate(el=>el===document.activeElement));
         }else if(entry.native){
           await page.locator('[data-tab="plan"]').click();
           await page.waitForFunction(()=>document.querySelectorAll('[data-cwr-metric] [data-metric-help]').length===10,{timeout:45000});
@@ -291,7 +345,26 @@ try{
         }
         if(entry.slug!=='resilience-telemetry')await checkPlanTheme(page,entry);
         if(entry.slug==='coastal-water-resilience')await checkCoastalSelection(page);
-        if(await page.locator('#annualYear').count())await checkAnnualSelection(page);
+        if(await page.locator('#annualYear').count()){
+          await checkAnnualSelection(page);
+          const fallback=await page.evaluate(()=>{
+            const by=id=>document.getElementById(id);
+            function opens(button,section,shortcut=false){
+              const box=document.querySelector('[data-cr-section="'+section+'"]');
+              box.open=false;by(button).focus();by(button).click();
+              return box.open&&document.activeElement===(shortcut?by('console-response-title'):box.querySelector('summary'));
+            }
+            const normal=opens('annualNext','actions')&&opens('annualImpact','impacts')&&opens('annualPlan','actions',true);
+            const disconnect=ConsoleResponse.connect(()=>{throw new Error('Test missing evidence');},[],{observeDom:false});
+            disconnect();
+            const noPriority=!by('cr-open-priorities');
+            const review=opens('annualNext','actions',true);
+            const impacts=opens('annualImpact','impacts');
+            by('cr-open-impacts').remove();
+            return [normal,noPriority,review,impacts,opens('annualImpact','actions',true)];
+          });
+          assert.deepEqual(fallback,[true,true,true,true,true],entry.slug+' keeps a reachable plan when the reader fails');
+        }
         assert.deepEqual(errors,[],entry.slug+' offline runtime errors');
         console.log('PASS response offline: '+entry.slug);passed++;
       }catch(error){
