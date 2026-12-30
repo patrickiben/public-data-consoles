@@ -759,10 +759,14 @@ body .m-primary:hover{background:#48339f}
 <ul>
 <li><strong>Binance.US crypto</strong>: daily klines for BTC, ETH and SOL. Only validated data are accepted.</li>
 <li><strong>Frankfurter FX</strong> (api.frankfurter.dev, ECB reference rates): USD against EUR, JPY, CHF and AUD.</li>
-<li><strong>Yahoo Finance daily charts</strong>: <code>^VIX</code> and all 43 US-listed stocks and ETFs. A browser cannot call Yahoo directly, so requests go through a relay: an optional self-hosted Cloudflare worker if one is set in the page's <code>EQUITY_PROXY</code> setting (empty by default), otherwise the public <code>api.allorigins.win</code> relay, with a 9-second timeout. If the relay times out, the last accepted prices remain in use.</li>
+<li><strong>Stocks, ETFs and VIX.</strong> The dashboard first checks Yahoo Finance through a relay. If the request fails, leaves a gap or returns an old history, the browser checks daily files directly. <a href="https://etfiq.com/data/">ETFIQ</a> supplies 40 funds (data powered by <a href="https://www.tiingo.com/">Tiingo.com</a>). <a href="https://github.com/Pubmarks/datasets#cdn">Pubmarks</a> supplies AAPL, MSFT and NVDA from Yahoo Finance. <a href="https://github.com/datasets/finance-vix">DataHub</a> supplies the Cboe VIX index.</li>
 <li><strong>Binance.US order book</strong>: top-20 depth for BTC, ETH and SOL every 5 seconds, used only by the <a href="#sobi">bid vs ask card</a> (not listed in Data health).</li>
 </ul>
-<p>If a refresh changes no prices, nothing is recomputed. Which panels recompute when prices do change is listed under <a href="#s12">Monitoring and backtests</a>.</p>
+<p><strong>How the backup works.</strong> A daily file must match five consecutive stored closes at the join, within half a cent or 0.005 index points. The dashboard checks for missing U.S. stock sessions. Fund prices account for share splits and exclude reinvested distributions. VIX can have additional observation dates. The calculation matches markets by date.</p>
+<p><strong>Which VIX close wins?</strong> The dashboard checks DataHub for published Cboe closes, even when Yahoo works. Yahoo can extend that series when the five closing dates and prices at the join agree. The next Cboe release can replace a provisional Yahoo value.</p>
+<p><strong>How recent are the prices?</strong> The dashboard counts full U.S. stock sessions before today in UTC. It checks a backup if Yahoo misses a session. A daily file can lag by one session. If the only available download is older, the dashboard flags the delay. If a check fails, the previous history stays available.</p>
+<p>The browser uses daily files for local calculations and may reuse a recent check for up to an hour. Open <strong>Data sources</strong> to see which providers supplied the histories and how far they extend.</p>
+<p>If a refresh changes no prices, nothing is recomputed. See <a href="#s12">Monitoring and backtests</a> for the panels that update when prices change.</p>
 
 <h3>Data health indicators</h3>
 <p>The Data health card (on every tab) shows one chip per source, each with a coloured dot:</p>

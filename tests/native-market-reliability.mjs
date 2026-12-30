@@ -127,5 +127,50 @@ try{
   state.books='valid';state.holdBooks=true;const calls=state.requests.length;assert.equal(await page.evaluate(()=>{window.oldBook=pollOBI();return oldBook===pollOBI();}),true);await waitHeld(state,'book',3);assert.equal(state.requests.slice(calls).filter(x=>x.type==='book').length,3);
   state.holdBooks=false;state.book=book(101);await page.evaluate(()=>{window.newBook=pollOBI({supersede:true});});assert.equal(await page.evaluate(()=>newBook),true);assert.equal(await page.evaluate(()=>oldBook),false);release(state,'book');await page.evaluate(()=>new Promise(r=>setTimeout(r,10)));assert.equal(await page.evaluate(()=>OBI.BTC.lastUpdateId),101);
  });
+ await scenario('daily backup validates identity, session boundaries and age before any price changes',async page=>{
+  await page.clock.setSystemTime(new Date('2026-12-01T04:00:00Z'));
+  const result=await page.evaluate(async()=>{
+   const dates=['2026-11-19','2026-11-20','2026-11-23','2026-11-24','2026-11-25','2026-11-27','2026-11-30'];
+   const prices=[101,102,103,104,105,106,107];
+   const asset={dayk:dates.slice(0,5).map(d=>dayKeyFromMs(Date.parse(d))),close:prices.slice(0,5)};
+   asset.vintage=asset.dayk.at(-1);
+   const fund={ticker:'SPY',schemaVersion:1,cite:{publisher:'ETFIQ'},source:{close:'Tiingo'},
+    closeBasis:"split adjusted to today's share basis, in dollars",count:dates.length,first:dates[0],last:dates.at(-1),
+    asOf:dates.at(-1),dates,close:prices,tri:prices.map(v=>v*2),checks:{suspectDays:[]}};
+   const read=async(change={})=>{
+    try{return await checkedAppend('SPY',JSON.stringify({...fund,...change}),asset);}
+    catch(error){return error.message;}
+   };
+   const {calendar}=await marketValidator();
+   const lag=d=>sessionLag({vintage:dayKeyFromMs(Date.parse(d))},calendar);
+   const daily=await read();
+   const tests=await Promise.all([read({ticker:'DIA'}),read({closeBasis:'total return'}),read({close:[101,102,103,104,52,106,107]}),
+    read({dates:dates.filter((_,i)=>i!==5),close:prices.filter((_,i)=>i!==5),count:6}),read({close:[101,102,103,104,105,0,107]})]);
+   const vix='DATE,OPEN,HIGH,LOW,CLOSE\n'+dates.map((d,i)=>[d,100,120,90,prices[i]].join(',')).join('\n');
+   const stock='date,open,high,low,close,volume\n'+dates.map((d,i)=>[d,100,120,90,prices[i],500].join(',')).join('\n');
+   return {daily,tests,lag:dates.slice(-3).map(lag),vix:await checkedAppend('VIX',vix,asset),stock:await checkedAppend('NVDA',stock,asset)};
+  });
+  assert.deepEqual(result.daily,[[Date.parse('2026-11-27'),106],[Date.parse('2026-11-30'),107]]);
+  assert.deepEqual(result.vix,result.daily);assert.deepEqual(result.stock,result.daily);
+  assert.deepEqual(result.lag,[2,1,0]);assert.ok(result.tests.every(t=>typeof t==='string'));
+  assert.equal(result.tests[3],'Missing stock session');
+ });
+ await scenario('Cboe history takes precedence, a matching newer tail can extend it, and canceled refreshes keep source status',async(page,state)=>{
+  const result=await page.evaluate(()=>{
+   const prior=STORE.VIX,days=prior.dayk.slice(-6);
+   const base={...prior,dayk:days.slice(0,5),vintage:days[4],close:[20,21,22,23,24]};
+   const newer={...prior,dayk:days,vintage:days[5],close:[20,21,22,23,24,25]};
+   const daily=()=>({candidate:{...base,src:'DataHub'}});
+   const merged=reconcileVix(daily(),newer).candidate;
+   const conflict=reconcileVix(daily(),{...newer,close:[20,21,22,23,23.9,25]}).candidate;
+   const final=reconcileVix({candidate:{...newer,close:[20,21,22,23,24,25.2],src:'DataHub'}},merged).candidate;
+   return [merged.src,merged.close,merged.confirmedLength,conflict.src,conflict.close,final.src,final.close.at(-1)];
+  });
+  assert.deepEqual(result,['DataHub + Yahoo',[20,21,22,23,24,25],5,'DataHub',[20,21,22,23,24],'DataHub',25.2]);
+  state.market='valid';await page.evaluate(()=>liveRefresh());
+  const saved=await page.evaluate(()=>[JSON.stringify(STORE),JSON.stringify(feedStatus),JSON.stringify(MARKET_STATE.results)]);
+  assert.equal(await page.evaluate(()=>{const p=liveRefresh();cancelMarketRefresh();return p;}),false);
+  assert.deepEqual(await page.evaluate(()=>[JSON.stringify(STORE),JSON.stringify(feedStatus),JSON.stringify(MARKET_STATE.results)]),saved);
+ });
  console.log('PASS '+count+' actual native market reliability groups');
 }finally{await browser.close();for(const socket of sockets)socket.destroy();await new Promise(resolve=>server.close(resolve));}
