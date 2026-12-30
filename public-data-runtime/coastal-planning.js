@@ -15,7 +15,30 @@
   return x/1e6===a&&y/1e6===b&&Number.isSafeInteger(x)&&Number.isSafeInteger(y)&&Number.isSafeInteger(x-y)?(x-y)/1e6:a-b;
  }
  function distance(a,b){const rad=Math.PI/180,dlat=(b.lat-a.lat)*rad,dlon=(b.lon-a.lon)*rad,x=Math.sin(dlat/2)**2+Math.cos(a.lat*rad)*Math.cos(b.lat*rad)*Math.sin(dlon/2)**2;return 6371.0088*2*Math.asin(Math.sqrt(clamp(x)));}
- function w1(a,b){if(!a.length||!b.length)return null;const x=a.slice().sort((a,b)=>a-b),y=b.slice().sort((a,b)=>a-b),points=[...new Set(x.concat(y))].sort((a,b)=>a-b);let i=0,j=0,total=0;for(let k=0;k<points.length-1;k++){while(i<x.length&&x[i]<=points[k])i++;while(j<y.length&&y[j]<=points[k])j++;total+=Math.abs(i/x.length-j/y.length)*(points[k+1]-points[k]);}return finite(total)?total:null;}
+ function w1(a,b){if(!a.length||!b.length)return null;const fast=globalThis.ConsoleKernels?.distance?.(a,b);if(fast!==undefined)return fast;const x=a.slice().sort((a,b)=>a-b),y=b.slice().sort((a,b)=>a-b),points=[...new Set(x.concat(y))].sort((a,b)=>a-b);let i=0,j=0,total=0;for(let k=0;k<points.length-1;k++){while(i<x.length&&x[i]<=points[k])i++;while(j<y.length&&y[j]<=points[k])j++;total+=Math.abs(i/x.length-j/y.length)*(points[k+1]-points[k]);}return finite(total)?total:null;}
+ // Keep only one geometry snapshot. Reuse the exact browser haversine
+ // distances across level changes, never a prior screen or its outputs.
+ let spatialCache=null;
+ function spatialMetrics(rows,radius,lo,hi){
+  const kernel=globalThis.ConsoleKernels,n=rows.length;
+  if(!kernel?.api?.spatial||n<1||n>700||!finite(radius)||!finite(hi)||!finite(lo)||!(radius>0&&hi>lo&&lo>=0))return null;
+  try{
+   const {api,data}=kernel;
+   if(!spatialCache||spatialCache.points.length!==n||rows.some((r,i)=>{
+    const old=spatialCache.points[i];return old.lat!==r.lat||old.lon!==r.lon;
+   })){
+    const km=new Float64Array(n*(n-1)/2);
+    let k=0;
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)km[k++]=distance(rows[i],rows[j]);
+    spatialCache={points:rows.map(r=>({lat:r.lat,lon:r.lon})),km};
+   }
+   if(data.length<3+n+spatialCache.km.length)return null;
+   for(let i=0;i<n;i++)data[3+i]=rows[i].screenStatus==='screened'?1:0;
+   data.set(spatialCache.km,3+n);
+   if(api.spatial(n,radius,lo,hi)!==1)return null;
+   return {sym:data[0]===-1?null:data[0],components:data[1],frontier:data[2]===-1?null:data[2]};
+  }catch{return null;}
+ }
  function nn(rows){if(rows.length<2)return null;const value=mean(rows.map((a,i)=>Math.min(...rows.filter((_,j)=>j!==i).map(b=>distance(a,b)))));return finite(value)&&value>0?value:null;}
  function components(rows,radius){const seen=new Set();let n=0;for(let i=0;i<rows.length;i++){if(seen.has(i))continue;n++;const q=[i];seen.add(i);for(let k=0;k<q.length;k++)for(let j=0;j<rows.length;j++)if(!seen.has(j)&&distance(rows[q[k]],rows[j])<=radius){seen.add(j);q.push(j);}}return n;}
  function population(rows,context,now){
@@ -68,9 +91,10 @@
   metric(1,populationBalance.value,populationBalance.value==null?'Not assessable':populationBalance.value.toFixed(2)+' pp geographic population-share minus distinct-basin-share contrast',finite(populationBalance.value)&&Math.abs(populationBalance.value)>1e-10,'Compare distinct source-basin footprints, deduplicate Census blocks and report the common Census year. '+(populationBalance.method||populationBalance.reason),'Review whether preparedness communications cover the named geographic footprints. Verify actual service customers separately; do not allocate pumping, crews or clinical resources from this contrast.','Complete exact basin matches, disjoint selected/comparison Census-block footprints, one reference year and positive geographic population denominator',{evidenceIds:populationBalance.sourceIds||[],threshold:'Any nonzero descriptive geographic-share contrast prompts evidence review; not a service-loss or equity alarm',extra:{method:populationBalance.method}});
   const w=w1(T.map(r=>r.groundElevationFt),C.map(r=>r.groundElevationFt));
   metric(2,w,w==null?'':w.toFixed(3)+' ft exact empirical terrain W1',false,'Compare exact terrain CDFs of screened and above-plane points. The split itself is defined by elevation; separation is descriptive, not evidence of a new event.','Review low-terrain public records and current official warnings; obtain surveyed equipment heights before station protection decisions.','Both terrain groups must be nonempty');
-  const a=coverage.completeGeometry?nn(T):null,b=coverage.completeGeometry?nn(C):null,sym=a&&b?1-Math.abs(1/a-1/b)/(1/a+1/b):null;
+  const spatial=complete&&coverage.completeGeometry?spatialMetrics(stationRows,1.5,.5,5):null;
+  const a=!spatial&&coverage.completeGeometry?nn(T):null,b=!spatial&&coverage.completeGeometry?nn(C):null,sym=spatial?spatial.sym:a&&b?1-Math.abs(1/a-1/b)/(1/a+1/b):null;
   metric(3,sym,sym==null?'':sym.toFixed(3)+' inverse-nearest-neighbor point-density symmetry',false,'Report mean nearest-neighbor distances in km within both groups; public station sampling density is not resident density, road travel or access.','Verify local access and service-area coverage using official sources; a dispersed map does not identify a route or crew requirement.','At least two distinct noncoincident points in each group',{spatial:true});
-  const componentCount=coverage.completeGeometry?components(T,1.5):null;
+  const componentCount=spatial?spatial.components:coverage.completeGeometry?components(T,1.5):null;
   metric(4,componentCount,componentCount+' geometric screened-point components at declared 1.5 km radius',false,'Count weak components of the geometric radius graph, not connected sewer assets or a full Euler characteristic. The 1.5 km radius is an analytical scale, not a validated response boundary.','Review spatially separated inspection questions against official roads and agency access instructions; do not infer isolated islands or pipe paths.','Valid point geometry and declared 1.5 km proximity scale',{spatial:true});
   const band=terrainRows.filter(r=>finite(plane)&&Math.abs(r.marginFt)<=1).length;
   metric(5,band,band+' points within declared ±1 ft terrain-plane band',band>0,'Recompute under a declared ±1 ft level perturbation. This is classification sensitivity, not survey uncertainty, forecast error probability or persistent homology.','Check forecast revisions and surveyed asset/equipment elevations before decisions involving points near the screen.','Complete terrain and declared ±1 ft sensitivity band',{threshold:'Any point in the declared sensitivity band prompts verification, not emergency activation'});
@@ -80,7 +104,7 @@
   const levels=options.levels,ladder=Array.isArray(levels)&&levels.length>=2&&levels.every(v=>finite(v)&&v!==-9999)&&levels.every((v,i)=>!i||v>levels[i-1])&&finite(levels.at(-1)-levels[0])&&levels.at(-1)>levels[0],span=ladder?levels.at(-1)-levels[0]:null;
   const auc=ladder&&terrainRows.length?mean(terrainRows.map(r=>clamp((levels.at(-1)-(r.groundElevationFt+offset))/span))):null;
   metric(8,auc,auc==null?'':(100*auc).toFixed(2)+'% normalized point-screen AUC over '+levels[0]+'–'+levels.at(-1)+' ft MLLW',false,'Use the exact integral of the empirical terrain CDF over the declared level range; no trapezoidal approximation to a step curve. It is neither event probability nor contaminated/affected flow or population.','Review long-term terrain-screen sensitivity alongside official hazard maps and actual engineering information; no automatic incident trigger follows.','At least two strictly ordered finite MLLW levels defining a positive finite span',{needsLevel:false,extra:{method:'mean(clamp((upperMLLW − (terrainNAVD88 + datumOffsetFt)) / (upperMLLW−lowerMLLW),0,1))'}});
-  const distances=coverage.completeGeometry&&T.length&&C.length?C.map(c=>Math.min(...T.map(t=>distance(c,t)))):null,frontier=distances?mean(distances.map(d=>clamp((5-Math.max(.5,d))/4.5))):null;
+  const distances=!spatial&&coverage.completeGeometry&&T.length&&C.length?C.map(c=>Math.min(...T.map(t=>distance(c,t)))):null,frontier=spatial?spatial.frontier:distances?mean(distances.map(d=>clamp((5-Math.max(.5,d))/4.5))):null;
   metric(9,frontier,frontier==null?'':(100*frontier).toFixed(2)+'% exact unweighted nearest-screened-distance AUC over 0.5–5 km',false,'Integrate the empirical nearest-screened-point distance CDF over the declared 0.5–5 km radius range. This is geometric proximity, not a flood frontier, upstream dependence or a consequence weight.','Review local warning and access information for nearby areas; do not interpret distances as travel times, routing, service dependence or safe buffers.','Both terrain groups nonempty; complete coordinates and declared 0.5–5 km range',{spatial:true});
   metric(10,null,'',false,'No verified directed station flow, capacity or operating state is available. Terrain slope, basin membership and nearest-neighbor points cannot establish pumped flow or hydraulic leakage.','Follow actual utility service notices and approved escalation channels; route verification and field response require the responsible operator.','Verified directed pipe/pump connectivity, capacities and timestamped operating observations');
   const forecastExposure=identityGood?forecast(options.forecastRows,stationRows,offset,options.now==null?Date.now():options.now):{status:'unknown',reason:'Complete unique station identities required',samples:[],sampleCount:0};

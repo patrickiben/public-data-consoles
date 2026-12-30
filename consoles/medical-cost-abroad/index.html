@@ -618,15 +618,23 @@ body.health{background:var(--bg)}
       return d;
     });
     diagnostics.forEach(function (d) { var n = Number(d.metricId == null ? d.dimension : d.metricId); d.metricId = Number.isInteger(n) && n >= 1 && n <= 10 ? n : null; });
+    // Rust indexes canonical IDs once per evaluation. Copy the ten slots
+    // before any nested evaluation can reuse the shared buffer.
+    var kernels = root.ConsoleKernels, slots = null;
+    if (kernels && diagnostics.length <= kernels.data.length) {
+      for (var k = 0; k < diagnostics.length; ++k) kernels.data[k] = diagnostics[k].metricId || 0;
+      if (kernels.api.index_metrics(diagnostics.length)) slots = kernels.data.slice(0, 10);
+    }
     var canonicalDiagnostics = metrics.map(function (metric, index) {
-      var matches = diagnostics.filter(function (d) { return d.metricId === index + 1; });
-      var d = matches.length === 1 ? matches[0] : { id: 'dimension-' + (index + 1), metricId: index + 1, status: 'unknown', evidenceIds: [], reasons: [], scope: 'planning', current: false };
+      var matches = slots ? null : diagnostics.filter(function (d) { return d.metricId === index + 1; });
+      var candidate = slots ? diagnostics[slots[index]] : matches.length === 1 ? matches[0] : null;
+      var d = candidate || { id: 'dimension-' + (index + 1), metricId: index + 1, status: 'unknown', evidenceIds: [], reasons: [], scope: 'planning', current: false };
       d = Object.assign({}, d, { canonicalLabel: metric[0], pillar: metric[1] });
-      if (matches.length > 1) { d.status = 'unknown'; d.reasons = ['Conflicting duplicate canonical dimension definitions.']; }
+      if (slots ? slots[index] === -2 : matches.length > 1) { d.status = 'unknown'; d.reasons = ['Conflicting duplicate canonical dimension definitions.']; }
       d.label = d.label || metric[0];
       d.requiredInputs = d.requiredInputs && (!Array.isArray(d.requiredInputs) || d.requiredInputs.length) ? d.requiredInputs : metric[2];
       d.analyticalMitigation = d.analyticalMitigation || 'Acquire and validate the required inputs; assess applicability before choosing an analysis.';
-      if (!matches.length) { d.rule = 'Not assessable from the supplied data.'; d.explanation = 'No validated metric or justified domain proxy has been supplied.'; }
+      if (slots ? slots[index] === -1 : !matches.length) { d.rule = 'Not assessable from the supplied data.'; d.explanation = 'No validated metric or justified domain proxy has been supplied.'; }
       return d;
     });
     diagnostics = canonicalDiagnostics.concat(diagnostics.filter(function (d) { return !d.metricId; }));
@@ -1014,7 +1022,11 @@ body.health{background:var(--bg)}
   }
   function wasserstein1(left, right) {
     if (!Array.isArray(left) || !Array.isArray(right) || !left.length || !right.length ||
-        left.concat(right).some(function (n) { return typeof n !== 'number' || !Number.isFinite(n); })) return null;
+        !left.every(Number.isFinite) || !right.every(Number.isFinite)) return null;
+    if (root.ConsoleKernels) {
+      var accelerated = root.ConsoleKernels.distance(left, right);
+      if (accelerated !== undefined) return accelerated;
+    }
     var a = left.slice().sort(function (x, y) { return x - y; }), b = right.slice().sort(function (x, y) { return x - y; });
     var points = Array.from(new Set(a.concat(b))).sort(function (x, y) { return x - y; }), i = 0, j = 0, area = 0;
     for (var k = 0; k < points.length - 1; k++) {
@@ -1038,23 +1050,7 @@ body.health{background:var(--bg)}
   if (!R) return;
 
   const families = Object.freeze({
-    'public-bathroom-finder': 'restroom',
-    'global-air-pollution': 'annual', 'global-demographic-transition': 'annual',
-    'global-health-atlas': 'annual', 'global-health-systems': 'annual',
-    'global-hiv-tb-malaria': 'annual', 'global-immunization': 'annual',
-    'global-maternal-child-health': 'annual', 'global-mental-health': 'annual',
-    'global-ncd-burden': 'annual', 'global-nutrition': 'annual',
-    'global-road-safety': 'annual', 'global-wash': 'annual',
-    'antimicrobial-resistance': 'burden', 'global-cancer': 'burden', 'global-ntds': 'burden',
-    'us-respiratory-surveillance': 'surveillance', 'us-overdose-surveillance': 'surveillance',
-    'global-outbreak-tracker': 'outbreak', 'nhs-scotland-strain': 'nhs',
-    'river-flood-network': 'riverNetwork', 'river-flood-propagation': 'riverChain',
-    'us-local-hazards': 'local', 'quake-consequence': 'quake',
-    'free-clinic-finder': 'clinic',
-    'us-grid-strain': 'grid', 'resilience-telemetry': 'market', 'usaid-consequence': 'aid',
-    'prescription-savings': 'reference', 'medical-cost-abroad': 'reference',
-    'medical-debt-assistant': 'reference', 'human-trafficking': 'reference', 'va-strain': 'va',
-    'food-desert-oases': 'food'
+'medical-cost-abroad': 'reference'
   });
   const subjects = Object.freeze({
     'public-bathroom-finder': 'the nearby restroom listings',
@@ -1082,174 +1078,6 @@ body.health{background:var(--bg)}
   // Entries explain the maintained adapter's actual estimand or input gap. They do
   // not transfer Coastal thresholds, claim a fitted model, or select actions.
   const reasons = {
-    restroom: [
-      'Counts in {subject} come from two sources around one searched point; they show where restrooms are listed, not how many people need one or who may use them.',
-      'A distance comparison for {subject} needs lists from the same source and search distance; Refuge Restrooms entries and OpenStreetMap entries are not samples of one distribution.',
-      'Counts in {subject} depend on the search distance and on volunteer coverage, so a low count is not a measured shortage of public restrooms.',
-      'Only the searched area is read for {subject}; describing a gap between listed restrooms needs complete local data and a defined walking network.',
-      'Each listing in {subject} carries its own update or last-edit date; an old entry may describe a restroom that has moved, closed or changed its access rules.',
-      'Counts for {subject} change with the distance each source was searched, so counts at different distances are not comparable densities.',
-      'No model of opening hours, access rules, cost or cleanliness is fitted for {subject}; a listing and a straight-line distance are not a measure of practical access.',
-      'Coverage of {subject} differs by source: Refuge Restrooms entries are crowd-sourced and OpenStreetMap restroom tags are partial, so a missing listing is not proof that none exist.',
-      'Straight-line distance to the nearest place in {subject} is not walking distance or travel time, and a failed source stays unknown rather than counting as none nearby.',
-      'Sending someone to a place in {subject} needs a confirmed location, hours and access rules; a list of places is not an observed network of who can use which restroom.'
-    ],
-    annual: [
-      'Country counts can overrepresent small populations in comparisons of {subject}; same-year resident totals clarify who the comparison represents, not who needs a service.',
-      'The same-year income-group distribution shows whether {subject} differs beyond one country average; the empirical W1 does not identify a cause or a clinical cutoff.',
-      'Population divided by land area adds coarse geographic context to {subject}; it cannot establish local service access, catchments or equity.',
-      'A country indicator supplies no functioning service links; contiguity review needs an explicit local network before disconnected coverage can be assessed.',
-      'Different country and reference observation years can change the comparison of {subject}; calendar alignment is a vintage check, not proof that a condition persisted.',
-      'Changing the world versus income-group reference can change the direction of the selected gap; this tests reference sensitivity, not physical mixing.',
-      'Reported, modeled and missing values in {subject} need an explicit uncertainty model before any free-energy quantity can be interpreted.',
-      'An integrated exposure claim for {subject} needs a defined history, reference and denominator; a single annual rate is not a contamination curve.',
-      'Country summaries cannot locate people at a service boundary; frontier planning needs actual boundaries, access distances and service availability.',
-      'Administrative co-membership does not measure cross-boundary flow; coordination claims for {subject} need dated directed records and accountable partners.'
-    ],
-    burden: [
-      'A global burden estimate is not a balanced comparison of local populations; the relevant eligible population and ascertainment must be known first.',
-      'Different headline counts in {subject} are not comparable samples for a distribution distance; definitions, populations and units must match.',
-      'A published global estimate does not locate services or people; local access-density claims require catchment and coverage denominators.',
-      'Burden totals do not establish connected care pathways; functioning service links must be documented before contiguity can guide planning.',
-      'One dated {subject} cannot establish a persistent current programme gap; repeated compatible local observations are needed.',
-      'Registry and surveillance coverage can change with geography; local burden comparisons need matched definitions and visible reporting gaps.',
-      'Uncertainty in {subject} cannot be replaced by a free-energy label; an explicit observation, missingness and validation model is required.',
-      'Burden, intervention need and attributable harm are different quantities; exposure integration requires a declared common history and estimand.',
-      'Global totals cannot identify a local access frontier or a safe buffer; actual service boundaries and populations are required.',
-      'Similar burden across places is not measured transfer or transmission; any cross-boundary dependence requires its own directed evidence.'
-    ],
-    surveillance: [
-      'Reported surveillance shares or rolling counts do not directly measure population need; eligible populations and reporting coverage must be matched.',
-      'The temporal distribution comparison describes the selected surveillance series; reporting revisions and common units matter before interpreting its W1.',
-      'Jurisdiction or reporting-site counts are not service-density measures; actual populations, catchments and access records are missing from that comparison.',
-      'Co-reporting jurisdictions do not form a verified service or transmission graph; functioning links need independent evidence.',
-      'A matched surveillance change is a dated description of direction; it does not establish present transmission, a future incident count or a patient outcome.',
-      'National and jurisdiction directions can disagree on the matched reporting subset; partial coverage must be checked before treating the national direction as local.',
-      'Case definitions, ascertainment and missing reports affect surveillance; none supplies a fitted free-energy objective by itself.',
-      'A surveillance trend is not a shared-exposure AUC; a compatible exposure history, denominator and integration rule are needed.',
-      'Reported regional activity does not locate a local susceptible-population or service frontier; boundary evidence must be obtained separately.',
-      'Similar time trends do not establish cross-boundary transmission or referral flow; directed, time-aligned records are required.'
-    ],
-    outbreak: [
-      'Selected-country cumulative cases do not balance affected populations or ascertainment; current incidence and eligible denominators are needed.',
-      'The existing W1 compares reporting ages between country groups; it describes unequal timeliness, not a difference in outbreak severity.',
-      'Country totals cannot show which communities are monitored or tested; surveillance catchments are needed to assess density.',
-      'Country membership is not a connected outbreak cluster; current local incidence and a justified adjacency model are required.',
-      'Country report dates and complete versus partial annual windows differ; alignment review comes before interpreting changes in case totals.',
-      'A selected cumulative-country subset cannot show stability across local and national scales; matched incidence windows are required.',
-      'Testing and case-definition differences are not a fitted dependence model; uncertainty and ascertainment must be specified explicitly.',
-      'A cumulative total cannot be treated as integrated current exposure; incidence histories and a declared denominator are needed.',
-      'Country totals cannot locate susceptible people at a current transmission frontier; approved local surveillance is needed.',
-      'Country co-reporting or a clade label is not a measured transmission edge; contact, mobility or genomic investigation has a separate evidential role.'
-    ],
-    nhs: [
-      'The lower-performing half of sites may carry a different share of attendances than its share of sites; attendance weights help distinguish workload from a site count.',
-      'The W1 compares weekly attendance distributions between the declared site groups; differences in service size or case mix can explain the gap.',
-      'Site counts and waiting percentages do not describe geographic access; catchment populations and service geometry are needed.',
-      'Positive reported residence-to-treatment stay links can establish observed board connectivity; unpublished cells cannot establish a missing pathway.',
-      'Sites near the packaged 95% reference may change classification under a small declared band; this is a planning margin, not a clinical decision threshold.',
-      'Comparing site classifications at 90% and 95% exposes threshold-sensitive conclusions; it is not an estimate of spatial mixing.',
-      'A&E weeks, discharge months and care-use quarters do not specify a joint probabilistic model; free energy remains unassessed.',
-      'The normalized integral summarizes national shortfall below the packaged reference across the reported weeks; it combines gap size and recurrence, not patient harm or proof of persistence.',
-      'Historical board-level totals do not locate an exposed care boundary; verified handoffs and service-group definitions are needed.',
-      'The outside-residence-board share describes reported stays in its own quarter; repeat stays, unpublished cells and special providers prevent a patient-transfer or current-capacity interpretation.'
-    ],
-    riverNetwork: [
-      'Gauge counts do not represent exposed residents or services; burden comparisons need actual community and asset weights.',
-      'The focus-gauge W1 compares two complete adjacent days in one compatible physical unit; a shift does not identify downstream contribution or flood extent.',
-      'A sampled gauge network cannot establish resident or asset-density symmetry; unmonitored areas need separate coverage review.',
-      'Separate components of the completely inspected elevated-gauge graph need separate briefings; graph components are not inundation areas or crew routes.',
-      'The share of completed hourly samples above this gauge’s action threshold shows sampled persistence; it does not establish continuous duration.',
-      'A most-upstream role within the inspected network may change outside its bounded extent; nested complete network checks are needed.',
-      'River reach membership supplies no agency-boundary dependence model; jurisdictional responsibility needs explicit coordination records.',
-      'The hydraulic AUC summarizes completed hourly observations over the gauge’s action-to-major threshold range; it is not affected population, damage or contamination.',
-      'An upstream gauge position does not locate vulnerable assets on an inundation frontier; official hazard geometry and consequence weights are needed.',
-      'A most-upstream elevated watchpoint is supported only by complete inspected directed probes; topology does not measure leakage or a causal share of downstream flow.'
-    ],
-    riverChain: [
-      'The order or count of gauges does not weight affected communities; population and asset records are needed before comparing burden.',
-      'The focus-gauge W1 compares adjacent complete daily histories in its own units; raw stages at different gauge datums are not pooled.',
-      'A few forecast points cannot establish community or asset-density symmetry; unmonitored corridor areas remain outside the sample.',
-      'Separated elevated segments on verified adjacent links require distinct corridor review; missing observations must not be smoothed into one wave.',
-      'Observed and forecast categories can differ at the same gauge; the comparison keeps observed time, forecast issue and future valid time separate.',
-      'One bounded chain cannot establish scale stability; complete alternative extents or a documented forecast ensemble are needed.',
-      'A river chain is not an administrative coordination model; responsibilities and cross-agency agreements must be supplied separately.',
-      'The focus-gauge hydraulic AUC uses hourly observations and official action-to-major thresholds; it does not estimate properties affected or routed damage.',
-      'Gauge order does not locate a property-level flood frontier; inundation geometry, asset distances and consequence weights are needed.',
-      'A verified link crossing elevated and non-elevated categories identifies two watchpoints to review; it is not measured contaminant leakage or routed arrival.'
-    ],
-    clinic: [
-      'Counts in {subject} come from HRSA health center records and volunteer OpenStreetMap tags around one searched point; they show where care is listed, not how many people need it or who is eligible.',
-      'A distance comparison for {subject} needs lists from the same source and search radius; HRSA sliding-fee health centers and OpenStreetMap free clinics are not samples of one distribution.',
-      'Counts in {subject} depend on the search radius and on volunteer tagging, so a low count is not a measured shortage of clinics or health centers.',
-      'Only the searched area is read for {subject}; describing a gap between listed clinics needs complete local data and a defined travel network.',
-      'Each listing in {subject} carries its own data or last-edit date; an old entry may describe a clinic that has moved, closed or changed its fees or hours.',
-      'Counts for {subject} change with the radius the search covered, so counts at different radii are not comparable densities.',
-      'No model of appointment wait, eligibility, cost or services is fitted for {subject}; a listing and a straight-line distance are not a measure of practical access to care. Call to confirm.',
-      'Coverage of {subject} differs by source: HRSA sites charge on a sliding fee and are not necessarily free, and only some OpenStreetMap clinics are tagged free, so a missing listing is not proof that none exist.',
-      'Straight-line distance to the nearest place in {subject} is not travel time, and a failed source stays unknown rather than counting as none nearby. For an emergency call 911.',
-      'Sending someone to a place in {subject} needs a call to confirm cost, eligibility and hours; a list of places is not an observed network of who can be seen where. For a mental health crisis call or text 988.'
-    ],
-    local: [
-      'Point alerts and reporting-area AQI do not supply affected population or facility weights; those denominators are needed before comparing burden.',
-      'AQI, river stages, storm categories and flood zones have different units; they cannot supply a common distribution distance without a justified outcome scale.',
-      'A reporting-area centroid and point-query coverage do not measure local monitoring density relative to people and facilities.',
-      'The FEMA flag is susceptibility context for preparedness; it does not measure Euler contiguity, current flooding or an incident activation condition.',
-      'An alert’s effective, onset and expiry metadata determine how its instructions apply; this row checks timing completeness, not persistent homology.',
-      'One point and one reporting area do not establish geographic robustness; official nested areas and forecast alternatives are needed.',
-      'Separate hazard feeds do not measure agency dependence; responsible authorities must reconcile their own instructions.',
-      'A recent AQI value and mapped or annual context do not form a common exposure curve; incompatible hazard scores are not added.',
-      'Point and area feeds cannot locate a distance-weighted asset frontier; current hazard boundaries and vulnerable-facility records are needed.',
-      'Concurrent weather instructions and elevated AQI can affect the same activity; reviewing them together does not establish a causal hazard cascade.'
-    ],
-    quake: [
-      'Reconciled PAGER country shares at MMI7+ versus MMI4+ describe modeled exposure composition; they do not measure equitable service allocation or confirmed casualties.',
-      'The modeled shaking-distribution gap between mapped asset groups may reflect inventory and fragility differences; a W1 is not observed damage.',
-      'OSM asset density depends on mapping completeness; exposure area and population denominators are needed before claiming symmetry.',
-      'Components of the screened dependency graph identify model inspection questions; they are not a full Euler estimate or verified access routes.',
-      'Assets near the declared shaking screen can change category under a small MMI perturbation; the band is not a confidence interval or safety clearance.',
-      'Raising the shaking screen tests which modeled priorities change; that threshold sensitivity is not physical spatial mixing.',
-      'Reachability and cross-boundary edge counts are not fitted free energy; a validated probabilistic dependency model is required.',
-      'The PAGER band-index integral depends on the declared ordinal range and spacing; it summarizes modeled footprint without estimating damage or individual risk.',
-      'One-to-three-hop reach examines a modeled dependency frontier; a hop is not travel, failure or restoration time.',
-      'The fraction of links crossing the shaking screen is a dependency proxy; verified link status is needed before treating it as an actual disruption.'
-    ],
-    grid: [
-      'Equal balancing-authority counts are not equal reported demand; same-hour load weights still do not measure customer or critical-load exposure.',
-      'The within-authority W1 compares two complete adjacent days of hourly demand; it is not forecast accuracy or evidence of a supply shortfall.',
-      'Balancing-authority centroids do not describe transmission footprints or customer density; physical service and asset locations are needed.',
-      'Reported interchange does not recover bus-and-line connectivity or redundancy; an approved physical network model is needed.',
-      'Same-hour demand minus its published day-ahead forecast identifies a deviation to verify; no universal emergency threshold or outage implication is fitted.',
-      'Complete 24-, 72- and 168-hour peak lookbacks can give different demand-to-peak ratios; the range describes baseline sensitivity, not reserves.',
-      'Authority reports alone do not define a calibrated dependence model or independent response regions; operating constraints and agreements are needed.',
-      'A latest load report and peak do not define an integrated stress-impact curve; compatible scenarios, capacity constraints and exposure weights are needed.',
-      'Map centroids cannot locate constrained interfaces or vulnerable customers; approved physical boundaries and critical-load records are needed.',
-      'Negative matched-hour net interchange means net imports; import context needs actual reserves, limits and operator advisories before operational interpretation.'
-    ],
-    market: [
-      'Ticker counts are not capital at risk; actual exposure weights belong in an approved controlled system and are not read by this public console.',
-      'Aligned daily-return W1 describes distribution differences from a declared reference; asset type and volatility affect it, not just direction.',
-      'Return-density total variation compares common-calendar samples in declared pooled-quantile bins; ties and sample size affect it, and it does not predict returns.',
-      'Components of the estimated high-fragility subgraph describe model groups; they are not protected investments or verified transmission channels.',
-      'Readings near the existing descriptive fragility bands may switch color; this margin is not a probability interval or crash forecast.',
-      'Changing the estimated-edge gate tests network-classification sensitivity; stability still requires an aligned window and independent assessment.',
-      'Lead-lag asymmetry and correlation do not specify a free-energy model; energy, entropy and validation terms are missing.',
-      'Reachability over relative edge thresholds is a declared scenario AUC; it is not causal contagion, a loss probability or an investment-timing signal.',
-      'One-to-three-hop reach examines the model boundary; common factors and boundary choices need review, and hops are not elapsed market time.',
-      'Cross-group estimated associations are not observed money flows or exposures; documented holdings and model limitations must be reviewed separately.'
-    ],
-    aid: [
-      'Recipient-country counts and dollars do not represent equal beneficiary exposure; service coverage, donor and backfill denominators are needed.',
-      'The completed-year country-allocation W1 describes a distribution shift within the embedded scope; it does not identify a service interruption or health effect.',
-      'Country-level allocations do not locate clinics, staff, supply routes or beneficiaries; actual catchments are needed for density review.',
-      'Funding bars do not establish connected services or redundancy; functioning referral and supply links require verified local records.',
-      'Partial quarters, completed years and separately updated agency endpoints cannot be treated as one funding-cut comparison; matched fiscal windows come first.',
-      'A country subset and one agency total do not establish programme- or donor-scale stability; omitted scopes and accounting definitions matter.',
-      'Programme co-dependence and donor backfill are not fitted by an allocation ratio; current execution and dependency records are needed.',
-      'Obligations and published health scenarios are not a calibrated exposure AUC; service histories, denominators and a validated scenario model are needed.',
-      'Country totals cannot locate a vulnerable facility at a service-loss frontier; local stock, staffing and access records are needed.',
-      'A narrative funding-to-service-to-health sequence is not a measured causal graph; actual interruptions and competing causes must be investigated separately.'
-    ],
     reference: [
       'The public scope of {subject} must be checked before assuming it represents a person, product or eligible group; no private population is assessed.',
       'A shape comparison for {subject} needs like-for-like records and units; a checklist, broad range or unrelated product is not a sample for W1.',
@@ -1261,204 +1089,12 @@ body.health{background:var(--bg)}
       'Different kinds of evidence in {subject} must stay distinct; combining benchmarks, rules, marketing or reports does not produce a contamination AUC.',
       'Continuity planning for {subject} needs a qualified responsible contact and a practical alternative; no safe time, distance or buffer AUC is computed.',
       'A handoff in {subject} needs clear responsibility and minimum necessary information; no personal transfer or causal network is inferred.'
-    ],
-    food: [
-      'Population and income context for {subject} comes from one census tract; comparing it with neighboring tracts needs the same Atlas edition, and one tract does not describe a household.',
-      'A distance comparison for {subject} needs lists from the same source, radius and data date; a store list and a food bank list are not samples of one distribution.',
-      'The density of listings for {subject} depends on the search radius, and the Atlas flag is a published June 2025 classification, not a measured density of current listings.',
-      'Only the searched tract is read for {subject}; a cluster of flagged neighboring tracts needs adjacent Atlas records and a defined adjacency rule.',
-      'The Atlas edition and the listing dates for {subject} differ; the 2025 and 2019 measures use different store definitions and tracts, so they are not a trend.',
-      'Counts for {subject} change with the radius the search widened to; counts at different radii are not comparable densities.',
-      'No travel-time, price, hours or eligibility model is fitted for {subject}; straight-line distance and a listing are not a measure of practical access.',
-      'Listings for {subject} come from sources with different completeness; OpenStreetMap food bank tags are partial and there is no complete national pantry list.',
-      'Straight-line distance to the nearest listed SNAP-authorized store in {subject} mirrors the Atlas distance test; it is not travel distance, and a failed list stays unknown.',
-      'Referral for {subject} needs verified contacts, hours and eligibility; a list of places is not an observed referral network.'
-    ],
-    va: [
-      'Synthetic census-weighted and unit-count summaries can rank drill units differently; they do not establish actual VA staffed capacity.',
-      'A comparable occupancy-distribution comparison needs real matched services and case-mix definitions; the template supplies no validated care comparison.',
-      'Synthetic staffing ratios do not measure geographic access; official facilities, catchments and referral coverage must be checked separately.',
-      'The template has no verified transfer or dependency edges; service contiguity cannot be inferred from its unit list.',
-      'The drill’s five-point capacity margin tests review procedures near nominal capacity; actual activation criteria require approved current local data.',
-      'Comparing synthetic units at 90% and 100% tests sensitivity to the declared screen; neither level is validated as a current operating rule here.',
-      'The template strain index is a heuristic; it does not fit or validate a probabilistic free-energy model.',
-      'One synthetic census cannot identify an integrated exposure curve; approved repeated aggregate observations are needed.',
-      'Ward and community-care boundaries need verified handoffs and transfer volumes before a frontier or buffer-depth quantity can be interpreted.',
-      'Boarding and staffing counts do not measure cross-unit mobility; approved aligned handoff and transfer records are required.'
     ]
   };
 
   // Why this particular comparison belongs before the next decision. These are
   // review dependencies, not source-derived response deadlines.
   const sequence = {
-    restroom: [
-      'Check who each listed restroom serves before describing local need.',
-      'Keep each source list separate before comparing distances between places.',
-      'Read the distance searched with each count before describing local availability.',
-      'Check the area beyond the searched point before drawing a service boundary.',
-      'Note each listing update or last-edit date before relying on an older entry.',
-      'Note the distance each source was searched before comparing one place with another.',
-      'Check hours, access rules and cost separately before treating a listing as usable.',
-      'Cross-check partial listings with the venue before sharing a list.',
-      'Confirm that both sources answered before reading the nearest restroom distance.',
-      'Confirm access and hours with each place before recommending it to someone.'
-    ],
-    annual: [
-      'Establish the resident denominator before prioritizing comparison groups.',
-      'Inspect the full same-year distribution before treating one national average as typical.',
-      'Check population/land alignment before interpreting a geographic density contrast.',
-      'Obtain functioning local service links before coordinating disconnected coverage.',
-      'Resolve observation-year differences before comparing the country with its reference.',
-      'Test both reference groups before relying on the direction of the selected gap.',
-      'Specify uncertainty and missingness before relying on model-based conclusions.',
-      'Establish the complete historical exposure window before extrapolating one annual value.',
-      'Identify actual access boundaries and alternatives before finalizing coverage plans.',
-      'Verify directed cross-boundary records before assigning coordination responsibilities.'
-    ],
-    burden: [
-      'Establish eligible populations and ascertainment before prioritizing burden groups.',
-      'Obtain comparable disaggregated samples before interpreting a distribution difference.',
-      'Verify local catchments and coverage before locating service-access gaps.',
-      'Identify functioning care pathways before coordinating service continuity.',
-      'Obtain repeated compatible observations before calling a programme gap persistent.',
-      'Check registry completeness across geographies before transferring a burden comparison locally.',
-      'Specify observation and uncertainty models before interpreting dependence.',
-      'Define the exposure history and denominator before interpreting an integrated burden.',
-      'Identify local service boundaries before choosing continuity arrangements.',
-      'Verify actual directed links before sequencing cross-boundary responsibilities.'
-    ],
-    surveillance: [
-      'Check the surveillance population and coverage before prioritizing reported groups.',
-      'Compare aligned series and revisions before treating one recent value as representative.',
-      'Obtain actual catchment and access denominators before interpreting reporting density.',
-      'Verify service or transmission links before coordinating connected-area plans.',
-      'Check the matched interval and revisions before treating reported direction as sustained.',
-      'Inspect matched local directions and missing jurisdictions before applying a national trend locally.',
-      'Resolve ascertainment and missingness assumptions before relying on a dependence model.',
-      'Establish compatible exposure histories before integrating a surveillance signal.',
-      'Locate actual local population and service boundaries before boundary-specific planning.',
-      'Verify time-aligned directed records before assigning a cross-boundary pathway.'
-    ],
-    outbreak: [
-      'Establish current incidence and population denominators before prioritizing countries.',
-      'Resolve reporting-age differences before comparing country case distributions.',
-      'Identify surveillance catchments before interpreting sparse reports as low activity.',
-      'Obtain current local incidence and adjacency before grouping connected outbreak areas.',
-      'Align report dates and partial versus complete windows before interpreting a change.',
-      'Repeat matched incidence comparisons across scales before relying on a geographic pattern.',
-      'Reconcile testing and case definitions before treating reports as independent.',
-      'Establish incident-case histories before interpreting cumulative counts as exposure.',
-      'Identify susceptible populations at actual local boundaries before targeted coverage review.',
-      'Verify investigation-supported links before naming a source or sequencing cross-border responsibilities.'
-    ],
-    nhs: [
-      'Check attendance weights before prioritizing a site group by its number of sites.',
-      'Review service-size distributions and case mix before proposing one response for both site groups.',
-      'Obtain catchment denominators before interpreting site geography as access equity.',
-      'Check positive care-use paths and unpublished cells before coordinating board coverage.',
-      'Review sites near the reference before committing a threshold-based classification.',
-      'Compare the 90% and 95% classifications before relying on one screening level.',
-      'Align independent reporting periods and specify the model before assuming joint dependencies.',
-      'Inspect the repeated historical gap before extrapolating from one reported week.',
-      'Identify actual service-boundary handoffs before finalizing continuity arrangements.',
-      'Check the reported stay cohort and outside-board share before reviewing cross-board service agreements.'
-    ],
-    riverNetwork: [
-      'Obtain community and asset weights before prioritizing branches by gauge count.',
-      'Compare the complete adjacent daily histories before interpreting a new gauge reading as a changed pattern.',
-      'Identify unmonitored communities before treating gauge density as coverage.',
-      'Separate inspected elevated graph components before coordinating the branch briefing.',
-      'Check the sampled action-threshold history before calling a current branch condition persistent.',
-      'Test complete alternative network extents before relying on a most-upstream role.',
-      'Identify agencies and agreements before assuming a reach belongs to one coordinated response.',
-      'Review the complete hydraulic threshold window before generalizing from one elevated sample.',
-      'Obtain actual inundation and asset boundaries before selecting frontier watchpoints.',
-      'Verify all required directed probes before naming the upstream watchpoint and downstream contacts.'
-    ],
-    riverChain: [
-      'Obtain exposed-population and asset weights before prioritizing corridor sections.',
-      'Inspect the same-gauge adjacent-day histories before interpreting a new reading as a changed distribution.',
-      'Identify unmonitored corridor areas before treating forecast-point coverage as representative.',
-      'Keep separated elevated segments and missing breaks explicit before coordinating corridor review.',
-      'Reconcile observation, forecast issue and valid times before planning around a category change.',
-      'Check alternative complete extents or forecast assumptions before relying on one corridor boundary.',
-      'Identify jurisdictional responsibilities before treating a river chain as a coordinated service area.',
-      'Check the completed hourly threshold integral before extrapolating from one stage reading.',
-      'Locate actual inundation boundaries and assets before selecting frontier coverage.',
-      'Verify both gauges on a category-crossing link before coordinating their local contacts.'
-    ],
-    clinic: [
-      'Check who each listed clinic serves before describing local need.',
-      'Keep each source list separate before comparing distances between places.',
-      'Read the search radius with each count before describing local availability.',
-      'Check the area beyond the searched point before drawing a service boundary.',
-      'Note each listing date before relying on an older entry.',
-      'Note the radius of each count before comparing one place with another.',
-      'Check fees, eligibility and hours separately before treating a listing as usable.',
-      'Cross-check partial listings with the clinic before sharing a list.',
-      'Confirm the nearest-clinic source succeeded before reading the distance.',
-      'Call each place to confirm cost and eligibility before recommending it to someone.'
-    ],
-    local: [
-      'Identify affected groups and facilities before prioritizing burdens from point feeds.',
-      'Keep unlike hazard units separate before comparing or combining their implications.',
-      'Check monitoring footprint and distance before treating nearby observations as local exposure.',
-      'Confirm mapped flood susceptibility during preparedness, before treating it as a current incident.',
-      'Resolve each alert’s validity times before using its instructions for a planned activity.',
-      'Compare official geographic extents before treating a point-query boundary as robust.',
-      'Identify responsible agencies before reconciling potentially conflicting instructions.',
-      'Establish compatible histories and denominators before describing cumulative multi-hazard exposure.',
-      'Locate current hazard boundaries and vulnerable facilities before boundary-specific planning.',
-      'Reconcile weather duties with air-quality guidance before the same affected activity.'
-    ],
-    quake: [
-      'Check reconciled PAGER exposure groups before prioritizing a modeled geographic comparison.',
-      'Review asset-group distributions and fragility differences before proposing one inspection approach.',
-      'Verify inventory completeness and exposure denominators before interpreting mapped asset density.',
-      'Identify separate modeled components before coordinating coverage; verify real routes separately.',
-      'Check assets near the MMI screen before committing a modeled category.',
-      'Compare the alternative shaking screen before relying on a model-priority ranking.',
-      'Validate dependency and fragility assumptions before relying on joint model conclusions.',
-      'Review all PAGER bands and the declared ordinal range before generalizing one exposure band.',
-      'Check modeled frontier dependencies and actual backups before finalizing continuity coverage.',
-      'Verify cross-screen dependencies and their status before sequencing inspection responsibilities.'
-    ],
-    grid: [
-      'Align report hours and demand weights before prioritizing authorities by count or size.',
-      'Inspect the complete adjacent daily load histories before treating one report as a new demand pattern.',
-      'Obtain actual service and asset footprints before interpreting map density as exposure.',
-      'Verify physical network topology before using reported interchange to coordinate restoration coverage.',
-      'Check same-hour forecast and demand before interpreting the deviation or discussing persistence.',
-      'Compare complete peak-lookback windows before relying on a recent-peak pressure ranking.',
-      'Validate operating constraints and coordination boundaries before assuming independent regional actions.',
-      'Establish compatible capacity scenarios and exposure weights before integrating stress.',
-      'Identify actual constrained interfaces and critical loads before boundary-specific planning.',
-      'Check same-hour imports, reserves and limits before interpreting cross-authority dependence.'
-    ],
-    market: [
-      'Obtain approved exposure weights before interpreting ticker counts as capital at risk.',
-      'Check aligned return distributions and reference choice before interpreting a shape difference.',
-      'Check paired samples, ties and actual bin count before interpreting return-density symmetry.',
-      'Review inferred cluster stability before using model groups in a risk discussion.',
-      'Check readings near descriptive bands before treating a color change as a new model condition.',
-      'Test the alternative edge gate before relying on a network grouping.',
-      'Specify and validate the probabilistic model before interpreting energy-based language.',
-      'Review the scenario source and threshold ladder before extrapolating its reachability AUC.',
-      'Check boundary and common-factor assumptions before relying on a modeled frontier.',
-      'Compare estimated cross-group links with documented exposures before assigning financial dependencies.'
-    ],
-    aid: [
-      'Establish beneficiary and service denominators before prioritizing recipient groups.',
-      'Inspect completed-year allocation distributions before interpreting a country funding shift.',
-      'Obtain actual facilities and catchments before interpreting dollars as service-density coverage.',
-      'Verify functioning supply and referral links before coordinating continuity coverage.',
-      'Resolve fiscal-period completeness before computing or describing a funding cut.',
-      'Check programme, country and donor scope alternatives before generalizing one allocation subset.',
-      'Verify execution, co-dependencies and backfill before treating programme shocks as independent.',
-      'Establish validated service histories before translating finance into integrated health exposure.',
-      'Identify actual service-loss boundaries and stock constraints before selecting frontier support.',
-      'Verify actual service interruptions and responsible partners before sequencing continuity handoffs.'
-    ],
     reference: [
       'Confirm who and what the resource covers before using it for a person or service decision.',
       'Establish like-for-like definitions and units before comparing records or quotes.',
@@ -1470,30 +1106,6 @@ body.health{background:var(--bg)}
       'Separate incompatible evidence types before relying on their combined implication.',
       'Identify a qualified contact and practical alternative before finalizing continuity arrangements.',
       'Clarify consent, minimum information and receiving responsibility before a handoff.'
-    ],
-    food: [
-      'Compare the tract with neighbors from the same Atlas edition before describing local need.',
-      'Keep each source list separate before comparing distances between places.',
-      'Read the tract flag with its edition and the listing radius before describing local access.',
-      'Check adjacent tracts in the official Atlas before drawing a service boundary.',
-      'Match the Atlas edition and each listing date before combining them in a briefing.',
-      'Note the radius of each count before comparing one place with another.',
-      'Check transport, hours and eligibility separately before treating a listing as reachable.',
-      'Cross-check partial food bank tags with 211 or the regional food bank before publishing a list.',
-      'Confirm the nearest store list succeeded and is complete before reading the distance test.',
-      'Confirm hours and eligibility with each place before making a referral.'
-    ],
-    va: [
-      'Compare census-weighted and unit-count priorities during the drill before discussing allocation.',
-      'Define matched real services before interpreting an occupancy-distribution comparison.',
-      'Check official facilities and catchments before interpreting synthetic units as access coverage.',
-      'Verify actual transfer and dependency links before coordinating service continuity.',
-      'Review synthetic units near nominal capacity during the drill before choosing its response path.',
-      'Compare the two declared drill screens before relying on the simulated priority order.',
-      'Specify and govern any operational model before interpreting the heuristic strain index.',
-      'Obtain approved repeated observations before interpreting an integrated exposure window.',
-      'Assign verified ward and community-care handoff owners before finalizing the drill plan.',
-      'Obtain actual aligned handoff records before discussing cross-unit flow or responsibility.'
     ]
   };
   const clean = value => typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
@@ -1537,154 +1149,6 @@ body.health{background:var(--bg)}
   }
   R.actionContext = Object.freeze({ forMetric, slugs: Object.freeze(Object.keys(families).sort()) });
 })(typeof window === 'object' ? window : globalThis);
-
-/* Pure numerical and authoring helpers. Embedded with the response layer; no network or imports. */
-(function () {
-  'use strict';
-  const names = ['Population Balance', 'Wasserstein Distance (Shape Imbalance)', 'Density Symmetry',
-    'Euler Characteristic (Contiguity)', 'Persistence Gap', 'Spatial Mixing (scale-stability)',
-    'Variational Free Energy', 'Contamination AUC', 'Frontier Risk (Buffer Depth AUC)', 'Mobility Network Leakage'];
-  function wasserstein(a, b) {
-    return window.ConsoleResponse.math.wasserstein1(a, b);
-  }
-  function components(ids, edges) {
-    if (!Array.isArray(ids) || !Array.isArray(edges) || !ids.length) return null;
-    const adjacency = new Map(ids.map(id => [id, new Set()]));
-    for (const [a, b] of edges) if (adjacency.has(a) && adjacency.has(b)) {
-      adjacency.get(a).add(b); adjacency.get(b).add(a);
-    }
-    let count = 0; const seen = new Set();
-    for (const id of adjacency.keys()) if (!seen.has(id)) {
-      count++; const queue = [id]; seen.add(id);
-      for (let i = 0; i < queue.length; i++) for (const next of adjacency.get(queue[i]))
-        if (!seen.has(next)) { seen.add(next); queue.push(next); }
-    }
-    return count;
-  }
-  function build(spec) {
-    const overrides = spec.overrides || {};
-    const diagnostics = names.map((label, index) => {
-      const id = index + 1, row = spec.rows[index] || {}, override = overrides[id] || {};
-      return { id: 'metric-' + id, metricId: id, label,
-        pillar: id <= 3 ? 'comparison' : id <= 7 ? 'structure' : 'spillover',
-        status: 'unknown', evidenceIds: [], scope: 'planning',
-        rule: row.rule || 'Assess this dimension against a documented local comparison and review criterion.',
-        explanation: row.explanation || 'Not assessable from the public inputs currently supplied.',
-        analyticalMitigation: row.analyticalMitigation || 'Document the comparison, input quality and scope before interpreting this dimension.',
-        requiredInputs: row.requiredInputs || [], ...override };
-    });
-    const actions = [];
-    diagnostics.forEach((diagnostic, index) => {
-      const row = spec.rows[index] || {};
-      for (const track of ['public', 'operator']) for (const when of ['triggered', 'unknown']) {
-        const next = (track === 'public' ? row.publicAction : row.operatorAction) || 'Confirm the required inputs with the responsible data source.';
-        actions.push({ id: spec.slug + '-m' + (index + 1) + '-' + track + '-' + when,
-          metricIds: [index + 1], diagnosticIds: [diagnostic.id], track, when,
-          phase: when === 'unknown' ? 'verify' : (row.phase || 'prepare'),
-          title: (when === 'unknown' ? 'Resolve the input gap: ' : 'Review: ') + diagnostic.label,
-          nextStep: (when === 'unknown' ? 'This dimension is not machine-assessed. ' : '') + next,
-          escalateWhen: row.escalateWhen || spec.escalateWhen,
-          authorityUrl: row.authorityUrl || spec.authorityUrl });
-      }
-    });
-    return { slug: spec.slug, selectionKey: spec.selectionKey, title: spec.title, context: spec.context,
-      scenario: !!spec.scenario, evidence: spec.evidence || [], diagnostics, impacts: spec.impacts,
-      actions: [...(spec.baseline || []), ...actions], network: spec.network,
-      limitations: spec.limitations || [] };
-  }
-  window.ConsoleResponse.domain = { wasserstein, components, build };
-})();
-
-/* Domain-specific observation diagnostics. Pure calculations; no network or imports.
-   Hourly resampling is descriptive and never supplies continuous flood duration. */
-(function(root){
- 'use strict';
- const HOUR=3600000,finite=v=>typeof v==='number'&&Number.isFinite(v);
- const time=v=>typeof v==='string'&&/T.*(?:Z|[+-]\d\d:\d\d)$/.test(v)?Date.parse(v):NaN;
- const mean=values=>values.reduce((a,b)=>a+b,0)/values.length;
- function empiricalW1(left,right){
-  if(!left.length||left.length!==right.length||[...left,...right].some(v=>!finite(v)))return null;
-  const a=left.slice().sort((x,y)=>x-y),b=right.slice().sort((x,y)=>x-y);
-  const value=mean(a.map((x,i)=>Math.abs(x-b[i])));return finite(value)?value:null;
- }
- function hourly(records,{now=Date.now(),mode='observed',end,maxAgeHours=6}={}){
-  const result={bins:new Map(),invalidRows:0,duplicateRows:0,conflictHours:new Set(),futureRows:0,latestAt:null,reason:null};
-  if(!Array.isArray(records)||!records.length||records.length>200000||!finite(now)||!['observed','hourly'].includes(mode)){result.reason='A bounded finite observation series is required';return result;}
-  const byTimestamp=new Map();let latest=-Infinity;
-  for(const row of records){
-   const stamp=time(row?.time),value=row?.value;
-   if(!finite(stamp)||!finite(value)||value===-9999||mode==='hourly'&&stamp%HOUR!==0){result.invalidRows++;continue;}
-   if(stamp>now){result.futureRows++;continue;}
-   const hour=Math.floor(stamp/HOUR)*HOUR;
-   if(byTimestamp.has(stamp)){result.duplicateRows++;if(byTimestamp.get(stamp)!==value)result.conflictHours.add(hour);continue;}
-   byTimestamp.set(stamp,value);latest=Math.max(latest,stamp);
-   if(!result.bins.has(hour)||stamp>result.bins.get(hour).stamp)result.bins.set(hour,{stamp,value});
-  }
-  for(const hour of result.conflictHours)result.bins.delete(hour);
-  result.latestAt=finite(latest)?new Date(latest).toISOString():null;
-  if(result.futureRows){result.reason='Future observations are present';return result;}
-  if(!finite(latest)||now-latest>maxAgeHours*HOUR){result.reason='Observation series is missing or stale';return result;}
-  let endpoint=end==null?Math.floor(latest/HOUR)*HOUR:time(end);
-  if(!finite(endpoint)||endpoint%HOUR!==0||endpoint>now){result.reason='The declared hourly endpoint is invalid';return result;}
-  if(mode==='observed')endpoint=Math.min(endpoint,(Math.floor(now/HOUR)-1)*HOUR);
-  result.end=endpoint;return result;
- }
- function windowValues(series,hours){
-  if(series.reason||!finite(series.end)||!Number.isInteger(hours)||hours<1)return null;
-  const values=[];
-  for(let i=hours-1;i>=0;i--){const row=series.bins.get(series.end-i*HOUR);if(!row)return null;values.push(row.value);}
-  return values;
- }
- function analyze(records,options={}){
-  const series=hourly(records,options),day=windowValues(series,24),pair=windowValues(series,48);
-  const result={latestAt:series.latestAt,end:finite(series.end)?new Date(series.end).toISOString():null,
-   method:options.mode==='hourly'?'Source-reported UTC hourly values':'Last valid observation in each completed UTC hour; no interpolation or duration estimate',
-   invalidRows:series.invalidRows,duplicateRows:series.duplicateRows,conflictingHours:series.conflictHours.size,futureRows:series.futureRows,
-   reason:series.reason,dayW1:null,persistence:null,thresholdAuc:null,scale:null,completeWindows:[]};
-  if(pair){const value=empiricalW1(pair.slice(0,24),pair.slice(24));if(value!=null)result.dayW1={value,points:48,comparison:'latest24 complete hourly bins versus preceding24',start:new Date(series.end-47*HOUR).toISOString(),end:result.end};}
-  const thresholds=options.thresholds;
-  if(day&&Array.isArray(thresholds)&&thresholds.length===4&&thresholds.every(v=>finite(v)&&v!==-9999)&&thresholds.every((v,i)=>!i||v>thresholds[i-1])&&finite(thresholds[3]-thresholds[0])){
-   const [action,,,major]=thresholds,above=day.filter(v=>v>=action).length;
-   result.persistence={value:100*above/day.length,above,total:day.length,threshold:action};
-   // Exact integral of the empirical exceedance curve over the action→major axis.
-   // Each observation contributes clamp((value-action)/(major-action),0,1).
-   const value=100*mean(day.map(v=>Math.max(0,Math.min(1,(v-action)/(major-action)))));
-   if(finite(value))result.thresholdAuc={value,points:day.length,thresholds:thresholds.slice(),method:'Integral of hourly-sample exceedance fraction across official action→major thresholds, divided by their physical-unit range'};
-  }else if(day&&Array.isArray(thresholds)&&thresholds.length&&finite(thresholds[0])&&thresholds[0]!==-9999){
-   // Persistence only needs action; threshold-AUC needs the entire ordered ladder.
-   const above=day.filter(v=>v>=thresholds[0]).length;result.persistence={value:100*above/day.length,above,total:day.length,threshold:thresholds[0]};
-  }
-  if(options.mode==='hourly'){
-   const current=options.currentValue,latest=series.bins.get(series.end)?.value,ratios=[];
-   for(const hours of [24,72,168]){const values=windowValues(series,hours);if(!values)continue;result.completeWindows.push(hours);const peak=Math.max(...values);if(finite(current)&&current>=0&&current===latest&&peak>0&&values.every(v=>v>=0))ratios.push({hours,peak,ratio:100*(current/peak)});}
-   if(ratios.length>=2){const value=Math.max(...ratios.map(r=>r.ratio))-Math.min(...ratios.map(r=>r.ratio));if(finite(value))result.scale={value,windows:ratios};}
-  }
-  return result;
- }
- function populationBalance(exposure){
-  const failure=reason=>({value:null,reason,countries:[],baselinePopulation:null,higherPopulation:null});
-  if(!exposure||!Array.isArray(exposure.bands)||!exposure.bands.length||!Array.isArray(exposure.countries)||!exposure.countries.length)return failure('Complete PAGER country and aggregate intensity bands are required');
-  const bands=exposure.bands,seenBands=new Set(),seenCountries=new Set();
-  if(bands.some(b=>!Number.isInteger(b.mmi)||b.mmi<1||b.mmi>12||!finite(b.population)||b.population<0||seenBands.has(b.mmi)||(seenBands.add(b.mmi),false)))return failure('Invalid aggregate PAGER intensity bands');
-  const countries=[];
-  for(const c of exposure.countries){
-   if(typeof c.code!=='string'||!/^[A-Z]{2}$/.test(c.code)||seenCountries.has(c.code)||!Array.isArray(c.populations)||c.populations.length!==bands.length||c.populations.some(v=>!finite(v)||v<0))return failure('Missing, duplicate or invalid country intensity bands');
-   seenCountries.add(c.code);let baseline=0,higher=0;
-   c.populations.forEach((value,i)=>{if(bands[i].mmi>=4)baseline+=value;if(bands[i].mmi>=7)higher+=value;});
-   countries.push({code:c.code,baselinePopulation:baseline,higherPopulation:higher});
-  }
-  // USGS exposure counts are integer populations. Allow a one-person rounding
-  // difference per country, never a percentage tolerance that conceals coverage loss.
-  if(bands.some((b,i)=>Math.abs(exposure.countries.reduce((sum,c)=>sum+c.populations[i],0)-b.population)>exposure.countries.length))return failure('Country totals do not reconcile with aggregate PAGER bands');
-  const baselinePopulation=countries.reduce((sum,c)=>sum+c.baselinePopulation,0),higherPopulation=countries.reduce((sum,c)=>sum+c.higherPopulation,0);
-  if(!finite(baselinePopulation)||!finite(higherPopulation)||baselinePopulation<=0||higherPopulation<=0)return failure('Both MMI4+ baseline and MMI7+ population totals must be positive; zero higher exposure is not a composition distribution');
-  for(const c of countries){c.baselineShare=c.baselinePopulation/baselinePopulation;c.higherShare=c.higherPopulation/higherPopulation;c.differencePercentagePoints=100*(c.higherShare-c.baselineShare);}
-  const value=50*countries.reduce((sum,c)=>sum+Math.abs(c.higherShare-c.baselineShare),0);
-  return finite(value)?{value,countries,baselinePopulation,higherPopulation,reason:null,method:'Total variation of country population-share distributions:0.5×sum|share(MMI7+)−share(MMI4+)|; nested modeled exposure groups, not independent populations'}:failure('Population-share arithmetic is not finite');
- }
- root.ConsoleResponse=root.ConsoleResponse||{};
- root.ConsoleResponse.observedSeries={hourly,windowValues,analyze,empiricalW1,populationBalance};
-})(window);
 </script>
 <!-- CONSOLE_RESPONSE_HEAD_END -->
 <!-- CONSOLE_METRIC_HELP_START -->
@@ -1735,6 +1199,31 @@ body.health{background:var(--bg)}
 @media print {.cmh-button,#console-metric-tooltip {display:none!important}}
 </style>
 <script>
+// Browser boundary for the self-contained Rust module. No external requests.
+(function(root) {
+  'use strict';
+  if (typeof WebAssembly === 'undefined' || typeof atob !== 'function') return;
+  try {
+    const raw = atob('AGFzbQEAAAABHAZgAn9/AGAAAX9gAX8Bf2AAAGACf38BfGABfwADCgkAAAECAwEEBQMFAwEAGAYJAX8BQYCAwAALBzMFBm1lbW9yeQIACGNhcGFjaXR5AAINaW5kZXhfbWV0cmljcwADBm9mZnNldAAFAncxAAYKxA0J9AMFAn8BfAN/AXwBfiABQQFqIQIgACEDAkACQAJAA0AgAkF/aiICQQJJDQEgAysDACEEIANBCGoiBSEDIAQgBSsDAGUNAAsCQAJAIAFBAXYiBkUNACAGIQcCQANAIAdBf2oiByECAkADQCACQQF0IgVBAXIhAwJAIAVBAmoiBSABTw0AIAAgBUEDdGorAwAgACADQQN0aisDAGRFDQAgBSEDCyACIAFPDQEgAyABTw0DAkAgACACQQN0aiICKwMAIgQgACADQQN0aiIFKwMAIghmDQAgAiAIOQMAIAUgBDkDACADIQIgAyAGSQ0BCwsgBw0BDAQLCyACIAEQgYCAgAAACyADIAEQgYCAgAAACyABQQFNDQELA0AgACkDACEJIAAgACABQX9qIgFBA3RqIgMpAwA3AwAgAyAJNwMAAkAgAUEBdiIGRQ0AQQAhAgNAIAJBAXQiBUEBciEDAkAgBUECaiIFIAFPDQAgACAFQQN0aisDACAAIANBA3RqKwMAZEUNACAFIQMLIAIgAU8NBCADIAFPDQUgACACQQN0aiICKwMAIgQgACADQQN0aiIFKwMAIghmDQEgAiAIOQMAIAUgBDkDACADIQIgAyAGSQ0ACwsgAUEBSw0ACwsPCyACIAEQgYCAgAAACyADIAEQgYCAgAAACwkAEIiAgIAAAAsGAEGAgAQLvQQDAn8KfAN/I4CAgIAAQTBrIgEkgICAgABBACECAkAgAEGAgARLDQAgAUJ/NwMoIAFCfzcDICABQn83AxggAUJ/NwMQIAFCfzcDCAJAAkAgAA0ARAAAAAAAAPC/IQNEAAAAAAAA8L8hBEQAAAAAAADwvyEFRAAAAAAAAPC/IQZEAAAAAAAA8L8hB0QAAAAAAADwvyEIRAAAAAAAAPC/IQlEAAAAAAAA8L8hCkQAAAAAAADwvyELRAAAAAAAAPC/IQwMAQsgAEEDdCENQQAhAEEAIQIDQAJAIABBgIDAgABqKwMAIgNEAAAAAAAA8D9mRQ0AIANEAAAAAAAAJEBlRQ0AIAMgA/wDIg64Yg0AAkAgDkUNACAOQX9qIQ8CQCAOQQtPDQAgAUEIaiAPQQJ0aiIOIAJBfiAOKAIAQX9GGzYCAAwCCyAPQQoQgYCAgAAACxCEgICAAAALIAJBAWohAiANIABBCGoiAEcNAAsgASgCLLchAyABKAIotyEEIAEoAiS3IQUgASgCILchBiABKAIctyEHIAEoAhi3IQggASgCFLchCSABKAIQtyEKIAEoAgy3IQsgASgCCLchDAtBACADOQPIgMCAAEEAIAQ5A8CAwIAAQQAgBTkDuIDAgABBACAGOQOwgMCAAEEAIAc5A6iAwIAAQQAgCDkDoIDAgABBACAJOQOYgMCAAEEAIAo5A5CAwIAAQQAgCzkDiIDAgABBACAMOQOAgMCAAEEBIQILIAFBMGokgICAgAAgAgsJABCIgICAAAALCABBgIDAgAAL2gQGAXwEfwF+AnwBfwN8RAAAAAAAAPh/IQICQCAAQYCABEsNACABQYCABCAAa0sNAAJAIAEgAGoiAyABSQ0AAkAgA0GBgARPDQAgAEUNAiABRQ0CIABBA3RBgIDAgABqIQQgAEEDdCEFQQAhAwJAA0ACQCAFIANHDQAgAUEDdCEDIAQhBgNAIANFDQMgA0F4aiEDIAYpAwAhByAGQQhqIQYgB0IBhkL/////////b1gNAAwGCwsgA0GAgMCAAGohBiADQQhqIQMgBikDAEIBhkL/////////b1gNAAwECwtBgIDAgAAgABCAgICAACAEIAEQgICAgABBACEFIAQrAwAiCEEAKwOAgMCAACIJIAkgCWIbIgkgCSAIIAggCGIbIgggCSAIYxshCCAAQQN0QYCAwIAAaiEKIAG4IQsgALghDEQAAAAAAAAAACECQQAhBgNAAkACQCAGIABPDQAgBkEDdEGAgMCAAGohAwNAAkAgAysDACAIZQ0AQQEhBAwDCyADQQhqIQMgACAGQQFqIgZHDQALIAAhBgtBACEECwJAAkACQCAFIAFPDQAgCiAFQQN0aiEDA0AgAysDACIJIAhlRQ0CIANBCGohAyABIAVBAWoiBUcNAAsgASEFCyAERQ0FIAZBA3QrA4CAwIAAIQkMAQsgBEUNACAJIAZBA3QrA4CAwIAAIg0gDSANYhsiDSANIAkgCSAJYhsiCSANIAljGyEJCyACIAkgCKEgBrggDKMgBbggC6OhmaKgIQIgCSEIDAALCyADEIeAgIAAAAsQhICAgAAACyACCwkAEIiAgIAAAAsDAAAL');
+    const bytes = Uint8Array.from(raw, c => c.charCodeAt(0));
+    const api = new WebAssembly.Instance(new WebAssembly.Module(bytes),
+      {env: {log: Math.log, sqrt: Math.sqrt}}).exports;
+    const data = new Float64Array(api.memory.buffer, api.offset(), api.capacity());
+    root.ConsoleKernels = {
+      api, data,
+      distance(a, b) {
+        if (a.length + b.length > data.length) return undefined;
+        data.set(a);
+        data.set(b, a.length);
+        const result = api.w1(a.length, b.length);
+        return Number.isFinite(result) ? result : null;
+      }
+    };
+  } catch {
+    // Offline readers and browsers that restrict Wasm use the existing path.
+  }
+})(globalThis);
+
 /* Shared, self-contained plain-language help. No data, scoring or network access. */
 (function(root){
  'use strict';
@@ -2197,168 +1686,18 @@ if(location.hash&&location.hash!=='#console-response'){const dest=document.getEl
     const limits=[];for(const f of rows){const report=date(f.measuredAt),capture=date(f.checkedAt);if(report!=null)limits.push(report+reportHours*3600000);if(capture!=null)limits.push(capture+captureHours*3600000);}
     return limits.length?iso(Math.min(...limits)):undefined;
   }
-  function restroom(input){
-    // A failed, idle or incomplete source is a data gap. A successful zero stays a real zero.
-    const e=facts(input),links={refuge:'https://www.refugerestrooms.org/',osm:'https://wiki.openstreetmap.org/wiki/Tag:amenity%3Dtoilets',help:'https://www.211.org/'},groups=[];
-    const names={'refuge-count':'Refuge Restrooms (crowd-sourced)','osm-count':'OpenStreetMap public toilets'},keys=Object.keys(names);
-    const gaps=keys.filter(id=>{const f=byId(e,id);return !usable(f)||f.partial===true;});
-    // A search that ended before any listing source ran (place search failed, no match, no usable location) is not the neutral "no search yet" state.
-    const failed=input.context==='Place search unavailable',nomatch=input.context==='No place found for the search',nolocation=input.context==='No location was available for the search',noPlace=failed||nomatch||nolocation;
-    const idle=!noPlace&&(input.context==='No search yet'||keys.every(id=>{const f=byId(e,id);return !!f&&f.sourceStatus==='idle';}));
-    const why={failed:'failed',loading:'still loading',partial:'returned a partial list',idle:'not searched yet'};
-    const gapWhy=id=>{const f=byId(e,id),st=f&&f.partial===true?'partial':f&&f.sourceStatus;return why[st]||'not searched yet, still loading, failed or partial';};
-    const lists=keys.map(id=>byId(e,id)),ok=lists.filter(f=>usable(f));
-    if(noPlace){
-      groups.push(pair('restroom-place',track=>({title:failed?'The place search is unavailable: try again':nomatch?'No place matched the search: try again':'No location was available: try again',target:input.context,reason:failed?'The place search (OpenStreetMap Nominatim) did not answer, so no location was found and no restroom source was checked. Nothing here is a result.':nomatch?'The place search found no match for the text entered, so no restroom source was checked. Nothing here is a result.':'The last search ended before any location was found (an invalid ZIP code, or no device location), so no restroom source was checked. Nothing here is a result.',evidenceIds:ids([byId(e,'restroom-method')]),signal:'data-gap',priority:'next',timing:'Now, before using this page',authorityUrl:links.help,nextStep:track==='operator'?(failed?'Try the search again in a moment or use Use my location; meanwhile refer people to 211 or the venue.':nomatch?'Add a city and state or try a 5-digit ZIP code, then read each source status before using the lists.':'Enter a street address, city or 5-digit ZIP code, or allow location access, then read each source status before using the lists.'):(failed?'Try again in a moment, or press Use my location. If you need a restroom now, ask a nearby business, library or transit staff.':nomatch?'Check the spelling, add a city and state, or try a 5-digit ZIP code. You can also press Use my location.':'Type a street address, city or 5-digit ZIP code, or allow location access in your browser and press Use my location again.'),escalateWhen:'Someone needs a restroom urgently.',escalateTo:'The venue or a local information line (211)',reviewAfter:'Recheck after the next search.'})));
-    }else if(idle){
-      groups.push(pair('restroom-start',track=>({title:'Search for a place to begin',target:'No search yet',reason:'No place has been searched, so no source has been checked and nothing here is a result yet. After a search, each source shows its own status and data date.',evidenceIds:ids([byId(e,'restroom-method')]),signal:'planning',priority:'planned',timing:'When you are ready to search',authorityUrl:links.refuge,nextStep:track==='operator'?'Search the address, city or ZIP code you are planning for, then read each source status before using the lists.':'Type an address, city or ZIP code, or use your location. A ZIP code or a nearby intersection works if you prefer not to type a home address.',escalateWhen:'Someone needs a restroom urgently.',escalateTo:'The venue or a local information line (211)',reviewAfter:'Recheck after the first search.'})));
-    }else if(gaps.length)groups.push(pair('restroom-gap',track=>({title:'Some lists are incomplete: check the sources directly',target:input.context||'Searched location',reason:gaps.length+' of '+keys.length+' public sources have no complete result in this view: '+gaps.map(id=>names[id]+' ('+gapWhy(id)+')').join(', ')+'. An unavailable source is unknown, not zero nearby.',evidenceIds:ids(gaps.map(id=>byId(e,id))),signal:'data-gap',priority:'next',timing:'Before relying on the lists on this page',authorityUrl:links.refuge,nextStep:track==='operator'?'Record which sources failed and when, try the search again later, and ask the venue or 211 in the meantime.':'Try again later, or check the source sites directly. A missing list here does not mean there are no restrooms nearby.',escalateWhen:'Someone needs a restroom urgently and the lists here are unavailable or incomplete.',escalateTo:'The venue or a local information line (211)',reviewAfter:'Recheck after Try again succeeds or on the next search.'})));
-    const summary=lists.map((f,i)=>{const label=names[keys[i]];return usable(f)?label+': '+fmt(f.value)+' '+(f.unit||'listed')+(f.partial?' (partial)':'')+', data '+f.measuredAt:label+': unavailable';}).join('; ');
-    if(!idle&&!noPlace)groups.push(pair('restroom-confirm',track=>({title:'Confirm access, hours and cost before you go',target:'Listed restrooms from the usable sources',reason:(ok.length?summary+'. ':'No listing source has a usable result in this view. ')+'Listings can be outdated or incomplete, Refuge Restrooms records no cost or hours, free is shown only where fee=no is tagged, and distances are straight-line, not walking distance.',evidenceIds:ids(ok),signal:ok.length?'planning':'data-gap',priority:'planned',timing:'Before you travel to a listed restroom',authorityUrl:links.osm,nextStep:track==='operator'?'Verify access rules, hours and cost with each venue before adding it to a referral sheet.':'Check the venue or call ahead before you travel; customer-only restrooms may need a purchase.',escalateWhen:'A listed restroom is closed, moved or not open to the person.',escalateTo:'The venue',reviewAfter:'Recheck on each new search or when a place changes its hours.'})));
-    groups.push(pair('restroom-help',track=>({title:'Ask the venue or 211 for restrooms that are not listed',target:'Local restroom referral',reason:'Neither source is a complete list. Refuge Restrooms entries are crowd-sourced and unverified, and OpenStreetMap tags are volunteer-edited, so restrooms in businesses, libraries, parks and transit stations may be missing.',evidenceIds:ids([byId(e,'restroom-method')]),signal:'reference',priority:'planned',timing:'Whenever a restroom is needed and the lists here are thin',authorityUrl:links.help,nextStep:track==='operator'?'Refer through 211 or the venue, and keep this page as a dated starting list only.':'Ask a nearby library, transit staff or business, or dial 2-1-1 or visit 211.org for local help.',escalateWhen:'Someone has no safe restroom option nearby.',escalateTo:'211 or a local information line',reviewAfter:'Recheck when circumstances or local facilities change.'})));
-    return ranked(groups);
-  }
-  function grid(input){
-    const e=facts(input),groups=[],reports=e.filter(f=>f.id.startsWith('demand-')),bad=e.filter(f=>/^(demand|forecast|gap|interchange)-/.test(f.id)&&!current(f));
-    const eligible=e.filter(f=>f.id.startsWith('gap-')&&current(f)&&numeric(f.value)&&f.unit==='MW').map(g=>{
-      const code=g.id.slice(4),d=byId(e,'demand-'+code),f=byId(e,'forecast-'+code),at=date(g.measuredAt),checked=date(g.checkedAt);
-      return {code,g,d,f,at,ok:current(d)&&current(f)&&numeric(d.value)&&d.value>=0&&numeric(f.value)&&f.value>=0&&d.unit==='MW'&&f.unit==='MW'&&at!=null&&(checked==null||at<=checked)&&d.measuredAt===g.measuredAt&&f.measuredAt===g.measuredAt&&Math.abs(g.value-(d.value-f.value))<=1e-8*Math.max(1,Math.abs(g.value))};
-    }).filter(x=>x.ok);
-    const latest=eligible.length?Math.max(...eligible.map(x=>x.at)):null,cohort=eligible.filter(x=>x.at===latest).sort((a,b)=>Math.abs(b.g.value)-Math.abs(a.g.value)||a.code.localeCompare(b.code)),top=cohort[0];
-    if(bad.length||!top)groups.push(pair('grid-coverage',track=>({title:'Verify missing or delayed BA reports first',target:input.context||'Reported balancing authorities',reason:bad.length?bad.length+' public demand/forecast/interchange fields are missing, stale or not current.':'No complete current matched-hour demand/forecast comparison is available.',evidenceIds:ids(bad.length?bad:reports),signal:'data-gap',priority:'next',timing:'Before interpreting demand pressure',authorityUrl:urls.grid,nextStep:track==='operator'?'Identify the affected BA/source hours and verify them in approved current telemetry; keep missing reports unassessed.':'Check the source dates and your utility or ISO updates; a missing report does not indicate either an outage or safety.',escalateWhen:'Missing reports affect an actual operating decision or an official utility/ISO advisory applies.',escalateTo:track==='operator'?'The BA data owner and authorized operations lead':'Your utility or ISO information service',reviewAfter:'Recheck after the next successful source refresh or a BA selection change.'})));
-    if(top){
-      const sourceIds=ids([top.g,top.d,top.f]),at=top.g.measuredAt,why=cohort.length>1?'Largest absolute MW difference among '+cohort.length+' complete reports at exactly this hour; BA size affects this ordering.':'The selected/latest complete matched-hour report; no comparison with a different report hour.';
-      groups.push(pair('grid-gap-'+top.code,track=>({title:(top.g.value===0?'Verify matched-hour agreement for ':'Review the forecast difference for ')+top.code,target:top.code+' · '+at,reason:'Actual minus its day-ahead forecast is '+fmt(top.g.value)+' MW. '+why,evidenceIds:sourceIds,metricIds:[5],parameterLinks:[{metricId:5,why:'This adaptation compares actual demand with its same-hour forecast; a difference identifies a report to verify, not an emergency.',whyNow:'Check the source hour before operating interpretation, then recheck revisions; the forecast difference can change.'}],phase:'review',signal:'observed-condition',priority:'next',requiresCurrent:true,validUntil:expiry([top.g,top.d,top.f],72,48),timing:'At the next source check, before operational interpretation',authorityUrl:urls.grid,nextStep:track==='operator'?'Check revisions and the signed difference against current load, reserves and approved operating limits; this ranking cannot establish a shortfall.':'Read the source hour and current utility/ISO notices. A forecast difference alone supplies no conservation or outage instruction.',escalateWhen:'A current official advisory or verified local SOP trigger applies, rather than the size of this difference.',escalateTo:track==='operator'?'The authorized BA/ISO operations lead':'Your utility or ISO official advisory channel',reviewAfter:'Recheck on the next report revision, refresh or BA selection change.'})));
-    }
-    const flows=e.filter(f=>f.id.startsWith('interchange-')&&current(f)&&numeric(f.value)&&f.unit==='MW').map(f=>({code:f.id.slice(12),f,at:date(f.measuredAt)})).filter(x=>{const d=byId(e,'demand-'+x.code),checked=date(x.f.checkedAt);return x.at!=null&&(checked==null||x.at<=checked)&&current(d)&&d.measuredAt===x.f.measuredAt;});
-    const flowHour=flows.length?Math.max(...flows.map(x=>x.at)):null,interchange=flows.filter(x=>x.at===flowHour).sort((a,b)=>a.f.value-b.f.value||a.code.localeCompare(b.code)),imported=interchange.find(x=>x.f.value<0),flow=imported||interchange[0];
-      if(flow)groups.push(pair('grid-interchange-'+flow.code,track=>({title:imported?'Review reported net inflow for '+flow.code:'Keep interchange in its operating context',target:flow.code+' · '+flow.f.measuredAt,reason:'Signed TI is '+fmt(flow.f.value)+' MW; negative denotes inflow. '+(imported?'Largest reported net inflow within the same-hour comparison cohort.':'No negative TI is reported in the eligible same-hour cohort.')+' Routine interchange is not a failure or available transfer capacity.',evidenceIds:[flow.f.id],metricIds:[10],parameterLinks:[{metricId:10,why:'Signed interchange identifies reported net inflow or outflow; routine imports do not show failure, physical leakage or spare capacity.',whyNow:'Review after matching report hours, before comparing with authorized reserves, limits or current advisories.'}],phase:'review',signal:'observed-condition',priority:'next',requiresCurrent:true,validUntil:expiry([flow.f],72,48),timing:'After the matched-hour source check',authorityUrl:urls.grid,nextStep:track==='operator'?'Compare this hour with authorized reserves, transfer limits and actual advisories before considering any operational response.':'Check the BA/utility explanation and current notices; imports alone do not establish an outage or personal action.',escalateWhen:'Verified local limits or an actual official advisory require review.',escalateTo:track==='operator'?'The authorized system operations lead':'Your utility or ISO information service',reviewAfter:'Recheck after the next same-hour report update or local advisory.'})));
-    groups.push(pair('grid-authority',track=>({title:track==='operator'?'Confirm authority and decision inputs':'Use current local electricity advisories',target:input.context||'Current BA selection',reason:'Public hourly accounting omits live reserves, physical switching state and customer consequences.',evidenceIds:ids(top?[top.d]:reports.slice(0,1)),signal:'planning',timing:'Before any real operating or household decision',authorityUrl:urls.grid,nextStep:track==='operator'?'Use current approved tools and SOPs for dispatch or switching; record the decision owner and missing inputs.':'Use your utility or ISO official information for actual instructions; retain this console as dated report context.',escalateWhen:'An actual service concern or current official instruction applies.',escalateTo:track==='operator'?'The designated operations authority':'Your utility official support/advisory channel',reviewAfter:'Recheck when local instructions or the selected BA changes.'})));
-    return ranked(groups);
-  }
-  function market(input){
-    const e=facts(input),macros=e.filter(f=>f.id.startsWith('macro-')),models=e.filter(f=>['shape','density','components','margin','scale','auc','frontier','leakage'].includes(f.id)),missing=[...macros,...models].filter(f=>!usable(f)),groups=[];
-    if(missing.length||!macros.length)groups.push(pair('market-source-gap',track=>({title:'Resolve public-source gaps before model review',target:input.context||'Market and economic source scope',reason:missing.length+' linked public/model fields are missing or stale; '+macros.length+' public economic reference series are present.',evidenceIds:ids(missing.length?missing:models.slice(0,1)),signal:'data-gap',priority:'next',authorityUrl:urls.market,timing:'Before interpreting model colors or comparing dates',nextStep:track==='operator'?'Identify missing provider/series dates, restore the approved source and rerun the aligned analysis; keep unsupported conclusions unknown.':'Read the source-status and observation dates before interpreting the model; do not treat a failed feed as a new market signal.',escalateWhen:'Missing dates or coverage affect the question being reviewed.',escalateTo:track==='operator'?'The source owner or responsible model analyst':'The source provider or a qualified adviser',reviewAfter:'Recheck after source recovery or the next successful dated refresh.'})));
-    const lagged=macros.filter(f=>usable(f)&&date(f.measuredAt)!=null).map(f=>({f,at:date(f.measuredAt),lag:date(f.checkedAt)!=null?date(f.checkedAt)-date(f.measuredAt):null})).sort((a,b)=>(b.lag??-1)-(a.lag??-1)||a.at-b.at||a.f.id.localeCompare(b.f.id))[0];
-    const dates=[...new Set(macros.filter(usable).map(f=>f.measuredAt))];
-    groups.push(pair('market-vintage',track=>({title:'Align the observation windows before comparison',target:lagged?lagged.f.label+' · '+lagged.f.measuredAt:'Economic and return-network observation dates',reason:lagged?'The largest available observation-to-check lag is '+(lagged.lag==null?'not known':Math.floor(lagged.lag/86400000)+' days')+' for this reference. Natural annual/monthly/daily frequencies differ; this lag alone is not a failed feed. '+dates.length+' distinct economic observation dates are present.':'Comparable dated economic references are not available; a retrieval date cannot replace their observation periods.',evidenceIds:ids(lagged?[lagged.f]:macros.slice(0,1)),signal:lagged?'planning':'data-gap',timing:'Before combining macro references with a selected network window',authorityUrl:lagged?lagged.f.source:urls.market,nextStep:track==='operator'?'Check the source release frequency/revisions, record each observation window and keep mixed-vintage references separate from the aligned return model.':'Compare each displayed observation date with the network date; an older annual series is not a current daily condition.',escalateWhen:'A comparison assumes dates/frequencies are interchangeable or a source period appears inconsistent.',escalateTo:track==='operator'?'The source owner or responsible analyst':'The source provider or a qualified adviser',reviewAfter:'Recheck when any observation period or selected network date changes.'})));
-    const review=models.filter(usable).sort((a,b)=>a.id.localeCompare(b.id));
-    const diagnostics=Array.isArray(input.diagnostics)?input.diagnostics:[];
-    // A documented review sequence, never a cross-unit severity comparison:
-    // threshold sensitivity before distribution, graph and scenario interpretation.
-    const topic=[6,3,2,4,5,8,9,10].map(n=>diagnostics.find(d=>d.metricId===n&&d.status==='triggered'&&Array.isArray(d.evidenceIds)&&d.evidenceIds.length&&d.evidenceIds.every(id=>usable(byId(e,id))))).find(Boolean);
-    groups.push(pair('market-model',track=>({title:input.scenario?'Review the selected practice assumptions':'Review model assumptions after source dates',target:topic?(topic.label||'Dimension '+topic.metricId)+' · '+(input.context||'selected network'):input.context||'Descriptive return-network model',reason:input.scenario?'This selection is an explicit scenario; public references do not validate its assumed outcomes.':review.length+' dated descriptive model fields are available; they estimate associations and sensitivity, not investment returns or causal transmission.'+(topic?' The selected review topic is dimension '+topic.metricId+'; method sensitivity is reviewed before interpretation, not ranked as a financial threat.':''),evidenceIds:ids(review),metricIds:[2,3,4,5,6,8,9,10],parameterLinks:[
-      {metricId:2,why:'Return-distribution distance identifies a difference between the selected instrument and its reference; it does not predict return direction.',whyNow:'After calendar and source checks, examine the comparison before interpreting the network model.'},
-      {metricId:3,why:'Binned probability differences show how the paired return distributions differ; the bin choice can affect this summary.',whyNow:'Review the shared calendar, sample and bins before interpreting apparent symmetry.'},
-      {metricId:4,why:'Components describe disconnected groups in the estimated high-fragility subgraph, not protected investments or physical separation.',whyNow:'Review the estimated links before treating a model group as a stable pattern.'},
-      {metricId:5,why:'Readings near the descriptive classification bands can change category with small input changes; this is not an uncertainty interval.',whyNow:'Check these boundary cases before communicating category-based conclusions.'},
-      {metricId:6,why:'Changing the link-selection gate tests whether the component pattern depends on the chosen model threshold.',whyNow:'Compare the gates during model review, before interpreting a threshold-sensitive pattern.'},
-      {metricId:8,why:'The declared threshold-ladder integral summarizes hypothetical source reachability, not measured contagion or loss probability.',whyNow:'Review source and threshold assumptions before using this scenario in a model discussion.'},
-      {metricId:9,why:'The one-to-three-hop integral summarizes model reach across the declared partition; graph hops are not time or geographic distance.',whyNow:'Review the boundary and hop choices before describing how far the model reaches.'},
-      {metricId:10,why:'Cross-group estimated association strength identifies model links that cross the partition, not actual money flow or causal transmission.',whyNow:'Review the partition and estimated links before relating this model to verified financial exposures.'}
-    ],phase:'review',signal:input.scenario?'scenario':review.length?'planning':'data-gap',timing:'After source checks, at the next model-review session',authorityUrl:urls.market,nextStep:track==='operator'?'Review calendar alignment, reference choice, gate/threshold sensitivity and common-factor explanations under your approved model-governance process.':'Use the model to inspect assumptions and limitations; personal goals, circumstances and qualified advice belong in a separate decision process.',escalateWhen:'A model conclusion changes with data/window assumptions or is being used outside its documented purpose.',escalateTo:track==='operator'?'The accountable model owner or review committee':'A qualified investment professional for personal decisions',reviewAfter:'Recheck after a scenario, instrument, estimation window or source revision; no trade is generated.'})));
-    return ranked(groups);
-  }
-  function agency(input){
-    const e=facts(input),latest=e.filter(f=>f.id.startsWith('agency-latest-')),known=latest.filter(usable),bad=latest.filter(f=>!usable(f)),absent=['agency-latest-obligationsUSD','agency-latest-budgetaryResourcesUSD','agency-latest-outlaysUSD'].filter(id=>!byId(e,id)),records=e.filter(f=>/^agency-fy-\d+$/.test(f.id)&&usable(f)).sort((a,b)=>date(b.measuredAt)-date(a.measuredAt)||b.id.localeCompare(a.id)),status=byId(e,'agency-status-record'),country=byId(e,'country-periods'),groups=[];
-    const periods=[...new Set(known.map(f=>f.measuredAt))].sort(),period=periods.length?periods.join(', '):records[0]?.measuredAt||null,gap=bad.length>0||absent.length>0||!known.length;
-    groups.push(pair('agency-period',track=>({title:gap?'Verify missing fiscal fields and last-good dates':'Verify the actual fiscal reporting windows',target:period?'Agency accounting through '+period:'Agency accounting period unavailable',reason:period?'Annual-resource records are dated '+period+(usable(status)?'; the separate status endpoint is dated '+status.measuredAt:'; the independent status period is unavailable')+'. '+(periods.length>1?'The latest amount fields themselves have different dates. ':'')+'Different endpoint windows do not establish a matched-year cut.':'No supported fiscal accounting date is available; an agency download is not current country-service evidence.',evidenceIds:ids([...known,...bad,...(status?[status]:[])]),metricIds:[5],parameterLinks:[{metricId:5,why:'This reporting-window adaptation checks whether fiscal periods are comparable; unmatched quarters cannot establish a full-year funding cut.',whyNow:'Resolve period and completeness differences before quoting a funding comparison, and recheck source revisions.'}],signal:gap?'data-gap':'planning',priority:gap?'next':'planned',timing:'Before quoting a funding comparison',authorityUrl:urls.agency,nextStep:track==='operator'?'Confirm fiscal year, accounting period, field definitions and missing coverage in the official agency records; retain the prior dated report when a refresh fails.':'Read the period attached to each amount and keep the annual-resource/status endpoints separate; do not compare a partial window with a completed year.',escalateWhen:'A fiscal period regresses, a required field disappears or a claim assumes unmatched windows are comparable.',escalateTo:track==='operator'?'The responsible finance/data owner':'The publishing agency or responsible program finance contact',reviewAfter:'Recheck on the next successful agency refresh or reporting-period revision.'})));
-    groups.push(pair('agency-services',track=>({title:'Verify service continuity independently of dollars',target:country?'Archived country/service context · '+(country.measuredAt||'undated'):'Country/service telemetry unavailable',reason:'Agency obligations, budgetary resources and outlays are distinct accounts; none identifies current clinic capacity, supplies, beneficiaries or deaths.',evidenceIds:ids(country?[country]:records.slice(0,1)),signal:usable(country)?'planning':'data-gap',timing:'Before making a service-loss or health-impact statement',authorityUrl:urls.agency,nextStep:track==='operator'?'Ask responsible programs to verify current aggregate staffing, stock, service coverage and backfill under their continuity procedures; do not export protected records.':'Use the dated service context as a question for the responsible program, rather than translating dollars into health outcomes.',escalateWhen:'The responsible program confirms an actual current interruption or approved continuity trigger.',escalateTo:track==='operator'?'The accountable program continuity lead':'The responsible program’s official information channel',reviewAfter:'Recheck when verified service evidence or backfill changes.'})));
-    groups.push(pair('agency-comparison',track=>({title:'Document the scope of any allocation comparison',target:'Selected countries and completed fiscal fields',reason:'The archived distribution compares selected recipients, not all donors, current beneficiary need or measured mortality.',evidenceIds:ids([byId(e,'shape'),country]),metricIds:[2],parameterLinks:[{metricId:2,why:'The distribution distance compares selected-country allocations across completed fiscal fields; it does not measure beneficiary need or health harm.',whyNow:'After fiscal-period checks, verify country scope and equal-country weights before communicating the comparison.'}],phase:'review',signal:'planning',timing:'At the next planning review, after period and service checks',authorityUrl:urls.agency,nextStep:track==='operator'?'Record country selection, equal-country weighting, omitted donors and comparable fiscal definitions before communicating the distribution shift.':'Read which countries and years are included before repeating a budget or health claim.',escalateWhen:'An allocation result is generalized beyond its recorded scope or used as an incident forecast.',escalateTo:track==='operator'?'The responsible finance/methods reviewer':'The responsible program or source publisher',reviewAfter:'Recheck when recipient scope, accounting definitions or source years change.'})));
-    return ranked(groups);
-  }
   const references={
     'medical-cost-abroad':{url:urls.travel,owner:'A qualified treating/travel clinician',source:'official-guidance',steps:[
       ['clinical-review','Arrange a qualified pre-travel review','Clinical suitability and travel preparation','Public guidance cannot determine individual suitability, complication risk or the quality of a quoted procedure.','Discuss suitability, records and planned follow-up with qualified clinicians before committing to travel.','Use a qualified clinical review pathway; keep procedure-specific and personal details in the appropriate protected workflow.'],
       ['followup','Confirm follow-up and complication arrangements','Care responsibilities before and after travel','A lower illustrative price does not establish a complete care pathway.','Ask treating and follow-up clinicians to clarify responsibility for complications and aftercare.','Verify accountable handoffs and written aftercare/complication arrangements before approving a comparison.'],
       ['terms','Verify complete written terms separately','Quotes, coverage and exclusions','The console supplies no verified all-in quote or personal savings estimate.','Obtain written terms and check coverage privately; do not infer a personal saving from the public example.','Audit itemized inclusions, exclusions and coverage in the authorized process; preserve unknown costs until verified.']
-    ]},
-    'medical-debt-assistant':{url:urls.debt,owner:'CMS guidance resources or qualified billing/legal assistance',source:'official-guidance',steps:[
-      ['route','Check the applicable official billing-help route','CMS process and eligibility instructions','The public $400-above-estimate condition is only one part of a process; no individual eligibility or deadline is computed.','Read the current CMS route and conditions before choosing a process.','Check the current official route/conditions privately before selecting an assistance workflow.'],
-      ['documents','Review the required records privately','Estimate, bill and relevant dates','Public guidance cannot verify a bill, coverage status, amount owed or personal timing.','Keep your estimate and itemized bill for qualified review; follow official instructions about dates.','Review required documents/dates in the protected workflow, without placing identifying records in this public export.'],
-      ['assistance','Resolve uncertainty through qualified assistance','Unclear eligibility, bill or process','A checklist acknowledgment is not a dispute filing, debt determination or verified saving.','Use official help resources or qualified assistance for unresolved questions before submitting anything.','Record the responsible assistance route and review unresolved conditions before any submission; do not automate eligibility.']
-    ]},
-    'human-trafficking':{url:urls.safeguarding,owner:'The designated trained safeguarding or reporting lead',source:'official-guidance',steps:[
-      ['safe-route','Use the established trained reporting route','Organizational safeguarding protocol','This reference has no case evidence and cannot identify a person, establish prevalence or decide a situation is safe.','Review the established safe reporting/referral route; avoid independent investigation or confrontation.','Confirm the designated trained response owner and role-based protocol before acting on a concern.'],
-      ['privacy','Confirm privacy and response responsibilities','Protected referral and case handling','Public awareness material does not justify publishing identifying narratives or locations.','Keep personal narratives and identifying details out of the public plan; use the designated private route.','Review need-to-know handling, referral ownership and do-no-harm requirements with the trained lead.'],
-      ['readiness','Review public resources and staff readiness','Training and organizational preparedness','The source is a dated roadmap, not a live incident feed or detector.','Review the official resource and how to reach trained help through established local pathways.','Rehearse authorized referral responsibilities and review training/resources at the next preparedness session.']
     ]}
   };
-  function clinic(input){
-    // A failed, idle or incomplete source is a data gap. A successful empty result means none are listed in that source, not that none exist.
-    const e=facts(input),links={hrsa:'https://findahealthcenter.hrsa.gov/',osm:'https://wiki.openstreetmap.org/wiki/Key:fee',help:'https://www.211.org/'},groups=[];
-    const names={'hrsa-count':'HRSA health center sites (sliding fee)','osm-count':'OpenStreetMap clinics listed as free or possibly free'},keys=Object.keys(names);
-    const gaps=keys.filter(id=>{const f=byId(e,id);return !usable(f)||f.partial===true;});
-    // A search that ended before any listing source ran (place search failed, no match, no usable location) is not the neutral "no search yet" state.
-    const failed=input.context==='Place search unavailable',nomatch=input.context==='No place found for the search',nolocation=input.context==='No location was available for the search',noPlace=failed||nomatch||nolocation;
-    const idle=!noPlace&&(input.context==='No search yet'||keys.every(id=>{const f=byId(e,id);return !!f&&f.sourceStatus==='idle';}));
-    const why={failed:'failed',loading:'still loading',partial:'returned a partial list',idle:'not searched yet'};
-    const gapWhy=id=>{const f=byId(e,id),st=f&&f.partial===true?'partial':f&&f.sourceStatus;return why[st]||'not searched yet, still loading, failed or partial';};
-    const lists=keys.map(id=>byId(e,id)),ok=lists.filter(f=>usable(f));
-    if(noPlace){
-      groups.push(pair('clinic-place',track=>({title:failed?'The place search is unavailable: try again':nomatch?'No place matched the search: try again':'No location was available: try again',target:input.context,reason:failed?'The place search (OpenStreetMap Nominatim) did not answer, so no location was found and no clinic source was checked. Nothing here is a result.':nomatch?'The place search found no match for the text entered, so no clinic source was checked. Nothing here is a result.':'The last search ended before any location was found (an invalid ZIP code, or no device location), so no clinic source was checked. Nothing here is a result.',evidenceIds:ids([byId(e,'clinic-method')]),signal:'data-gap',priority:'next',timing:'Now, before using this page',authorityUrl:links.help,nextStep:track==='operator'?(failed?'Try the search again in a moment or use Use my location; meanwhile refer people to 211 or the clinic.':nomatch?'Add a city and state or try a 5-digit ZIP code, then read each source status before using the lists.':'Enter a street address, city or 5-digit ZIP code, or allow location access, then read each source status before using the lists.'):(failed?'Try again in a moment, or press Use my location. If you need care now, call 211 or a clinic directly; in an emergency call 911.':nomatch?'Check the spelling, add a city and state, or try a 5-digit ZIP code. You can also press Use my location.':'Type a street address, city or 5-digit ZIP code, or allow location access in your browser and press Use my location again.'),escalateWhen:'Someone needs care urgently (emergency: 911; mental health crisis: call or text 988).',escalateTo:'911 or 988 for a crisis, otherwise the clinic or a local information line (211)',reviewAfter:'Recheck after the next search.'})));
-    }else if(idle){
-      groups.push(pair('clinic-start',track=>({title:'Search for a place to begin',target:'No search yet',reason:'No place has been searched, so no source has been checked and nothing here is a result yet. After a search, each source shows its own status and data date.',evidenceIds:ids([byId(e,'clinic-method')]),signal:'planning',priority:'planned',timing:'When you are ready to search',authorityUrl:links.hrsa,nextStep:track==='operator'?'Search the address, city or ZIP code you are planning for, then read each source status before using the lists.':'Type an address, city or ZIP code, or use your location. A ZIP code or a nearby intersection works if you prefer not to type a home address.',escalateWhen:'Someone needs care urgently (emergency: 911; mental health crisis: call or text 988).',escalateTo:'911 or 988 for a crisis, otherwise the clinic or a local information line (211)',reviewAfter:'Recheck after the first search.'})));
-    }else if(gaps.length)groups.push(pair('clinic-gap',track=>({title:'Some lists are incomplete: check the sources directly',target:input.context||'Searched location',reason:gaps.length+' of '+keys.length+' public sources have no complete result in this view: '+gaps.map(id=>names[id]+' ('+gapWhy(id)+')').join(', ')+'. An unavailable source is unknown, not zero nearby.',evidenceIds:ids(gaps.map(id=>byId(e,id))),signal:'data-gap',priority:'next',timing:'Before relying on the lists on this page',authorityUrl:links.hrsa,nextStep:track==='operator'?'Record which sources failed and when, try the search again later, and ask the clinic or 211 in the meantime.':'Try again later, or check the source sites directly. A missing list here does not mean there are no clinics nearby.',escalateWhen:'Someone needs care urgently and the lists here are unavailable or incomplete (emergency: 911; mental health crisis: call or text 988).',escalateTo:'911 or 988 for a crisis, otherwise the clinic or a local information line (211)',reviewAfter:'Recheck after Try again succeeds or on the next search.'})));
-    const summary=lists.map((f,i)=>{const label=names[keys[i]];return usable(f)?label+': '+fmt(f.value)+' '+(f.unit||'listed')+(f.partial?' (partial)':'')+', data '+f.measuredAt:label+': unavailable';}).join('; ');
-    if(!idle&&!noPlace)groups.push(pair('clinic-confirm',track=>({title:'Call to confirm cost, eligibility and hours before you go',target:'Listed clinics and health centers from the usable sources',reason:(ok.length?summary+'. ':'No listing source has a usable result in this view. ')+'Listings can be outdated or incomplete, HRSA sites charge on a sliding fee and are not necessarily free, free is shown only where OpenStreetMap has fee=no (a name that says free is not confirmed), and distances are straight-line, not travel time.',evidenceIds:ids(ok),signal:ok.length?'planning':'data-gap',priority:'planned',timing:'Before you travel to a listed clinic',authorityUrl:links.osm,nextStep:track==='operator'?'Verify fees, eligibility and hours with each clinic before adding it to a referral sheet.':'Call ahead before you travel to confirm cost, eligibility and hours; sliding fee is not free.',escalateWhen:'A listed clinic is closed, moved or will not see the person (emergency: 911; mental health crisis: call or text 988).',escalateTo:'The clinic',reviewAfter:'Recheck on each new search or when a place changes its fees or hours.'})));
-    groups.push(pair('clinic-help',track=>({title:'Call 211 or a health center for care that is not listed',target:'Local clinic referral',reason:'Neither source is a complete list. HRSA lists only health center program sites, which are sliding fee and not necessarily free, and OpenStreetMap tags are volunteer-edited, so free clinics may be missing.',evidenceIds:ids([byId(e,'clinic-method')]),signal:'reference',priority:'planned',timing:'Whenever care is needed and the lists here are thin',authorityUrl:links.help,nextStep:track==='operator'?'Refer through 211 or the clinic, and keep this page as a dated starting list only.':'Dial 2-1-1 or visit 211.org for local help. In an emergency call 911; in a mental health crisis call or text 988.',escalateWhen:'Someone has no care option nearby, or is in an emergency or crisis (911, or 988 by call or text).',escalateTo:'911, 988 or 211',reviewAfter:'Recheck when circumstances or local clinics change.'})));
-    return ranked(groups);
-  }
   function reference(input,cfg){
     const e=facts(input),source=byId(e,cfg.source),available=usable(source);
     return ranked(cfg.steps.map((s,i)=>pair(input.slug+'-'+s[0],track=>({title:i===0&&!available?'Verify the current official guidance first':s[1],target:s[2],reason:(i===0?'Reference '+(available?'dated '+source.measuredAt:'date/content unavailable')+'. ':'')+s[3],evidenceIds:ids(source?[source]:[]),signal:!available&&i===0?'data-gap':'reference',priority:'planned',timing:i===0?'Before choosing a course of action':i===1?'Before relying on the proposed arrangement':'At the next planning review or before submission/commitment',authorityUrl:cfg.url,nextStep:i===0&&!available?'Open the official source and verify the current instructions; keep the public checklist unassessed until they are available.':track==='operator'?s[5]:s[4],escalateWhen:'A relevant concern or unresolved question needs qualified review; public guidance alone does not establish an incident or personal outcome.',escalateTo:cfg.owner,reviewAfter:'Recheck when official guidance, circumstances or the proposed arrangement changes; use source-defined timing, not a deadline invented here.'}))));
   }
-  function prescriptions(input){
-    const e=facts(input),release=byId(e,'cms-release'),method=byId(e,'cms-method'),known=usable(release)&&date(release.measuredAt)!=null,groups=[];
-    groups.push(pair('rx-release',track=>({title:known?'Verify NADAC release '+release.measuredAt:'Obtain dated public NADAC release metadata',target:'CMS release and acquisition-cost reference',reason:known?'The universal release date is '+release.measuredAt+'; it is not a medicine-specific retail quote.':'A valid universal release date is missing; no date is inferred from a private medication search.',evidenceIds:ids([release,method]),signal:known?'reference':'data-gap',timing:'Before interpreting any acquisition benchmark',authorityUrl:urls.rx,nextStep:track==='operator'?'Verify the public dataset/release and pricing units against CMS before reviewing any authorized product-level record.':'Check the official release date and what the acquisition benchmark measures before using an example price.',escalateWhen:'The release, effective date or pricing unit cannot be verified.',escalateTo:'The CMS data publisher or a qualified pharmacist/data reviewer',reviewAfter:'Recheck at the next public release or when the source metadata changes.'})));
-    groups.push(pair('rx-product',track=>({title:'Verify the exact product and actual quote separately',target:'Qualified product and price review',reason:'No medication, strength/form match, personal coverage or pharmacy quote is present in this public plan.',evidenceIds:ids(method?[method]:[]),signal:'data-gap',timing:'Before any substitution or purchase decision',authorityUrl:urls.rx,nextStep:track==='operator'?'Use the authorized pharmacy workflow for exact product verification and actual coverage/price terms; export no patient or query details here.':'Ask a pharmacist to verify the product and obtain actual pharmacy/plan terms privately; the acquisition benchmark is not your final price.',escalateWhen:'Product identity, safe substitution or actual terms are uncertain.',escalateTo:'A qualified pharmacist and the relevant pharmacy/plan',reviewAfter:'Recheck whenever the verified product, actual quote or coverage terms change.'})));
-    groups.push(pair('rx-method',track=>({title:'Document acquisition-benchmark limitations',target:'Source units and CMS methodology',reason:'CMS publishes acquisition references; generic monthly smoothing and weekly releases do not determine individual savings.',evidenceIds:ids(method?[method]:[]),phase:'review',signal:'reference',priority:'routine',timing:'At the next reference/methods review',authorityUrl:urls.rx,nextStep:track==='operator'?'Document source units, dates and smoothing; keep unmatched products and personal savings unknown.':'Keep acquisition references separate from actual retail/insured costs and any substitution decision.',escalateWhen:'An acquisition value is presented as a guaranteed personal price or saving.',escalateTo:'The responsible pharmacy/data reviewer',reviewAfter:'Recheck when CMS methodology or the comparison purpose changes.'})));
-    return ranked(groups);
-  }
-  function va(input){
-    const e=facts(input),guide=byId(e,'va-official-guidance'),demo=e.filter(f=>['margin','scale','balance'].includes(f.id)&&f.basis==='demo'&&usable(f)),groups=[];
-    groups.push(pair('va-scope',track=>({title:track==='operator'?'Confirm the drill and authorized-data boundary':'Use real VA care information outside the drill',target:'Synthetic capacity template; not actual service availability',reason:demo.length?'Available capacity quantities are synthetic practice values.':'Capacity values are unavailable or local overrides are withheld; no real capacity is inferred.',evidenceIds:ids([guide,...demo]),signal:'scenario',timing:'Before interpreting any capacity quantity',authorityUrl:urls.va,nextStep:track==='operator'?'Confirm exercise ownership and keep protected local operating data in approved systems; do not activate an incident from this template.':'Use official VA guidance and facility channels for actual care questions; this template does not select or delay care.',escalateWhen:'A real care/operations concern exists outside the exercise.',escalateTo:track==='operator'?'The authorized clinical/operations lead':'The appropriate VA or emergency-care pathway',reviewAfter:'Recheck when exercise scope or actual official care information changes.'})));
-    const candidate=['margin','scale','balance'].map(id=>byId(demo,id)).find(f=>f&&numeric(f.value)&&f.value>0)||demo[0];
-    groups.push(pair('va-drill',track=>({title:candidate?'Rehearse the '+candidate.label.toLowerCase()+' review':'Identify the authorized inputs needed for a drill',target:candidate?candidate.label:'Census, staffed capacity and service definitions',reason:candidate?'Synthetic value '+fmt(candidate.value)+' '+(candidate.unit||'')+'; chosen as an exercise discussion target, not real facility strain.':'No supported synthetic capacity comparison is available; unverified local values remain withheld.',evidenceIds:ids(candidate?[candidate]:e.filter(f=>['balance','margin','scale'].includes(f.id))),metricIds:candidate?[candidate.id==='margin'?5:candidate.id==='scale'?6:1]:[1,5,6],parameterLinks:(candidate?[candidate.id]:['balance','margin','scale']).map(id=>({metricId:id==='margin'?5:id==='scale'?6:1,why:id==='balance'?'The drill compares census share with unit count to discuss unequal synthetic workload; it is not actual patient exposure.':id==='margin'?'The drill identifies synthetic units near nominal capacity using an illustrative five-point band, not a clinical safety limit.':'The drill compares synthetic group membership at 90% and 100% screens to expose threshold-sensitive conclusions.',whyNow:candidate?'During the scheduled exercise, review this assumption before treating a synthetic category as meaningful; real care follows the authorized pathway.':'Obtain the named exercise inputs before assessing this dimension; no real facility state is inferred.'})),phase:'review',signal:'scenario',timing:'During the next scheduled exercise review',authorityUrl:urls.va,nextStep:track==='operator'?'Walk through the declared drill screen and its assumptions with the exercise lead; replace illustrative thresholds only through approved local governance.':'Use the example to understand what information an authorized team would need; it is not an actual facility assessment.',escalateWhen:'An exercise finding reveals unclear ownership or unsupported assumptions; real events follow the actual facility pathway.',escalateTo:'The exercise lead; real concerns to the authorized facility team',reviewAfter:'Recheck after scenario, synthetic census/capacity or exercise-rule changes.'})));
-    groups.push(pair('va-handoff',track=>({title:'Confirm the real-world verification pathway',target:'Accountable care and operating information',reason:'Public guidance and lagged access information cannot establish internal bed census, RN staffing or transfer state.',evidenceIds:ids(guide?[guide]:[]),signal:'scenario',timing:'Before a real service or operating decision',authorityUrl:urls.va,nextStep:track==='operator'?'Document who owns current verified operating inputs and the approved escalation route; public checklist notes are not completed operations.':'Confirm relevant care/access information with official VA channels instead of inferring it from the drill.',escalateWhen:'Actual care or operations require information absent from this public template.',escalateTo:track==='operator'?'The authorized facility clinical/command pathway':'The appropriate official VA care pathway',reviewAfter:'Recheck when the verified service pathway or exercise purpose changes.'})));
-    return ranked(groups);
-  }
-  function food(input){
-    // A failed, idle or incomplete source is a data gap. A successful zero stays a real zero.
-    const e=facts(input),names={'tract-lila':'2025 Atlas tract flag','snap-count':'SNAP-authorized stores','markets-count':'SNAP-authorized farmers markets','foodbanks-count':'OpenStreetMap food banks'},groups=[];
-    // sourceStatus comes from the adapter; a tract outside Atlas coverage is a coverage limit, not a source to retry.
-    const tract=byId(e,'tract-lila'),uncovered=!!tract&&['not-covered','no-tract'].includes(tract.sourceStatus)&&!usable(tract);
-    const keys=Object.keys(names),gaps=keys.filter(id=>{const f=byId(e,id);if(id==='tract-lila'&&uncovered)return false;return !usable(f)||f.partial===true;});
-    // A search that ended at the place search (failed or no match) is not the neutral "no search yet" state.
-    const noPlace=input.context==='Place search unavailable'||input.context==='No place found for the search';
-    const idle=!noPlace&&(input.context==='No search yet'||keys.every(id=>{const f=byId(e,id);return !!f&&f.sourceStatus==='idle';}));
-    const why={failed:'failed',loading:'still loading',partial:'returned a partial list',idle:'not searched yet'};
-    const gapWhy=id=>{const f=byId(e,id),st=f&&f.partial===true?'partial':f&&f.sourceStatus;return why[st]||'not searched yet, still loading, failed or partial';};
-    const lists=['snap-count','markets-count','foodbanks-count'].map(id=>byId(e,id)),ok=lists.filter(f=>usable(f));
-    if(noPlace){
-      const failed=input.context==='Place search unavailable';
-      groups.push(pair('food-place',track=>({title:failed?'The place search is unavailable: try again':'No place matched the search: try again',target:input.context,reason:failed?'The place search (OpenStreetMap Nominatim) did not answer, so no location was found and no food source was checked. Nothing here is a result.':'The place search found no match for the text entered, so no food source was checked. Nothing here is a result.',evidenceIds:ids([byId(e,'fara-method')]),signal:'data-gap',priority:'next',timing:'Now, before using this page',authorityUrl:urls.snap,nextStep:track==='operator'?(failed?'Try the search again in a moment or use Use my location; meanwhile refer people to 211 and the official USDA SNAP retailer locator.':'Add a city and state or try a 5-digit ZIP code, then read each source status before using the lists.'):(failed?'Try again in a moment, or press Use my location. If you need food today, dial 2-1-1.':'Check the spelling, add a city and state, or try a 5-digit ZIP code. You can also press Use my location. If you need food today, dial 2-1-1.'),escalateWhen:'Someone needs food today.',escalateTo:'211 or the regional food bank network',reviewAfter:'Recheck after the next search.'})));
-    }else if(idle){
-      groups.push(pair('food-start',track=>({title:'Search for a place to begin',target:'No search yet',reason:'No place has been searched, so no source has been checked and nothing here is a result yet. After a search, each source shows its own status and data date.',evidenceIds:ids([byId(e,'fara-method')]),signal:'planning',priority:'planned',timing:'When you are ready to search',authorityUrl:urls.snap,nextStep:track==='operator'?'Search the address, city or ZIP code you are planning for, then read each source status before using the lists.':'Type an address, city or ZIP code, or use your location. If you need food today, you can also dial 2-1-1.',escalateWhen:'Someone needs food today.',escalateTo:'211 or the regional food bank network',reviewAfter:'Recheck after the first search.'})));
-    }
-    groups.push(pair('food-help',track=>({title:'Use 211 or the food bank network for help today',target:'Local food assistance referral',reason:'There is no complete national food pantry list. OpenStreetMap food bank tags are partial, and 211 and regional food banks keep local lists with hours and eligibility.',evidenceIds:ids([byId(e,'foodbanks-count')]),signal:'reference',priority:'planned',timing:'Whenever food is needed today or the lists here are thin',authorityUrl:urls.help,nextStep:track==='operator'?'Refer through 211 or the regional food bank network, and keep this page as a dated starting list only.':'Dial 2-1-1 or visit 211.org to find food pantries and meal programs near you.',escalateWhen:'Someone has no food today or cannot reach a listed place.',escalateTo:'211 or the regional food bank network',reviewAfter:'Recheck when circumstances or local programs change.'})));
-    if(!noPlace&&!idle&&gaps.length)groups.push(pair('food-gap',track=>({title:'Check unavailable sources directly',target:input.context||'Searched location',reason:gaps.length+' of '+keys.length+' public sources have no complete result in this view: '+gaps.map(id=>names[id]+' ('+gapWhy(id)+')').join(', ')+'. An unavailable source is unknown, not zero nearby.',evidenceIds:ids(gaps.map(id=>byId(e,id))),signal:'data-gap',priority:'next',timing:'Before relying on the lists on this page',authorityUrl:urls.snap,nextStep:track==='operator'?'Record which sources failed and when, try the search again later, and refer people to 211 and the official USDA SNAP retailer locator in the meantime.':'Use the official USDA SNAP retailer locator, the Feeding America food bank locator or call 211. A missing list here does not mean there are no places nearby.',escalateWhen:'Someone needs food today and the lists here are unavailable or incomplete.',escalateTo:'211 or the regional food bank network',reviewAfter:'Recheck after Try again succeeds or on the next search.'})));
-    if(!idle&&uncovered)groups.push(pair('food-coverage',track=>({title:'Note that the Atlas has no tract result here',target:'2025 Atlas coverage',reason:tract.sourceStatus==='not-covered'?'The searched point is in a U.S. territory. The 2025 Atlas covers the 50 states and DC only, so no tract classification exists here. This is not a "not low access" result.':'No census tract was found at the searched point. The 2025 Atlas covers the 50 states and DC only, and points in water have no tract. This is not a "not low access" result.',evidenceIds:ids([byId(e,'fara-method')]),signal:'reference',priority:'planned',timing:'Before describing food access for this place',authorityUrl:urls.food,nextStep:track==='operator'?'Use local sources for access planning here; do not record the missing tract result as low or not low access.':'Use the lists on this page and call ahead. The missing tract result says nothing about access here.',escalateWhen:'A plan needs a tract classification for a place the Atlas does not cover.',escalateTo:track==='operator'?'The local food policy or outreach lead':'211 or the regional food bank network',reviewAfter:'Recheck when USDA ERS publishes a new Atlas edition.'})));
-    if(usable(tract))groups.push(pair('food-tract',track=>({title:'Read the tract classification as dated background',target:'Census tract classification, Atlas data '+tract.measuredAt,reason:'USDA Food Access Research Atlas (2025 SNAP-authorized Retailer Access Map, released July 2026), low income and low access at 1 mile urban or 10 miles rural: '+tract.value+'. It uses June 2025 store locations and describes the census tract, not current store access or any household.',evidenceIds:[tract.id],signal:'reference',priority:'planned',timing:'Before using the tract result in a plan or a conversation',authorityUrl:urls.food,nextStep:track==='operator'?'Use the flag for outreach planning next to the current listings; do not present it as current store availability or a household eligibility test.':'Use the flag as context only. Check the current lists and call ahead before you travel.',escalateWhen:'A decision treats the tract flag as if it described current access or a specific household.',escalateTo:track==='operator'?'The local food policy or outreach lead, using the USDA ERS documentation':'The USDA ERS Atlas documentation',reviewAfter:'Recheck when USDA ERS publishes a new Atlas edition.'})));
-    const summary=lists.map((f,i)=>{const label=names[['snap-count','markets-count','foodbanks-count'][i]];return usable(f)?label+': '+fmt(f.value)+' '+(f.unit||'listed')+(f.partial?' (partial)':'')+', data '+f.measuredAt:label+': unavailable';}).join('; ');
-    if(!idle&&!noPlace)groups.push(pair('food-confirm',track=>({title:'Call ahead to confirm hours, stock and eligibility',target:'Listed places from the usable sources',reason:(ok.length?summary+'. ':'No listing source has a usable result in this view. ')+'Listings can be outdated or incomplete, SNAP listings have no hours, and distances are straight-line, not travel distance.',evidenceIds:ids(ok),signal:ok.length?'planning':'data-gap',priority:'planned',timing:'Before you travel to a listed place',authorityUrl:urls.snap,nextStep:track==='operator'?'Verify hours, eligibility rules and current operation with each place before adding it to a referral list.':'Phone the place or check its own website for hours and what to bring before you go.',escalateWhen:'A listed place is closed, moved or does not serve the person.',escalateTo:'211 or the regional food bank network',reviewAfter:'Recheck on each new search or when a place changes its hours.'})));
-    return ranked(groups);
-  }
-  R.registerPrioritizer('us-grid-strain',grid);
-  R.registerPrioritizer('free-clinic-finder',clinic);
-  R.registerPrioritizer('resilience-telemetry',market);
-  R.registerPrioritizer('usaid-consequence',agency);
-  R.registerPrioritizer('public-bathroom-finder',restroom);
-  R.registerPrioritizer('prescription-savings',prescriptions);
-  Object.keys(references).forEach(slug=>R.registerPrioritizer(slug,input=>reference(input,references[slug])));
-  R.registerPrioritizer('va-strain',va);
-  R.registerPrioritizer('food-desert-oases',food);
+  R.registerPrioritizer('medical-cost-abroad',input=>reference(input,references['medical-cost-abroad']));
 })();
 
 // Maintainer adapter: public evidence only; no private questionnaire values.

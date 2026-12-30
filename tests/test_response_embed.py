@@ -1,5 +1,6 @@
 """Response generation integrity without writing application entrypoints."""
 import importlib.util
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -12,6 +13,71 @@ SPEC.loader.exec_module(embed)
 
 
 class ResponseEmbedding(unittest.TestCase):
+    def test_rust_kernel_inputs_and_assembly(self):
+        folder = ROOT / "scripts" / "console-kernels"
+        expected = {"lib.rs", "market.rs", "market_tests.rs", "spatial.rs", "loader.js",
+                    "core.b64", "market.b64", "spatial.b64", "../response_bundles.rs",
+                    "../../response-plans/bundle-index.json"}
+        for line in (folder / "SHA256SUMS").read_text().splitlines():
+            checksum, name = line.split("  ", 1)
+            self.assertIn(name, expected)
+            expected.remove(name)
+            self.assertEqual(hashlib.sha256((folder / name).read_bytes()).hexdigest(), checksum, name)
+        self.assertFalse(expected)
+        for page in (ROOT / "consoles").glob("*/index.html"):
+            with self.subTest(slug=page.parent.name):
+                text = page.read_text()
+                self.assertEqual(text.count(embed.kernel_script(ROOT, page.parent.name)), 1)
+                self.assertNotIn("__CONSOLE_WASM__", text)
+                self.assertEqual(text.count("root.ConsoleKernels = {"), 1)
+
+    def test_specialized_response_pages(self):
+        source = ROOT / "response-plans"
+        manifest = json.loads((source / "manifest.json").read_text())
+        pages, inputs = embed.bundle_index(source, manifest)
+        self.assertEqual(set(pages), {e["slug"] for e in manifest["consoles"] if not e["native"]})
+        use_domain = {"va-strain", "nhs-scotland-strain", "resilience-telemetry", "quake-consequence"}
+        use_series = {"us-grid-strain", "quake-consequence", "river-flood-network", "river-flood-propagation"}
+        common, domain, observed = [(source / f).read_text() for f in ("core.js", "domain-helpers.js", "observed-series.js")]
+        for slug, row in pages.items():
+            with self.subTest(slug=slug):
+                adapter = (source / "adapters" / (slug + ".js")).read_text()
+                core, block = embed.specialize(slug, row, inputs, adapter, common, domain, observed)
+                html = (ROOT / "consoles" / slug / "index.html").read_text()
+                self.assertIn(core.rstrip(), html)
+                self.assertIn(block.rstrip(), html)
+                self.assertEqual(domain.rstrip() in core, slug in use_domain)
+                self.assertEqual(observed.rstrip() in core, slug in use_series)
+                self.assertEqual(block.count("R.registerPrioritizer("), 1)
+                self.assertIn(f"R.registerPrioritizer('{slug}',", block)
+                self.assertTrue(block.endswith(adapter))
+                family = core.split("const families = Object.freeze({", 1)[1].split("});", 1)[0]
+                self.assertEqual(family.count("': '"), 1)
+                self.assertIn(f"'{slug}': '", family)
+                with self.assertRaises(ValueError):
+                    embed.specialize(slug, dict(row, domain=not row["domain"]), inputs, adapter, common, domain, observed)
+
+    def test_specialized_response_rejects_drift_and_incomplete_coverage(self):
+        source = ROOT / "response-plans"
+        manifest = json.loads((source / "manifest.json").read_text())
+        pages, inputs = embed.bundle_index(source, manifest)
+        with tempfile.TemporaryDirectory() as temp:
+            copy = Path(temp)
+            (copy / "priorities").mkdir()
+            for name, data in inputs.items():
+                (copy / name).write_bytes(data)
+            (copy / "bundle-index.json").write_bytes((source / "bundle-index.json").read_bytes())
+            self.assertEqual(embed.bundle_index(copy, manifest)[0], pages)
+            with self.assertRaisesRegex(ValueError, "coverage"):
+                embed.bundle_index(copy, dict(manifest, consoles=manifest["consoles"][1:]))
+            (copy / "action-context.js").write_bytes(inputs["action-context.js"] + b" ")
+            with self.assertRaisesRegex(ValueError, "Stale range index"):
+                embed.bundle_index(copy, manifest)
+        self.assertEqual(embed.fragments(b"abcd", [[0, 1], [3, 4]]), ["a", "d"])
+        for bad in ([], [[1, 4]], [[0, 2]], [[0, 3], [1, 4]], [[0, 5]], [[0, True]]):
+            with self.assertRaises(ValueError):
+                embed.fragments(b"abcd", bad)
+
     def test_manifest_covers_every_current_console_once_and_native_coastal(self):
         entries = json.loads((ROOT / "response-plans/manifest.json").read_text())["consoles"]
         self.assertEqual(len(entries), len({e["slug"] for e in entries}))

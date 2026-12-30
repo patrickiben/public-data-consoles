@@ -132,7 +132,30 @@
  const METRIC_TECH=['Population balance','Wasserstein-1 distance','Inverse nearest-neighbor density symmetry','Euler characteristic of the radius graph (contiguity)','Boundary band (persistence gap)','Next-step sensitivity (spatial mixing)','Variational free energy','Exposure AUC','Frontier risk (buffer depth AUC)','Network leakage'];
  const PILLARS=['Statistical Interchangeability','Topological and Spatial Cohesion','Exposure Resilience'],pillarOf=n=>PILLARS[n<=3?0:n<=7?1:2];
  const NEVER_7='a calibrated probabilistic dependence model with verified operating inputs',NEVER_10='a verified directed network with capacities and timestamped operating state';
- function w1(a,b){if(!a.length||!b.length)return null;const x=a.slice().sort((a,b)=>a-b),y=b.slice().sort((a,b)=>a-b),points=[...new Set(x.concat(y))].sort((a,b)=>a-b);let i=0,j=0,total=0;for(let k=0;k<points.length-1;k++){while(i<x.length&&x[i]<=points[k])i++;while(j<y.length&&y[j]<=points[k])j++;total+=Math.abs(i/x.length-j/y.length)*(points[k+1]-points[k]);}return finite(total)?total:null;}
+ function w1(a,b){if(!a.length||!b.length)return null;const fast=globalThis.ConsoleKernels?.distance?.(a,b);if(fast!==undefined)return fast;const x=a.slice().sort((a,b)=>a-b),y=b.slice().sort((a,b)=>a-b),points=[...new Set(x.concat(y))].sort((a,b)=>a-b);let i=0,j=0,total=0;for(let k=0;k<points.length-1;k++){while(i<x.length&&x[i]<=points[k])i++;while(j<y.length&&y[j]<=points[k])j++;total+=Math.abs(i/x.length-j/y.length)*(points[k+1]-points[k]);}return finite(total)?total:null;}
+ // Keep only one geometry snapshot. Reuse the exact browser haversine
+ // distances across level changes, never a prior screen or its outputs.
+ let spatialCache=null;
+ function spatialMetrics(rows,radius,lo,hi){
+  const kernel=globalThis.ConsoleKernels,n=rows.length;
+  if(!kernel?.api?.spatial||n<1||n>700||!finite(radius)||!finite(hi)||!finite(lo)||!(radius>0&&hi>lo&&lo>=0))return null;
+  try{
+   const {api,data}=kernel;
+   if(!spatialCache||spatialCache.points.length!==n||rows.some((r,i)=>{
+    const old=spatialCache.points[i];return old.lat!==r.lat||old.lon!==r.lon;
+   })){
+    const km=new Float64Array(n*(n-1)/2);
+    let k=0;
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)km[k++]=distance(rows[i],rows[j]);
+    spatialCache={points:rows.map(r=>({lat:r.lat,lon:r.lon})),km};
+   }
+   if(data.length<3+n+spatialCache.km.length)return null;
+   for(let i=0;i<n;i++)data[3+i]=rows[i].exposed?1:0;
+   data.set(spatialCache.km,3+n);
+   if(api.spatial(n,radius,lo,hi)!==1)return null;
+   return {sym:data[0]===-1?null:data[0],components:data[1],frontier:data[2]===-1?null:data[2]};
+  }catch{return null;}
+ }
  function nn(rows){if(rows.length<2)return null;const value=mean(rows.map((a,i)=>Math.min(...rows.filter((_,j)=>j!==i).map(b=>distance(a,b)))));return finite(value)&&value>0?value:null;}
  function components(rows,radius){const seen=new Set();let n=0;for(let i=0;i<rows.length;i++){if(seen.has(i))continue;n++;const q=[i];seen.add(i);for(let k=0;k<q.length;k++)for(let j=0;j<rows.length;j++)if(!seen.has(j)&&distance(rows[q[k]],rows[j])<=radius){seen.add(j);q.push(j);}}return n;}
  function population(rows,areasIn,blocksIn,now){
@@ -178,10 +201,11 @@
   const w=complete&&s.kind==='continuous'?w1(T.map(r=>r.value),C.map(r=>r.value)):null;
   metric(2,{value:w,display:w==null?'':w.toFixed(1)+unit+' apart: how far the '+s.label+' values of exposed assets sit from those of other assets',notApplicable:s.kind&&s.kind!=='continuous'?'it needs a continuous intensity; this is '+kindName:null,reason:gate||(w==null?'at least one asset in each group'+counts:null),
    method:'Exact empirical Wasserstein-1 distance between the screen values of the exposed and other groups. The split is defined by the same values, so separation is descriptive.',requires:'A continuous intensity for every asset and both groups nonempty',unit:s.unit||null});
-  const a=complete&&completeGeometry?nn(T):null,b=complete&&completeGeometry?nn(C):null,sym=a&&b?1-Math.abs(1/a-1/b)/(1/a+1/b):null;
+  const spatial=complete&&completeGeometry?spatialMetrics(rows,radius,lo,hi):null;
+  const a=!spatial&&complete&&completeGeometry?nn(T):null,b=!spatial&&complete&&completeGeometry?nn(C):null,sym=spatial?spatial.sym:a&&b?1-Math.abs(1/a-1/b)/(1/a+1/b):null;
   metric(3,{value:sym,display:sym==null?'':sym.toFixed(2)+' on a 0 to 1 scale, where 1 means exposed and other assets are spaced equally tightly',reason:gate||geomGate||(sym==null?'at least two distinct asset locations in each group'+counts:null),
    method:'1 - |1/a - 1/b| / (1/a + 1/b) from mean nearest-neighbor distances a and b (km) within each group. Asset spacing is not resident density, travel time or access.',requires:'Coordinates for every asset and at least two distinct locations in each group',unit:'dimensionless'});
-  const comp=complete&&completeGeometry&&radius>0?components(T,radius):null;
+  const comp=spatial?spatial.components:complete&&completeGeometry&&radius>0?components(T,radius):null;
   metric(4,{value:comp,display:comp+' separate cluster'+(comp===1?'':'s')+' of exposed assets (assets within '+radius+' km of each other count as one)',reason:gate||geomGate||(!(radius>0)?'a declared linking radius':null),
    method:'Counts weak components of the radius graph on exposed assets ('+radius+' km, an analytical scale from config, not a response boundary). Not connected infrastructure.',requires:'Coordinates for every asset and a declared linking radius',unit:'components'});
   const bandOk=s.kind==='continuous'?s.band!=null&&s.band>=0:Number.isInteger(s.band)&&s.band>=1,banded=complete&&bandOk?valued.filter(r=>inBand(s)(r.value)).length:null;
@@ -194,7 +218,7 @@
   const ladderOk=!!s.ladder&&s.ladderOffset!=null,auc=completeValues&&ladderOk?ladderAuc(s,valued):null;
   metric(8,{value:auc,display:auc==null?'':(100*auc).toFixed(0)+'% of assets exposed, on average, across the hazard range from '+(s.ladder?s.ladder[0]+' to '+s.ladder.at(-1):''),notApplicable:s.kind==='binary'?'an in-or-out (binary) screen has no intensity ladder':null,reason:valuesGate||(!s.ladder?'a declared ladder of at least two increasing levels':s.ladderOffset==null?'a valid offset between the screen values and the ladder':null),
    method:'Exact integral of the exposed fraction over the declared ladder range: mean of clamp(distance into the range / span, 0, 1). Not an event probability or affected population.',requires:'An ordered or continuous screen with a declared ladder',unit:'fraction of declared range'});
-  const rangeOk=lo!=null&&hi!=null&&hi>lo&&lo>=0,d9=complete&&completeGeometry&&rangeOk&&T.length&&C.length?C.map(c=>Math.min(...T.map(t=>distance(c,t)))):null,frontier=d9?mean(d9.map(d=>clamp((hi-Math.max(lo,d))/(hi-lo)))):null;
+  const rangeOk=lo!=null&&hi!=null&&hi>lo&&lo>=0,d9=!spatial&&complete&&completeGeometry&&rangeOk&&T.length&&C.length?C.map(c=>Math.min(...T.map(t=>distance(c,t)))):null,frontier=spatial?spatial.frontier:d9?mean(d9.map(d=>clamp((hi-Math.max(lo,d))/(hi-lo)))):null;
   metric(9,{value:frontier,display:frontier==null?'':(100*frontier).toFixed(0)+'%: how close other assets sit to an exposed one (100% means all within '+lo+' km, 0% means all beyond '+hi+' km)',reason:gate||geomGate||(!rangeOk?'a declared buffer distance range':null)||(!T.length||!C.length?'at least one asset in each group'+counts:null),
    method:'Exact unweighted AUC of the distance from each other asset to the nearest exposed asset over the declared '+lo+' to '+hi+' km range. Geometric proximity, not spread, routing or dependence.',requires:'Coordinates for every asset, both groups nonempty and a declared buffer range',unit:'fraction of declared distance range'});
   metric(10,{reason:NEVER_10,method:'Leakage needs a verified directed network with capacities and operating state. Proximity, shared areas or slope cannot establish flow, and no network is inferred.',requires:'A verified directed network with capacities and timestamped operating state',unit:null});

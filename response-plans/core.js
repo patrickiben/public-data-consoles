@@ -142,15 +142,23 @@
       return d;
     });
     diagnostics.forEach(function (d) { var n = Number(d.metricId == null ? d.dimension : d.metricId); d.metricId = Number.isInteger(n) && n >= 1 && n <= 10 ? n : null; });
+    // Rust indexes canonical IDs once per evaluation. Copy the ten slots
+    // before any nested evaluation can reuse the shared buffer.
+    var kernels = root.ConsoleKernels, slots = null;
+    if (kernels && diagnostics.length <= kernels.data.length) {
+      for (var k = 0; k < diagnostics.length; ++k) kernels.data[k] = diagnostics[k].metricId || 0;
+      if (kernels.api.index_metrics(diagnostics.length)) slots = kernels.data.slice(0, 10);
+    }
     var canonicalDiagnostics = metrics.map(function (metric, index) {
-      var matches = diagnostics.filter(function (d) { return d.metricId === index + 1; });
-      var d = matches.length === 1 ? matches[0] : { id: 'dimension-' + (index + 1), metricId: index + 1, status: 'unknown', evidenceIds: [], reasons: [], scope: 'planning', current: false };
+      var matches = slots ? null : diagnostics.filter(function (d) { return d.metricId === index + 1; });
+      var candidate = slots ? diagnostics[slots[index]] : matches.length === 1 ? matches[0] : null;
+      var d = candidate || { id: 'dimension-' + (index + 1), metricId: index + 1, status: 'unknown', evidenceIds: [], reasons: [], scope: 'planning', current: false };
       d = Object.assign({}, d, { canonicalLabel: metric[0], pillar: metric[1] });
-      if (matches.length > 1) { d.status = 'unknown'; d.reasons = ['Conflicting duplicate canonical dimension definitions.']; }
+      if (slots ? slots[index] === -2 : matches.length > 1) { d.status = 'unknown'; d.reasons = ['Conflicting duplicate canonical dimension definitions.']; }
       d.label = d.label || metric[0];
       d.requiredInputs = d.requiredInputs && (!Array.isArray(d.requiredInputs) || d.requiredInputs.length) ? d.requiredInputs : metric[2];
       d.analyticalMitigation = d.analyticalMitigation || 'Acquire and validate the required inputs; assess applicability before choosing an analysis.';
-      if (!matches.length) { d.rule = 'Not assessable from the supplied data.'; d.explanation = 'No validated metric or justified domain proxy has been supplied.'; }
+      if (slots ? slots[index] === -1 : !matches.length) { d.rule = 'Not assessable from the supplied data.'; d.explanation = 'No validated metric or justified domain proxy has been supplied.'; }
       return d;
     });
     diagnostics = canonicalDiagnostics.concat(diagnostics.filter(function (d) { return !d.metricId; }));
@@ -538,7 +546,11 @@
   }
   function wasserstein1(left, right) {
     if (!Array.isArray(left) || !Array.isArray(right) || !left.length || !right.length ||
-        left.concat(right).some(function (n) { return typeof n !== 'number' || !Number.isFinite(n); })) return null;
+        !left.every(Number.isFinite) || !right.every(Number.isFinite)) return null;
+    if (root.ConsoleKernels) {
+      var accelerated = root.ConsoleKernels.distance(left, right);
+      if (accelerated !== undefined) return accelerated;
+    }
     var a = left.slice().sort(function (x, y) { return x - y; }), b = right.slice().sort(function (x, y) { return x - y; });
     var points = Array.from(new Set(a.concat(b))).sort(function (x, y) { return x - y; }), i = 0, j = 0, area = 0;
     for (var k = 0; k < points.length - 1; k++) {

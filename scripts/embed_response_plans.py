@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Deterministically inline the maintained response layer into standalone consoles."""
 import argparse
+import base64
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -65,6 +67,71 @@ def build(html, entry, core, style, adapter):
 NO_EM_DASH_PAGES = {"community-resilience"}
 
 
+# Unversioned miniature manifests support fixtures and standalone adapters.
+# Production manifests require the Rust selector's reviewed byte ranges.
+def bundle_index(source, manifest):
+    if "schemaVersion" not in manifest:
+        return {}, {}
+    index = json.loads((source / "bundle-index.json").read_text(encoding="utf-8"))
+    pages = index["pages"]
+    expected = {e["slug"]: e["prioritySource"] for e in manifest["consoles"] if not e.get("native")}
+    if {slug: row["source"] for slug, row in pages.items()} != expected:
+        raise ValueError("Response bundle coverage differs from the manifest")
+    names = {"action-context.js", "priorities/health.js", "priorities/tools.js", "priorities/hazards.js"}
+    if set(index["sha256"]) != names:
+        raise ValueError("Unexpected response bundle inputs")
+    inputs = {name: (source / name).read_text(encoding="utf-8").encode("utf-8") for name in names}
+    for name, data in inputs.items():
+        if hashlib.sha256(data).hexdigest() != index["sha256"][name]:
+            raise ValueError(f"Stale range index for {name}. Regenerate response-plans/bundle-index.json")
+    return pages, inputs
+
+
+def fragments(data, spans):
+    previous = 0
+    parts = []
+    for start, end in spans:
+        if type(start) is not int or type(end) is not int or not previous <= start < end <= len(data):
+            raise ValueError("Invalid response bundle range")
+        parts.append(data[start:end].decode("utf-8"))
+        previous = end
+    if not parts or previous != len(data) or spans[0][0] != 0:
+        raise ValueError("Missing response bundle boundaries")
+    return parts
+
+
+def specialize(slug, row, inputs, adapter, common, domain, observed):
+    if not re.fullmatch(r"[a-z0-9-]+", slug) or not re.fullmatch(r"[a-z]+", row["handler"]):
+        raise ValueError("Invalid response bundle binding")
+    if row["domain"] is not (".domain" in adapter) or row["observed"] is not ("observedSeries" in adapter):
+        raise ValueError(f"Response dependencies changed for {slug}. Regenerate response-plans/bundle-index.json")
+    context = "".join(fragments(inputs["action-context.js"], row["context"]))
+    parts = fragments(inputs[row["source"]], row["priority"])
+    handler = row["handler"]
+    if f"'{slug}': '" not in context or f"function {handler}(" not in "".join(parts):
+        raise ValueError(f"Missing handler or action family for {slug}")
+    if handler == "reference" and row["source"] == "priorities/tools.js":
+        handler = f"input=>reference(input,references['{slug}'])"
+    parts.insert(-1, f"  R.registerPrioritizer('{slug}',{handler});\n")
+    core = [common, context]
+    if row["domain"]:
+        core.append(domain)
+    if row["observed"]:
+        core.append(observed)
+    return "\n".join(core), "".join(parts) + "\n" + adapter
+
+
+def kernel_script(root, slug):
+    directory = root / "scripts" / "console-kernels"
+    name = {"coastal-water-resilience": "spatial", "community-resilience": "spatial",
+            "resilience-telemetry": "market"}.get(slug, "core")
+    template = (directory / "loader.js").read_text(encoding="utf-8")
+    payload = (directory / (name + ".b64")).read_text(encoding="ascii").strip()
+    if template.count("__CONSOLE_WASM__") != 1 or not base64.b64decode(payload, validate=True).startswith(b"\x00asm\x01\x00\x00\x00"):
+        raise ValueError("Invalid console module " + name)
+    return template.replace("__CONSOLE_WASM__", payload) + "\n"
+
+
 def generate(root=ROOT, check=False):
     source = root / "response-plans"
     manifest = json.loads((source / "manifest.json").read_text())
@@ -73,7 +140,11 @@ def generate(root=ROOT, check=False):
     slugs = [entry["slug"] for entry in entries]
     if len(slugs) != len(set(slugs)) or set(slugs) != actual:
         raise ValueError("Manifest must list every console exactly once")
-    core = (source / "core.js").read_text() + "\n" + (source / "action-context.js").read_text() + "\n" + (source / "domain-helpers.js").read_text() + "\n" + (source / "observed-series.js").read_text()
+    rows, inputs = bundle_index(source, manifest)
+    common = (source / "core.js").read_text()
+    domain = (source / "domain-helpers.js").read_text()
+    observed = (source / "observed-series.js").read_text()
+    fallback = "" if rows else "\n".join((common, (source / "action-context.js").read_text(), domain, observed))
     style = (source / "style.css").read_text()
     help_script = (source / "metric-help.js").read_text()
     help_style = (source / "metric-help.css").read_text()
@@ -84,11 +155,16 @@ def generate(root=ROOT, check=False):
         if not entry.get("method"):
             raise ValueError("Every console needs an explicit method applicability explanation")
         adapter = "" if entry.get("native") else adapter_path.read_text()
+        core = fallback
         if not entry.get("native") and entry.get("prioritySource"):
             priority = source / entry["prioritySource"]
             if priority.resolve().parent != (source / "priorities").resolve():
                 raise ValueError("Priority source must be in response-plans/priorities")
-            adapter = priority.read_text() + "\n" + adapter
+            if rows:
+                slug = entry["slug"]
+                core, adapter = specialize(slug, rows[slug], inputs, adapter, common, domain, observed)
+            else:
+                adapter = priority.read_text() + "\n" + adapter
         if entry.get("plainWording"):
             adapter = adapter + "\n" + (source / "plain-wording.js").read_text()
         original = page.read_text()
@@ -96,6 +172,8 @@ def generate(root=ROOT, check=False):
         if entry["slug"] in NO_EM_DASH_PAGES:
             # This page's brief forbids em dashes even in code strings; the shared source keeps its text so other pages stay unchanged.
             page_help = help_script.replace(" \u2014 ", ": ").replace("\u2014", "-").replace("Contamination AUC", "Exposure AUC").replace("the probability of contamination or damage", "the probability of damage")
+        if rows:
+            page_help = kernel_script(root, entry["slug"]) + page_help
         expected = embed_help(build(original, entry, core, style, adapter), page_help, help_style)
         if expected != original:
             outputs[page] = expected
