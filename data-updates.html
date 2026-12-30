@@ -146,10 +146,31 @@ function use(t){
  theme.setAttribute('aria-label',verb);
  theme.title=verb+(finder?' for this page':'');
 }
-let t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
-try{const old=localStorage.getItem('pdc-theme');if(old==='dark'||old==='light') t=old}catch{}
-use(t);
-theme.onclick=()=>{use(root.dataset.theme==='light'?'dark':'light');if(!finder)try{localStorage.setItem('pdc-theme',root.dataset.theme)}catch{}};
+  const scheme = window.matchMedia('(prefers-color-scheme: dark)')
+  let preference = null, localOnly = false
+  function syncTheme() {
+    if (!localOnly) {
+      try { preference = localStorage.getItem('pdc-theme') } catch {}
+    }
+    const preferred = preference === 'dark' || preference === 'light'
+    use(preferred ? preference : scheme.matches ? 'dark' : 'light')
+  }
+  function chooseTheme() {
+    preference = root.dataset.theme === 'dark' ? 'light' : 'dark'
+    use(preference)
+    if (finder) { localOnly = true; return }
+    try {
+      localStorage.setItem('pdc-theme',preference)
+      localOnly = false
+    } catch { localOnly = true }
+  }
+  syncTheme()
+  scheme.addEventListener?.('change',syncTheme)
+  window.addEventListener('storage',e=>{
+    if (e.key === 'pdc-theme' || e.key === null) syncTheme()
+  })
+  window.addEventListener('pageshow',e=>{ if (e.persisted) syncTheme() })
+  theme.onclick = chooseTheme
 if(location.protocol==='file:')all('a[href]').forEach(a=>{if(/^(?:\.\.\/|\.\/)?consoles\/[\w-]+\/$/.test(a.getAttribute('href')))a.href+='index.html'});
 if(finder){
  const shortcuts=all('[data-plan]');
