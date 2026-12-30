@@ -918,7 +918,7 @@
    }
    return odinStatesCache;
   }
-  function outages(stateName,countyName,countyFips){
+  function odinOutages(stateName,countyName,countyFips){
    return run('outages',async()=>{
     const st=stateOf(stateName),base=countyBase(countyName);
     if(!st||!base)throw new SourceError('State and county are required');
@@ -935,6 +935,7 @@
      }).catch(()=>NaN)]);
     if(!json||!Array.isArray(json.results))throw new SourceError('Missing outage records');
     const norm=s=>String(s).replace(/\s+/g,'').toLowerCase();
+    if(String(countyFips)==='12103'&&json.results.some(r=>!r||stateOf(r.state)?.abbr!=='FL'||norm(countyBase(r.county))!=='pinellas'||(r.communitydescriptor!=null&&String(r.communitydescriptor)!=='12103')))throw new SourceError('ODIN returned an unconfirmed county');
     const reportingStates=[...new Set(ODIN_STATES_2026_10.concat(live.map(s=>stateOf(s)?stateOf(s).name:STATES.find(x=>norm(x[2])===norm(s))?.[2]).filter(Boolean)))].sort();
     const reporting=reportingStates.some(s=>norm(s)===norm(st.name));
     const items=json.results.map(r=>({utility:text(String(r&&r.name||'').replace(/,\s*\d+$/,'')),utilityId:text(r&&r.utility_id),metersAffected:num(r&&r.metersaffected),start:text(r&&r.reportedstarttime),updated:null,estimatedRestoration:text(r&&r.estimatedrestorationtime),distanceKm:null})).sort((a,b)=>(b.metersAffected||0)-(a.metersAffected||0));
@@ -950,6 +951,29 @@
     if(items.length)return {status:'ok',message:plural(items.length,'outage record')+' for '+countyName+', '+plural(items.reduce((s,i)=>s+(i.metersAffected||0),0),'meter')+' affected.',data,coverage,...date};
     if(!reporting)return {status:'not-covered',message:'No utility in '+st.name+' reports outages to ODIN, so this source cannot show outages here.',data,coverage,...date};
     return {status:'empty',message:'No outage listed for '+countyName+' in this source. A utility that does not report to ODIN would not appear.',data,coverage,...date};
+   });
+  }
+  // An empty ODIN list cannot establish zero outages. Duke covers its own
+  // customers only. Never add its count to ODIN's utility meter records.
+  let latestDuke=null;
+  async function outages(stateName,countyName,countyFips){
+   const odin=await odinOutages(stateName,countyName,countyFips);
+   if(odin.status==='ok'||stateOf(stateName)?.abbr!=='FL'||!/^Pinellas(?: County)?$/i.test(String(countyName).trim())||String(countyFips)!=='12103')return odin;
+   const feed=root.DukePinellas;
+   if(!feed)return odin;
+   return run('outages',async()=>{
+    const reason=odin.status==='empty'?'ODIN listed no outages here.':'ODIN supplied no current count.';
+    const source={title:'Duke Energy outages',owner:'Duke Energy',hostedBy:null,link:feed.url.split('/query?')[0],
+     coverage:reason+' Duke Energy reports only its own customers in Pinellas County, Florida. Counts exclude other utilities and cannot confirm power at an address.'};
+    let duke=null;
+    try{duke=feed.parse((await request(feed.url)).json,now());}catch{/* The second source can fail independently. */}
+    if(!duke||latestDuke&&(duke.updatedMs<latestDuke.updatedMs||duke.updatedMs===latestDuke.updatedMs&&(duke.out!==latestDuke.out||duke.served!==latestDuke.served))){
+     const message='Current Pinellas County outages are unknown. '+reason+' Duke Energy has no verified count from the past hour. Check your utility.';
+     return {...source,status:'unavailable',message,data:null,dataDateText:'No current report',error:message};
+    }
+    latestDuke={...duke};
+    const message='Duke Energy reports '+duke.out.toLocaleString('en-US')+' of '+duke.served.toLocaleString('en-US')+' customers without power in Pinellas County. This count excludes Tampa Electric and other utilities.';
+    return {...source,status:'ok',message,data:{reporting:true,items:[],duke},...fed(duke.updatedMs,'Duke Energy last_edited_date','Duke updated')};
    });
   }
   async function nearby(layer,lat,lon,meters,unit,fields,extra){

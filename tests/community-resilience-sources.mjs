@@ -9,6 +9,7 @@ import {fileURLToPath} from 'node:url';
 
 const repo=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const runtimeFile=path.join(repo,'public-data-runtime/community-resilience-sources.js');
+await import('../public-data-runtime/duke-pinellas.js');
 await import(runtimeFile);
 const S=globalThis.CRSources;
 const FX=JSON.parse(fs.readFileSync(path.join(repo,'tests/fixtures/community-resilience/recorded.json'),'utf8'));
@@ -214,12 +215,58 @@ await check('ODIN hides stale or undated results, including empty counties, unti
  processed=stamp(NOW-3600000);
  const [tx,fl]=await Promise.all(calls.map(c=>s.outages(...c.args)));assert.equal(tx.status,'ok');
  assert.equal(tx.data.reporting,true);assert.ok(tx.data.items[0].utility&&!/,\s*\d+$/.test(tx.data.items[0].utility));
- assert.match(tx.coverage,/states/);assert.equal(fl.status,'empty');
+ assert.match(tx.coverage,/states/);assert.equal(fl.status,'unavailable');assert.match(fl.message,/ODIN listed no outages/);
  for(const [metersaffected,total_count,status] of [[0,1,'ok'],[null,1,'unavailable'],[-1,1,'unavailable'],[5,2,'unavailable']]){
   const adapter=make(replay(url=>url.endsWith('odin-real-time-outages-county')?metadata():url.includes('metersaffected')?respond(200,JSON.stringify({total_count,results:[{name:'Demo',metersaffected}]})):null));
   const r=shape(await adapter.outages(...calls[0].args),'ODIN count');assert.equal(r.status,status);
   if(status==='ok')assert.equal(r.data.items[0].metersAffected,0);
  }
+});
+const dukeRow={COUNTY_NAME:'PINELLAS',STATE_NAME:'FLORIDA',CUSTOMER_SERVED:1000,CUSTOMER_OUT:4,CUSTOMER_WITH_POWER:996,PERCENT_OUT:0.4,last_edited_date:NOW-60000};
+const dukeJson=overrides=>({features:[{attributes:{...dukeRow,...overrides}}]});
+await check('Duke county reader checks coverage, count identities, freshness and units',()=>{
+ const {parse,url}=globalThis.DukePinellas,query=new URL(url);
+ assert.equal(query.hostname,'services3.arcgis.com');
+ assert.match(query.pathname,/Duke_Energy_Distribution_Outages_Public\/FeatureServer\/1\/query$/);
+ assert.equal(query.searchParams.get('where'),"STATE_NAME='FLORIDA' AND COUNTY_NAME='PINELLAS'");
+ assert.equal(query.searchParams.get('returnGeometry'),'false');
+ assert.deepEqual(parse(dukeJson(),NOW),{out:4,served:1000,updatedMs:NOW-60000,percent:0.4});
+ for(const age of [3600000,-300000])for(const out of [0,1000]){
+  const d=parse(dukeJson({CUSTOMER_OUT:out,CUSTOMER_WITH_POWER:1000-out,PERCENT_OUT:out/10,last_edited_date:NOW-age}),NOW);
+  assert.equal(d.out,out);assert.equal(d.percent,out/10);
+ }
+ for(const bad of [null,{features:[]},{features:[null]},{features:[...dukeJson().features,...dukeJson().features]},
+  {...dukeJson(),error:{}},{...dukeJson(),exceededTransferLimit:true}])assert.equal(parse(bad,NOW),null);
+ for(const bad of [{COUNTY_NAME:'PASCO'},{STATE_NAME:'GEORGIA'},{CUSTOMER_OUT:0.5},{CUSTOMER_OUT:'4'},{CUSTOMER_OUT:null},
+  {CUSTOMER_SERVED:0},{CUSTOMER_OUT:-1,CUSTOMER_WITH_POWER:1001},{CUSTOMER_WITH_POWER:995},{PERCENT_OUT:0.004},
+  {last_edited_date:NOW-3600001,ETR:new Date(NOW).toISOString()},{last_edited_date:NOW+300001},{last_edited_date:null}])assert.equal(parse(dukeJson(bad),NOW),null);
+});
+await check('Pinellas only uses Duke when ODIN has no current counts, rejects rollback and recovers',async()=>{
+ const args=['Florida','Pinellas County','12103'],json=o=>respond(200,JSON.stringify(o));
+ let calls=0,active=false,old=false,wrong=false,unreachable=false,answer=dukeJson();
+ const s=make(replay(url=>{
+  if(url===globalThis.DukePinellas.url){calls++;return answer?json(answer):respond(503,'down');}
+  if(unreachable)return respond(503,'down');
+  if(url.endsWith('odin-real-time-outages-county'))return json({metas:{default:{data_processed:new Date(NOW-(old?3600001:1000)).toISOString()}}});
+  if(url.includes('metersaffected'))return json({total_count:active?1:0,results:active?[{state:'Florida',county:wrong?'Pasco':'Pinellas',communitydescriptor:'12103',name:'Utility',metersaffected:0}]:[]});
+ }));
+ for(const a of [['Florida','Pinellas County','12101'],['Florida','Pasco County','12103'],['Georgia','Pinellas','12103'],['FL','Pinellas']])await s.outages(...a);
+ assert.equal(calls,0);active=true;
+ const fresh=await s.outages(...args);assert.equal(fresh.data.items[0].metersAffected,0);assert.equal(calls,0);
+ for(const mode of ['stale','wrong','empty','down']){
+  active=mode!=='empty';old=mode==='stale';wrong=mode==='wrong';unreachable=mode==='down';
+  const r=shape(await s.outages(...args),mode);
+  assert.equal(r.status,'ok');assert.equal(r.data.duke.out,4);assert.deepEqual(r.data.items,[]);
+  assert.match(r.message,/4 of 1,000/);assert.match(r.message,/excludes Tampa Electric/);assert.doesNotMatch(r.message,/meter/);
+  assert.equal(r.owner,'Duke Energy');assert.equal(r.dataDate,new Date(NOW-60000).toISOString());
+ }
+ assert.equal(calls,4);
+ const zero={CUSTOMER_OUT:0,CUSTOMER_WITH_POWER:1000,PERCENT_OUT:0};
+ for(answer of [null,dukeJson({last_edited_date:NOW-60001}),dukeJson(zero),dukeJson({last_edited_date:NOW-3600001})]){
+  const r=shape(await s.outages(...args),'bad alternative');assert.equal(r.status,'unavailable');assert.match(r.message,/unknown/);
+ }
+ answer=dukeJson({...zero,last_edited_date:NOW});assert.equal((await s.outages(...args)).data.duke.out,0);
+ unreachable=false;assert.equal((await s.outages(...args)).data.items[0].metersAffected,0);
 });
 await check('lifeline lists are nearest first',()=>{
  for(const m of ['powerPlants','hospitalsUSGS','hospitalsCMS','healthCenters','shelters','bridges'])for(const r of results.filter((_,k)=>FX.calls[k].method===m))if(r.status==='ok')assert.ok(sortedNear(r.data.items),m);

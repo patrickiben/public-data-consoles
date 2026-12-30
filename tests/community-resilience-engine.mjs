@@ -30,6 +30,15 @@ check('registries: 18 NRI hazards, 13 modules, 6 lifelines, every hazard in exac
  const lifelines=new Set(E.LIFELINES.map(l=>l.id));for(const m of E.MODULES){assert.ok(m.strains.every(s=>lifelines.has(s)),m.id);for(const k of Object.keys(m.notCovered))assert.ok(m.liveSources.includes(k)||m.staticSources.includes(k),m.id+' '+k);}
  assert.deepEqual(Array.from(E.MODULES,m=>m.id),['tropical','surge','inland-flood','severe','heat','wildfire','drought','earthquake','winter','landslide','tsunami','volcanic','avalanche']);
 });
+check('a Duke count is local to Pinellas and expires an hour after the source update in both tracks',()=>{
+ const updatedMs=NOW-120000,iso=new Date(updatedMs).toISOString(),outages={title:'Duke Energy outages',status:'ok',message:'Duke Energy reports 4 of 1,000 customers without power in Pinellas County.',dataDate:iso,coverage:'Duke customers only.',data:{duke:{out:4,served:1000,updatedMs},items:[]}};
+ const plan=(track,now,fips)=>E.buildPlan({place:place('FL',{county:{fips}}),modules:[{id:'tropical',status:'leading'},{id:'heat',status:'leading'}],results:{outages},track,now}).actions.filter(a=>a.source===outages.title);
+ for(const track of ['public','operator']){
+  const actions=plan(track,NOW,'12103');assert.equal(actions.length,1);assert.equal(actions[0].text,outages.message);
+  assert.equal(actions[0].dataDate,iso);assert.equal(Date.parse(actions[0].reviewAfter),updatedMs+3600000);
+  assert.equal(plan(track,NOW,'12101').length,0);assert.equal(plan(track,updatedMs+3600001,'12103').length,0);
+ }
+});
 check('alertHazards maps current NWS event names',()=>{
  const cases={'Extreme Heat Warning':['HWAV'],'Heat Advisory':['HWAV'],'Extreme Cold Warning':['CWAV'],'Cold Weather Advisory':['CWAV'],'Storm Surge Warning':['CFLD'],'Coastal Flood Advisory':['CFLD'],'Red Flag Warning':['WFIR'],'Tsunami Warning':['TSUN'],'Avalanche Warning':['AVLN'],'Flood Watch':['IFLD'],'Flash Flood Warning':['IFLD'],'Flood Advisory':['IFLD'],'Winter Storm Warning':['WNTW'],'Winter Weather Advisory':['WNTW'],'Ice Storm Warning':['ISTM'],'Blizzard Warning':['WNTW'],'Tornado Warning':['TRND'],'Severe Thunderstorm Watch':['HAIL','SWND'],'High Wind Warning':['SWND'],'Hurricane Warning':['HRCN'],'Tropical Storm Watch':['HRCN'],'Extreme Wind Warning':['HRCN','SWND'],'Dense Fog Advisory':[],'':[]};
  for(const [event,codes] of Object.entries(cases))assert.deepEqual(plain(E.alertHazards(event)),codes,event);

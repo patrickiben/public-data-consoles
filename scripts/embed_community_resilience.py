@@ -9,6 +9,7 @@ TARGET = ROOT / 'consoles/community-resilience/index.html'
 PLACES = ROOT / 'consoles/community-resilience/places'
 BLOCKS = [
     ('ENGINE', ROOT / 'public-data-runtime/community-resilience-engine.js'),
+    ('DUKE', ROOT / 'public-data-runtime/duke-pinellas.js'),
     ('SOURCES', ROOT / 'public-data-runtime/community-resilience-sources.js'),
 ]
 ANCHOR = '<!-- COMMUNITY RESILIENCE RUNTIME -->'
@@ -54,7 +55,7 @@ def main():
             a, b = updated.index(start), updated.index(end) + len(end)
             updated = updated[:a] + block + updated[b:]
     order = [updated.index(markers(name)[0]) for name, _ in blocks]
-    assert order == sorted(order), 'blocks must appear as engine, sources, places'
+    assert order == sorted(order), 'blocks must appear as engine, Duke, sources, places'
     if args.check and updated != html:
         parser.exit(1, 'Embedded Community Resilience runtime differs from its canonical files\n')
     if args.check and '\u2014' in updated:

@@ -603,7 +603,8 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
         <li><b>No live operating condition.</b> Hospital, shelter, plant, bridge, water system and lift station records are inventories. The page cannot know whether any of them is open or working right now.</li>
         <li><b>Communications, substations, transmission lines, live road closures and hospital capacity</b> have no keyless national source, so they are named as not available instead of guessed.</li>
         <li><b>Expected annual loss is a long-term average,</b> not a forecast of the next event. Storm surge maps are worst-case models, and NOAA OFS values are model guidance.</li>
-        <li><b>Coverage gaps.</b> NWS HeatRisk and the SPC outlook cover the lower 48 states only; AirNow omits Puerto Rico; the NHC surge maps omit Alaska; ODIN outages cover only reporting utilities; CDC SVI covers the 50 states and DC.</li>
+        <li><b>Coverage gaps.</b> NWS HeatRisk and the SPC outlook cover the lower 48 states only. AirNow omits Puerto Rico. The NHC surge maps omit Alaska. CDC SVI covers the 50 states and DC.</li>
+        <li><b>Power outages.</b> ODIN covers only utilities that report to it. When ODIN has no current count for Pinellas County, Florida, the page checks Duke Energy. Duke reports only its own customers. Reports expire after one hour.</li>
         <li><b>ZIP codes</b> are 2020 Census ZIP Code Tabulation Areas, which only approximate mail ZIP codes and city limits.</li>
         <li><b>Empty means none listed.</b> An empty result means "None listed in this source", not that none exist. A source that fails is shown as unavailable, never as zero, and no other place's figures are shown in its place.</li>
         <li><b>Distances are straight-line</b> from the searched point, not travel routes.</li>
@@ -1013,7 +1014,13 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
     const dod=x=>/department of defense/i.test(String(x?.type||''));
     if(life==='health'){const h=ok('hospitalsCMS')||ok('hospitalsUSGS'),pool=(h?.data.items||[]).filter(x=>!pub||!dod(x));if(pool.length){used.add('life:health');const list=pool.slice(0,pub?1:3);
      add(m.id,h===get('hospitalsCMS')?'hospitalsCMS':'hospitalsUSGS',{text:(pub?'Nearest hospital listed: ':'Hospitals listed nearest first: ')+list.map(x=>(nameOf(x)||'unnamed hospital')+(dod(x)?' (Department of Defense hospital, military beneficiaries)':'')+', '+dist(x.distanceKm)+' away'+(x.emergencyServices!=null||x.emergency!=null?', emergency services: '+((x.emergencyServices??x.emergency)===true||/^y/i.test(String(x.emergencyServices??x.emergency))?'yes':'no'):'')).join('; ')+'.'+(pub?confirm+' Call 911 in an emergency.':' A listing is not live capacity; confirm status with each hospital.'),source:srcName(h),dataDate:dateOf(h),escalateTo:pub?'911 in an emergency':'Hospital emergency management contacts',basis:'Facility records, not operating condition.'});}}
-    if(life==='power'&&ok('outages')?.data.reporting&&r('outages').data.items?.length){used.add('life:power');const o=r('outages').data.items,total=o.reduce((s,x)=>s+(finite(x.metersAffected)?x.metersAffected:0),0);
+    if(life==='power'&&ok('outages')?.data.duke){
+     const report=r('outages'),d=report.data.duke,age=now-d.updatedMs;
+     if(String(place?.county?.fips)==='12103'&&finite(now)&&age>=-300000&&age<=3600000&&Date.parse(report.dataDate)===d.updatedMs){
+      used.add('life:power');
+      add(m.id,'outages',{text:report.message,source:srcName(report),dataDate:report.dataDate,escalateTo:pub?'Your electric utility':'Utility emergency liaison',reviewAfter:iso(d.updatedMs+3600000),basis:report.coverage});
+     }
+    }else if(life==='power'&&ok('outages')?.data.reporting&&r('outages').data.items?.length){used.add('life:power');const o=r('outages').data.items,total=o.reduce((s,x)=>s+(finite(x.metersAffected)?x.metersAffected:0),0);
      add(m.id,'outages',{text:'ORNL ODIN reports '+total.toLocaleString('en-US')+(total===1?' customer meter':' customer meters')+' out in the county ('+[...new Set(o.map(x=>x.utility).filter(Boolean))].join(', ')+').',source:srcName(r('outages')),dataDate:o[0].updated||dateOf(r('outages')),escalateTo:pub?'Your electric utility':'Utility emergency liaison',reviewAfter:after('outages'),basis:'Utility-reported outages; only reporting utilities are included.'});}
     if(life==='water'&&!pub&&ok('waterSystems')?.data.items?.length){used.add('life:water');const w=r('waterSystems').data.items,big=w.slice().sort((a,b)=>(b.populationServed||0)-(a.populationServed||0))[0];
      add(m.id,'waterSystems',{text:w.length+' active community water system'+(w.length===1?'':'s')+' listed for the county; largest: '+big.name+' ('+(big.populationServed||0).toLocaleString('en-US')+' people served). Confirm operating status with each system.',source:srcName(r('waterSystems')),dataDate:dateOf(r('waterSystems')),escalateTo:'Water system operators',basis:'EPA SDWIS inventory; not operating condition.'});}
@@ -1039,6 +1046,31 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
 })(typeof window!=='undefined'?window:globalThis);
 </script>
 <!-- END COMMUNITY RESILIENCE ENGINE -->
+<!-- BEGIN COMMUNITY RESILIENCE DUKE -->
+<script>
+/* Duke Energy Distribution Outages Public, county layer 1. Cite Duke Energy.
+   Public, not for resale. This is one utility's customer count. */
+(function(root){
+ 'use strict';
+ const url='https://services3.arcgis.com/oX5r75R7mapdoI2F/ArcGIS/rest/services/Duke_Energy_Distribution_Outages_Public/FeatureServer/1/query?where=STATE_NAME%3D%27FLORIDA%27%20AND%20COUNTY_NAME%3D%27PINELLAS%27&outFields=COUNTY_NAME%2CSTATE_NAME%2CCUSTOMER_SERVED%2CCUSTOMER_OUT%2CCUSTOMER_WITH_POWER%2CPERCENT_OUT%2CETR%2Clast_edited_date&returnGeometry=false&f=json';
+ function parse(json,nowMs=Date.now()){
+  if(!json||json.error||json.exceededTransferLimit||!Array.isArray(json.features)||json.features.length!==1)return null;
+  const row=json.features[0]?.attributes;
+  if(row?.STATE_NAME!=='FLORIDA'||row.COUNTY_NAME!=='PINELLAS')return null;
+  const {CUSTOMER_OUT:out,CUSTOMER_SERVED:served,CUSTOMER_WITH_POWER:on,last_edited_date:updatedMs}=row;
+  if(![out,served,on,updatedMs].every(Number.isSafeInteger)||served<=0||out<0||on<0||served-out!==on)return null;
+  const age=nowMs-updatedMs;
+  if(!Number.isFinite(nowMs)||updatedMs<=0||age>3600000||age< -300000)return null;
+  const percent=100*out/served;
+  // Percent is in percentage points. A supplied percentage must agree with the counts.
+  if(row.PERCENT_OUT!=null&&(!Number.isFinite(row.PERCENT_OUT)||row.PERCENT_OUT<0||row.PERCENT_OUT>100||
+     Math.abs(row.PERCENT_OUT-percent)>0.00001))return null;
+  return {out,served,updatedMs,percent};
+ }
+ root.DukePinellas=Object.freeze({url,parse});
+})(globalThis);
+</script>
+<!-- END COMMUNITY RESILIENCE DUKE -->
 <!-- BEGIN COMMUNITY RESILIENCE SOURCES -->
 <script>
 /* Community Resilience public-source adapters. Network only through the injected fetch; no DOM.
@@ -1961,7 +1993,7 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
    }
    return odinStatesCache;
   }
-  function outages(stateName,countyName,countyFips){
+  function odinOutages(stateName,countyName,countyFips){
    return run('outages',async()=>{
     const st=stateOf(stateName),base=countyBase(countyName);
     if(!st||!base)throw new SourceError('State and county are required');
@@ -1978,6 +2010,7 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
      }).catch(()=>NaN)]);
     if(!json||!Array.isArray(json.results))throw new SourceError('Missing outage records');
     const norm=s=>String(s).replace(/\s+/g,'').toLowerCase();
+    if(String(countyFips)==='12103'&&json.results.some(r=>!r||stateOf(r.state)?.abbr!=='FL'||norm(countyBase(r.county))!=='pinellas'||(r.communitydescriptor!=null&&String(r.communitydescriptor)!=='12103')))throw new SourceError('ODIN returned an unconfirmed county');
     const reportingStates=[...new Set(ODIN_STATES_2026_10.concat(live.map(s=>stateOf(s)?stateOf(s).name:STATES.find(x=>norm(x[2])===norm(s))?.[2]).filter(Boolean)))].sort();
     const reporting=reportingStates.some(s=>norm(s)===norm(st.name));
     const items=json.results.map(r=>({utility:text(String(r&&r.name||'').replace(/,\s*\d+$/,'')),utilityId:text(r&&r.utility_id),metersAffected:num(r&&r.metersaffected),start:text(r&&r.reportedstarttime),updated:null,estimatedRestoration:text(r&&r.estimatedrestorationtime),distanceKm:null})).sort((a,b)=>(b.metersAffected||0)-(a.metersAffected||0));
@@ -1993,6 +2026,29 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
     if(items.length)return {status:'ok',message:plural(items.length,'outage record')+' for '+countyName+', '+plural(items.reduce((s,i)=>s+(i.metersAffected||0),0),'meter')+' affected.',data,coverage,...date};
     if(!reporting)return {status:'not-covered',message:'No utility in '+st.name+' reports outages to ODIN, so this source cannot show outages here.',data,coverage,...date};
     return {status:'empty',message:'No outage listed for '+countyName+' in this source. A utility that does not report to ODIN would not appear.',data,coverage,...date};
+   });
+  }
+  // An empty ODIN list cannot establish zero outages. Duke covers its own
+  // customers only. Never add its count to ODIN's utility meter records.
+  let latestDuke=null;
+  async function outages(stateName,countyName,countyFips){
+   const odin=await odinOutages(stateName,countyName,countyFips);
+   if(odin.status==='ok'||stateOf(stateName)?.abbr!=='FL'||!/^Pinellas(?: County)?$/i.test(String(countyName).trim())||String(countyFips)!=='12103')return odin;
+   const feed=root.DukePinellas;
+   if(!feed)return odin;
+   return run('outages',async()=>{
+    const reason=odin.status==='empty'?'ODIN listed no outages here.':'ODIN supplied no current count.';
+    const source={title:'Duke Energy outages',owner:'Duke Energy',hostedBy:null,link:feed.url.split('/query?')[0],
+     coverage:reason+' Duke Energy reports only its own customers in Pinellas County, Florida. Counts exclude other utilities and cannot confirm power at an address.'};
+    let duke=null;
+    try{duke=feed.parse((await request(feed.url)).json,now());}catch{/* The second source can fail independently. */}
+    if(!duke||latestDuke&&(duke.updatedMs<latestDuke.updatedMs||duke.updatedMs===latestDuke.updatedMs&&(duke.out!==latestDuke.out||duke.served!==latestDuke.served))){
+     const message='Current Pinellas County outages are unknown. '+reason+' Duke Energy has no verified count from the past hour. Check your utility.';
+     return {...source,status:'unavailable',message,data:null,dataDateText:'No current report',error:message};
+    }
+    latestDuke={...duke};
+    const message='Duke Energy reports '+duke.out.toLocaleString('en-US')+' of '+duke.served.toLocaleString('en-US')+' customers without power in Pinellas County. This count excludes Tampa Electric and other utilities.';
+    return {...source,status:'ok',message,data:{reporting:true,items:[],duke},...fed(duke.updatedMs,'Duke Energy last_edited_date','Duke updated')};
    });
   }
   async function nearby(layer,lat,lon,meters,unit,fields,extra){
@@ -2379,11 +2435,30 @@ function pageResult(id,status,message){
  const d=S.SOURCES[id]||{id,title:id,owner:'',link:'',coverage:''};
  return {id:d.id,title:d.title,owner:d.owner,hostedBy:d.hostedBy||null,experimental:!!d.experimental,status,message,dataDate:null,dataDateText:S.NO_DATE,dataDateBasis:'none',fetchedAt:new Date().toISOString(),link:d.link,coverage:d.coverage,data:null,error:null};
 }
+// Expire on the provider's clock, including after a suspended browser tab.
+let outageTimer;
+function expireOutages(){
+ const r=state.results.outages;
+ if(!r||!['ok','empty'].includes(r.status))return;
+ const age=Date.now()-Date.parse(r.dataDate);
+ if(finite(age)&&age>=-300000&&age<=3600000)return;
+ const message='The outage report has expired. Current outages are unknown. Try again or check your utility.';
+ state.results.outages={...r,status:'unavailable',message,data:null,dataDate:null,error:message};
+ changed('outages');
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)expireOutages();});
 /* Run one adapter for the current search; the result is dropped if a newer search started meanwhile. */
 function track(method,promise){
  const run=state.run;
  state.pending[method]=promise;schedule();
- return promise.then(r=>{if(run===state.run){state.results[method]=r;delete state.pending[method];changed(method);}return r;});
+ return promise.then(r=>{if(run===state.run&&state.pending[method]===promise){
+  state.results[method]=r;delete state.pending[method];
+  if(method==='outages'){
+   clearTimeout(outageTimer);
+   if(r.dataDate)outageTimer=setTimeout(expireOutages,Math.max(0,Date.parse(r.dataDate)+3600001-Date.now()));
+  }
+  changed(method);
+ }return r;});
 }
 function need(method){
  if(state.results[method])return Promise.resolve(state.results[method]);
@@ -2497,6 +2572,7 @@ const reduceMotion=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: r
 function focusPlace(){const el=$('rs-place');el.focus({preventScroll:true});el.scrollIntoView({block:'nearest',behavior:reduceMotion()?'auto':'smooth'});}
 function begin(phase){
  const ex=$('rs-examples-box');if(ex&&ex.open)ex.open=false;
+ clearTimeout(outageTimer);
  state.run++;state.phase=phase;state.place=null;state.info=null;state.results={};state.pending={};state.message=null;state.chooser=null;
  state.planPhase=null;state.planChecks=new Set();state.planRevision=null;state.ranking=null;state.modules=[];state.open=new Set();state.openedFirst=false;state.spcCategory=null;state.ofsPeak=null;state.plan=null;state.checkedAt=null;
  state.local={scope:'city',level:null};state.diag={asset:'',screen:'',status:'idle',result:null,screen_:null,note:null};
@@ -2800,7 +2876,8 @@ function renderSummary(){
  if(dr&&finite(dr.d1))chips.push(nowChip('Drought',dr.d1>0?Math.round(dr.d1)+'% of county':'none mapped',dr.d1>0?'warn':'muted'));
  if(aq&&aq.items&&aq.items.length){const w=aq.items.reduce((x,y)=>(y.aqi??-1)>(x.aqi??-1)?y:x);chips.push(nowChip('Air',w.category+' (AQI '+w.aqi+')','muted',AQI_COLORS.find(c=>w.aqi<=c[0])[1]));}
  if(eq&&finite(eq.count))chips.push(nowChip('Earthquakes, 30 days',String(eq.count),'muted'));
- if(ou&&ou.items&&ou.items.length){const meters=ou.items.reduce((s,x)=>s+(finite(x.metersAffected)?x.metersAffected:0),0);chips.push(nowChip('Outages',num(meters)+(meters===1?' meter':' meters'),'warn'));}
+ if(ou&&ou.duke)chips.push(nowChip('Duke Energy',num(ou.duke.out)+(ou.duke.out===1?' customer':' customers')+' without power in Pinellas County',ou.duke.out?'warn':'muted'));
+ else if(ou&&ou.items&&ou.items.length){const meters=ou.items.reduce((s,x)=>s+(finite(x.metersAffected)?x.metersAffected:0),0);chips.push(nowChip('Outages',num(meters)+(meters===1?' meter':' meters'),'warn'));}
  paint('rs-summary','<div class="rs-now-row" data-rs-now>'+chips.join('')+'</div><dl class="rs-dl"><dt>Active alerts</dt><dd'+(urgent?' class="rs-err"':'')+'>'+(urgent?'<b>'+esc(al)+'</b>':esc(al))+' <a href="#rs-live">Live now</a></dd><dt>Response plan</dt><dd>'+esc(state.ranking?'Phase: '+currentPlan().phase.label.replace(/^Phase not set: .*$/,'not set')+'.':'Loading.')+' <a href="#rs-plan">Open the plan</a></dd><dt>Leading hazards, by county-wide yearly loss</dt><dd>'+hz+' <a href="#rs-ranking">Ranking</a></dd><dt>Sources</dt><dd>'+(down?'<b>'+esc(plural(down,'source'))+' unavailable.</b> ':'None unavailable so far. ')+'<a href="#rs-sources">Sources and status</a></dd></dl>');
 }
 const RENDERERS=[renderSummary,renderChooser,renderGeo,renderRanking,renderLive,renderModules,renderLocal,renderLifelines,renderContext,renderMetrics,renderPlan,renderSources];
@@ -2813,6 +2890,7 @@ function renderNoPlace(){
  paint('rs-noplace','<ul class="rs-status">'+stRow('Place',state.phase==='stopped'?'unavailable':state.phase==='idle'||state.phase==='choosing'?'idle':'loading',esc(lead))+'</ul>');
 }
 function renderAll(){
+ expireOutages();
  renderNoPlace();
  const busy=state.phase==='geocoding'||state.phase==='locating',btn=$('rs-search');
  if(btn.textContent!==(busy?'Searching...':'Search')){btn.textContent=busy?'Searching...':'Search';btn.setAttribute('aria-busy',busy?'true':'false');}
@@ -3206,6 +3284,10 @@ function lifelineSource(m){
    if(list.length>lim)html+='<p class="rs-muted">'+esc(list.length-lim)+' more listed, not shown.</p>';
   }
  }
+ if(m==='outages'){
+  if(String(state.place?.county?.fips)==='12103')html+='<p class="rs-note">'+extLink('https://www.tampaelectric.com/poweroutages/','Check Tampa Electric outages')+'</p>';
+  html+=retryBtn(m,r);
+ }
  return html+(r?srcLine(r,true):'')+'</li>';
 }
 function renderLifelines(){
@@ -3354,6 +3436,7 @@ function renderMetrics(){
 /* ---------- response plan ---------- */
 function currentPlan(){
  if(!state.place)return null;
+ expireOutages();
  const results=Object.assign({},state.results);
  if(state.spcCategory)results.spcCategory=state.spcCategory;
  if(state.ofsPeak&&state.ofsPeak.status==='ok')results.ofsPeak=state.ofsPeak;

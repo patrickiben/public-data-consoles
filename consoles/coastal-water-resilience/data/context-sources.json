@@ -214,10 +214,10 @@
     },
     {
       "id": "power",
-      "name": "ORNL ODIN Pinellas outage reports",
+      "name": "Pinellas power outages · ODIN / Duke Energy",
       "url": "https://ornl.opendatasoft.com/api/explore/v2.1/catalog/datasets/odin-real-time-outages-county/records?where=state%3D%22Florida%22%20AND%20county%3D%22Pinellas%22&limit=20&select=name,utility_id,county,metersaffected,state",
       "kind": "power",
-      "note": "Zero returned records mean unavailable coverage, not zero outages. County aggregates cannot establish station feeder status."
+      "note": "If ODIN is unavailable, Duke Energy reports only its own customers. Tampa Electric is excluded. Neither source establishes power at a specific facility."
     },
     {
       "id": "weather",

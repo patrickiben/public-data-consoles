@@ -183,6 +183,55 @@ try{
   assert.match(await text(page,'#rs-privacy'),/Your location does leave this browser/);
  });
 
+ const dukeRoute=/\/Duke_Energy_Distribution_Outages_Public\/FeatureServer\/1\/query\?/;
+ const dukeResponse=(last_edited_date,out)=>({headers:CORS,json:{features:[{attributes:{STATE_NAME:'FLORIDA',COUNTY_NAME:'PINELLAS',CUSTOMER_OUT:out,CUSTOMER_WITH_POWER:1000-out,CUSTOMER_SERVED:1000,PERCENT_OUT:out/10,last_edited_date}}]}});
+ for(const [width,colorScheme] of [[390,'dark'],[1280,'light']]){
+  await scenario('Duke Pinellas counts, expiry and retry at '+width,{width,colorScheme,down:['ornl.opendatasoft.com']},async page=>{
+   const now=Date.now(),stamp=now-300000,feed='#rs-lifelines [data-rs-feed="outages"]',row='#rs-sources [data-rs-source="outages"]';
+   let calls=0;
+   await page.clock.setFixedTime(now);
+   await page.route(dukeRoute,route=>{
+    calls++;
+    return route.fulfill(calls===1?dukeResponse(stamp,4):calls===2?dukeResponse(stamp,9):dukeResponse(now+3600000,0));
+   });
+   await search(page,'33701');await settled(page);
+   assert.equal(calls,1);
+   assert.match(await text(page,feed),/Duke Energy reports 4 of 1,000 customers without power in Pinellas County/);
+   assert.match(await text(page,feed),/excludes Tampa Electric/);
+   assert.equal(await page.locator(feed).getByRole('link',{name:'Check Tampa Electric outages'}).getAttribute('href'),'https://www.tampaelectric.com/poweroutages/');
+   assert.match(await text(page,row),/Duke updated/);
+   assert.match(await text(page,'#rs-summary'),/4 customers without power in Pinellas County/);
+   const plan=await page.evaluate(()=>window.CRPage.exportPlan());
+   const reports=plan.actions.filter(a=>a.source==='Duke Energy outages');
+   assert.equal(reports.length,1);assert.match(reports[0].text,/4 of 1,000/);assert.equal(Date.parse(reports[0].reviewAfter),stamp+3600000);
+   await noOverflow(page,width);
+   await page.clock.setFixedTime(now+3600000);await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+   await page.waitForFunction(()=>window.CRPage.state.results.outages.status==='unavailable');
+   await settled(page);
+   assert.match(await text(page,feed),/expired/);
+   assert.doesNotMatch(await text(page,'#rs-summary'),/customers without power/);
+   assert.equal((await page.evaluate(()=>window.CRPage.exportPlan())).actions.some(a=>a.source==='Duke Energy outages'),false);
+   const retry=page.locator(feed).getByRole('button',{name:'Try again'});
+   await retry.focus();await retry.press('Enter');await settled(page);
+   assert.match(await text(page,feed),/unknown/);assert.doesNotMatch(await text(page,feed),/9 of/);
+   await retry.click();await settled(page);
+   assert.equal(calls,3);assert.match(await text(page,feed),/0 of 1,000/);
+   assert.match(await text(page,'#rs-summary'),/0 customers without power in Pinellas County/);
+   assert.equal(await retry.count(),0);await noOverflow(page,width);
+  });
+ }
+ await scenario('a delayed Pinellas report cannot populate a different county',{down:['ornl.opendatasoft.com']},async page=>{
+  let pending,calls=0;
+  await page.route(dukeRoute,route=>{calls++;pending=route;});
+  const requested=page.waitForRequest(dukeRoute);
+  await search(page,'33701');await requested;
+  await search(page,'59337');await settled(page);
+  await pending.fulfill(dukeResponse(Date.now(),43));await page.waitForTimeout(150);
+  assert.equal(calls,1);
+  assert.equal(await page.evaluate(()=>window.CRPage.state.place.county.fips),'30033');
+  assert.doesNotMatch(await text(page,'#rs-lifelines'),/Duke Energy|Tampa Electric/);
+  assert.doesNotMatch(JSON.stringify(await page.evaluate(()=>window.CRPage.exportPlan())),/Duke Energy/);
+ });
  await scenario('ZIP 33701 finds St. Petersburg with the local tier, matching the published files',{},async(page,log)=>{
   await search(page,'33701');
   await page.waitForFunction(()=>/St\. Petersburg city, Pinellas County, Florida/.test(document.querySelector('#rs-place').textContent));
