@@ -1627,10 +1627,8 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 
 <script>
 const $=id=>document.getElementById(id);
-const BASE='https://data.cdc.gov/resource/';
 const DS={nssp:'vutn-jzwm',resp:'kvib-3txy',wval:'atcp-73re'};
 const VNAME={flu:'Influenza',covid:'COVID-19',rsv:'RSV'};
-const VCOL={flu:'var(--flu)',covid:'var(--covid)',rsv:'var(--rsv)'};
 const VHEX={flu:'#f5b945',covid:'#ef5466',rsv:'#26c6da'};
 const CATLBL=['','Very Low','Low','Moderate','High','Very High'];
 const CATCOL=['#3ddc97','#3ddc97','#f5b945','#f3833b','#ef5466','#b08ef0'];
@@ -1645,16 +1643,15 @@ let LIVE=false;
 const HONESTY=[
  {t:'These are indicators, not case counts', n:'None of these panels count infections. The ED-visit share, the hospitalization rate per 100k, and the wastewater activity level each measure a different slice of the system. They are designed to show <b>relative intensity and direction</b> over a season — which way things are moving, and roughly how that compares to recent peaks.'},
  {t:'Recent weeks are preliminary', n:'The most recent 1–2 weeks are based on incomplete reporting and routinely revise — usually upward — as more facilities and labs report. Treat the very latest point as provisional, and weight the trend over the last several weeks rather than a single newest value.'},
- {t:'Everything here is seasonal', n:'Influenza and RSV are sharply winter-seasonal; COVID-19 has both a winter and a smaller late-summer wave. Low summer values (this snapshot is dated late June) are <b>expected</b> and do not mean a virus has disappeared. Comparisons are most meaningful within a season or against the same point in prior seasons.'},
+ {t:'Everything here is seasonal', n:'Influenza and RSV are sharply winter-seasonal; COVID-19 has both a winter and a smaller late-summer wave. Low summer values are <b>expected</b> and do not mean a virus has disappeared. Comparisons are most meaningful within a season or against the same point in prior seasons.'},
  {t:'The scales are not comparable across panels', n:'A flu ED-visit share of 8% and a flu hospitalization rate of 13 per 100k describe the same season through different lenses. Do not read one panel’s number against another’s. Wastewater is a 1–5 ordinal activity level, not a concentration.'},
  {t:'Coverage and methods vary', n:'RESP-NET hospitalization rates come from selected surveillance sites and are generalized to the population; wastewater coverage differs by state and a few jurisdictions report few sites. These are robust trend tools, not precise local prevalence estimates.'},
  {t:'Descriptive, not a forecast', n:'This dashboard describes what surveillance currently shows. It does not predict the size or timing of the coming season, and it is not a substitute for clinical or public-health guidance. For personal health questions, contact a clinician.'}
 ];
 
 // ---------- helpers ----------
-const fmt1=n=>n==null||!isFinite(n)?'—':(Math.round(n*10)/10).toLocaleString(undefined,{minimumFractionDigits:1,maximumFractionDigits:1});
-function dnum(ds){const a=ds.split('-').map(Number);return a[0]*372+a[1]*31+a[2];} // monotone date key
-function lastN(series,n){return series.slice(-n);}
+const oneDecimal=new Intl.NumberFormat(undefined,{minimumFractionDigits:1,maximumFractionDigits:1});
+const fmt1=n=>n==null||!isFinite(n)?'—':oneDecimal.format(Math.round(n*10)/10);
 function spark(arr,w,h,col,fill,prelimN){
  const v=arr.filter(x=>x!=null&&isFinite(x));if(v.length<2)return '<span class="muted small">—</span>';
  const mn=Math.min(...v),mx=Math.max(...v),rng=(mx-mn)||1,n=arr.length;
@@ -1719,7 +1716,7 @@ let GLSEL='flu', STSEL='covid';
 function prelimSet(series,n){ // last n reported dates flagged preliminary
  const dates=series.filter(p=>p[1]!=null).map(p=>p[0]);return new Set(dates.slice(-n));
 }
-function render(){
+function render(changed='all'){
  const S=SNAP;
  $('vintchip').innerHTML='<b>latest week '+vintLabel(S.vintage_nssp)+'</b>';
  $('vintfoot').textContent='ED visits '+vintLabel(S.vintage_nssp)+' · hospitalizations '+vintLabel(S.vintage_resp)+' · wastewater '+vintLabel(S.vintage_wval)+(S.embedded?' (embedded '+S.embedded+')':'');
@@ -1731,11 +1728,18 @@ function render(){
   const sw=$('stalewarn');
   if(ageWk>4){sw.style.display='block';sw.innerHTML='⚠ The latest surveillance week ('+vintLabel(S.vintage_nssp)+') is about <b>'+ageWk+' weeks old</b>. CDC may not have refreshed, or the live fetch is unavailable — interpret as a historical snapshot.';}
   else sw.style.display='none';}
- renderGlance();renderHosp();renderWW();renderStates();
- $('honesty').innerHTML=HONESTY.map(h=>'<div style="padding:9px 2px;border-bottom:1px solid var(--line)"><div style="font-weight:650">'+h.t+'</div><div class="small" style="color:var(--ink2);margin-top:3px">'+h.n+'</div></div>').join('');
+ // Independent downloads change only their own panels. Keep the source
+ // status and age warning above current even when a download fails.
+ const all=changed==='all';
+ const ww=all||changed==='wastewater',wwWidth=ww?$('wwchart').clientWidth:0;
+ if(all||changed==='ed')renderGlance();
+ if(all||changed==='hospital')renderHosp();
+ if(ww){renderWW(wwWidth);renderStates();}
+ if(all)$('honesty').innerHTML=HONESTY.map(h=>'<div style="padding:9px 2px;border-bottom:1px solid var(--line)"><div style="font-weight:650">'+h.t+'</div><div class="small" style="color:var(--ink2);margin-top:3px">'+h.n+'</div></div>').join('');
 }
 
-function renderGlance(){
+function renderGlance(width){
+ if(!Number.isFinite(width))width=$('glchart').clientWidth;
  const S=SNAP,k=GLSEL,series=S.nssp[k];
  const reported=series.filter(p=>p[1]!=null);
  const cur=reported[reported.length-1];
@@ -1750,14 +1754,13 @@ function renderGlance(){
  $('glpcts').innerHTML='dataset range '+fmt1(mn)+'%–'+fmt1(mx)+'% (since Oct 2023) · '+(pct<20?'low intensity':pct<50?'moderate':pct<80?'elevated':'high — near recent peak');
  $('gltitle').textContent=VNAME[k]+' — % of emergency-department visits';
  const pset=prelimSet(series,2);
- $('glchart').innerHTML=lineChart({a:{data:series,col:VHEX[k]}},{w:Math.max(248,$('glchart').clientWidth),h:210,ymax:null,prelimDates:pset});
+ $('glchart').innerHTML=lineChart({a:{data:series,col:VHEX[k]}},{w:Math.max(248,width),h:210,ymax:null,prelimDates:pset});
  const peak=reported.reduce((m,p)=>p[1]>m[1]?p:m,reported[0]);
  $('glcaveat').innerHTML='For context, '+VNAME[k]+' ED visits peaked at <b>'+fmt1(peak[1])+'%</b> the week of '+vintLabel(peak[0])+' in this record. The latest 1–2 weeks (shaded) are <b>preliminary</b> and typically revise upward. <span class="badge b-meas">measured</span> NSSP, United States. This is a surveillance share of visits — not the number of people infected.';
 }
 
 function renderHosp(){
  const S=SNAP;const order=['flu','covid','rsv'];
- const lab={flu:'Influenza',covid:'COVID-19',rsv:'RSV'};
  const net={flu:'FluSurv-NET',covid:'COVID-NET',rsv:'RSV-NET'};
  $('hosps').innerHTML=order.map(k=>{
   const series=S.resp[k];if(!series)return '';
@@ -1765,18 +1768,16 @@ function renderHosp(){
   const t=trend(series);
   const vals=series.map(p=>p[1]==null?null:p[1]);
   return '<div class="vir"><div class="swatch" style="background:'+VHEX[k]+'"></div>'+
-   '<div class="nm"><div class="t">'+lab[k]+'</div><div class="c">'+net[k]+' · per 100k/wk</div></div>'+
+   '<div class="nm"><div class="t">'+VNAME[k]+'</div><div class="c">'+net[k]+' · per 100k/wk</div></div>'+
    '<div class="sp">'+spark(vals,130,30,VHEX[k],true,2)+'</div>'+
    '<div class="val">'+fmt1(cur?cur[1]:null)+' <small>/100k</small></div>'+
    '<div class="ch">'+trendHtml(t)+'</div></div>';
  }).join('');
- // which is highest right now
- const cur={};order.forEach(k=>{const r=S.resp[k].filter(p=>p[1]!=null);cur[k]=r.length?r[r.length-1][1]:0;});
- const top=order.sort((x,y)=>cur[y]-cur[x])[0];
  $('hospnarr').innerHTML='Weekly new-hospitalization rates from CDC’s RESP-NET surveillance. The latest 2 weeks (shaded in each sparkline) are preliminary. Direction over the last ~4 weeks is the signal; <span class="up">▲</span> rising is more activity, <span class="dn">▼</span> falling is less. The three networks use a <b>per-100k unit</b>, but their catchments, case detection and testing differ; this is not a single matched national population — but a winter flu peak (~13/100k in 2024–25) dwarfs a typical summer week. <span class="badge b-meas">measured</span> RESP-NET, observed rates, overall ages.';
 }
 
-function renderWW(){
+function renderWW(width){
+ if(!Number.isFinite(width))width=$('wwchart').clientWidth;
  const S=SNAP;const order=['covid','flu','rsv'];
  const lab={covid:'SARS-CoV-2',flu:'Influenza A',rsv:'RSV'};
  $('wwstats').innerHTML=order.map(k=>{
@@ -1792,7 +1793,7 @@ function renderWW(){
   covid:{data:S.wval_nat.covid,col:VHEX.covid},
   flu:{data:S.wval_nat.flu,col:VHEX.flu},
   rsv:{data:S.wval_nat.rsv,col:VHEX.rsv}
- },{w:Math.max(248,$('wwchart').clientWidth),h:210,ymax:5,prelimDates:prelimSet(S.wval_nat.covid,2)});
+ },{w:Math.max(248,width),h:210,ymax:5,prelimDates:prelimSet(S.wval_nat.covid,2)});
  $('wwleg').innerHTML=order.map(k=>'<span class="chip"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:'+VHEX[k]+'"></span>'+lab[k]+'</span>').join('')+
    ' <span class="chip muted">1 Very Low · 3 Moderate · 5 Very High</span>';
  const covCur=S.wval_nat.covid.filter(p=>p[1]!=null).slice(-1)[0];
@@ -1822,10 +1823,9 @@ function hex2rgba(h,a){if(h.startsWith('var'))return h;const n=parseInt(h.slice(
 
 // ---------- live fetch (graceful) ----------
 // ---------- public source refresh: independent feed transactions ----------
-const CATVAL={'Very Low':1,'Low':2,'Moderate':3,'High':4,'Very High':5};
 const feedStates={ed:{state:'embedded'},hospital:{state:'embedded'},wastewater:{state:'embedded'}};
 function healthSourceText(){return Object.entries(feedStates).map(([key,f])=>key+': '+(f.state==='downloaded'?'downloaded '+f.downloadedAt:f.state==='checking'?'checking; retaining last good':f.state==='unavailable'?'unavailable; retaining '+(f.downloadedAt?'last download':'embedded snapshot'):'embedded snapshot')).join(' · ');}
-async function feedTransaction(key,run){const status=feedStates[key];status.state='checking';status.checkedAt=new Date().toISOString();try{const apply=await run();apply();status.state='downloaded';status.downloadedAt=new Date().toISOString();status.error=null;}catch(e){status.state='unavailable';status.error=e.message;}SNAP.responseCheckedAt=new Date().toISOString();LIVE=Object.values(feedStates).some(f=>!!f.downloadedAt);render();}
+async function feedTransaction(key,run){const status=feedStates[key];status.state='checking';status.checkedAt=new Date().toISOString();try{const apply=await run();apply();status.state='downloaded';status.downloadedAt=new Date().toISOString();status.error=null;}catch(e){status.state='unavailable';status.error=e.message;}SNAP.responseCheckedAt=new Date().toISOString();LIVE=Object.values(feedStates).some(f=>!!f.downloadedAt);render(status.state==='downloaded'?key:'status');}
 const fetchCDC=HealthPublicData.installRefresh(async function(){
  const h=HealthPublicData;
  await Promise.all([
@@ -1936,15 +1936,14 @@ window.addEventListener('storage',e=>{
 window.addEventListener('pageshow',e=>{ if (e.persisted) syncTheme() })
 function show(a,b,info){read.replaceChildren();add(read,'div','pdEyebrow',a);add(read,'h3','',b);for(const [label,val] of info){const row=add(read,'div','pdLine');add(row,'span','',label);add(row,'strong','',val)}}
 function track(el,fn){if(el)new MutationObserver(fn).observe(el,{childList:true,characterData:true,subtree:true})}
-function label(el,txt){const l=make('label','pdField',txt);el.before(l);l.htmlFor=el.id;return l}
-function keyboard(el){el.setAttribute('role','button');el.tabIndex=0;el.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();el.click()}})}
 function dateLine(prefix,s){const input=s?.length===7?s+'-01':s,age=Date.now()-Date.parse(input);vintage.textContent=prefix+' '+(s||'date unknown')+(age>=30*86400000?' • Historical':'');}
 if(feed&&pick('#srcchip')){const refresh=pick('#refresh');if(refresh)status.append(refresh);
 const state=add(status,'span','pdFeed');const src=pick('#srcchip');const update=()=>{const t=src.textContent;state.textContent=/checking/i.test(t)?'Checking sources':/unavailable|retained|failed/i.test(t)?'Check failed or partial • Dated reports retained':/downloaded/i.test(t)?'Source checked':'Dated snapshot';state.title=t};track(src,update);update()}
-add(main,'p','pdAlert','Mean site category on a 1–5 scale. Higher numbers indicate higher measured viral activity in wastewater.');const amt=x=>Number.isFinite(x)?x.toLocaleString('en-US',{maximumFractionDigits:1}):'Not reported',usd=x=>'$'+amt(x);
-const tidy=t=>t.replace(/<[^>]*>/g,'').replaceAll('&amp;','&');
+add(main,'p','pdAlert','Mean site category on a 1–5 scale. Higher numbers indicate higher measured viral activity in wastewater.');
+const comparisonFormat=new Intl.NumberFormat('en-US',{maximumFractionDigits:1});
+const amt=x=>Number.isFinite(x)?comparisonFormat.format(x):'Not reported';
 const metrics=["COVID-19","Influenza A","RSV"];
-let col=0,selected='',rows=[],full=[],filterText='';
+let col=0,selected='',rows=[],full=[],filterText='',comparedStates;
 const filters=add(main,'div','pdFilters'),metricsBar=add(filters,'div','pdSwitch');
 if(metrics.length>1)metrics.forEach((t,i)=>control(metricsBar,t,()=>{col=i;refresh()}));
 const searchBox=add(filters,'input','pdSearch');searchBox.type='search';searchBox.autocomplete='off';searchBox.placeholder='Filter '+"states";searchBox.setAttribute('aria-label',searchBox.placeholder);
@@ -1961,16 +1960,19 @@ count.setAttribute('role','status');
 const graph=add(main,'div','pdChart');graph.setAttribute('role','group');graph.setAttribute('aria-label',heading);
 const focusDetail=control(main,'Selected record',()=>jump(read),'pdReveal');
 read.setAttribute('role','region');read.setAttribute('aria-label','Selected record');
-const metricName=col=>metrics[col];
 graph.before(focusDetail);
 function refresh(){
-const names=['covid','flu','rsv'],week=k=>SNAP.wval_state_weeks?.[k]||SNAP.vintage_wval;dateLine('Wastewater week ending',week(names[col]));full=Object.entries(SNAP.wval_states).map(([name,x])=>({name,v:x[names[col]],info:names.map((k,i)=>[metrics[i]+' · '+week(k),amt(x[k])]).concat([['Scale','1 to 5'],['Weighting','Equal per site']])}));
+const names=['covid','flu','rsv'],week=k=>SNAP.wval_state_weeks?.[k]||SNAP.vintage_wval;
+dateLine('Wastewater week ending',week(names[col]));
+comparedStates=SNAP.wval_states;
+full=Object.entries(comparedStates).map(([name,x])=>({name,v:x[names[col]],info:()=>names.map((k,i)=>[metrics[i]+' · '+week(k),amt(x[k])]).concat([['Scale','1 to 5'],['Weighting','Equal per site']])}));
 full.sort((a,b)=>Number.isFinite(b.v)?Number.isFinite(a.v)?(b.v-a.v)*1:1:Number.isFinite(a.v)?-1:0);
 rows=full.filter(r=>(r.name+' '+(r.sub||'')).toLowerCase().includes(filterText));
 if(!rows.some(r=>r.name===selected))selected=rows[0]?.name||'';
 Array.from(metricsBar.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(col===i)));
-unit.textContent=metricName(col);count.textContent=rows.length+' of '+full.length;
+unit.textContent=metrics[col];count.textContent=rows.length+' of '+full.length;
 const max=Math.max(1,...full.map(r=>r.v).filter(Number.isFinite));
+const firstDraw=!graph.hasChildNodes();
 graph.replaceChildren();
 for(const row of rows){
  const btn=control(graph,'',()=>{selected=row.name;detail()},'pdRow');
@@ -1979,24 +1981,31 @@ for(const row of rows){
  add(btn,'b','pdNumber',row.print||amt(row.v));
 }
 if(!rows.length)add(graph,'p','','No matching records. Clear the filter to see all available entries.');
-detail();graph.scrollTop=0;
+detail();
+if(firstDraw)return;
+graph.scrollTop=0;
 const active=graph.querySelector('[aria-pressed="true"]');if(active)graph.scrollTop=Math.max(0,active.offsetTop-active.offsetHeight);
 }
 function detail(){
 const r=rows.find(x=>x.name===selected);
-if(r)show('Selected record',r.name,r.info);else show('No selection','No matching records',[]);
+if(r)show('Selected record',r.name,r.info());else show('No selection','No matching records',[]);
 focusDetail.hidden=!r;
 if(r)focusDetail.textContent='Details for '+r.name;
 Array.from(graph.children).forEach((b,i)=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',String(rows[i].name===selected))});
 }
 searchBox.addEventListener('input',()=>{filterText=searchBox.value.trim().toLowerCase();refresh()});
-refresh();track(pick('#stlead'),refresh);
+// Both virus controls already refresh the comparison synchronously.
+// A successful wastewater transaction replaces the entire state map.
+refresh();track(pick('#stlead'),()=>{if(comparedStates!==SNAP.wval_states)refresh()});
 const heading1=header.querySelector('h1');if(heading1){const sub=heading1.querySelector('.sub');if(sub)modal.append(sub);if(heading1.id)heading1.hidden=true;else heading1.remove()}
 if(feed)legacy.append(feed);
 const warning=pick('#stalewarn');warning.setAttribute('role','status');status.after(warning);
 for(const [id,render] of [['glchart',renderGlance],['wwchart',renderWW]]){
- const area=pick('#'+id);let last=0;
- new ResizeObserver(()=>{if(area.clientWidth&&last!==area.clientWidth){last=area.clientWidth;render()}}).observe(area);
+ const area=pick('#'+id);
+ new ResizeObserver(()=>{
+   const width=area.clientWidth;
+   if(width&&area.firstElementChild?.viewBox?.baseVal.width!==Math.max(248,width))render(width);
+ }).observe(area);
 }
 if(pick('#banner')){pick('#banner').setAttribute('role','region');pick('#banner').setAttribute('aria-label','Scope and limits')}
 if(header.querySelector('#clock')){status.append(pick('#threat'));header.hidden=true}

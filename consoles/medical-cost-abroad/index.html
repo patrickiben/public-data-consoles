@@ -1446,7 +1446,15 @@ body.health{background:var(--bg)}
 
 <script>
 const $=id=>document.getElementById(id);
-const money=v=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:Number.isInteger(v)?0:2,maximumFractionDigits:2});
+// The chart and breakdown use the same two browser number formats.
+function usdFormat(minimumFractionDigits){
+ const options={minimumFractionDigits,maximumFractionDigits:2};
+ return typeof Intl!=='undefined'&&Intl.NumberFormat
+   ?new Intl.NumberFormat('en-US',options).format
+   :v=>v.toLocaleString('en-US',options);
+}
+const wholeUSD=usdFormat(0),centsUSD=usdFormat(2);
+const money=v=>'$'+(Number.isInteger(v)?wholeUSD:centsUSD)(v);
 function comparisonCost(typical){
  const input=$('oop');
  if(!input.validity.valid)return {amount:null};
@@ -1539,7 +1547,7 @@ const nav=add(mast,'nav','pdNav');nav.setAttribute('aria-label','Console section
 const tools=add(mast,'div','pdTools');
 const status=add(frame,'div','pdStatus'),agency=add(status,'b','',source),vintage=add(status,'span','pdDate',date);
 if(pick('main'))status.setAttribute('role','status');
-const originalBanner=pick('header .banner'),feed=pick('header .strip');
+const originalBanner=pick('header .banner');
 const area=add(frame,'div','pdFocus');area.id='pdFocus';area.tabIndex=-1;area.setAttribute('role','region');area.setAttribute('aria-label',heading);
 const main=add(area,'div','pdMain'),bar=add(main,'div','pdHead');
 add(bar,'h2','',heading);const tags=add(bar,'div','pdTags');add(tags,'span','pdTag',basis);
@@ -1561,7 +1569,7 @@ const modal=add(frame,'dialog','pdGuide');modal.setAttribute('aria-label',produc
 const modalTitle=add(modal,'div','pdHead');add(modalTitle,'h2','',product+' guide');control(modalTitle,'Close',()=>modal.close());
 add(modal,'h3','','First steps');add(modal,'p','',tip);add(modal,'h3','','Coverage and limits');add(modal,'p','',limit);
 if(originalBanner)modal.append(originalBanner);
-if(true)add(modal,'p','','Bar lengths are scaled to the largest value in the current measure. Filtering the list preserves this scale.');
+add(modal,'p','','Bar lengths are scaled to the largest value in the current measure. Filtering the list preserves this scale.');
 add(modal,'h3','','Response plan');add(modal,'p','','Open the response plan to review the public and operator checklists, supporting evidence and limitations. The plan uses its stated scope. A selection here only changes the comparison unless the plan itself reports a new context.');
 const guide=control(tools,'Guide',()=>modal.showModal());icon(guide,'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14');
 const qHelp=control(tags,'?',()=>modal.showModal(),'pdHint');qHelp.setAttribute('aria-label','Help with '+heading.toLowerCase());
@@ -1599,13 +1607,8 @@ window.addEventListener('storage',e=>{
 window.addEventListener('pageshow',e=>{ if (e.persisted) syncTheme() })
 function show(a,b,info){read.replaceChildren();add(read,'div','pdEyebrow',a);add(read,'h3','',b);for(const [label,val] of info){const row=add(read,'div','pdLine');add(row,'span','',label);add(row,'strong','',val)}}
 function track(el,fn){if(el)new MutationObserver(fn).observe(el,{childList:true,characterData:true,subtree:true})}
-function label(el,txt){const l=make('label','pdField',txt);el.before(l);l.htmlFor=el.id;return l}
-function keyboard(el){el.setAttribute('role','button');el.tabIndex=0;el.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();el.click()}})}
-function dateLine(prefix,s){const input=s?.length===7?s+'-01':s,age=Date.now()-Date.parse(input);vintage.textContent=prefix+' '+(s||'date unknown')+(age>=30*86400000?' • Historical':'');}
-if(feed&&pick('#srcchip')){const refresh=pick('#refresh');if(refresh)status.append(refresh);
-const state=add(status,'span','pdFeed');const src=pick('#srcchip');const update=()=>{const t=src.textContent;state.textContent=/checking/i.test(t)?'Checking sources':/unavailable|retained|failed/i.test(t)?'Check failed or partial • Dated reports retained':/downloaded/i.test(t)?'Source checked':'Dated snapshot';state.title=t};track(src,update);update()}
-const inputs=pick('.controls');main.append(inputs);for(const [i,id]of ['proc','oop'].entries()){const a=inputs.querySelectorAll('.lab')[i];a.id='pdField'+i;pick('#'+id).setAttribute('aria-labelledby',a.id)}
-const tidy=t=>t.replace(/<[^>]*>/g,'').replaceAll('&amp;','&');
+const inputs=pick('.controls');main.append(inputs);
+inputs.querySelectorAll('.lab').forEach((label,i)=>{label.id='pdField'+i;label.control.setAttribute('aria-labelledby',label.id)});
 const baseline=add(main,'div','pdCostLine');
 baseline.setAttribute('role','status');
 const costName=add(baseline,'span'),costValue=add(baseline,'b');
@@ -1623,16 +1626,18 @@ const metricName=col=>metrics[col];
 graph.before(focusDetail);
 function refresh(){
 const p=PROC[pick('#proc').value],{amount:us,custom}=comparisonCost(p.us);
+const firstDraw=!graph.hasChildNodes();
 baseline.dataset.invalid=String(us===null);
 costName.textContent=us===null?'Comparison paused':custom?'Your U.S. out-of-pocket cost':'Typical U.S. price';
 costValue.textContent=us===null?'Check the amount':money(us);
 reset.disabled=!searchBox.value;
 full=Object.entries(p.d).map(([name,fee])=>{
  const d=DEST[name],hotel=d.nights*d.lodge,travel=d.flight+hotel,total=fee+travel,v=[total,fee,travel][col];
- const info=[['Procedure',money(fee)],['Flights',money(d.flight)],['Lodging · '+d.nights+' nights',money(hotel)],['Total',money(total)]];
+ const procedure=money(fee),sum=money(total);
+ const info=[['Procedure',procedure],['Flights',money(d.flight)],['Lodging · '+d.nights+' nights',money(hotel)],['Total',sum]];
  if(us===null)info.push(['Comparison paused','Check U.S. cost']);
  else info.push([custom?'U.S. out-of-pocket':'Typical U.S. price',money(us)],[us===total?'Same as U.S. cost':us>total?'Below U.S. cost':'Above U.S. cost',money(Math.abs(us-total))]);
- return {name,v,print:money(v),info};
+ return {name,v,print:col===0?sum:col===1?procedure:money(travel),info};
 });
 full.sort((a,b)=>Number.isFinite(b.v)?Number.isFinite(a.v)?(b.v-a.v)*-1:1:Number.isFinite(a.v)?-1:0);
 rows=full.filter(r=>(r.name+' '+(r.sub||'')).toLowerCase().includes(filterText));
@@ -1648,8 +1653,13 @@ for(const row of rows){
  add(btn,'b','pdNumber',row.print);
 }
 if(!rows.length)add(graph,'p','','No matching records. Clear the filter to see all available entries.');
-detail();graph.scrollTop=0;
-const active=graph.querySelector('[aria-pressed="true"]');if(active)graph.scrollTop=Math.max(0,active.offsetTop-active.offsetHeight);
+detail();
+// A new chart starts at the top with its first row selected. Avoid forcing
+// layout while the surrounding page is still being assembled.
+if(!firstDraw){
+ const active=graph.querySelector('[aria-pressed="true"]');
+ graph.scrollTop=active&&active!==graph.firstElementChild?Math.max(0,active.offsetTop-active.offsetHeight):0;
+}
 }
 function detail(){
 const r=rows.find(x=>x.name===selected);
@@ -1662,7 +1672,6 @@ searchBox.addEventListener('input',()=>{filterText=searchBox.value.trim().toLowe
 pick('#proc').addEventListener('change',()=>{searchBox.value='';filterText=''});
 refresh();track(pick('#dests'),refresh);
 const heading1=header.querySelector('h1');if(heading1){const sub=heading1.querySelector('.sub');if(sub)modal.append(sub);if(heading1.id)heading1.hidden=true;else heading1.remove()}
-if(feed)legacy.append(feed);
 if(pick('#banner')){pick('#banner').setAttribute('role','region');pick('#banner').setAttribute('aria-label','Scope and limits')}
 if(header.querySelector('#clock')){status.append(pick('#threat'));header.hidden=true}
 if(!header.querySelector('input,select,button'))header.hidden=true;

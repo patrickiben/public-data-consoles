@@ -223,46 +223,29 @@ a:not([class]){text-decoration:underline;text-underline-offset:2px}
 *{box-sizing:border-box}
 html{scroll-padding-top:16px;background:var(--ground)}
 html body{margin:0;color:var(--ink);font:15px/1.5 var(--sans);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
-body.library{background:linear-gradient(112deg,#887de30b,transparent 46%,#00af990b) fixed,var(--ground)}
-.library a,.service a{color:var(--sea);text-underline-offset:3px}
+.service a{color:var(--sea);text-underline-offset:3px}
 button,summary{cursor:pointer}
 :focus-visible{outline:3px solid var(--sea);outline-offset:3px}
 body [hidden]{display:none!important}
 .skiplink{position:absolute;top:-90px;left:10px;background:var(--paper);padding:10px;z-index:10050}
 .skiplink:focus{top:10px}
-.shell,.service main.fa-wrap,.service main.pb-wrap{margin:auto;max-width:1536px;padding:0 var(--gutter)}
+.service main.pb-wrap{margin:auto;max-width:1536px;padding:0 var(--gutter)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px 18px;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.brand,.links,.tools,.finderline,.choices,.pathways,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.brand,.links,.tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
 .brand{flex-wrap:nowrap;gap:10px}
 .brand>svg{width:34px;height:34px;flex-shrink:0}
 .top .brand h1{font:620 17px/1.3 var(--sans);letter-spacing:-.035em;color:var(--ink);margin:0}
 .brand small{font-size:11.5px;color:var(--dim);font-weight:500;display:block}
-.top a,.top button,.choices button,.reset,.pathways a,.actions a,.pdcButton{background:none;border:1px solid transparent;color:var(--ink2);font:550 13.5px/1.35 var(--sans);display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 12px;border-radius:8px;text-decoration:none}
-.top svg:not(.mark),.pathways svg,.actions svg,.finderline svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.top a:hover,.top button:hover,.choices button:hover,.pathways a:hover,.actions a:hover,.reset:hover,.pdcButton:hover{background:var(--soft);color:var(--sea)}
-.top [aria-current],.choices [aria-pressed=true]{background:var(--soft);color:var(--sea);font-weight:650}
+.top a,.top button,.pdcButton{background:none;border:1px solid transparent;color:var(--ink2);font:550 13.5px/1.35 var(--sans);display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 12px;border-radius:8px;text-decoration:none}
+.top svg:not(.mark){width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.top a:hover,.top button:hover,.pdcButton:hover{background:var(--soft);color:var(--sea)}
+.top [aria-current]{background:var(--soft);color:var(--sea);font-weight:650}
 .tools{gap:2px}.top button{padding:8px;min-width:44px}
 [data-theme=light] .sun,[data-theme=dark] .moon{display:none}
 .box{background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:12px;padding:clamp(13px,2vw,24px);min-width:0}
-.library h2,.service main section>h2{color:var(--ink);font:620 20px/1.3 var(--sans);letter-spacing:-.03em;margin:0}
-.library h3{font-size:17px;line-height:1.35;letter-spacing:-.025em;margin:0}
-.library p{margin:.6em 0;color:var(--ink2)}
-.library main{padding-block:18px 34px}
-.summaryline{display:flex;gap:8px 22px;flex-wrap:wrap;align-items:center;font-size:12.5px;border-bottom:1px solid var(--line);padding:12px 0;color:var(--ink2)}
-.summaryline b,.badge{color:var(--ok);font-weight:650}
-.summaryline b:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:7px;box-shadow:0 0 0 3px var(--mint)}
-.badge{background:var(--mint);font-size:12px;display:inline-block;padding:4px 8px;border-radius:5px}
-.library label{font:640 14px/1.4 var(--sans);display:block;margin:0 0 6px}
-.finderline{gap:8px}
-.finderline input{flex:1;min-width:0;width:100%;height:46px;color:var(--ink);background:var(--flat);border:1px solid var(--line2);border-radius:8px;padding:8px 12px;font:500 16px var(--sans)}
-.finderline input::placeholder{color:var(--dim);opacity:1}
-.reset,.choices button,.pathways a,.actions a,.pdcButton{border-color:var(--line2);color:var(--ink);background:var(--flat)}
-.choices{margin:12px 0 0;gap:6px}
-.choices button{min-height:40px;padding:8px 11px}
-.choices button[aria-pressed=true]{border-color:var(--sea)}
-.choices button span{font-size:12px;opacity:.95}
-.empty{padding:20px;background:var(--soft);border-radius:10px;margin:12px 0}
-.guideText{max-width:75ch}
+.service main section>h2{color:var(--ink);font:620 20px/1.3 var(--sans);letter-spacing:-.03em;margin:0}
+.badge{color:var(--ok);font-weight:650;background:var(--mint);font-size:12px;display:inline-block;padding:4px 8px;border-radius:5px}
+.pdcButton{border-color:var(--line2);color:var(--ink);background:var(--flat)}
 @media(max-width:990px){
  .top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
  .links{grid-column:1/-1;grid-row:2;justify-content:flex-start;gap:3px}
@@ -271,26 +254,20 @@ body [hidden]{display:none!important}
 @media(max-width:660px){
  :root:root{--gutter:12px}
  .top{padding:10px 0}.top .brand h1{font-size:15px}.brand{gap:6px}.brand>svg{width:30px}
- .top a,.choices button,.reset{font-size:12.5px;padding:8px;min-height:44px}
+ .top a{font-size:12.5px;padding:8px;min-height:44px}
  .top .links{justify-content:space-between}.top .links svg{display:none}
  .top .tools a{padding:6px;gap:5px}.top button{padding:5px;min-width:40px}
- .summaryline{padding:9px 0;gap:5px 13px}.summaryline b{font-size:12px}
- .library main{padding-top:12px}.library h2{font-size:18px}
- .finderline input{font-size:16px}
 }
 @media(max-width:365px){.top .tools a svg{display:none}.top .brand small{display:none}.top a{padding-inline:6px}.brand{gap:4px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-@media print{.top .links,.tools,.skiplink,.finderline,.choices,.printHide{display:none!important}html,body.library,.box{background:white!important;box-shadow:none;color:black!important}body *{color:black!important}}
+@media print{.top .links,.tools,.skiplink,.printHide{display:none!important}html,.box{background:white!important;box-shadow:none;color:black!important}body *{color:black!important}}
 
 
-.top .brand h1,.top button,.top a,.finderline input,.library label,.choices button{font-variant-numeric:tabular-nums}
+.top .brand h1,.top button,.top a{font-variant-numeric:tabular-nums}
 @media(min-width:981px) and (max-width:1160px){.top .brand h1{font-size:16px}}
 @media(max-width:760px){.top .brand h1{font-size:15px}.top .brand small{font-size:11px}}
 @media(max-width:370px){.top .brand h1{font-size:14px}}
 @media(pointer:coarse){.service #emergency p:first-child{line-height:32px}.service #emergency a{display:inline-block;line-height:24px;min-width:44px;text-align:center;padding:10px 5px;margin:0;box-sizing:border-box}}
-.library .grid .actions .sourceLink{font-size:13px;padding-inline:10px}
-.info .scroll th a:target{background:var(--soft);outline:3px solid var(--sea);outline-offset:3px}
-.info .scroll tr:has(:target)>*{background:var(--soft)}
 
 
 html body.service{background-image:linear-gradient(112deg,color-mix(in srgb,var(--ground) 96%,#887de3),var(--ground) 48%,color-mix(in srgb,var(--ground) 96%,#00af99));background-attachment:fixed}
@@ -1591,7 +1568,7 @@ html body.service :is(.fa-section,.pb-section){background:var(--paper)}
       <li id="status-geocoder" class="pb-st" data-state="idle"><span class="pb-st-name">Place search (U.S. Census for ZIP codes, OpenStreetMap Nominatim for the rest)</span><span class="pb-badge">Waiting</span><span class="pb-st-text">Waiting for a search.</span></li>
       <li id="status-hrsa" class="pb-st" data-state="idle"><span class="pb-st-name">HRSA health center sites</span><span class="pb-badge">Waiting</span><span class="pb-st-text">Waiting for a search.</span></li>
       <li id="status-osm" class="pb-st" data-state="idle"><span class="pb-st-name">OpenStreetMap possibly free clinics (Overpass)</span><span class="pb-badge">Waiting</span><span class="pb-st-text">Waiting for a search.</span></li>
-      <li id="status-map" class="pb-st" data-state="loading"><span class="pb-st-name">Map (OpenStreetMap tiles)</span><span class="pb-badge">Loading</span><span class="pb-st-text">Loading the map library...</span></li>
+      <li id="status-map" class="pb-st" data-state="loading"><span class="pb-st-name">Map (OpenStreetMap tiles)</span><span class="pb-badge"><span class="pb-spin" aria-hidden="true"></span>Loading</span><span class="pb-st-text">Loading the map library...</span></li>
     </ul>
   </section>
 
@@ -2437,7 +2414,8 @@ $('more-hrsa').addEventListener('click',()=>{shown.hrsa+=PAGE;renderResults();})
 /* ---------- wiring ---------- */
 $('search-form').addEventListener('submit',e=>{e.preventDefault();search();});
 $('loc').addEventListener('click',useLocation);
-renderAllStatus();publish();
+// The four initial rows already reflect the idle search and loading map.
+publish();
 // Start the map after the page has loaded, so a slow map library never keeps the page loading.
 mapNote('<span class="pb-spin" aria-hidden="true"></span> Loading the map...');
 if(document.readyState==='complete')loadLeaflet();else window.addEventListener('load',loadLeaflet,{once:true});
@@ -2450,12 +2428,12 @@ if(document.readyState==='complete')loadLeaflet();else window.addEventListener('
 const root=document.documentElement;
 const $=x=>document.querySelector(x), all=x=>Array.from(document.querySelectorAll(x));
 const theme=$('#theme');
-const finder=document.body.classList.contains('service');
 function use(t){
+ if(root.dataset.theme===t&&theme.title)return;
  root.dataset.theme=t;
  const verb=t==='light'?'Switch to dark mode':'Switch to light mode';
  theme.setAttribute('aria-label',verb);
- theme.title=verb+(finder?' for this page':'');
+ theme.title=verb+' for this page';
 }
 const deviceMode=matchMedia('(prefers-color-scheme: dark)');
 let pageMode=null;
@@ -2467,8 +2445,7 @@ theme.onclick=()=>{
  pageMode=root.dataset.theme==='light'?'dark':'light';
  syncPageMode();
 };
-if(location.protocol==='file:')all('a[href]').forEach(a=>{if(/^(?:\.\.\/|\.\/)?consoles\/[\w-]+\/$/.test(a.getAttribute('href')))a.href+='index.html'});
-if(finder){
+{
  const shortcuts=all('[data-plan]');
  shortcuts.forEach(a=>a.addEventListener('click',e=>{const link=$('#console-response-shortcut');if(link){e.preventDefault();link.click()}}));
  const states=$('#service-status'), strip=$('#status');
@@ -2485,18 +2462,20 @@ if(finder){
  strip.before(overview);
  function paint(){
    for(const {row,link,state} of sources){
-     link.dataset.state=row.dataset.state;
-     state.textContent=row.querySelector('.fa-badge,.pb-badge')?.textContent||'Waiting';
+     if(link.dataset.state!==row.dataset.state){
+       link.dataset.state=row.dataset.state;
+       state.textContent=row.querySelector('.pb-badge').textContent;
+     }
      const retry=row.querySelector('[data-retry]');
      if(retry)retry.setAttribute('aria-label','Try again · '+link.firstChild.textContent);
    }
-   const rows=all('#status li[data-state]'),problem=rows.filter(x=>['failed','partial','invalid','notcovered'].includes(x.dataset.state)).length,waiting=rows.filter(x=>x.dataset.state==='loading').length;
-   const measure=rows.filter(x=>['ok','empty'].includes(x.dataset.state)&&x.id!=='status-map').length;
+   const problem=sources.filter(({row})=>['failed','partial','invalid','notcovered'].includes(row.dataset.state)).length,waiting=sources.some(({row})=>row.dataset.state==='loading');
+   const measure=sources.some(({row})=>['ok','empty'].includes(row.dataset.state)&&row.id!=='status-map');
    states.dataset.tone=problem?'warn':measure?'ok':'idle';
    states.textContent=problem?(problem===1?'One source needs review':problem+' sources need review'):waiting?'Checking sources':measure?'Sources checked':'Ready to search';
  }
  new MutationObserver(paint).observe(strip,{childList:true,subtree:true,attributes:true,attributeFilter:['data-state']});paint();
- const pane=$('#choice'),entries='.fa-results > li.fa-card,.pb-results > li.pb-card';
+ const pane=$('#choice'),entries='.pb-results > li.pb-card';
  const add=(name,txt,cls)=>{const node=document.createElement(name);node.textContent=txt;if(cls)node.className=cls;pane.append(node);return node};
  let current,src;
  const keyFor=card=>card.dataset.k||JSON.stringify([card.querySelector('h3,h4').textContent,card.querySelector('.fa-type')?.textContent,card.querySelector('.fa-line')?.textContent,card.querySelector('.fa-dir')?.href]);
@@ -2534,40 +2513,8 @@ if(finder){
    });
    if(restore)restore();
  }
- const obs=new MutationObserver(annotate);all('.fa-results,.pb-results').forEach(n=>obs.observe(n,{childList:true}));annotate();
- return;
+ const obs=new MutationObserver(annotate);all('.pb-results').forEach(n=>obs.observe(n,{childList:true}));
 }
-all('table').forEach(t=>{const labels=Array.from(t.tHead.rows[0].cells,c=>c.textContent);Array.from(t.tBodies[0].rows).forEach(row=>Array.from(row.cells).forEach((c,i)=>{c.dataset.label=labels[i]}))});
-all('[data-case]').forEach(btn=>btn.onclick=()=>{all('[data-case]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));$('#caseText').textContent=btn.dataset.case});
-if($('.toc')){
- function mark(){all('.toc a').forEach(a=>{if(a.hash===(location.hash||'#evidence'))a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}
- mark();window.addEventListener('hashchange',mark);return;
-}
-const catalog=!!$('.grid'),input=$('#find'), list=all(catalog?'.module':'tbody tr'),topics=all('.secthead');
-const fold=x=>x.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/\bu\.s\./g,'us').replace(/[^a-z0-9]+/g,' ').trim();
-let selected='all';
-const index=list.map((row,i)=>{
- const group=catalog?String(topics.indexOf(row.parentElement.previousElementSibling)):row.dataset.mode;
- const words=fold([row.textContent,row.dataset.words||'',...Array.from(row.querySelectorAll('a'),a=>a.getAttribute('href')),catalog?topics[+group].querySelector('h2').textContent:''].join(' '));
- return {row,group,words}
-});
-function draw(){
- const terms=fold(input.value).split(' ').filter(v=>!['my','to','the','in','i','a','near','me','need','find','for','where','can','get','is','an','and'].includes(v));
- let n=0;
- index.forEach(({row,group,words})=>{
-  row.hidden=(selected!=='all'&&group!==selected)||!terms.every(term=>words.includes(term));
-  if(!row.hidden)n+=catalog?1:row.querySelectorAll('th a').length;
- });
- topics.forEach(h=>{const grid=h.nextElementSibling,visible=grid.querySelectorAll('article:not([hidden])').length;h.hidden=grid.hidden=!visible;h.querySelector('.count').textContent=visible});
- all('[data-filter-group]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filterGroup===selected)));
- $('#matches').textContent=n+' of 36 consoles'+(catalog?'':' in '+list.filter(x=>!x.hidden).length+' source groups');
- $('#empty').hidden=n>0;
- if(!catalog)$('.scroll').hidden=!n;
-}
-all('[data-filter-group]').forEach(b=>b.onclick=()=>{selected=b.dataset.filterGroup;draw()});
-$('#clear').onclick=()=>{input.value='';selected='all';draw();input.focus()};
-input.addEventListener('input',draw);input.addEventListener('keydown',e=>{if(e.key==='Enter'){const a=list.find(x=>!x.hidden)?.querySelector('a');if(a)a.focus()}});
-draw();
 })();
 
 </script>
@@ -2886,7 +2833,17 @@ draw();
     var changes = panel.querySelector('[data-cr-section="changes"]'); if (changes) changes.remove();
     panel.querySelectorAll('[data-cr-impact-record] > .cr-note').forEach(function (note) { if (/^Record ID:/.test(note.textContent)) note.remove(); });
     var walker = doc.createTreeWalker(panel, root.NodeFilter.SHOW_TEXT), node;
-    while ((node = walker.nextNode())) { var next = plain(node.nodeValue); if (next !== node.nodeValue) node.nodeValue = next; }
+    // Scope the cache to this render. A new search, clock or locale starts fresh.
+    var labels = new Map();
+    while ((node = walker.nextNode())) {
+      var text = node.nodeValue;
+      var next = labels.get(text);
+      if (next === undefined) {
+        next = plain(text);
+        labels.set(text, next);
+      }
+      if (next !== text) node.nodeValue = next;
+    }
   }
   function start() {
     var panel = doc.getElementById('console-response'); if (!panel) return;

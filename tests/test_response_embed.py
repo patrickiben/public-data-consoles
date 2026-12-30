@@ -13,6 +13,16 @@ SPEC.loader.exec_module(embed)
 
 
 class ResponseEmbedding(unittest.TestCase):
+    def test_finder_wording_keeps_per_render_reuse_scoped(self):
+        source = (ROOT / "response-plans" / "plain-wording.js").read_text()
+        clinic = embed.finder_wording("free-clinic-finder", source)
+        self.assertIn("var labels = new Map();", clinic.split("function apply(panel)")[1])
+        for slug in ("public-bathroom-finder", "food-desert-oases"):
+            self.assertNotIn("labels.get(text)", embed.finder_wording(slug, source))
+        for broken in (source * 2, source.replace("// @repeated", ""), source.replace("/* @direct", "")):
+            with self.assertRaises(ValueError):
+                embed.finder_wording("free-clinic-finder", broken)
+
     def test_rust_kernel_inputs_and_assembly(self):
         folder = ROOT / "scripts" / "console-kernels"
         expected = {"lib.rs", "market.rs", "market_tests.rs", "spatial.rs", "loader.js", "deferred.js",
