@@ -103,7 +103,8 @@ async function checkData(page, slug) {
     assert.match(await page.locator('#chain .node').nth(0).textContent(), /Test Upstream Gauge[\s\S]*stage 12\.5 ft/);
     assert.match(await page.locator('#chain .node').nth(1).textContent(), /Test Downstream Gauge[\s\S]*stage 15\.5 ft/);
   } else if (slug === 'river-flood-network') {
-    await textMatches(page, '#status', /2 forecast gauges/);
+    await textMatches(page, '#status', /\b2 matched river gauges\b/);
+    assert.deepEqual(await page.evaluate(() => window.RiverNetworkResponse.nodes.map(node => node.lid).sort()), ['TESTA', 'TESTB']);
     assert.equal(await page.locator('#sources .src').count(), 2);
   } else if (slug === 'us-local-hazards') {
     await page.locator('#q').fill('33701');

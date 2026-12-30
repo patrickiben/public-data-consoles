@@ -1664,7 +1664,7 @@ let LY={shake:L.layerGroup().addTo(map),after:L.layerGroup().addTo(map),epi:L.la
 const lg=L.control({position:'bottomright'});lg.onAdd=function(){const d=L.DomUtil.create('div','legend');d.innerHTML='<i style="background:#ef5350"></i>epicenter<br><i style="background:#f0b429"></i>aftershocks<br><i style="background:#b46ff0"></i>hospitals / lifelines';return d;};lg.addTo(map);
 $('src').innerHTML='Sources (public): USGS Earthquake Hazards Program (ComCat events, PAGER, ShakeMap, ground-failure), GDACS, ReliefWeb/OCHA, OpenStreetMap (lifelines), ESA/NASA Sentinel-1 via ASF (radar). Geocoding/links to official agencies. The page saves only your theme preference in this browser. Event links include the public event ID.';
 
-async function jget(u,opt){const c=new AbortController(),to=setTimeout(()=>c.abort(),12000);try{const r=await fetch(u,Object.assign({signal:c.signal},opt||{}));if(!r.ok)return null;const j=await r.json();return j?.error?null:j;}catch(e){return null;}finally{clearTimeout(to);}}
+async function jget(u,opt,timeout=12000){const c=new AbortController(),to=setTimeout(()=>c.abort(),timeout);try{const r=await fetch(u,Object.assign({signal:c.signal},opt||{}));if(!r.ok)return null;const j=await r.json();return j?.error?null:j;}catch(e){return null;}finally{clearTimeout(to);}}
 
 /* ---------- event picker: recent significant quakes worldwide ---------- */
 async function loadList(){
@@ -1853,9 +1853,17 @@ async function loadLifelines(lat,lon,shakeP,eventId){const el=$('lifelines');
  const requestId=EVENT_REQUEST;
  let osm=null;
  if(!UTILITY_TOPOLOGY){const d=0.28,bbox=(lat-d).toFixed(3)+','+(lon-d).toFixed(3)+','+(lat+d).toFixed(3)+','+(lon+d).toFixed(3);
-  const ql='[out:json][timeout:25];(nwr["amenity"~"^(hospital|clinic)$"]('+bbox+');nwr["power"~"^(plant|substation)$"]('+bbox+');nwr["man_made"~"^(water_works|water_tower)$"]('+bbox+'););out center tags;';
-  const EPS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
-  let j=null;for(const ep of EPS){j=await jget(ep,{method:'POST',body:'data='+encodeURIComponent(ql)});if(j&&j.elements)break;}
+  const ql='[out:json][timeout:10][maxsize:67108864];(nwr["amenity"~"^(hospital|clinic)$"]('+bbox+');nwr["power"~"^(plant|substation)$"]('+bbox+');nwr["man_made"~"^(water_works|water_tower)$"]('+bbox+'););out center tags;';
+  const EPS=['https://overpass-api.de/api/interpreter','https://overpass.private.coffee/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+  let j=null;
+  for(const ep of EPS){
+   if(requestId!==EVENT_REQUEST||CUR?.id!==eventId)return;
+   const reply=await jget(ep,{method:'POST',body:'data='+encodeURIComponent(ql)},16000);
+   // Overpass can return HTTP 200 with a timeout remark and a partial list.
+   if(!Array.isArray(reply?.elements)||reply.remark)continue;
+   if(!reply.elements.every(e=>e?.tags&&Number.isFinite(e.lat??e.center?.lat)&&Number.isFinite(e.lon??e.center?.lon)))continue;
+   j=reply;break;
+  }
   if(requestId!==EVENT_REQUEST||CUR?.id!==eventId)return;
   if(!j||!Array.isArray(j.elements)){panelFail('lifelines','Lifeline inventory refresh unavailable. OSM and actual utility topology require verification.');return;}
   if(requestId!==EVENT_REQUEST||CUR?.id!==eventId)return;
@@ -1905,9 +1913,12 @@ async function loadInSAR(lat,lon,t){const el=$('insar');
  const j=await jget('https://api.daac.asf.alaska.edu/services/search/param?intersectsWith='+encodeURIComponent('POINT('+lon+' '+lat+')')+'&platform=Sentinel-1&processingLevel=SLC&start='+new Date(t).toISOString()+'&end='+new Date().toISOString()+'&output=geojson&maxResults=25');
  if(requestId!==EVENT_REQUEST)return;
  if(!Array.isArray(j?.features)){panelFail('insar','ASF scene-search refresh unavailable; no scene count is inferred.');return;}
- const fs=j.features;const dates=fs.map(f=>f?.properties?.startTime).filter(s=>typeof s==='string'&&Number.isFinite(Date.parse(s))).sort();
- el.innerHTML='<div class="row"><span class="l">Post‑event Sentinel‑1 radar passes</span><span class="v">'+fs.length+'</span></div>'+
-  (fs.length?'<div class="small" style="margin-top:3px">Earliest pass: '+esc(dates[0]?.slice(0,10)||'date unavailable')+'.</div>':'<div class="small muted" style="margin-top:3px">No post‑event Sentinel‑1 acquisition yet (6–12 day repeat). The first pass enables a deformation map.</div>')+
+ const fs=j.features,dates=fs.map(f=>f?.properties?.startTime).filter(s=>typeof s==='string').map(s=>Date.parse(s)).filter(ms=>ms>=t&&ms<=Date.now()).sort((a,b)=>a-b);
+ el.innerHTML='<div class="row"><span class="l">Sentinel‑1 scenes returned</span><span class="v">'+fs.length+'</span></div>'+
+  (dates.length?'<div class="small">Earliest post-event scene in this response · '+new Date(dates[0]).toISOString().slice(0,10)+' UTC</div>':'')+
+  (fs.length>dates.length?'<div class="small muted">Some scene dates could not be verified within the event window.</div>':'')+
+  (fs.length>=25?'<div class="small muted">Search limited to 25 scenes. Earlier acquisitions may be omitted.</div>':'')+
+  (!fs.length?'<div class="small muted">No scenes returned for this location and time window.</div>':'')+
   '<div class="small muted" style="margin-top:8px">Scene availability is not a processed displacement measurement or a shaking/damage map. Producing and validating an InSAR displacement product needs suitable image pairs and separate processing.</div>';panelDone('insar');}
 
 $('share').onclick=async()=>{

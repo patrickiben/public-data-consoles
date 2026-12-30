@@ -57,6 +57,12 @@ try{
  const oldYear=String(year-1),prior={...snapshot,years:['2000',oldYear],vintage:oldYear,agg:{WLD:{name:'World',s:{test:[1,20]}}},cty:{USA:{name:'US',latest:{test:{v:25,y:oldYear}},test:[1,25]},CAN:{name:'Canada',latest:{test:{v:5,y:'2000'}},test:[5,null]}}};
  globalThis.fetch=async url=>{const codes=new URL(url).pathname.split('/country/')[1].split('/')[0].split(';');return {ok:true,json:async()=>reply(codes.flatMap(code=>[row(code,year,code==='CAN'?7:null),row(code,2000,code==='WLD'?3:2)]))};};
  const kept=await W.refreshSnapshot({snapshot:prior,indicatorMap:{[ind]:'test'},aggregateCodes:['WLD'],countryCodes:['USA','CAN'],seriesFields:{test:'test'}});assert.deepEqual(kept.cty.USA.latest.test,{v:25,y:oldYear});assert.equal(kept.cty.USA.test[kept.years.indexOf(oldYear)],25);assert.equal(kept.agg.WLD.s.test[kept.years.indexOf(oldYear)],20);assert.equal(kept.cty.CAN.latest.test.y,String(year));assert.equal(kept.responseRetainedSeries.length,2);assert.match(W.sourceChip(kept),/2 prior series retained/);assert.equal(prior.cty.USA.test[1],25);passed++;
+ assert.ok(kept.responseRetainedSeries.every(r=>r.retainedFrom===prior.embedded));
+ const again=await W.refreshSnapshot({snapshot:kept,indicatorMap:{[ind]:'test'},aggregateCodes:['WLD'],countryCodes:['USA','CAN'],seriesFields:{test:'test'}});
+ assert.deepEqual(again.responseRetainedSeries,kept.responseRetainedSeries);
+ const impact=W.countryImpacts({...again,indMeta:{test:{ind,name:'Test rate',unit:'%'}}},'USA').evidence[0];
+ assert.match(impact.note,/Prior record retained from 2026-06-27/);
+ assert.equal(impact.checkedAt,prior.embedded);
  await assert.rejects(()=>W.refreshSnapshot({snapshot:{...prior,responseSourceUpdatedAt:{[ind]:'2026-10-23'}},indicatorMap:{[ind]:'test'},aggregateCodes:['WLD'],countryCodes:['USA','CAN'],seriesFields:{test:'test'}}),/source edition regressed/);passed++;
  console.log('PASS '+passed+' WDI runtime checks');
 }finally{globalThis.fetch=realFetch;}

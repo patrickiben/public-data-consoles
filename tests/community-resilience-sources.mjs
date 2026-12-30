@@ -76,7 +76,8 @@ const results=[];
 for(const c of FX.calls){
  const label=c.method+' '+JSON.stringify(c.args).slice(0,60);
  const r=await live[c.method](...c.args);results.push(r);
- await check('replay '+label,()=>{shape(r,label);assert.equal(r.status,c.status,label+': '+r.message+(r.error?' ('+r.error+')':''));});
+ // The recorded ODIN catalogue has no usable data processing date.
+ await check('replay '+label,()=>{shape(r,label);assert.equal(r.status,c.method==='outages'?'unavailable':c.status,label+': '+r.message+(r.error?' ('+r.error+')':''));});
 }
 const res=(method,i=0)=>results.filter((_,k)=>FX.calls[k].method===method)[i];
 
@@ -202,9 +203,23 @@ await check('water system values',()=>{
  const items=r.data.items;assert.ok(items.every((x,i)=>i===0||(items[i-1].populationServed||0)>=(x.populationServed||0)));
  assert.ok(res('waterSystems',1).data.items.length>0,'PR municipio name matched');
 });
-await check('outage values',()=>{
- const tx=res('outages',0);assert.equal(tx.data.reporting,true);assert.ok(tx.data.items[0].utility&&!/,\s*\d+$/.test(tx.data.items[0].utility));
- assert.match(tx.coverage,/states/);assert.equal(res('outages',1).status,'empty');
+await check('ODIN hides stale or undated results, including empty counties, until a fresh retry',async()=>{
+ const stamp=ms=>new Date(ms).toISOString(),metadata=()=>respond(200,JSON.stringify({metas:{default:{modified:stamp(NOW),metadata_processed:stamp(NOW),data_processed:processed}}}));
+ let processed;
+ const s=make(replay(url=>url.endsWith('odin-real-time-outages-county')?metadata():null));
+ const calls=FX.calls.filter(c=>c.method==='outages');
+ for(processed of [undefined,'bad',stamp(NOW+300001),stamp(NOW-3600001)])for(const c of calls){
+  const r=shape(await s.outages(...c.args),'ODIN time');assert.equal(r.status,'unavailable');assert.match(r.message,/unknown/);
+ }
+ processed=stamp(NOW-3600000);
+ const [tx,fl]=await Promise.all(calls.map(c=>s.outages(...c.args)));assert.equal(tx.status,'ok');
+ assert.equal(tx.data.reporting,true);assert.ok(tx.data.items[0].utility&&!/,\s*\d+$/.test(tx.data.items[0].utility));
+ assert.match(tx.coverage,/states/);assert.equal(fl.status,'empty');
+ for(const [metersaffected,total_count,status] of [[0,1,'ok'],[null,1,'unavailable'],[-1,1,'unavailable'],[5,2,'unavailable']]){
+  const adapter=make(replay(url=>url.endsWith('odin-real-time-outages-county')?metadata():url.includes('metersaffected')?respond(200,JSON.stringify({total_count,results:[{name:'Demo',metersaffected}]})):null));
+  const r=shape(await adapter.outages(...calls[0].args),'ODIN count');assert.equal(r.status,status);
+  if(status==='ok')assert.equal(r.data.items[0].metersAffected,0);
+ }
 });
 await check('lifeline lists are nearest first',()=>{
  for(const m of ['powerPlants','hospitalsUSGS','hospitalsCMS','healthCenters','shelters','bridges'])for(const r of results.filter((_,k)=>FX.calls[k].method===m))if(r.status==='ok')assert.ok(sortedNear(r.data.items),m);
@@ -388,7 +403,7 @@ function emptyFetch(url){
  if(url.includes('building-codes'))return ok({response:{data:{ss:null,s1:null,sds:null,sd1:null,sdc:null},metadata:{}}});
  if(url.includes('efservice'))return ok([]);
  if(url.includes('odin')&&url.includes('/records'))return ok({total_count:0,results:[]});
- if(url.includes('odin'))return ok({metas:{default:{modified:'2026-10-30T20:00:08+00:00'}}});
+ if(url.includes('odin'))return ok({metas:{default:{data_processed:new Date(NOW).toISOString()}}});
  if(url.includes('nominatim'))return ok([]);
  if(url.includes('geo.fcc.gov'))return ok({results:[]});
  if(url.includes('DisasterDeclarationsSummaries'))return ok({DisasterDeclarationsSummaries:[]});

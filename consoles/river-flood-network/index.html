@@ -1650,14 +1650,15 @@ const CATCOL={0:'#34c98a',1:'#f0b429',2:'#f97316',3:'#ef5350',4:'#b46ff0'};
 CATLAB.unknown='status unavailable';CATCOL.unknown='#7e93ad';
 const sev=c=>CAT[c]!=null?CAT[c]:null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const observationTime=stamp=>typeof stamp==='string'&&Number.isFinite(Date.parse(stamp))&&!/^0001-01-01/.test(stamp.trim())?stamp:null;
 const recent=(stamp,hours)=>Number.isFinite(Date.parse(stamp))&&Date.now()-Date.parse(stamp)>=-3600000&&Date.now()-Date.parse(stamp)<=hours*3600000;
 const number=v=>(typeof v!=='number'&&typeof v!=='string')||typeof v==='string'&&!v.trim()||!Number.isFinite(+v)||+v===-9999?null:+v;
 function convertUnit(value,from,to){const units={ft:['length',1],m:['length',3.280839895],cfs:['flow',1],kcfs:['flow',1000],cms:['flow',35.3146667],'m3/s':['flow',35.3146667]};const a=units[String(from).toLowerCase()],b=units[String(to).toLowerCase()];return number(value)!=null&&a&&b&&a[0]===b[0]?number(value)*a[1]/b[1]:null;}
 function thresholdLadder(d,unit){const flow=['cfs','kcfs','cms','m3/s'].includes(String(unit).toLowerCase());return ['action','minor','moderate','major'].map(key=>{const v=d.flood?.categories?.[key];return v!=null&&typeof v!=='object'?number(v):convertUnit(v?.[flow?'flow':'stage'],d.flood?.[flow?'flowUnits':'stageUnits'],unit);});}
-async function observedFocus(lid,meta,previous){if(!lid)return null;meta=meta||await jget('https://api.water.noaa.gov/nwps/v1/gauges/'+encodeURIComponent(lid));if(String(meta?.lid).toLowerCase()!==String(lid).toLowerCase())return null;const unit=meta.status?.observed?.primaryUnit||meta.flood?.stageUnits,focus={lid,name:meta.name||lid,unit,thresholds:thresholdLadder(meta,unit),observedAt:meta.status?.observed?.validTime||null};const source='https://api.water.noaa.gov/nwps/v1/gauges/'+encodeURIComponent(lid)+'/stageflow/observed';try{const j=await jget(source,12000);if(!j||!Array.isArray(j.data)||typeof j.primaryUnits!=='string')throw new Error('Observed series/units unavailable');const records=j.data.map(p=>({time:p.validTime,value:convertUnit(p.primary,j.primaryUnits,unit)})).filter(p=>Number.isFinite(Date.parse(p.time))&&p.value!=null&&Date.parse(p.time)>=Date.now()-8*86400000);if(!records.length||records.some(p=>Date.parse(p.time)>Date.now()))throw new Error('Empty/future observed series');focus.history={records,source,unit,latestAt:records.map(p=>p.time).sort().at(-1),checkedAt:new Date().toISOString(),retainedAfterFailure:false};}catch(error){focus.history=previous?.lid===lid&&previous.unit===unit&&previous.history?{...previous.history,retainedAfterFailure:true}:null;}return focus;}
-async function boundedMap(rows,fn){const output=[];for(let i=0;i<rows.length;i+=4)output.push(...await Promise.all(rows.slice(i,i+4).map(fn)));return output;}
+async function observedFocus(lid,meta,previous){if(!lid)return null;meta=meta||await jget('https://api.water.noaa.gov/nwps/v1/gauges/'+encodeURIComponent(lid));if(String(meta?.lid).toLowerCase()!==String(lid).toLowerCase())return null;const unit=meta.status?.observed?.primaryUnit||meta.flood?.stageUnits,focus={lid,name:meta.name||lid,unit,thresholds:thresholdLadder(meta,unit),observedAt:observationTime(meta.status?.observed?.validTime)};const source='https://api.water.noaa.gov/nwps/v1/gauges/'+encodeURIComponent(lid)+'/stageflow/observed';try{const j=await jget(source,12000);if(!j||!Array.isArray(j.data)||typeof j.primaryUnits!=='string')throw new Error('Observed series/units unavailable');const records=j.data.map(p=>({time:p.validTime,value:convertUnit(p.primary,j.primaryUnits,unit)})).filter(p=>Number.isFinite(Date.parse(p.time))&&p.value!=null&&Date.parse(p.time)>=Date.now()-8*86400000);if(!records.length||records.some(p=>Date.parse(p.time)>Date.now()))throw new Error('Empty/future observed series');focus.history={records,source,unit,latestAt:records.map(p=>p.time).sort().at(-1),checkedAt:new Date().toISOString(),retainedAfterFailure:false};}catch(error){focus.history=previous?.lid===lid&&previous.unit===unit&&previous.history?{...previous.history,retainedAfterFailure:true}:null;}return focus;}
+async function boundedMap(rows,fn){const output=[],run=responseRun;for(let i=0;i<rows.length&&run===responseRun;i+=4)output.push(...await Promise.all(rows.slice(i,i+4).map(fn)));return output;}
 const responseState=window.RiverNetworkResponse={context:'St. Louis, MO',nodes:[],loading:true,checkedAt:null,topologyComplete:false};let responseRun=0;
-async function jget(u,ms){const c=new AbortController(),to=setTimeout(()=>c.abort(),ms||12000);try{const r=await fetch(u,{signal:c.signal,headers:{Accept:'application/json'}});if(!r.ok)return null;const j=await r.json();return j?.error?null:j;}catch(e){return null;}finally{clearTimeout(to);}}
+async function jget(u,ms){if(u.startsWith('https://api.water.noaa.gov/'))return noaaJSON(u,ms);const c=new AbortController(),to=setTimeout(()=>c.abort(),ms||12000);try{const r=await fetch(u,{signal:c.signal,headers:{Accept:'application/json'}});if(!r.ok)return null;const j=await r.json();return j?.error?null:j;}catch(e){return null;}finally{clearTimeout(to);}}
 
 const map=L.map('map',{zoomControl:true,preferCanvas:true}).setView([38.6,-90.2],8); // canvas renderer: handles the large DIST=120 flowline tree without choking the DOM
 // Standard public OSM tiles need no account or API key. Browser caching and Referer stay intact.
@@ -1671,7 +1672,7 @@ basemap.on('tileerror',()=>{basemapNotice.textContent='Some basemap tiles are un
 if(/^https?:$/.test(location.protocol))basemap.addTo(map);else if(basemapNotice){basemapNotice.textContent='Map tiles are available over HTTP(S). Data panels and overlays remain usable in this local file.';basemapNotice.style.display='block';}
 let G=L.layerGroup().addTo(map);
 const lg=L.control({position:'bottomright'});lg.onAdd=function(){const d=L.DomUtil.create('div','legend');d.innerHTML='<b>Gauge status</b><br><i style="background:#34c98a"></i>normal<br><i style="background:#f0b429"></i>action<br><i style="background:#f97316"></i>minor<br><i style="background:#ef5350"></i>moderate<br><i style="background:#b46ff0"></i>major<br><span style="color:#9fb6cf">◎ = this location · lines = upstream rivers</span>';return d;};lg.addTo(map);
-$('method').textContent='USGS directed reach topology separates the inspected main stem from tributaries. NOAA observed categories identify elevated gauges within 120 km. A most-upstream elevated gauge is identified only when all required downstream topology probes succeed. This is topological screening, not quantitative causal attribution, routed discharge or fitted VAR/FEVD. Forecast peak differences are not measured wave travel times.';
+$('method').textContent='Identified tide and inundation sensors are excluded. USGS directed reach topology separates the inspected main stem from tributaries. NOAA observed categories identify elevated gauges within 120 km. A most-upstream elevated gauge is identified only when all required downstream topology probes succeed. This is topological screening, not quantitative causal attribution, routed discharge or fitted VAR/FEVD. Forecast peak differences are not measured wave travel times.';
 $('src').innerHTML='Sources (all public, no key): USGS Network‑Linked Data Index (api.water.usgs.gov/nldi — the NHDPlus directed river network) and NOAA National Water Prediction Service (api.water.noaa.gov/nwps — gauge flood status). Geocoding: Zippopotam.us &amp; OpenStreetMap Nominatim. Runs in your browser.';
 
 async function geocode(qq){const q=qq.trim();if(!q)return null;
@@ -1679,8 +1680,11 @@ async function geocode(qq){const q=qq.trim();if(!q)return null;
  const j=await jget('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q='+encodeURIComponent(q));
  if(j&&j.length)return {lat:+j[0].lat,lon:+j[0].lon,name:j[0].display_name.split(',').slice(0,2).join(',')};return null;}
 
-async function nwpsBbox(lat,lon,d){const j=await jget('https://api.water.noaa.gov/nwps/v1/gauges?srid=EPSG_4326&bbox.xmin='+(lon-d)+'&bbox.xmax='+(lon+d)+'&bbox.ymin='+(lat-d)+'&bbox.ymax='+(lat+d),14000);if(!j||j.error||!Array.isArray(j.gauges))throw new Error('NOAA gauge lookup unavailable');return j.gauges;}
-function nwpsCat(g){return ((g.status&&g.status.observed)||{}).floodCategory||null;}
+// NOAA lists tide heights and above-ground sensors alongside river stages.
+const nonRiver=g=>/\btid(?:e|al)\b|\bNOS station\b|\b(?:MHHW|MLLW|MSL|STND|AGL)\b|\binundation sensor\b/i.test(g?.name||'')||/^HM/i.test(g?.pedts?.observed||'');
+const riverCandidate=g=>typeof g?.lid==='string'&&g.lid.trim()&&Number.isFinite(g.latitude)&&Number.isFinite(g.longitude)&&!nonRiver(g);
+async function nwpsBbox(lat,lon,d){const j=await jget('https://api.water.noaa.gov/nwps/v1/gauges?srid=EPSG_4326&bbox.xmin='+(lon-d)+'&bbox.xmax='+(lon+d)+'&bbox.ymin='+(lat-d)+'&bbox.ymax='+(lat+d),14000);if(!j||j.error||!Array.isArray(j.gauges))throw new Error('NOAA gauge lookup unavailable');return j.gauges.filter(riverCandidate);}
+function nwpsCat(g){return g.status?.observed?.floodCategory||null;}
 function dist(a,b,c,d){return Math.hypot((a-c)*69,(b-d)*55);}
 // Forecast CREST for a gauge = the max-stage point of its NWPS forecast hydrograph. Returns
 // {stage,time(Date),past} or null when the gauge has no usable forecast series (data[] empty/absent).
@@ -1732,8 +1736,60 @@ function listGauges(message){
  showGauge();
 }
 gaugePick.addEventListener('change',showGauge);
+// Each standalone reader shares a three-request pool across its NOAA lookups,
+// including response bodies. A fresh search never joins a superseded report.
+const noaaQueue=[],noaaPending=new Map(),noaaActive=new Set();
+let pauseUntil=0,delayMs=30000,lastRun=-Infinity,pausedRun=-1;
+function pauseNoaa(retry){
+ pausedRun=responseRun;
+ const now=Date.now(),seconds=retry&&/^\d+$/.test(retry.trim())?Number(retry):NaN;
+ const until=Number.isFinite(seconds)?now+seconds*1000:Date.parse(retry);
+ pauseUntil=Math.max(pauseUntil,Number.isFinite(until)&&until>now&&until<8.64e15?until:now+delayMs);
+ delayMs=Math.min(300000,delayMs*2);
+}
+function pauseNotice(){
+ return Date.now()<pauseUntil?'NOAA requests paused until '+new Date(pauseUntil).toISOString().replace('T',' ').slice(0,19)+' UTC. ':'';
+}
+function drainNoaa(){
+ while(noaaQueue.length&&noaaActive.size<3){
+  const job=noaaQueue.shift();
+  if(job.run!==responseRun||job.run===pausedRun||Date.now()<pauseUntil){job.resolve(null);continue;}
+  requestNoaa(job).then(job.resolve,job.reject);
+ }
+}
+async function requestNoaa(job){
+ const c=new AbortController(),timer=setTimeout(()=>c.abort(),job.ms);
+ noaaActive.add(c);
+ try{
+  const r=await fetch(job.url,{signal:c.signal,headers:{Accept:'application/json'}});
+  if(job.run!==responseRun)return null;
+  if(r.status===429){pauseNoaa(r.headers.get('Retry-After'));return null;}
+  if(!r.ok)return null;
+  const data=await r.json();
+  return job.run===responseRun&&!data?.error?data:null;
+ }catch(error){
+  // An opaque transport failure can hide a rate limit. Do not infer its HTTP status.
+  if(job.run===responseRun&&(error instanceof TypeError||error.name==='AbortError'))pauseNoaa(null);
+  return null;
+ }finally{clearTimeout(timer);noaaActive.delete(c);drainNoaa();}
+}
+function noaaJSON(url,ms=12000){
+ const run=responseRun,key=run+' '+url;
+ if(!noaaPending.has(key)){
+  const promise=new Promise((resolve,reject)=>{noaaQueue.push({url,ms,run,resolve,reject});drainNoaa();});
+  noaaPending.set(key,promise.finally(()=>noaaPending.delete(key)));
+ }
+ return noaaPending.get(key);
+}
+function beginRun(){
+ lastRun=Date.now();
+ const run=++responseRun;
+ for(const c of noaaActive)c.abort();
+ drainNoaa();
+ return run;
+}
 let activeLocation=null,refreshBusy=false;
-async function run(loc){activeLocation={...loc};const requestedName=loc.name,previous={...responseState},priorHTML={verdict:$('verdict').innerHTML,sources:$('sources').innerHTML};const runId=++responseRun;Object.assign(responseState,{context:loc.name,nodes:[],loading:true,topologyComplete:false});
+async function run(loc){activeLocation={...loc};const requestedName=loc.name,previous={...responseState},priorHTML={verdict:$('verdict').innerHTML,sources:$('sources').innerHTML};const runId=beginRun();Object.assign(responseState,{context:loc.name,nodes:[],loading:true,topologyComplete:false});
  gaugePick.disabled=true;
  gaugeValue.textContent='Checking the network near '+loc.name+'…';
  if(previous.context!==requestedName){
@@ -1760,11 +1816,13 @@ async function run(loc){activeLocation={...loc};const requestedName=loc.name,pre
  ]);
  if(runId!==responseRun)return;
  if(!um||!Array.isArray(um.features)||!ut||!Array.isArray(ut.features))throw new Error('USGS upstream topology unavailable');
+ function drawReach(){
  G.clearLayers();
  // draw the upstream river tree
  if(fl&&fl.features)L.geoJSON(fl,{style:{color:'#2d4f72',weight:2,opacity:.7}}).addTo(G);
  // focus marker
  L.circleMarker([loc.lat,loc.lon],{radius:6,fillColor:'#fff',color:'#3fa9f5',weight:3,fillOpacity:.9}).addTo(G).bindPopup('<b>'+loc.name+'</b><br>your location');
+ }
  // main-stem id set
  const mainIds=new Set(((um&&um.features)||[]).map(f=>f.properties.identifier));
  // upstream gauges (from UT), attach NWPS status by location, flag tributary
@@ -1772,22 +1830,25 @@ async function run(loc){activeLocation={...loc};const requestedName=loc.name,pre
  const candidates=nwps.filter(g=>ut.features.some(f=>f.geometry?.coordinates&&dist(f.geometry.coordinates[1],f.geometry.coordinates[0],g.latitude,g.longitude)<2)).slice(0,40);
  const details=await boundedMap(candidates,g=>jget('https://api.water.noaa.gov/nwps/v1/gauges/'+encodeURIComponent(g.lid)));
  if(runId!==responseRun)return;
+ if(runId===pausedRun||Date.now()<pauseUntil)throw new Error('NOAA requests paused');
  const detailByLid=new Map(candidates.map((g,i)=>[g.lid,details[i]]));
  ((ut&&ut.features)||[]).forEach(f=>{const id=f.properties.identifier;if(seen.has(id))return;seen.add(id);
   const c=f.geometry&&f.geometry.coordinates;if(!c)return;const glat=c[1],glon=c[0];
   let best=candidates.find(g=>String(detailByLid.get(g.lid)?.usgsId||'')===String(id).replace(/^USGS-/,'')),matchMethod=best?'exact USGS site ID':'unverified proximity';
   if(!best){let bd=2.0;nwps.forEach(g=>{if(!g.latitude)return;const dd=dist(glat,glon,g.latitude,g.longitude);if(dd<bd){bd=dd;best=g;}});unmatched.push(id);}
   if(!best)return;
-  const meta=detailByLid.get(best.lid),observedAt=best.status?.observed?.validTime||null;
-  gauges.push({id,name:best.name||f.properties.name||id,lat:best.latitude,lon:best.longitude,cat:recent(observedAt,6)?nwpsCat(best):null,observedAt,trib:!mainIds.has(id),lid:best.lid,matchMethod,
-   stage:number(best.status?.observed?.primary),unit:best.status?.observed?.primaryUnit||meta?.flood?.stageUnits||null,
+  const meta=detailByLid.get(best.lid),observedAt=observationTime(best.status?.observed?.validTime);
+  gauges.push({id,name:best.name||f.properties.name||id,lat:best.latitude,lon:best.longitude,cat:recent(observedAt,6)&&sev(nwpsCat(best))!=null?nwpsCat(best):null,observedAt,trib:!mainIds.has(id),lid:best.lid,matchMethod,
+   stage:recent(observedAt,6)&&nwpsCat(best)!=='out_of_service'?number(best.status?.observed?.primary):null,unit:best.status?.observed?.primaryUnit||meta?.flood?.stageUnits||null,
    impacts:Array.isArray(meta?.flood?.impacts)?meta.flood.impacts:[],impactUnit:meta?.flood?.stageUnits,metadataAvailable:!!meta});});
  // de-dupe by lid (a tributary + main can map to same NWPS pt)
  const byLid={};gauges.forEach(g=>{if(!byLid[g.lid]||g.trib===false)byLid[g.lid]=g;});const nodes=Object.values(byLid);
+ function drawGauges(){
  // render gauges
  nodes.forEach(g=>{const s=sev(g.cat)??'unknown';L.circleMarker([g.lat,g.lon],{radius:s>=1?8:6,fillColor:CATCOL[s],color:g.trib?'#bcd0e6':'#0c1726',weight:g.trib?1.6:1.3,fillOpacity:.95,dashArray:g.trib?'2 2':null})
    .bindPopup('<b>'+g.name+'</b><br>'+CATLAB[s]+(g.trib?'<br><span style="color:#9fb6cf">tributary</span>':'<br><span style="color:#9fb6cf">main stem</span>')).addTo(G);});
  if(fl&&fl.features){try{map.fitBounds(L.geoJSON(fl).getBounds().pad(.1));}catch(e){}}
+ }
  // ANALYSIS — net-source attribution
  const inflood=nodes.filter(g=>sev(g.cat)>=1).sort((a,b)=>sev(b.cat)-sev(a.cat));
  const tribDrivers=inflood.filter(g=>g.trib);
@@ -1800,7 +1861,7 @@ async function run(loc){activeLocation={...loc};const requestedName=loc.name,pre
  const probe=inflood.filter(g=>/^USGS-/.test(g.id||'')).slice(0,15);
  const dmSets=await Promise.all(probe.map(g=>jget(NLDI+'/nwissite/'+encodeURIComponent(g.id)+'/navigation/DM/nwissite?distance='+DIST+'&f=json',16000).then(j=>({ok:!!(j&&Array.isArray(j.features)),ids:new Set(((j&&j.features)||[]).map(f=>f.properties.identifier))}))));
  if(runId!==responseRun)return;const dmById={};probe.forEach((g,i)=>{dmById[g.id]=dmSets[i].ids;});
- const topologyComplete=!!(um&&Array.isArray(um.features)&&ut&&Array.isArray(ut.features)&&probe.length===inflood.length&&dmSets.every(r=>r.ok)&&unmatched.length===0&&candidates.length<40&&nodes.every(g=>sev(g.cat)!=null&&recent(g.observedAt,6)));
+ const topologyComplete=!!(nodes.length&&um&&Array.isArray(um.features)&&ut&&Array.isArray(ut.features)&&probe.length===inflood.length&&dmSets.every(r=>r.ok)&&unmatched.length===0&&candidates.length<40&&nodes.every(g=>sev(g.cat)!=null&&recent(g.observedAt,6)));
  const directedReachability=probe.flatMap(g=>inflood.filter(h=>h.id!==g.id&&dmById[g.id]?.has(h.id)).map(h=>({from:g.lid,to:h.lid})));
  const headByA=g=>{const a=g.id;let cov=false;probe.forEach(b=>{if(b.id===a)return;const s=dmById[b.id];if(s&&s.size&&s.has(a))cov=true;});return !cov;};
  const headwaters=topologyComplete?probe.filter(g=>headByA(g)):[]; // only assert when its own DM returned data
@@ -1812,7 +1873,10 @@ async function run(loc){activeLocation={...loc};const requestedName=loc.name,pre
  if(runId!==responseRun)return;srcShown.forEach((g,i)=>{g._crest=srcCs[i];if(g.lid===fg0lid){g._lead={txt:'this is your focus gauge',col:'var(--dim)'};g._isFocus=true;}else{g._lead=leadLabel(focusC,g._crest);}
   g.matchedImpacts=(g.impacts||[]).flatMap(p=>{const threshold=convertUnit(p.stage,g.impactUnit,g.unit),peak=g._crest?convertUnit(g._crest.stage,g._crest.unit,g.unit):null;const basis=threshold!=null&&g.stage!=null&&recent(g.observedAt,6)&&g.stage>=threshold?'observed':threshold!=null&&peak!=null&&peak>=threshold?'forecast':null;return basis&&typeof p.statement==='string'?[{statement:p.statement,threshold,unit:g.unit,basis,validTime:basis==='observed'?g.observedAt:g._crest.time.toISOString(),issuedAt:basis==='forecast'?g._crest.issuedAt:null}]:[];}).sort((a,b)=>b.threshold-a.threshold);
  });
- Object.assign(responseState,{context:requestedName,nodes,loading:false,checkedAt:new Date().toISOString(),topologyComplete,directedReachability,rangeKm:DIST,probeCount:probe.length,failedProbes:dmSets.filter(r=>!r.ok).length,unmatchedSiteIds:unmatched,matchCandidateLimit:40,focus:fg0?{lid:fg0.lid,name:fg0.name,crest:focusC,...(focusData||{})}:null});
+ if(runId===pausedRun||Date.now()<pauseUntil)throw new Error('NOAA requests paused');
+ drawReach();drawGauges();
+ delayMs=30000;
+ Object.assign(responseState,{context:requestedName,nodes,loading:false,lastRefreshError:null,checkedAt:new Date().toISOString(),topologyComplete,directedReachability,rangeKm:DIST,probeCount:probe.length,failedProbes:dmSets.filter(r=>!r.ok).length,unmatchedSiteIds:unmatched,matchCandidateLimit:40,focus:fg0?{lid:fg0.lid,name:fg0.name,crest:focusC,...(focusData||{})}:null});
  // verdict
  let v;
  if(!nodes.length)v='<div class="muted">No NOAA forecast gauges sit on the upstream network within ~'+DIST+' km of here. Try a larger river town.</div>';
@@ -1849,10 +1913,10 @@ async function run(loc){activeLocation={...loc};const requestedName=loc.name,pre
   return '<div class="src"><div class="ic" style="background:'+(g.headwater?'#34c98a22':CATCOL[s]+'22')+';color:'+(g.headwater?'#34c98a':CATCOL[s])+'"><i class="ti '+(g.headwater?'ti-droplet-filled':(g.trib?'ti-git-branch':'ti-arrow-down'))+'"></i></div><div><div class="name">'+esc(g.name)+(g.headwater?'<span class="tag" style="background:#34c98a22;color:#7ee0b4">upstream elevated ↑</span>':'')+(g.trib?'<span class="tag" style="background:#3fa9f522;color:#9fd2f0">tributary</span>':'<span class="tag" style="background:#7e93ad22;color:#aebfd2">main stem</span>')+'</div><div class="meta" style="color:'+CATCOL[s]+'">'+CATLAB[s]+crestNote+(g.headwater?' · most-upstream elevated gauge in inspected range':'')+'</div><div class="meta" style="color:'+lead.col+'">'+lead.txt+'</div><div class="meta">Observed '+esc(g.observedAt||'unavailable')+' · '+esc(g.matchMethod)+' · forecast issued '+esc(g._crest?.issuedAt||'unavailable')+'</div>'+((g.matchedImpacts||[]).length?'<div class="small" data-nwps-impacts><b>NOAA published stage-impact context</b>'+g.matchedImpacts.slice(0,3).map(p=>'<p>'+esc(p.statement)+' ('+p.basis+' threshold '+p.threshold+' '+esc(p.unit)+'; valid '+esc(p.validTime)+')</p>').join('')+'Conditional descriptions, not confirmed damage. <a href="https://water.noaa.gov/gauges/'+encodeURIComponent(g.lid.toLowerCase())+'" target="_blank" rel="noopener">Official gauge</a>.</div>':'')+'</div></div>';}).join('')
   :'<div class="muted">'+(nodes.length?nodes.length+' upstream forecast gauges; no current elevated category is confirmed. '+nodes.filter(g=>sev(g.cat)==null).length+' statuses unavailable.':'No upstream forecast gauges found; this does not establish absence of flooding.')+'</div>';
  listGauges();
- $('status').innerHTML='<i class="ti ti-map-pin"></i> Upstream network of <b>'+esc(loc.name)+'</b> — '+nodes.length+' forecast gauges across the main stem + tributaries'+(inflood.length?', <b style="color:#f0b429">'+inflood.length+'</b> in flood.':'.');
- }catch(error){if(runId!==responseRun)return;const same=previous.context===requestedName&&previous.nodes?.length;if(same){Object.assign(responseState,previous,{loading:false,lastRefreshError:String(error)});$('verdict').innerHTML=priorHTML.verdict;$('sources').innerHTML=priorHTML.sources;}else{responseState.loading=false;responseState.nodes=[];$('verdict').textContent='No current upstream comparison is available.';$('sources').textContent='Branch reports are unavailable. Check NOAA for individual gauge status.';} listGauges('Gauge reports unavailable. Try another town or check NOAA directly.'); $('status').textContent='Refresh unavailable. '+(same?'Last successful report retained with its original observation times. ':'')+'Check NOAA/USGS directly; missing data is not an all-clear.';}
+ $('status').innerHTML='<i class="ti ti-map-pin"></i> Upstream network of <b>'+esc(loc.name)+'</b> — '+nodes.length+' matched river gauge'+(nodes.length===1?'':'s')+' across the main stem and tributaries'+(inflood.length?', <b style="color:#f0b429">'+inflood.length+'</b> at action stage or higher.':'.');
+ }catch(error){if(runId!==responseRun)return;const same=previous.context===requestedName&&previous.nodes?.length;if(same){Object.assign(responseState,previous,{loading:false,lastRefreshError:String(error)});$('verdict').innerHTML=priorHTML.verdict;$('sources').innerHTML=priorHTML.sources;}else{responseState.loading=false;responseState.nodes=[];responseState.checkedAt=null;responseState.focus=null;responseState.focusLid=null;$('verdict').textContent='No current upstream comparison is available.';$('sources').textContent='Branch reports are unavailable. Check NOAA for individual gauge status.';} listGauges('Gauge reports unavailable. Try another town or check NOAA directly.'); $('status').textContent='Refresh unavailable. '+pauseNotice()+(same?'Last successful report retained with its original observation times. ':'')+'Check NOAA/USGS directly; missing data is not an all-clear.';}
 }
-async function refreshSelected(){if(document.hidden||refreshBusy||!activeLocation)return;refreshBusy=true;try{await run({...activeLocation});}finally{refreshBusy=false;}}
+async function refreshSelected(){if(document.hidden||refreshBusy||responseState.loading||!activeLocation||Date.now()-lastRun<60000||Date.now()<pauseUntil)return;refreshBusy=true;try{await run({...activeLocation});}finally{refreshBusy=false;}}
 setInterval(refreshSelected,10*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSelected();});
 let searchRun=0;
 async function go(){const searchId=++searchRun,q=$('q').value;if(!q.trim()){$('status').textContent='Enter a ZIP code or town to search. Previous results have not changed.';$('q').focus();return;}$('status').innerHTML='<span class="muted"><span class="spin"></span> finding '+esc(q)+'…</span>';

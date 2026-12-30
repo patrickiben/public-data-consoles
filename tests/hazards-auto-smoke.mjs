@@ -24,6 +24,15 @@ async function scenario(slug,options,verify){
  const adapter=await readFile(new URL('response-plans/adapters/'+slug+'.js',root),'utf8');
  html=html.replace('<head>','<head><script>'+core+'</script><script>'+domain+'</script><script>'+observed+'</script>').replace('</body>','<section id="console-response"></section><script>'+adapter+'</script></body>');
  const origin='https://hazard-fixture.invalid/'+slug+'/',rows=gauges(options);
+ if(options.outOfService)for(const row of rows)row.status.observed.floodCategory='out_of_service';
+ if(options.coastal)for(const [lid,name,pedts] of [['TIDE','Tide Gauge (in MHHW)'],['INUND','Road (in AGL)'],['HMOBS','Harbor',{observed:'HMIRG'}]])
+  rows.unshift({...structuredClone(rows[0]),latitude:38.63,longitude:-90.18,lid,name,pedts});
+ if(options.noObservation)for(const row of rows)Object.assign(row.status.observed,{validTime:'0001-01-01T00:00:00Z',primary:-999});
+ if(options.tide){
+  rows[0].latitude=27.78;rows[0].longitude=-82.64;
+  for(const [lid,name,pedts] of [['TIDE','Tide Gauge (in MHHW)'],['INUND','Road (in AGL)'],['HMOBS','Harbor',{observed:'HMIRG'}]])
+   rows.unshift({...structuredClone(rows[0]),latitude:27.77,lid,name,pedts});
+ }
  if(options.observedHistory)for(const g of rows){g.flood.categories.moderate={stage:20,flow:-9999};g.flood.categories.major={stage:30,flow:-9999};}
  if(options.flow){rows[1].status.observed.primaryUnit='kcfs';rows[1].status.observed.primary=20;rows[1].flood.categories.action={stage:3,flow:options.sentinel?-9999:20000};}
  if(options.blankNumber){rows[0].status.observed.primary=' \t';rows[0].flood.categories.action.stage=' \t';}
@@ -39,11 +48,19 @@ async function scenario(slug,options,verify){
    if(u.href===origin)return route.fulfill({contentType:'text/html',body:html});
    if(u.pathname.endsWith('.js')||u.pathname.endsWith('.css'))return route.fulfill({status:503,body:'optional CDN unavailable'});
    if(u.hostname==='api.water.noaa.gov'){
+    if(options.bounded){
+     state.activeNoaa=(state.activeNoaa||0)+1;state.maxNoaa=Math.max(state.maxNoaa||0,state.activeNoaa);
+     await new Promise(resolve=>setTimeout(resolve,20));state.activeNoaa--;
+     if(state.limitForecast&&u.pathname.endsWith('/stageflow/forecast'))return route.fulfill({status:429,body:'no response header'});
+     if(state.throttle==='opaque')return route.abort('failed');
+     if(state.throttle)return route.fulfill({status:429,headers:{'Retry-After':state.throttle,'Access-Control-Expose-Headers':'Retry-After'},body:'slow down'});
+    }
     const lid=u.pathname.match(/\/gauges\/([^/]+)/)?.[1],g=rows.find(g=>g.lid.toLowerCase()===lid?.toLowerCase());
     if(state.fail&&slug!=='us-local-hazards')return route.fulfill({status:503,body:'refresh failed'});
     if(u.pathname.endsWith('/stageflow/observed')){const call=++state.observedCalls;if(state.failObserved)return route.fulfill({status:503,body:'observations failed'});if(options.historyRace&&call===1){state.holdStarted=true;await new Promise(resolve=>state.release=resolve);}if(!options.observedHistory)return json({data:[]});const data=Array.from({length:72},(_,i)=>({validTime:iso(NOW-(72-i)*3600000),primary:i<48?10:options.historyRace&&call>1?30:20}));if(options.observedHistory==='gap')data.splice(60,1);if(options.observedHistory==='future')data.push({validTime:iso(NOW+3600000),primary:20});return json({primaryUnits:options.observedHistory==='units'?'kcfs':'ft',data});}
     if(options.noIssue&&u.pathname.endsWith('/stageflow/forecast'))return json({issuedTime:'0001-01-01T00:00:00Z',primaryUnits:'ft',data:[{primary:25,validTime:iso(NOW+3600000)}]});
     if(u.pathname.endsWith('/stageflow/forecast'))return options.forecastFailure?route.fulfill({status:503,body:'forecast unavailable'}):json({issuedTime:iso(NOW),primaryUnits:g?.status.observed.primaryUnit||'ft',data:[{primary:99,validTime:iso(NOW-3600000)},{primary:options.zero&&g?.lid==='TST0'?0:25,validTime:iso(NOW+4*3600000)}]});
+    if(g&&options.mismatch)return json({...g,lid:'WRONG'});
     return json(g||{gauges:rows});
    }
    if(u.hostname==='api.water.usgs.gov'){
@@ -80,6 +97,14 @@ async function scenario(slug,options,verify){
     return json({features:attrs.map(a=>u.searchParams.get('f')==='geojson'?{properties:a,geometry:{type:'Point',coordinates:[-82,27]}}:{attributes:a})});
    }
    if(u.hostname==='volcanoes.usgs.gov')return json([{volcano_name:'Great Sitkin',vnum:'311120',alert_level:'WATCH',color_code:'ORANGE',sent_utc:'2026-10-23 15:00:00',notice_url:'https://volcanoes.usgs.gov/hans-public/notice/fixture'}]);
+   if(u.hostname==='api.daac.asf.alaska.edu'&&options.radar)return json({features:Array.from({length:25},(_,i)=>({properties:{startTime:iso(i===0?NOW-86400000:i===1?NOW+86400000:NOW-60000)}}))});
+   if(u.hostname==='hazards.fema.gov'&&u.searchParams.get('returnGeometry')==='false'){
+    state.fema=(state.fema||0)+1;
+    if(options.zone==='empty')return json({features:[]});
+    if(options.zone==='unknown')return json({features:[{attributes:{FLD_ZONE:'X'}}]});
+    if(options.zone==='conflict')return json({features:['T','F'].map(SFHA_TF=>({attributes:{FLD_ZONE:'AE',SFHA_TF}}))});
+    if(options.zone==='failed'||options.zone==='retry'&&state.fema===1)return route.fulfill({status:503,body:'temporary failure'});
+   }
    if(u.hostname==='hazards.fema.gov')return json({features:u.searchParams.get('returnGeometry')==='true'?[]:[{attributes:{FLD_ZONE:'AE',SFHA_TF:'T',ZONE_SUBTY:'Source subtype'}}]});
    if(u.hostname==='api.tidesandcurrents.noaa.gov')return json({stations:[]});
    if(u.hostname==='geo.fcc.gov')return json({results:[{county_fips:'12103'}]});
@@ -93,6 +118,8 @@ async function scenario(slug,options,verify){
     if(u.pathname.includes('significant_month'))return json({features:[event('CURRENT')]});
     return json({features:[],metadata:{generated:NOW}});
    }
+   if(options.osmRetry&&u.hostname==='overpass-api.de')return json({remark:'runtime error: timed out',elements:[]});
+   if(options.osmRetry&&u.hostname==='overpass.private.coffee')return json({elements:[{lat:38.62,lon:-90.18,tags:{amenity:'clinic'}}]});
    return json({features:[],elements:[],data:[],results:[]});
   });
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));page.setDefaultTimeout(10000);await page.clock.install({time:new Date(NOW)});await page.goto(origin,{waitUntil:'load'});
@@ -107,6 +134,63 @@ async function scenario(slug,options,verify){
 }
 const plan=page=>page.evaluate(()=>ConsoleResponse.exportPlan().plan);
 try{
+ for(const slug of ['river-flood-network','river-flood-propagation','us-local-hazards'])await scenario(slug,{noObservation:true},async page=>{
+  const n=await page.evaluate(()=>window.LocalHazardsResponse?.water?.river||(window.RiverNetworkResponse||window.RiverPropagationResponse).nodes[0]);
+  assert.equal(n.stage,null);assert.equal(n.observedAt,null);
+  assert.doesNotMatch(await page.locator(slug==='us-local-hazards'?'#water':'#gauge-value').textContent(),/-999|0001-01-01/);
+ });
+ for(const slug of ['river-flood-network','river-flood-propagation'])await scenario(slug,{coastal:true},async(page,state)=>{
+  const s=await page.evaluate(()=>window.RiverNetworkResponse||window.RiverPropagationResponse);
+  assert.ok(s.nodes.length);assert.match(s.focus?.lid||s.focusLid,/^TST/);
+  assert.equal(state.requests.some(url=>/gauges\/(TIDE|INUND|HMOBS)/i.test(url)),false);
+ });
+ for(const slug of ['river-flood-network','river-flood-propagation','us-local-hazards'])await scenario(slug,{outOfService:true},async page=>{
+  const n=await page.evaluate(()=>window.LocalHazardsResponse?.water?.river||(window.RiverNetworkResponse||window.RiverPropagationResponse).nodes[0]);
+  assert.equal(n.stage,null);assert.doesNotMatch(JSON.stringify(n),/out_of_service/);
+ });
+ for(const slug of ['river-flood-network','river-flood-propagation']){
+  await scenario(slug,{bounded:true},async(page,state)=>{
+   const reads=()=>state.requests.filter(url=>url.startsWith('https://api.water.noaa.gov/'));
+   const get=()=>page.evaluate(()=>window.RiverNetworkResponse||window.RiverPropagationResponse);
+   const wake=()=>page.evaluate(()=>{for(let i=0;i<6;i++)document.dispatchEvent(new Event('visibilitychange'));});
+   const before=await get(),initial=reads().length;
+   assert.ok(state.maxNoaa>=2&&state.maxNoaa<=3,'bound concurrent forecasts');
+   assert.equal(reads().filter(url=>url.endsWith('/stageflow/forecast')).length,7,'one request per gauge, even when focus is elevated');
+   await wake();await page.waitForTimeout(70);assert.equal(reads().length,initial,'no focus storm just after load');
+   await page.clock.fastForward(61000);state.throttle='90';await wake();
+   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('NOAA requests paused'));
+   assert.equal(reads().length,initial+1);assert.equal((await get()).checkedAt,before.checkedAt);assert.match(await page.locator('#status').innerText(),/Last successful/);
+   state.throttle=null;
+   await page.clock.fastForward(61000);await wake();await page.waitForTimeout(70);assert.equal(reads().length,initial+1,'respect Retry-After beyond wake debounce');
+   await page.clock.fastForward(30000);await wake();
+   await page.waitForFunction(old=>{const s=window.RiverNetworkResponse||window.RiverPropagationResponse;return !s.loading&&s.checkedAt!==old},before.checkedAt);
+   const after=await get();assert.equal(after.nodes[0].observedAt,before.nodes[0].observedAt);assert.ok(!after.lastRefreshError);
+   const count=reads().length;await page.locator('#q').fill('22222');await page.locator('#go').click();
+   await page.waitForFunction(()=>{const s=window.RiverNetworkResponse||window.RiverPropagationResponse;return !s.loading&&s.context.includes('Latest town')});
+   assert.ok(reads().length>count,'explicit search bypasses wake debounce');
+  });
+  await scenario(slug,{bounded:true,midRefresh:true},async(page,state)=>{
+   const before=await page.evaluate(()=>window.RiverNetworkResponse||window.RiverPropagationResponse);
+   const forecastCount=()=>state.requests.filter(url=>url.endsWith('/stageflow/forecast')).length;
+   const first=forecastCount();state.limitForecast=true;await page.clock.fastForward(61000);
+   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('NOAA requests paused'));
+   const after=await page.evaluate(()=>window.RiverNetworkResponse||window.RiverPropagationResponse);
+   assert.ok(forecastCount()>first&&forecastCount()<=first+3,'queued forecasts stop after a 429');
+   assert.equal(after.checkedAt,before.checkedAt);assert.deepEqual(after.nodes,before.nodes);
+  });
+  await scenario(slug,{bounded:true,opaque:true},async(page,state)=>{
+   state.throttle='opaque';await page.clock.fastForward(61000);
+   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('NOAA requests paused'));
+   const count=state.requests.filter(url=>url.startsWith('https://api.water.noaa.gov/')).length;
+   await page.locator('#q').fill('22222');await page.locator('#go').click();
+   await page.waitForFunction(()=>{const s=window.RiverNetworkResponse||window.RiverPropagationResponse;return !s.loading&&s.context.includes('Latest town')});
+   const s=await page.evaluate(()=>window.RiverNetworkResponse||window.RiverPropagationResponse);
+   assert.equal(s.checkedAt,null);assert.deepEqual(s.nodes,[]);assert.equal(state.requests.filter(url=>url.startsWith('https://api.water.noaa.gov/')).length,count);
+   assert.doesNotMatch(await page.locator('#status').innerText(),/Last successful/);
+  });
+ }
  await scenario('river-flood-propagation',{noIssue:true},async page=>{
   const n=await page.evaluate(()=>RiverPropagationResponse.nodes[0]);
   assert.equal(n.forecastAt,null);assert.equal(n.crest,null);assert.equal(n.stage,12);
@@ -151,6 +235,26 @@ try{
  await scenario('river-flood-network',{flow:true},async page=>{assert.match(await page.locator('#sources').textContent(),/forecast peak 25 kcfs/);});
  await scenario('river-flood-network',{},async(page,state)=>{const before=await page.locator('#verdict').textContent();state.fail=true;await page.clock.fastForward(10*60000+1);await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Last successful'));assert.equal(await page.locator('#verdict').textContent(),before);});
  await scenario('us-local-hazards',{},async page=>{assert.match(await page.locator('#tropics').textContent(),/1 distinct.*1 old\/undated/);assert.match(await page.locator('#volcano').textContent(),/Great Sitkin.*WATCH.*ORANGE/);assert.match(await page.locator('#volcano').textContent(),/proximity.*not assessed/);assert.match(await page.locator('#fire').textContent(),/containment unavailable/);assert.doesNotMatch(await page.locator('#fire').textContent(),/0%contained/);const p=await plan(page);assert.ok(p.evidence.some(e=>e.id==='spc'&&e.quality==='current'));assert.ok(p.actions.some(a=>a.id==='drought-operator'&&a.selected));});
+ await scenario('us-local-hazards',{zone:'retry',zero:true,tide:true},async(page,state)=>{
+  const w=await page.evaluate(()=>LocalHazardsResponse.water);assert.equal(state.fema,2);assert.equal(w.zone,'AE');assert.equal(w.sfha,true);
+  assert.equal(w.river.lid,'TST0');assert.equal(w.river.stage,0);assert.equal(w.river.actionThreshold,0);
+  assert.equal(state.requests.some(url=>/gauges\/(TIDE|INUND|HMOBS)/i.test(url)),false);
+ });
+ for(const zone of ['empty','failed','unknown','conflict'])await scenario('us-local-hazards',{zone,mismatch:true},async(page,state)=>{
+  const w=await page.evaluate(()=>LocalHazardsResponse.water);assert.equal(state.fema,zone==='failed'?2:1);
+  assert.equal(w.river,null);assert.equal(w.zone,null);assert.equal(w.sfha,null);
+  const text=await page.locator('#water').textContent();assert.equal(text.includes('No mapped intersection'),zone==='empty');
+  assert.equal((await plan(page)).diagnostics.find(d=>d.id==='fema').status,'unknown');
+ });
+ await scenario('quake-consequence',{osmRetry:true},async page=>{
+  await page.waitForFunction(()=>QuakeResponse.read().graph?.hospitals===1);
+  assert.equal(await page.evaluate(()=>QuakeResponse.read().graph.nodes[0].type),'hospital');
+ });
+ await scenario('quake-consequence',{radar:true},async page=>{
+  await page.waitForFunction(()=>document.querySelector('#insar').textContent.includes('Search limited'));
+  const t=await page.locator('#insar').textContent();assert.match(t,/Earliest post-event scene in this response .*2026-10-23/);
+  assert.match(t,/25 scenes.*Earlier acquisitions may be omitted/);assert.match(t,/could not be verified/);assert.doesNotMatch(t,/2026-10-22|Earliest pass/);
+ });
  await scenario('us-local-hazards',{mixedFire:true},async page=>{const f=await page.evaluate(()=>LocalHazardsResponse.fire);assert.equal(f.count,1);assert.equal(f.inventoryCount,2);assert.equal(f.excludedOldOrUndatedCount,1);assert.match(await page.locator('#fire').textContent(),/1 old\/undated locations are excluded/);assert.match(await page.locator('#fire').textContent(),/Old incident fixture.*old\/undated; not a current response count/);});
  await scenario('us-local-hazards',{},async(page,state)=>{state.fail=true;await page.clock.fastForward(5*60000+1);await page.waitForFunction(()=>LocalHazardsResponse.loading===false&&document.querySelector('#air').textContent.includes('Previous report retained'));assert.match(await page.locator('#air').textContent(),/AQI55|AQI 55/);assert.match(await page.locator('#fire').textContent(),/Previous report retained/);await page.waitForFunction(()=>ConsoleResponse.exportPlan().plan.diagnostics.find(d=>d.id==='fire')?.status==='unknown');assert.equal((await plan(page)).diagnostics.find(d=>d.id==='fire').status,'unknown');assert.equal((await plan(page)).diagnostics.find(d=>d.id==='warnings').status,'unknown');});
  await scenario('us-local-hazards',{race:true},async(page,state)=>{await page.waitForFunction(()=>document.querySelector('#place').textContent.includes('St Petersburg'));await page.locator('#q').fill('90001');await page.locator('#go').click();await page.waitForFunction(()=>LocalHazardsResponse.loading===false&&LocalHazardsResponse.context.includes('Los Angeles'));state.release();await page.waitForTimeout(30);assert.match(await page.locator('#res').innerHTML(),/weather\.gov\/lox\//);assert.doesNotMatch(await page.locator('#res').innerHTML(),/weather\.gov\/tbw\//);});

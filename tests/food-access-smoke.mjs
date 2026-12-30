@@ -157,6 +157,10 @@ async function open(options = {}, contextOptions = {}) {
       return json({ features: list });
     }
     if (url.hostname === 'overpass-api.de' || url.hostname === 'maps.mail.ru') {
+      if (opt.partialFirst && !log.sentPartial) {
+        log.sentPartial = true;
+        return json({ remark: 'runtime error: Query timed out', elements: overpass('cleveland').elements.slice(0, 1) });
+      }
       // 'overpass-main' fails only the first of the page's two tries.
       if (opt.fail?.has('overpass') || (opt.fail?.has('overpass-main') && !log.overpassTried)) { log.overpassTried = true; return fail(); }
       const body = decodeURIComponent((request.postData() || '').replace(/^data=/, '').replace(/\+/g, ' '));
@@ -196,6 +200,37 @@ async function finish({ context, log }, label) {
 }
 
 try {
+  // An interrupted Overpass reply must never satisfy Retry or replace the complete list in memory.
+  {
+    const t = await open({ partialFirst: true, clock: true }, { viewport: { width: 320, height: 760 } });
+    const { page, log } = t;
+    const query = '1500 Euclid Ave, Cleveland, OH';
+    const calls = () => log.requests.filter(u => u.includes('overpass-api.de')).length;
+    const read = () => page.evaluate(() => window.FoodAccessResponse.sources.foodbanks);
+    await search(page, query, 1);
+    assert.equal(await state(page, 'osm'), 'partial');
+    assert.equal(calls(), 1);
+    await page.click('#status-osm [data-retry="osm"]');
+    await settled(page, 1);
+    assert.equal(calls(), 2, 'Retry must reach the provider after an interrupted response');
+    const complete = await read();
+    assert.equal(complete.status, 'ok');
+    assert.ok(complete.count > 1);
+    assert.equal(complete.dataDate, '2026-10-30T17:17:16Z');
+    assert.ok(complete.checkedAt);
+    await page.clock.fastForward(60000);
+    await search(page, query, 2);
+    assert.equal(calls(), 2);
+    assert.deepEqual(await read(), complete, 'reading a cached answer cannot advance its check time');
+    assert.match(await text(page, '#status-osm'), /reused/i);
+    await noSideScroll(page, 'cached listing status');
+    await page.clock.fastForward(15 * 60000);
+    await search(page, query, 3);
+    assert.equal(calls(), 3, 'a repeat after the cache window must ask again');
+    assert.notEqual((await read()).checkedAt, complete.checkedAt);
+    assert.doesNotMatch(await text(page, '#status-osm'), /reused/i);
+    await finish(t, 'partial retry, reuse and expiry');
+  }
   // 1. Idle bridge, successful city search, privacy, escaping, filters, show more, throttle, ZIP search.
   {
     const t = await open();

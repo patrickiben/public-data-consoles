@@ -54,6 +54,10 @@
   for(const code of options.countryCodes)for(const k of Object.values(map)){const prior=current.cty[code]?.latest?.[k],next=cty[code].latest[k];if(prior&&finite(prior.v)&&/^\d{4}$/.test(prior.y)&&(!next||next.y<prior.y)){cty[code].latest[k]={...prior};const field=options.seriesFields[k];if(field)cty[code][field]=align(current.cty[code][field]);retained.push({scope:'country',code,indicator:k,keptYear:prior.y,returnedYear:next?.y||null});if(prior.y>latest)latest=prior.y;}}
   for(const code of Object.keys(agg))for(const k of Object.values(map)){const prior=last(current.agg[code]?.s?.[k],current.years),next=last(agg[code].s[k],years);if(prior&&(!next||next.year<prior.year)){agg[code].s[k]=align(current.agg[code].s[k]);retained.push({scope:'aggregate',code,indicator:k,keptYear:prior.year,returnedYear:next?.year||null});if(prior.year>latest)latest=prior.year;}}
 
+  for(const record of retained){
+   const same=current.responseRetainedSeries?.find(r=>r.scope===record.scope&&r.code===record.code&&r.indicator===record.indicator&&r.keptYear===record.keptYear);
+   record.retainedFrom=same?.retainedFrom||current.responseDownloadedAt||current.embedded;
+  }
   return {...current,years,agg,cty,vintage:latest,responseDownloadedAt:new Date().toISOString(),responseCheckedAt:new Date().toISOString(),responseSourceUpdatedAt:sourceUpdates,responseRetainedSeries:retained,responseError:null};
  }
  const CONTEXT_INDICATORS={population:'SP.POP.TOTL',landArea:'AG.LND.TOTL.K2'};
@@ -133,7 +137,7 @@
   'SN.ITK.DEFC.ZS':'No count is recovered: 2.5 may mean below 2.5%; reported prevalence/averaging definitions are retained.',
   'SN.ITK.SVFI.ZS':'No annual count is recovered without the exact source reporting/averaging population.',
   'SH.DYN.NCOM.ZS':'The 30–70 lifetime probability is not an annual mortality rate or annual deaths.',
-  'SH.DYN.AIDS.ZS':'A matched ages 15–49population is not supplied; total residents are not substituted.',
+  'SH.DYN.AIDS.ZS':'A matched ages 15–49 population is not supplied; total residents are not substituted.',
   'SH.MLR.INCD.P3':'The population-at-risk denominator is not supplied; total residents are not substituted.'
  };
  function countryImpacts(snapshot,iso){
@@ -142,9 +146,11 @@
   if(!country)return {evidence:[],impacts:{title:'Public annual health context',scope:'No country selected',summary:'Select a country to inspect source-backed annual quantities.',items:[],records:[],limitations:['No population or patient outcome is invented for missing records.']}};
   for(const [key,meta]of Object.entries(snapshot.indMeta||{})){
    const point=country.latest?.[key],year=String(point?.y||''),validYear=/^\d{4}$/.test(year)&&+year<=new Date().getUTCFullYear(),good=finite(point?.v)&&point.v>=0&&(!/^%/.test(meta.unit||'')||point.v<=100)&&validYear,value=good?point.v:null,source='https://data.worldbank.org/indicator/'+encodeURIComponent(meta.ind||''),id='impact-source-'+key,rule=IMPACT_RULES[meta.ind],definition=IMPACT_LIMITS[meta.ind]||'Keep the published source population/period. No patient outcome, eligible-cohort count or intervention effect is inferred.';
-   fact(id,country.name+' · '+meta.name,value,meta.unit||'',good?year:null,source,definition+' Source edition: '+(snapshot.responseSourceUpdatedAt?.[meta.ind]||'embedded source vintage; see observation year')+'.');
-   let quantity=value,unit=meta.unit||'source-defined units',label=meta.name,note=definition,method='Published country-level indicator; no count conversion.',ids=[id];
-   if(rule){label=rule.label;unit=rule.unit;note=(rule.note||'A total-resident population-scaled planning estimate; not an independently reported headcount.')+' Rounded source indicators and population-source revisions limit precision.';
+   const held=snapshot.responseRetainedSeries?.find(r=>r.scope==='country'&&r.code===iso&&r.indicator===key&&r.keptYear===year);
+   const provenance=held?' Prior record retained from '+held.retainedFrom+'. The latest release had no matching observation.':' Source edition '+(snapshot.responseSourceUpdatedAt?.[meta.ind]||'unavailable')+'.';
+   fact(id,country.name+' · '+meta.name,value,meta.unit||'',good?year:null,source,definition+provenance,held?.retainedFrom||checked);
+   let quantity=value,unit=meta.unit||'source-defined units',label=meta.name,note=definition+(held?provenance:''),method='Published country-level indicator; no count conversion.',ids=[id];
+   if(rule){label=rule.label;unit=rule.unit;note=(held?provenance.trim()+' ':'')+(rule.note||'A total-resident population-scaled planning estimate; not an independently reported headcount.')+' Rounded source indicators and population-source revisions limit precision.';
     if(rule.direct){if(!finite(quantity)||quantity>Number.MAX_SAFE_INTEGER)quantity=null;method='Use the source’s published count directly; no population multiplier.';}
     else{const pop=annual?.countries?.[iso]?.population?.[year],popGood=finite(pop)&&Number.isSafeInteger(pop)&&pop>0,popId='impact-population-'+year,rateGood=value!=null&&(!rule.percent||value<=100),rate=rateGood?(rule.complement?100-value:value):null,raw=popGood&&rate!=null?pop*rate/rule.scale:null;
      quantity=finite(raw)&&raw>=0&&raw<=Number.MAX_SAFE_INTEGER?Math.round(raw):null;

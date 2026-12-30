@@ -1971,14 +1971,25 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
     const [{json},live,meta]=await Promise.all([
      request(ODIN+'/records?'+qs({select:'name,utility_id,metersaffected,reportedstarttime,estimatedrestorationtime,county,state,communitydescriptor',where,limit:'100'})),
      odinStates().catch(()=>[]),
-     request(ODIN).then(r=>Date.parse(r.json&&r.json.metas&&r.json.metas.default&&r.json.metas.default.modified||'')).catch(()=>NaN)]);
+     request(ODIN).then(({json})=>{
+      // ODIN can refresh the catalogue long after it last processed county observations.
+      const raw=json?.metas?.default?.data_processed;
+      return typeof raw==='string'&&/T.*(?:Z|[+-]\d\d:\d\d)$/.test(raw)?Date.parse(raw):NaN;
+     }).catch(()=>NaN)]);
     if(!json||!Array.isArray(json.results))throw new SourceError('Missing outage records');
     const norm=s=>String(s).replace(/\s+/g,'').toLowerCase();
     const reportingStates=[...new Set(ODIN_STATES_2026_10.concat(live.map(s=>stateOf(s)?stateOf(s).name:STATES.find(x=>norm(x[2])===norm(s))?.[2]).filter(Boolean)))].sort();
     const reporting=reportingStates.some(s=>norm(s)===norm(st.name));
     const items=json.results.map(r=>({utility:text(String(r&&r.name||'').replace(/,\s*\d+$/,'')),utilityId:text(r&&r.utility_id),metersAffected:num(r&&r.metersaffected),start:text(r&&r.reportedstarttime),updated:null,estimatedRestoration:text(r&&r.estimatedrestorationtime),distanceKm:null})).sort((a,b)=>(b.metersAffected||0)-(a.metersAffected||0));
     const coverage='Only utilities that report to ODIN appear, in '+reportingStates.length+' states ('+reportingStates.join(', ')+'); other utilities and states are not covered, and absence does not mean power is on.';
-    const date=fed(meta,'ODIN dataset metas.default.modified','Feed updated'),data={reporting,items,reportingStates};
+    const date=fed(meta,'ODIN dataset metas.default.data_processed','Data processed'),data={reporting,items,reportingStates};
+    // Match the dashboard's one-hour outage review window for populated and empty responses.
+    const age=now()-meta;
+    if((reporting||items.length)&&(!finite(meta)||age>3600000||age< -300000)){
+     const reason=!finite(meta)?'ODIN did not provide a processing time.':age<0?'ODIN returned a future processing time.':'ODIN last processed these data on '+stampText(meta)+', outside the one-hour review window.';
+     return {status:'unavailable',message:reason+' Current county outages are unknown. Check the local utility.',dataDateText:date.dataDateText,dataDateBasis:date.dataDateBasis,data:null,coverage,error:reason};
+    }
+    if(json.total_count>items.length||items.some(i=>!Number.isSafeInteger(i.metersAffected)||i.metersAffected<0))throw new SourceError('Incomplete county outage counts');
     if(items.length)return {status:'ok',message:plural(items.length,'outage record')+' for '+countyName+', '+plural(items.reduce((s,i)=>s+(i.metersAffected||0),0),'meter')+' affected.',data,coverage,...date};
     if(!reporting)return {status:'not-covered',message:'No utility in '+st.name+' reports outages to ODIN, so this source cannot show outages here.',data,coverage,...date};
     return {status:'empty',message:'No outage listed for '+countyName+' in this source. A utility that does not report to ODIN would not appear.',data,coverage,...date};

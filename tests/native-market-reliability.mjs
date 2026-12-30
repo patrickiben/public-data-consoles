@@ -28,6 +28,7 @@ async function scenario(name,run){
   const u=new URL(route.request().url());if(u.origin===origin)return route.continue();
   const json=(body,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)}).catch(()=>{});
   if(state.daily&&u.href==='https://pubmarks.github.io/datasets/stocks/AAPL/ohlcv.csv')return route.fulfill({body:state.daily,contentType:'text/plain'});
+  if(state.vixDaily&&u.href==='https://raw.githubusercontent.com/datasets/finance-vix/main/data/vix-daily.csv')return route.fulfill({body:state.vixDaily,contentType:'text/plain'});
   if(u.pathname==='/api/v3/depth'){
    state.requests.push({type:'book',symbol:u.searchParams.get('symbol')});if(state.books==='offline')return route.abort();
    const body=structuredClone(state.book),status=state.books==='error'?503:200;
@@ -38,7 +39,11 @@ async function scenario(name,run){
   else if(u.hostname==='api.frankfurter.dev'){type='fx';id='FX';}
   else if(u.hostname==='api.allorigins.win'){type='equity';symbol=decodeURIComponent(new URL(u.searchParams.get('url')).pathname.split('/').at(-1));id=symbol==='^VIX'?'VIX':symbol;}
   else return route.abort();
-  state.requests.push({type,id});
+  state.requests.push({type,id,referer:route.request().headers().referer});
+  if(id==='VIX'&&state.vix){
+   const row=await state.vix();
+   return row?json({contents:JSON.stringify({chart:{error:null,result:[row]}})}):json({},503);
+  }
   if(id==='AAPL'&&state.apple)return json({contents:JSON.stringify({chart:{error:null,result:[state.apple]}})});
   if(state.market==='offline')return route.abort();
   let body;
@@ -175,6 +180,60 @@ try{
   assert.equal(await page.evaluate(()=>{const p=liveRefresh();cancelMarketRefresh();return p;}),false);
   assert.deepEqual(await page.evaluate(()=>[JSON.stringify(STORE),JSON.stringify(feedStatus),JSON.stringify(MARKET_STATE.results)]),saved);
  });
+ await scenario('a lagging VIX file can recover one close after a relay failure only with five matching observations',async(page,state)=>{
+  await page.setViewportSize({width:320,height:800});
+  await page.clock.setSystemTime(new Date('2026-10-26T15:00Z'));
+  const anchor=await page.evaluate(()=>STORE.VIX.dayk.slice(-5).map((d,i)=>[msToDateStr(dayToMs(d)),STORE.VIX.close.at(i-5)]));
+  assert.equal(anchor.at(-1)[0],'2026-10-21');
+  const daily=[...anchor,['2026-10-22',21]];
+  const file=rows=>'DATE,OPEN,HIGH,LOW,CLOSE\n'+rows.map(([d,c])=>[d,c,c,c,c].join(',')).join('\n');
+  const yahoo=rows=>({meta:{symbol:'^VIX',instrumentType:'INDEX',currency:'USD',dataGranularity:'1d'},
+    timestamp:rows.map(([d])=>Date.parse(d)/1000),indicators:{quote:[{close:rows.map(([,v])=>v)}]}});
+  const overlap=daily.slice(-5),tail=[['2026-10-23',22],['2026-10-26',23]];
+  state.vixDaily=file(daily);
+  let n=0;
+  const refresh=async rows=>{
+   const start=state.requests.length;
+   n=0;state.vix=()=>++n===1?null:yahoo(rows);
+   await page.evaluate(()=>liveRefresh());
+   assert.ok(state.requests.slice(start).filter(r=>r.type==='equity').slice(0,6).some(r=>r.id==='VIX'));
+   return page.evaluate(()=>[STORE.VIX.src,msToDateStr(dayToMs(STORE.VIX.vintage)),STORE.VIX.close.at(-1),MARKET_STATE.results.VIX.lag]);
+  };
+  const retained=['DataHub','2026-10-22',21,1];
+  assert.deepEqual(await refresh([...overlap.slice(1),...tail]),retained);
+  assert.equal(n,2);
+  const before=await store(page,'VIX');
+  await page.clock.setSystemTime(new Date('2026-10-26T15:03Z'));
+  assert.deepEqual(await refresh([[overlap[0][0],99],...overlap.slice(1),...tail]),retained);
+  assert.equal(await store(page,'VIX'),before);
+  assert.match(await page.locator('#feeds').textContent(),/One U.S. session behind/);
+  const valid=[...overlap,...tail];
+  n=0;
+  state.vix=async()=>{
+   if(++n===1)return null;
+   await new Promise(resolve=>state.held.push({type:'vix',resolve}));
+   return yahoo(valid);
+  };
+  await page.evaluate(()=>{window.heldVix=liveRefresh();});
+  await waitHeld(state,'vix');
+  assert.equal(await page.evaluate(()=>{cancelMarketRefresh();return heldVix;}),false);
+  assert.equal(await store(page,'VIX'),before);
+  assert.deepEqual(await refresh(valid),['DataHub + Yahoo','2026-10-23',22,0]);
+  assert.equal(n,2);
+  assert.ok(state.requests.filter(r=>r.id==='VIX').every(r=>!r.referer));
+  assert.doesNotMatch(await page.locator('#feeds').textContent(),/One U.S. session behind/);
+  const joined=await store(page,'VIX');
+  release(state,'vix');
+  await page.evaluate(()=>new Promise(r=>setTimeout(r,10)));
+  assert.equal(await store(page,'VIX'),joined);
+  await page.clock.setSystemTime(new Date('2026-10-26T15:06Z'));
+  state.vix=()=>yahoo(valid);
+  await page.evaluate(()=>liveRefresh());
+  assert.equal(await store(page,'VIX'),joined);
+  state.vixDaily=file([...daily,['2026-10-23',22.2]]);
+  assert.deepEqual(await refresh(valid),['DataHub','2026-10-23',22.2,0]);
+  assert.equal(n,1);
+ });
  await scenario('closing print waits for New York cutoff, then yields to a daily file and rechecks lagging files',async(page,state)=>{
   await page.setViewportSize({width:320,height:800});
   const anchor=await page.evaluate(()=>STORE.AAPL.dayk.slice(-5).map((d,i)=>[msToDateStr(dayToMs(d)),STORE.AAPL.close.at(i-5)]));
@@ -208,8 +267,16 @@ try{
   state.daily=csv([['2026-10-22',344.25],['2026-10-23',345]]);
   assert.deepEqual(await check('2026-10-23T20:32Z',end),['Pubmarks',345,false,0]);
   assert.equal(await page.evaluate(()=>MARKET_STATE.results.AAPL.cached),false);
+  const relayCount=()=>state.requests.filter(r=>r.id==='AAPL').length;
+  const requests=relayCount(),accepted=await store(page,'AAPL');
   await check('2026-10-23T20:42Z',end);
   assert.equal(await page.evaluate(()=>MARKET_STATE.results.AAPL.cached),true);
+  assert.equal(relayCount(),requests);
+  assert.equal(await store(page,'AAPL'),accepted);
+  await check('2026-10-23T21:33Z',end);
+  assert.equal(await page.evaluate(()=>MARKET_STATE.results.AAPL.cached),false);
+  assert.equal(relayCount(),requests+1);
+  assert.equal(await store(page,'AAPL'),accepted);
  });
  console.log('PASS '+count+' actual native market reliability groups');
 }finally{await browser.close();for(const socket of sockets)socket.destroy();await new Promise(resolve=>server.close(resolve));}

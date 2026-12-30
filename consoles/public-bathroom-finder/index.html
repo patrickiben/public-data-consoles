@@ -2063,7 +2063,7 @@ html body.service :is(.fa-section,.pb-section){background:var(--paper)}
 
   <section id="sources" class="pb-section" aria-labelledby="sources-title">
     <h2 id="sources-title">Sources</h2>
-    <p class="pb-lede">Every listing shows its own data date from its source. Nothing on this page is cached from elsewhere or filled in when a source fails.</p>
+    <p class="pb-lede">Every listing shows its own data date from its source. Repeat searches may reuse OpenStreetMap results for up to 15 minutes in this tab. A failed source never counts as zero.</p>
     <div class="pb-sources">
       <div class="pb-source"><h3>Place search: U.S. Census and OpenStreetMap Nominatim</h3><p>ZIP codes: <a href="https://tigerweb.geo.census.gov/tigerwebmain/TIGERweb_main.html" target="_blank" rel="noopener noreferrer">Census TIGERweb</a> ZIP code areas, including the territories. A ZIP code with no Census area, such as many PO box ZIP codes, is reported as not found. Everything else: <a href="https://nominatim.openstreetmap.org/" target="_blank" rel="noopener noreferrer">nominatim.openstreetmap.org</a>, used only when you press Search, at most one request per second (<a href="https://operations.osmfoundation.org/policies/nominatim/" target="_blank" rel="noopener noreferrer">usage policy</a>).</p><p>Data &copy; OpenStreetMap contributors, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">ODbL 1.0</a>. Date: live OpenStreetMap data, no release date.</p></div>
       <div class="pb-source"><h3>Refuge Restrooms (crowd-sourced)</h3><p><a href="https://www.refugerestrooms.org/" target="_blank" rel="noopener noreferrer">refugerestrooms.org</a>, public API. This page asks for the nearest 100 restrooms within 20 miles of a point. Listings are submitted by the public. This page is not affiliated with or endorsed by Refuge Restrooms.</p><p>Date: <span id="src-date-refuge">shown after a search; each entry also shows its own update date</span>.</p></div>
@@ -2256,14 +2256,25 @@ function placeError(msg){showPlace('<span class="pb-err">'+esc(msg)+'</span>');}
 
 /* ---------- geocoding ---------- */
 const geoCache=new Map();let nextGeoSlot=0;
+function readRecent(cache,key,life){
+ const entry=cache.get(key);if(!entry)return null;
+ const age=Date.now()-Date.parse(entry.checkedAt);
+ if(!(age>=0&&age<life)){cache.delete(key);return null;}
+ return {...entry,reused:true};
+}
+function coordinate(v){
+ return typeof v==='number'||(typeof v==='string'&&/^[+-]?\d+(?:\.\d+)?$/.test(v.trim()))?Number(v):NaN;
+}
 const ZCTA_URL='https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Current/MapServer/2/query';
 const TIGER_LAYER='https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Current/MapServer/';
 // ZIP codes go to the Census ZIP code areas, not the place search, which can match phantom ZIP codes to unrelated places.
 async function lookupZip(zip){
  const j=await fetchJSON(ZCTA_URL+'?'+qs({where:"ZCTA5='"+zip+"'",outFields:'ZCTA5,INTPTLAT,INTPTLON',returnGeometry:'false',f:'json'}),{timeout:15000});
  if(!j||typeof j!=='object'||j.error||!Array.isArray(j.features))throw new SourceError('the Census ZIP code service did not return a list');
- const a=j.features[0]&&j.features[0].attributes;if(!a)return null;
- const lat=parseFloat(a.INTPTLAT),lon=parseFloat(a.INTPTLON);
+ if(!j.features.length)return null;
+ const a=j.features[0]?.attributes;
+ if(!a||(a.ZCTA5!=null&&String(a.ZCTA5)!==zip))throw new SourceError('the Census ZIP code service returned a different or incomplete area');
+ const lat=coordinate(a.INTPTLAT),lon=coordinate(a.INTPTLON);
  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)throw new SourceError('the Census ZIP code service returned an unusable point');
  return {lat:lat,lon:lon};
 }
@@ -2285,12 +2296,17 @@ const DAY_WORDS={Mo:'Mon',Tu:'Tue',We:'Wed',Th:'Thu',Fr:'Fri',Sa:'Sat',Su:'Sun',
 function friendlyHours(h){const t=clean(h,120);if(/^24\/7$/.test(t))return 'open 24 hours, every day';return t.replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH)\b/g,d=>DAY_WORDS[d]).replace(/\boff\b/g,'closed').replace(/\s*;\s*/g,'; ');}
 async function geocode(text,zip,id){
  const key=zip?'zip:'+zip:'q:'+text.toLowerCase().replace(/\s+/g,' ');
- if(geoCache.has(key))return geoCache.get(key);
+ const cached=readRecent(geoCache,key,6*3600000);if(cached)return cached;
+ const remember=value=>{
+  const entry={value,checkedAt:new Date().toISOString()};
+  if(id===searchRun)geoCache.set(key,entry);
+  return entry;
+ };
  if(zip){
-  const pt=await lookupZip(zip);if(!pt){geoCache.set(key,null);return null;}
+  const pt=await lookupZip(zip);if(!pt)return remember(null);
   const area=await zipArea(pt);
   const out={point:pt,name:'ZIP code '+zip+([area.county,area.state].filter(Boolean).length?', '+[area.county,area.state].filter(Boolean).join(', '):''),isZip:true,zip:zip};
-  geoCache.set(key,out);return out;
+  return remember(out);
  }
  const start=Math.max(Date.now(),nextGeoSlot);nextGeoSlot=start+1000;
  if(start>Date.now())await sleep(start-Date.now());
@@ -2300,8 +2316,9 @@ async function geocode(text,zip,id){
  const j=await fetchJSON(GEOCODER_URL+'?'+qs(p),{timeout:15000});
  if(!Array.isArray(j))throw new SourceError('the response was not a list of places');
  const hit=j[0];let out=null;
+ if(j.length&&!hit)throw new SourceError('the place search returned an unusable location');
  if(hit){
-  const lat=+hit.lat,lon=+hit.lon;
+  const lat=coordinate(hit.lat),lon=coordinate(hit.lon);
   // A match with no usable point is a broken answer, not "no place found".
   if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)throw new SourceError('the place search returned an unusable location');
   {
@@ -2309,8 +2326,7 @@ async function geocode(text,zip,id){
    out={point:{lat:lat,lon:lon},name:clean(String(hit.display_name||'').replace(/^([^,;]*);[^,]*/,'$1'),300)||'an unnamed place',isZip:isZip,zip:zip||(isZip&&hit.address&&/^\d{5}$/.test(String(hit.address.postcode||''))?String(hit.address.postcode):null)};
   }
  }
- geoCache.set(key,out);
- return out;
+ return remember(out);
 }
 
 /* ---------- searches ---------- */
@@ -2350,8 +2366,8 @@ async function search(){
  setSrc('geocoder',{state:'loading',text:'Looking up the place...'});
  showPlace('<span class="pb-spin" aria-hidden="true"></span> Looking up that place...');
  publish();
- let res;
- try{res=await geocode(text,zipM?zipM[1]:null,id);}
+ let answer;
+ try{answer=await geocode(text,zipM?zipM[1]:null,id);}
  catch(e){
   if(e===STALE||id!==searchRun)return;
   setSrc('geocoder',{state:'failed',reason:e.message,checkedAt:new Date().toISOString(),text:'Unavailable: '+e.message+'. Nothing else was searched.'});
@@ -2359,12 +2375,13 @@ async function search(){
   endWithoutLocation();return;
  }
  if(id!==searchRun)return;
+ const res=answer.value,originNote=answer.reused?' Reused the earlier place search in this tab.':'';
  if(!res){
-  setSrc('geocoder',{state:'empty',checkedAt:new Date().toISOString(),text:zipM?'The U.S. Census has no ZIP code area for that ZIP code. Nothing else was searched.':'No match found for that text in the United States or its territories. Nothing else was searched.'});
+  setSrc('geocoder',{state:'empty',checkedAt:answer.checkedAt,text:(zipM?'The U.S. Census has no ZIP code area for that ZIP code. Nothing else was searched.':'No match found for that text in the United States or its territories. Nothing else was searched.')+originNote});
   showPlace('<span class="pb-err">'+(zipM?'The U.S. Census has no ZIP code area for '+esc(zipM[1])+'. Check the digits. Some PO box and single-building ZIP codes have no area, so try a city and state instead.':'No place matched "'+esc(text)+'". Try a street address, or a city and state.')+'</span>');
   endWithoutLocation();return;
  }
- setSrc('geocoder',{state:'ok',text:'OK: used the best match. See the "Near" line below the search box.',checkedAt:new Date().toISOString()});
+ setSrc('geocoder',{state:'ok',text:'OK: used the best match. See the "Near" line below the search box.'+originNote,checkedAt:answer.checkedAt});
  let html='Near: <b>'+esc(res.name)+'</b>'+(res.isZip?' (center of the ZIP code area, approximate)':'')+'.';
  if(res.isZip)html+='<br><span class="pb-muted">Distances are measured from the approximate center of '+(res.zip?'ZIP code '+esc(res.zip):'that ZIP code')+'. Enter a street address or use your location for nearer results.</span>';
  html+='<br><span class="pb-muted">Not the place you meant? Add a city and state and search again. This page covers the United States and its territories.</span>';
@@ -2507,9 +2524,8 @@ function bbox(pt,radiusMi){
 }
 function overpassQuery(pt,radiusMi){const b='('+bbox(pt,radiusMi)+')';return '[out:json][timeout:25];(node["amenity"="toilets"]'+b+';way["amenity"="toilets"]'+b+';);out center meta;';}
 function osmItem(el,pt){
- if(!el||typeof el!=='object'||!/^(node|way|relation)$/.test(el.type)||!Number.isFinite(+el.id))return null;
- const lat=el.lat!=null?+el.lat:el.center?+el.center.lat:NaN,lon=el.lon!=null?+el.lon:el.center?+el.center.lon:NaN;
- if(!Number.isFinite(lat)||!Number.isFinite(lon))return null;
+ const point=osmPoint(el);if(!point)return null;
+ const {lat,lon}=point;
  const t=el.tags&&typeof el.tags==='object'?el.tags:{},tag=k=>clean(t[k],200),low=k=>tag(k).toLowerCase();
  const pos={lat:lat,lon:lon},dist=haversine(pt,pos);
  const street=[clean(t['addr:housenumber'],20),clean(t['addr:street'],100)].filter(Boolean).join(' ');
@@ -2540,10 +2556,24 @@ function osmItem(el,pt){
 }
 // Overpass asks clients to pause 30 seconds after an HTTP error such as 429 or 406, and to cache answers.
 const OVERPASS_PAUSE=30100;let overpassPauseUntil=0;const overpassCache=new Map();
+function osmAnswer(body,r){
+ // A stopped query is useful evidence of some places, but must never satisfy Retry.
+ const stopped=!!(r.remark&&/error/i.test(String(r.remark)));
+ const ts=r.osm3s?.timestamp_osm_base,ms=Date.parse(ts);
+ const valid=typeof ts==='string'&&Number.isFinite(ms)&&ms<=Date.now()&&new Date(ms).toISOString().replace('.000Z','Z')===ts;
+ const answer={elements:r.elements,stopped,base:valid?ts:null,checkedAt:new Date().toISOString()};
+ if(!stopped)overpassCache.set(body,answer);
+ return answer;
+}
+function osmPoint(el){
+ if(!el||!/^(node|way|relation)$/.test(el.type)||!Number.isSafeInteger(+el.id)||+el.id<=0)return null;
+ const p=el.center||el,lat=coordinate(p.lat),lon=coordinate(p.lon);
+ return Math.abs(lat)<=90&&Math.abs(lon)<=180?{lat,lon}:null;
+}
 const overpassRetryText=e=>'The Overpass server did not answer ('+e.message+'); '+(e.status?'pausing 30 seconds as its usage rules ask, then trying once more':'trying once more')+', which can take up to '+Math.round((OVERPASS_TIMEOUTS[1]+(e.status?OVERPASS_PAUSE:0))/1000)+' more seconds...';
 async function overpass(pt,radius,alive,retryNote){
  const body='data='+encodeURIComponent(overpassQuery(pt,radius));
- if(overpassCache.has(body))return overpassCache.get(body);
+ const cached=readRecent(overpassCache,body,15*60000);if(cached)return cached;
  let last=null;
  for(let i=0;i<OVERPASS_TIMEOUTS.length;i++){
   if(i&&alive())retryNote(last);
@@ -2553,8 +2583,9 @@ async function overpass(pt,radius,alive,retryNote){
    const r=await fetchJSON(OVERPASS_URL,{method:'POST',body:body,headers:{'Content-Type':'application/x-www-form-urlencoded'},timeout:OVERPASS_TIMEOUTS[i]});
    if(!r||typeof r!=='object'||!Array.isArray(r.elements))throw new SourceError('the response had no list of places');
    if(r.remark&&/error/i.test(String(r.remark))&&!r.elements.length)throw new SourceError('the server stopped the query');
-   if(r.elements.length&&!r.elements.some(el=>el&&typeof el==='object'&&/^(node|way|relation)$/.test(el.type)&&Number.isFinite(+el.id)&&Number.isFinite(+(el.center?el.center.lat:el.lat))))throw new SourceError('the response had no usable places');
-   overpassCache.set(body,r);return r;
+   if(r.elements.length&&!r.elements.some(osmPoint))throw new SourceError('the response had no usable places');
+   if(!alive())throw STALE;
+   return osmAnswer(body,r);
   }catch(e){last=e;if(e.status)overpassPauseUntil=Date.now()+OVERPASS_PAUSE;if(!alive())throw STALE;}
  }
  throw new SourceError(last.message+' (tried overpass-api.de twice)');
@@ -2567,7 +2598,7 @@ async function runOsm(id){
  const paint=()=>{if(alive()&&src.osm.state==='loading')setSrc('osm',{text:(slowOn?'This source is often slow; it can take a minute or more. ':'')+base});};
  const timer=setTimeout(()=>{slowOn=true;paint();},SLOW_MS);
  try{
-  let kept=[],hidden=0,radius=OSM_RADII[0],done=OSM_RADII[0],baseTs=null,stopped=false,widenErr=null;
+  let kept=[],hidden=0,radius=OSM_RADII[0],done=OSM_RADII[0],baseTs=null,answer=null,stopped=false,widenErr=null;
   for(let i=0;i<OSM_RADII.length;i++){
    radius=OSM_RADII[i];
    if(i){base='Fewer than '+OSM_MIN+' listings within '+miles(OSM_RADII[0])+'; looking within '+miles(radius)+'...';paint();}
@@ -2578,18 +2609,18 @@ async function runOsm(id){
    done=radius;
    const seen=new Set();kept=[];hidden=0;
    j.elements.forEach(el=>{const it=osmItem(el,exact);if(!it||it.dist>radius||seen.has(it.key))return;seen.add(it.key);if(it.hiddenAccess){hidden++;return;}kept.push(it);});
-   if(j.osm3s&&typeof j.osm3s.timestamp_osm_base==='string')baseTs=j.osm3s.timestamp_osm_base;
-   stopped=!!(j.remark&&/error/i.test(String(j.remark)));
+   answer=j;baseTs=j.base;
+   stopped=j.stopped;
    if(kept.length>=OSM_MIN||stopped)break;
   }
   clearTimeout(timer);
   if(!alive())return;
   radius=done;
-  const now=new Date().toISOString(),stamp=baseTs?fmtStamp(baseTs):null,dateText=stamp?'Database as of '+stamp+'.':'Database date unavailable.';
+  const stamp=baseTs?fmtStamp(baseTs):null,dateText=(stamp?'Database as of '+stamp+'.':'Database date unavailable.')+(answer.reused?' Reused the list checked '+fmtStamp(answer.checkedAt)+'.':'');
   const hiddenText=hidden?' '+hidden+' private, closed or no-access '+plural(hidden,'listing','listings')+' hidden.':'';
   kept.sort((a,b)=>a.dist-b.dist);kept.forEach(it=>{it.osmBase=stamp;});items.osm=kept;
   $('src-date-osm').textContent=stamp?'database as of '+stamp:'database date unavailable';
-  const b={count:kept.length,radiusMi:radius,nearestMi:kept.length?Math.round(kept[0].dist*100)/100:null,dataDate:baseTs&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(baseTs)?baseTs:null,checkedAt:now,hidden:hidden};
+  const b={count:kept.length,radiusMi:radius,nearestMi:kept.length?Math.round(kept[0].dist*100)/100:null,dataDate:baseTs,checkedAt:answer.checkedAt,hidden:hidden};
   if(stopped)setSrc('osm',Object.assign(b,{state:'partial',retry:true,reason:'the server stopped the query early',text:'Partial: '+kept.length+' listed within '+miles(radius)+', but the server stopped the query early, so some may be missing.'+hiddenText+' '+dateText}));
   else if(widenErr)setSrc('osm',Object.assign(b,{state:'partial',retry:true,reason:'the wider '+OSM_RADII[1]+'-mile search did not complete: '+widenErr.message,text:'Partial: '+(kept.length?kept.length+' listed':'none listed')+' within '+miles(radius)+'. Fewer than '+OSM_MIN+' were found, and the wider '+OSM_RADII[1]+'-mile search did not complete: '+widenErr.message+'. More may be listed farther out.'+hiddenText+' '+dateText}));
   else if(!kept.length)setSrc('osm',Object.assign(b,{state:'empty',text:'None listed in OpenStreetMap within '+miles(radius)+'. This does not mean none exist.'+hiddenText+' '+dateText}));

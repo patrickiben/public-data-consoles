@@ -1674,6 +1674,7 @@ async function sourceJSON(url,options={}){const c=new AbortController(),timer=se
 function feedFailure(id,message){feedFailures.add(id);if(lastGood[id])$(id).innerHTML=lastGood[id]+'<p class="muted" role="status">Refresh unavailable. Previous report retained with its original source time; check the official source. Missing data is not an all-clear.</p>';else $(id).innerHTML='<p class="muted" role="status">'+airEscape(message)+' No value is substituted; check the official source.</p>';lvl(id,'unavailable',C.dim);}
 function sourceNote(label,stamp){return '<p class="small muted">'+airEscape(label)+' · source time '+airEscape(stamp||'unavailable')+' · checked '+new Date().toISOString()+'.</p>';}
 function spcStamp(value){const s=String(value??'').replace(/Z$/,'');return /^\d{12}$/.test(s)?new Date(s.slice(0,4)+'-'+s.slice(4,6)+'-'+s.slice(6,8)+'T'+s.slice(8,10)+':'+s.slice(10,12)+':00Z').toISOString():null;}
+const observationTime=stamp=>typeof stamp==='string'&&Number.isFinite(Date.parse(stamp))&&!/^0001-01-01/.test(stamp.trim())?stamp:null;
 const recent=(stamp,hours)=>Number.isFinite(Date.parse(stamp))&&Date.now()-Date.parse(stamp)>=-3600000&&Date.now()-Date.parse(stamp)<=hours*3600000;
 const number=v=>(typeof v!=='number'&&typeof v!=='string')||typeof v==='string'&&!v.trim()||!Number.isFinite(+v)||+v===-9999?null:+v;
 const responseState=window.LocalHazardsResponse={context:'National overview — choose a location',loading:true,alerts:null,air:null,water:null};
@@ -1834,8 +1835,23 @@ async function loadAir(lat,lon,runId){const el=$('air');
 
 function fzText(z){return z?({A:'a mapped Special Flood Hazard Area (A)',AE:'a mapped Special Flood Hazard Area (AE)',AO:'a mapped shallow-flooding zone (AO)',V:'a mapped coastal Special Flood Hazard Area (V)',VE:'a mapped coastal Special Flood Hazard Area (VE)',X:'a mapped X zone; subtype and map notes determine its classification'})[z]||('mapped flood zone '+z):null;}
 function waterConvert(value,from,to){const units={ft:['length',1],m:['length',3.280839895],cfs:['flow',1],kcfs:['flow',1000],cms:['flow',35.3146667],'m3/s':['flow',35.3146667]};const a=units[String(from).toLowerCase()],b=units[String(to).toLowerCase()];return number(value)!=null&&a&&b&&a[0]===b[0]?number(value)*a[1]/b[1]:null;}
-async function loadWater(lat,lon,runId){const el=$('water');let flood=null,tide=null,river=null,gauges=[],success=0;const failures=[];
- try{const j=await sourceJSON('https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?geometry='+lon+','+lat+'&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=FLD_ZONE,SFHA_TF,ZONE_SUBTY&returnGeometry=false&f=json');if(!sameLocation(lat,lon,runId))return;success++;const a=j.features[0]?.attributes;if(a?.FLD_ZONE)flood={z:a.FLD_ZONE,sfha:a.SFHA_TF==='T',subtype:a.ZONE_SUBTY||null};
+async function loadWater(lat,lon,runId){const el=$('water');let flood=null,tide=null,river=null,gauges=[],success=0,mapStatus='unavailable';const failures=[];
+  try{const url='https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer/28/query?geometry='+lon+','+lat+'&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=FLD_ZONE,SFHA_TF,ZONE_SUBTY&returnGeometry=false&f=json';
+  const j=await sourceJSON(url).catch(err=>{
+   if(!sameLocation(lat,lon,runId)||!(err instanceof TypeError||err.name==='AbortError'||/^Source HTTP 5/.test(err.message)))throw err;
+   return sourceJSON(url);
+  });
+  if(!sameLocation(lat,lon,runId))return;
+  if(!j.features.length)mapStatus='No mapped intersection';
+  else{
+   const a=j.features[0]?.attributes;
+   if(!a?.FLD_ZONE||!['T','F'].includes(a.SFHA_TF)||j.features.some(f=>f?.attributes?.FLD_ZONE!==a.FLD_ZONE||f.attributes.SFHA_TF!==a.SFHA_TF||f.attributes.ZONE_SUBTY!==a.ZONE_SUBTY)){
+    mapStatus='Incomplete or conflicting zones';
+    throw new Error('Unresolved FEMA zone');
+   }
+   flood={z:a.FLD_ZONE,sfha:a.SFHA_TF==='T',subtype:a.ZONE_SUBTY||null};
+  }
+  success++;
  }catch(e){failures.push('FEMA map query unavailable');}
  try{if(!coops){const j=await sourceJSON('https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations.json?type=waterlevels');if(!Array.isArray(j.stations))throw new Error('Missing stations');coops=j.stations;}if(!sameLocation(lat,lon,runId))return;
   let best=null,bd=55;for(const station of coops){const distance=airMiles(lat,lon,station.lat,station.lng);if(distance<bd){best=station;bd=distance;}}
@@ -1844,12 +1860,15 @@ async function loadWater(lat,lon,runId){const el=$('water');let flood=null,tide=
   }success++;
  }catch(e){failures.push('NOAA coastal water level unavailable');}
  try{const d=0.4,j=await sourceJSON('https://api.water.noaa.gov/nwps/v1/gauges?srid=EPSG_4326&bbox.xmin='+(lon-d)+'&bbox.xmax='+(lon+d)+'&bbox.ymin='+(lat-d)+'&bbox.ymax='+(lat+d));if(!sameLocation(lat,lon,runId))return;if(!Array.isArray(j.gauges))throw new Error('Missing gauge list');gauges=j.gauges;success++;
-  const nearest=gauges.filter(g=>Number.isFinite(g.latitude)&&Number.isFinite(g.longitude)).sort((a,b)=>airMiles(lat,lon,a.latitude,a.longitude)-airMiles(lat,lon,b.latitude,b.longitude))[0];
+  // Match Community Resilience. NWPS also lists tidal heights and depths above ground.
+  const nonRiver=g=>/\btid(?:e|al)\b|\bNOS station\b|\b(?:MHHW|MLLW|MSL|STND|AGL)\b|\binundation sensor\b/i.test(g?.name||'')||/^HM/i.test(g?.pedts?.observed||'');
+  const nearest=gauges.filter(g=>typeof g?.lid==='string'&&g.lid.trim()&&!nonRiver(g)&&Number.isFinite(g.latitude)&&Number.isFinite(g.longitude)).sort((a,b)=>airMiles(lat,lon,a.latitude,a.longitude)-airMiles(lat,lon,b.latitude,b.longitude))[0];
   if(nearest){const meta=await sourceJSON('https://api.water.noaa.gov/nwps/v1/gauges/'+encodeURIComponent(nearest.lid));if(!sameLocation(lat,lon,runId))return;
+   if(nonRiver(meta)||typeof meta.lid!=='string'||meta.lid.toLowerCase()!==nearest.lid.toLowerCase())throw new Error('River gauge identity unavailable');
    const ob=meta.status?.observed||{},unit=ob.primaryUnit||meta.flood?.stageUnits,flow=['cfs','kcfs','cms','m3/s'].includes(String(unit).toLowerCase()),raw=meta.flood?.categories?.action;
-   const threshold=raw&&typeof raw==='object'?waterConvert(raw[flow?'flow':'stage'],meta.flood?.[flow?'flowUnits':'stageUnits'],unit):number(raw),stage=number(ob.primary),known=recent(ob.validTime,6)&&stage!=null;
+   const threshold=raw&&typeof raw==='object'?waterConvert(raw[flow?'flow':'stage'],meta.flood?.[flow?'flowUnits':'stageUnits'],unit):number(raw),stage=number(ob.primary),known=recent(ob.validTime,6)&&ob.floodCategory!=='out_of_service'&&stage!=null&&(flow||['ft','m'].includes(String(unit).toLowerCase()));
    const impacts=(meta.flood?.impacts||[]).flatMap(p=>{const t=waterConvert(p.stage,meta.flood?.stageUnits,unit);return known&&t!=null&&stage>=t&&typeof p.statement==='string'?[{statement:p.statement,threshold:t}]:[];}).sort((a,b)=>b.threshold-a.threshold);
-   river={lid:meta.lid,name:meta.name,stage:known?stage:null,unit,category:known?ob.floodCategory:null,observedAt:ob.validTime||null,actionThreshold:threshold,impacts,checkedAt:new Date().toISOString(),quality:known?'current':'missing'};
+   river={lid:meta.lid,name:meta.name,stage:known?stage:null,unit,category:known&&['no_flooding','action','minor','moderate','major'].includes(ob.floodCategory)?ob.floodCategory:null,observedAt:observationTime(ob.validTime),actionThreshold:threshold,impacts,checkedAt:new Date().toISOString(),quality:known?'current':'missing'};
   }
  }catch(e){failures.push('NOAA river metadata unavailable');}
  if(!sameLocation(lat,lon,runId))return;if(!success){responseState.water=null;feedFailure('water','Water context sources unavailable.');return;}
@@ -1858,10 +1877,10 @@ async function loadWater(lat,lon,runId){const el=$('water');let flood=null,tide=
  for(const g of gauges.slice(0,40))if(Number.isFinite(g.latitude)&&Number.isFinite(g.longitude))L.circleMarker([g.latitude,g.longitude],{radius:4,fillColor:'#26a69a',color:'#fff',weight:.6,fillOpacity:.85}).bindPopup('NOAA gauge location '+airEscape(g.name||g.lid)).addTo(G.pt);
  if(tide&&coops){const station=coops.find(s=>s.name===tide.name);if(station)L.circleMarker([station.lat,station.lng],{radius:6,fillColor:'#1f7fd6',color:'#fff',weight:1.3,fillOpacity:.9}).bindPopup('NOAA '+airEscape(tide.name)+'; '+(tide.value!=null?tide.value+'ft MLLW':'level unavailable')+'; '+airEscape(tide.observedAt||'time unavailable')).addTo(G.pt);}
  lvl('water',flood?.z||(river?.category?'river report':'context only'),flood?.sfha?C.high:C.dim);
- el.innerHTML='<div class="row"><span class="l">FEMA mapped flood zone (planning)</span><span class="v">'+airEscape(flood?.z||'unavailable / no mapped intersection')+'</span></div>'+(flood?'<p class="muted">Your point intersects '+airEscape(fzText(flood.z))+'. '+airEscape(flood.subtype||'')+' A mapped zone is not current flooding; confirm the official map.</p>':'')+
+ el.innerHTML='<div class="row"><span class="l">FEMA mapped flood zone (planning)</span><span class="v">'+airEscape(flood?.z||mapStatus)+'</span></div>'+(flood?'<p class="muted">Your point intersects '+airEscape(fzText(flood.z))+'. '+airEscape(flood.subtype||'')+' A mapped zone is not current flooding; confirm the official map.</p>':'')+
  (tide?'<div class="small">NOAA '+airEscape(tide.name)+' (~'+tide.mi+'mi): '+(tide.value!=null?tide.value+'ft MLLW':'no current usable level')+'; observed '+airEscape(tide.observedAt||'unavailable')+'. MLLW gauge level is not land inundation depth.</div>':'<p class="muted">No usable nearby coastal level returned; inland location and source failure are not equated.</p>')+
- (river?'<div class="small"><b>Nearest NOAA river gauge: '+airEscape(river.name)+'</b><br>'+(river.stage!=null?river.stage+' '+airEscape(river.unit)+' · '+airEscape(river.category||'category unavailable'):'Current observation unavailable')+'; observed '+airEscape(river.observedAt||'unavailable')+'. Action threshold '+(river.actionThreshold!=null?river.actionThreshold+' '+airEscape(river.unit):'unavailable')+'.'+river.impacts.slice(0,3).map(p=>'<p data-nwps-impacts>'+airEscape(p.statement)+' (published threshold '+p.threshold+' '+airEscape(river.unit)+'). Conditional context, not confirmed damage.</p>').join('')+' <a href="https://water.noaa.gov/gauges/'+encodeURIComponent(river.lid.toLowerCase())+'" target="_blank" rel="noopener">Official river report</a></div>':'<p class="muted">No current nearest-river report available.</p>')+
- sourceNote('FEMA susceptibility and NOAA observations retain separate meanings; '+gauges.length+' nearby gauge locations',river?.observedAt||tide?.observedAt)+'<p class="muted">'+airEscape(failures.join('; '))+'</p><p><a href="../river-flood-network/">Upstream branch reports</a> · <a href="../river-flood-propagation/">Main-stem forecast timing</a></p>';
+ (river?'<div class="small"><b>Nearest NOAA river gauge: '+airEscape(river.name)+'</b><br>'+(river.stage!=null?river.stage+' '+airEscape(river.unit)+' · '+airEscape(river.category?.replaceAll('_',' ')||'category unavailable'):'Current observation unavailable')+'; observed '+airEscape(river.observedAt||'unavailable')+'. Action threshold '+(river.actionThreshold!=null?river.actionThreshold+' '+airEscape(river.unit):'unavailable')+'.'+river.impacts.slice(0,3).map(p=>'<p data-nwps-impacts>'+airEscape(p.statement)+' (published threshold '+p.threshold+' '+airEscape(river.unit)+'). Conditional context, not confirmed damage.</p>').join('')+' <a href="https://water.noaa.gov/gauges/'+encodeURIComponent(river.lid.toLowerCase())+'" target="_blank" rel="noopener">Official river report</a></div>':'<p class="muted">No current nearest-river report available.</p>')+
+ sourceNote('FEMA susceptibility and NOAA observations retain separate meanings; '+gauges.length+' nearby gauge locations. The river report excludes identified tide and inundation sensors.',river?.observedAt||tide?.observedAt)+'<p class="muted">'+airEscape(failures.join('; '))+'</p><p><a href="../river-flood-network/">Upstream branch reports</a> · <a href="../river-flood-propagation/">Main-stem forecast timing</a></p>';
 }
 
 async function loadFire(lat,lon,runId){const el=$('fire');try{const d=1.2;

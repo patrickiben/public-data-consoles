@@ -285,7 +285,7 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 .health #pdFocus,.health #pdRecords{font-variant-numeric:tabular-nums}
 .health #pdFocus .pdHead h2,.health #pdRecords .card>h2,.health #pdRecords details.card>summary{color:var(--ink);font:620 20px/1.3 var(--sans);letter-spacing:-.035em}
 .health #pdFocus .pdFilters{gap:8px}
-.health #pdFocus .pdSwitch{gap:6px}
+.health #pdFocus .pdSwitch{gap:6px;flex-wrap:wrap}.health #pdFocus .pdSwitch [hidden]{display:none!important}
 .health #pdFocus .pdSwitch button{padding-inline:10px}
 .health #pdFocus .pdClear{font-size:13px;color:var(--purple);padding:7px 10px}
 .health #pdFocus .pdFilters .pdField{margin:0;font-weight:550}
@@ -1987,9 +1987,9 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 
   <!-- MPOX -->
   <details class="card" open id="c-mpox">
-    <summary><span class="pdTitle">Global mpox reports</span> <span class="badge b-meas">measured</span></summary>
+    <summary><span class="pdTitle">Global mpox reports · OWID</span> <span class="badge b-meas">measured</span></summary>
     <div class="body">
-      <div class="small muted" style="margin-bottom:8px">Cumulative confirmed cases and deaths since the 2022 multi-country outbreak, with the current clade I outbreak centred on the <b>Democratic Republic of the Congo</b> and neighbouring central/east Africa. Source: Our World in Data mpox dataset (compiled from WHO &amp; national reports).</div>
+      <div class="small muted" style="margin-bottom:8px">Our World in Data reports cumulative cases and deaths from 2022. The separate WHO view above shows confirmed cases by country, with a date for each report.</div>
       <div class="grid2">
         <div class="stat">
           <div class="l">Cumulative confirmed cases · as of <span id="mpAsof">—</span></div>
@@ -2002,7 +2002,7 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
           <div class="sub2" id="mpDeathsSub">—</div>
         </div>
       </div>
-      <div style="margin-top:13px"><div class="small muted">Cumulative global cases, monthly (2024 → latest) — slope is the signal, not the value</div><div role="img" aria-label="Cumulative monthly mpox cases" id="sparkMp" style="margin-top:4px"></div></div>
+      <div style="margin-top:13px"><div class="small muted">Cumulative global cases by month from 2024</div><div role="img" aria-label="Cumulative monthly mpox cases" id="sparkMp" style="margin-top:4px"></div></div>
       <div style="margin-top:14px">
         <div class="small muted" style="margin-bottom:4px">Country totals by selected measure. Reporting dates vary.
           <span class="tools" style="float:right"><span class="seg" id="mpsort"><button data-k="cases" class="on">Reported cases</button><button data-k="deaths">Reported deaths</button></span></span>
@@ -2072,6 +2072,7 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 
   <footer>
     <div><b>Data &amp; method.</b>
+      <b>WHO cases.</b> <a href="https://xmart-api-public.who.int/MPX/V_MPX_VALIDATED_DAILY" target="_blank" rel="noopener">World Health Organization daily reports</a>. The country view uses the latest dated confirmed total for each country. Undated corrections and probable cases are excluded. Differences in reporting dates prevent a direct comparison of current activity. The global chart and response plan use the separate OWID series.<br>
       <b>Mpox:</b> <a href="https://github.com/owid/monkeypox" target="_blank" rel="noopener">Our World in Data mpox dataset</a> (CSV, compiled from WHO &amp; national surveillance), pulled live in-browser when reachable, else from an embedded snapshot whose vintage is shown above; cumulative confirmed cases/deaths.
       <b>Measles:</b> CDC measles surveillance annual confirmed-case totals (<a href="https://www.cdc.gov/measles/data-research/index.html" target="_blank" rel="noopener">cdc.gov/measles</a>) — embedded MEASURED snapshot (the per-year rollup has no clean CORS-open live API; the weekly NNDSS tables are split by year and lag).
       <b>COVID-19:</b> <a href="https://disease.sh/" target="_blank" rel="noopener">disease.sh</a> aggregator (<code>/v3/covid-19/all</code> and <code>/countries</code>), live when reachable; cumulative pandemic totals, not current incidence.
@@ -2084,6 +2085,45 @@ body.health{font:14px/1.5 var(--sans);font-variant-numeric:tabular-nums;backgrou
 
 <script>
 const $=id=>document.getElementById(id);
+// WHO publishes country reports, including retrospective corrections. Never
+// splice them into OWID's separately published world series or death totals.
+const WHO_CASES='https://xmart-api-public.who.int/MPX/V_MPX_VALIDATED_DAILY?$count=true';
+function readWHOReports(data,previous,baseline){
+ const records=data?.value;
+ if(!Array.isArray(records)||!records.length||records.length!==data['@odata.count']||data['@odata.nextLink'])throw Error('Incomplete WHO response');
+ const countries=new Map(),undated=new Set(),names=new Map();
+ for(const row of records){
+  const iso=row.ISO3,n=row.COUNTRY,cases=row.TOTAL_CONF_CASES,delta=row.NEW_CONF_CASES;
+  if(typeof iso!=='string'||!/^[A-Z]{3}$/.test(iso)||typeof n!=='string'||!n.trim()||n.length>160||names.has(n)&&names.get(n)!==iso)throw Error('Invalid WHO country');
+  if(!Number.isSafeInteger(cases)||cases<0||!Number.isSafeInteger(delta))throw Error('Invalid WHO case count');
+  names.set(n,iso);
+  if(row.DATE===null){undated.add(iso);continue;}
+  const date=outbreakDate(row.DATE);
+  if(!countries.has(iso))countries.set(iso,[]);
+  countries.get(iso).push({iso,n,cases,delta,date});
+ }
+ const rows=[],dates={};
+ for(const [iso,series] of countries){
+  series.sort((a,b)=>a.date.localeCompare(b.date));
+  let total=0,prior=null;
+  for(const row of series){
+   total+=row.delta;
+   if(prior===row.date||total!==row.cases||row.n!==series[0].n)throw Error('Inconsistent WHO reporting history');
+   prior=row.date;
+  }
+  const last=series.at(-1);
+  dates[iso]=last.date;
+  rows.push({iso,n:last.n,cases:last.cases,asof:last.date,undated:undated.has(iso)});
+ }
+ if(!rows.length||rows.length<Math.max(140,previous?.countries.length||0))throw Error('Incomplete WHO country coverage');
+ for(const iso of undated)if(!dates[iso])throw Error('Missing dated WHO history');
+ for(const c of baseline.countries)if(!dates[c.iso])throw Error('Missing WHO comparison country');
+ for(const c of previous?.countries||[])if(!dates[c.iso]||dates[c.iso]<c.asof)throw Error('WHO country date regressed');
+ const asof=Object.values(dates).sort().at(-1);
+ if(asof<baseline.asof)throw Error('WHO reports predate the archived series');
+ return {asof,countries:rows.sort((a,b)=>b.cases-a.cases||a.iso.localeCompare(b.iso)),excluded:records.length-[...countries.values()].reduce((n,s)=>n+s.length,0)};
+}
+async function fetchWHO(){return readWHOReports(await outbreakRequest(WHO_CASES,'json'),SNAP.who,SNAP.mpox);}
 const OWID_CSV='https://raw.githubusercontent.com/owid/monkeypox/main/owid-monkeypox-data.csv';
 const COVID_ALL='https://disease.sh/v3/covid-19/all';
 const COVID_CTY='https://disease.sh/v3/covid-19/countries?sort=cases';
@@ -2142,8 +2182,8 @@ let SNAP={
     ]
   }
 };
-let LIVE={mpox:false,covid:false};
-const OUTBREAK_STATUS={mpox:{state:'embedded',checkedAt:null,downloadedAt:null,error:null},covid:{state:'embedded',checkedAt:null,downloadedAt:null,error:null}};
+let LIVE={mpox:false,covid:false,who:false};
+const OUTBREAK_STATUS={mpox:{state:'embedded',checkedAt:null,downloadedAt:null,error:null},covid:{state:'embedded',checkedAt:null,downloadedAt:null,error:null},who:{state:'idle',checkedAt:null,downloadedAt:null,error:null}};
 
 // ---------- WATCH LIST (INTERPRETIVE, curated 2026-06-27) ----------
 const WATCH=[
@@ -2355,13 +2395,14 @@ function parseCovidSnapshot(all,cty,previous){
 async function fetchCovid(){const [all,cty]=await Promise.all([outbreakRequest(COVID_ALL,'json'),outbreakRequest(COVID_CTY,'json')]);return parseCovidSnapshot(all,cty,SNAP.covid);}
 function outbreakSourceText(){return Object.entries(OUTBREAK_STATUS).map(([key,status])=>{
  const retained=status.downloadedAt?'download '+status.downloadedAt:'embedded snapshot '+SNAP.embedded;
+ if(key==='who'&&!status.downloadedAt)return status.state==='checking'?'WHO cases checking':'WHO cases unavailable';
  return key+': '+(status.state==='checking'?'checking; retaining '+retained:status.state==='downloaded'?'downloaded '+status.downloadedAt:status.state==='unavailable'?'unavailable ('+status.error+'); retaining '+retained:retained);
 }).join(' · ');}
 let outbreakRefreshInFlight=null,lastOutbreakCheck=0;
 function refresh(){
  if(outbreakRefreshInFlight)return outbreakRefreshInFlight;
  lastOutbreakCheck=Date.now();Object.values(OUTBREAK_STATUS).forEach(s=>{s.state='checking';s.checkedAt=new Date().toISOString();});render();
- outbreakRefreshInFlight=Promise.all([['mpox',fetchMpox],['covid',fetchCovid]].map(async([key,read])=>{
+ outbreakRefreshInFlight=Promise.all([['mpox',fetchMpox],['covid',fetchCovid],['who',fetchWHO]].map(async([key,read])=>{
   const status=OUTBREAK_STATUS[key];
   try{const replacement=await read();SNAP={...SNAP,[key]:replacement};LIVE[key]=true;status.state='downloaded';status.downloadedAt=new Date().toISOString();status.error=null;}
   catch(error){LIVE[key]=false;status.state='unavailable';status.error=error.message||'Public source unavailable';}
@@ -2380,7 +2421,7 @@ if(document.readyState!=='loading')boot();else document.addEventListener('DOMCon
 document.addEventListener('DOMContentLoaded',()=>{
 (() => {
 'use strict';
-const [product,source,topic,heading,basis,date,limit,tip,action,target] = ["Global Outbreak Tracker","Our World in Data · CDC","Mpox","Reported mpox by country","Reported","","Reporting periods and coverage vary. A cumulative count is neither a current outbreak alert nor a population rate. Missing reports stay unknown.","Select cases or deaths to inspect country reports. The source check and any retained data are listed separately for each feed.","Inspect the global trend","#c-mpox"];
+const [product,source,topic,heading,basis,date,limit,tip,action,target] = ["Global Outbreak Tracker","WHO · Our World in Data · CDC","Mpox","Reported mpox by country","Reported","","Our World in Data (OWID) reports cumulative totals. Dates vary by country. Missing reports stay unknown.","WHO cases use each country's latest dated report. OWID cases and deaths use the same series as the trend and plan.","View the OWID trend","#c-mpox"];
 const pick=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
 const make=(tag,cls='',txt='')=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=='')e.textContent=txt;return e};
 function add(parent,tag,cls,txt){const e=make(tag,cls,txt);parent.append(e);return e}
@@ -2470,10 +2511,11 @@ if(feed&&pick('#srcchip')){const refresh=pick('#refresh');if(refresh)status.appe
 const state=add(status,'span','pdFeed');const src=pick('#srcchip');const update=()=>{const t=src.textContent;state.textContent=/checking/i.test(t)?'Checking sources':/unavailable|retained|failed/i.test(t)?'Check failed or partial • Dated reports retained':/downloaded/i.test(t)?'Source checked':'Dated snapshot';state.title=t};track(src,update);update()}
 const amt=x=>Number.isFinite(x)?x.toLocaleString('en-US',{maximumFractionDigits:1}):'Not reported',usd=x=>'$'+amt(x);
 const tidy=t=>t.replace(/<[^>]*>/g,'').replaceAll('&amp;','&');
-const metrics=["Reported cases","Reported deaths"];
+const metrics=['OWID cases','OWID deaths','WHO cases'];
+let engaged=false;
 let col=0,selected='',rows=[],full=[],filterText='';
 const filters=add(main,'div','pdFilters'),metricsBar=add(filters,'div','pdSwitch');
-if(metrics.length>1)metrics.forEach((t,i)=>control(metricsBar,t,()=>{col=i;refresh()}));
+if(metrics.length>1)metrics.forEach((t,i)=>control(metricsBar,t,()=>{engaged=true;col=i;refresh()}));
 const searchBox=add(filters,'input','pdSearch');searchBox.type='search';searchBox.autocomplete='off';searchBox.placeholder='Filter '+"countries";searchBox.setAttribute('aria-label',searchBox.placeholder);
 const query=make('div','pdLookup');filters.append(query);query.append(searchBox);
 const clear=control(query,'Clear',()=>{searchBox.value='';searchBox.dispatchEvent(new Event('input'));searchBox.focus()},'pdClear');
@@ -2491,7 +2533,19 @@ read.setAttribute('role','region');read.setAttribute('aria-label','Selected reco
 const metricName=col=>metrics[col];
 graph.before(focusDetail);
 function refresh(){
-const m=SNAP.mpox;dateLine('Mpox through',m.asof);full=m.countries.map(r=>({name:r.n,v:col?r.deaths:r.cases,sub:r.asof,info:[['Country report',r.asof],['Cumulative cases',amt(r.cases)],['Cumulative deaths',amt(r.deaths)],['World report',m.asof],['World cases',amt(m.worldCases)]]}));
+const m=SNAP.mpox,who=SNAP.who;
+if(who&&!engaged&&who.asof>=m.asof)col=2;
+metricsBar.children[2].hidden=!who;
+if(col===2&&who){
+ dateLine('Latest WHO report',who.asof);
+ limits.textContent='WHO confirmed cases by country. Dates vary.'+(who.excluded?' Undated reports are excluded.':'')+' The trend and plan use the separate Our World in Data series.';
+ full=who.countries.map(r=>({name:r.n,v:r.cases,sub:r.asof+(r.undated?' · Dated only':''),info:[['WHO report',r.asof],['Confirmed cases',amt(r.cases)],['Coverage',r.undated?'Undated correction excluded':'Dated reports'],['Country code',r.iso]]}));
+}else{
+ if(col===2)col=0;
+ dateLine('OWID mpox through',m.asof);
+ limits.textContent=limit+(OUTBREAK_STATUS.who.state==='unavailable'&&!who?' WHO country reports unavailable.':'');
+ full=m.countries.map(r=>({name:r.n,v:col?r.deaths:r.cases,sub:r.asof,info:[['OWID report',r.asof],['Cumulative cases',amt(r.cases)],['Cumulative deaths',amt(r.deaths)],['World report',m.asof],['World cases',amt(m.worldCases)]]}));
+}
 full.sort((a,b)=>Number.isFinite(b.v)?Number.isFinite(a.v)?(b.v-a.v)*1:1:Number.isFinite(a.v)?-1:0);
 rows=full.filter(r=>(r.name+' '+(r.sub||'')).toLowerCase().includes(filterText));
 if(!rows.some(r=>r.name===selected))selected=rows[0]?.name||'';
@@ -2500,7 +2554,7 @@ unit.textContent=metricName(col);count.textContent=rows.length+' of '+full.lengt
 const max=Math.max(1,...full.map(r=>r.v).filter(Number.isFinite));
 graph.replaceChildren();
 for(const row of rows){
- const btn=control(graph,'',()=>{selected=row.name;detail()},'pdRow');
+ const btn=control(graph,'',()=>{engaged=true;selected=row.name;detail()},'pdRow');
  const title=add(btn,'span','pdName',row.name);if(row.sub)add(title,'small','',row.sub);
  const lane=add(btn,'span','pdLane');if(Number.isFinite(row.v)){const ink=add(lane,'span');ink.style.width=100*row.v/max+'%'}
  add(btn,'b','pdNumber',row.print||amt(row.v));
@@ -2516,7 +2570,7 @@ focusDetail.hidden=!r;
 if(r)focusDetail.textContent='Details for '+r.name;
 Array.from(graph.children).forEach((b,i)=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',String(rows[i].name===selected))});
 }
-searchBox.addEventListener('input',()=>{filterText=searchBox.value.trim().toLowerCase();refresh()});
+searchBox.addEventListener('input',()=>{engaged=true;filterText=searchBox.value.trim().toLowerCase();refresh()});
 refresh();track(pick('#mpLead'),refresh);
 const heading1=header.querySelector('h1');if(heading1){const sub=heading1.querySelector('.sub');if(sub)modal.append(sub);if(heading1.id)heading1.hidden=true;else heading1.remove()}
 if(feed)legacy.append(feed);

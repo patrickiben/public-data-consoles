@@ -2100,7 +2100,7 @@ html body.service :is(.fa-section,.pb-section){background:var(--paper)}
 
   <section id="sources" class="pb-section" aria-labelledby="sources-title">
     <h2 id="sources-title">Sources and method</h2>
-    <p class="pb-lede">Every listing shows its source and data date. Nothing on this page is cached from elsewhere or filled in when a source fails.</p>
+    <p class="pb-lede">Every listing shows its source and data date. Repeat searches may reuse OpenStreetMap results for up to 15 minutes in this tab. A failed source never counts as zero.</p>
     <div class="pb-sources">
       <div class="pb-source"><h3>HRSA health center sites</h3><p><a href="https://data.hrsa.gov/" target="_blank" rel="noopener noreferrer">HRSA public data</a> from the HRSA Data Warehouse, read from gisportal.hrsa.gov (layer: Health Care Service Delivery Sites). Sites within 10 miles, widened to 25, 50 and then 100 miles only when fewer than 5 regular sites are found (not mobile, seasonal or school-based). Records at the same name and address are shown once, preferring the permanent site. Records named administrative only are hidden. Distance is calculated in your browser.</p><p>HRSA data reloads daily; the date shown is the warehouse load date of a related HRSA table, not the date a site was last confirmed. The site list itself carries no date, so this date may differ from when the list loaded. Date: <span id="src-date-hrsa">shown after a search</span>.</p></div>
       <div class="pb-source"><h3>Free clinics: OpenStreetMap via Overpass</h3><p><a href="https://overpass-api.de/" target="_blank" rel="noopener noreferrer">overpass-api.de</a>, tried twice if it does not answer. Places tagged as a clinic or doctor within 15 miles that are tagged fee=no or have free clinic, free medical or free health in the name. Places tagged fee=yes are not listed. Private and no-access places are hidden.</p><p>&copy; OpenStreetMap contributors, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">ODbL</a>. Date: <span id="src-date-osm">shown after a search, from the OpenStreetMap database timestamp</span>, plus each place's last edit date.</p></div>
@@ -2343,14 +2343,25 @@ function placeError(msg){showPlace('<span class="pb-err">'+esc(msg)+'</span>');}
 // Matches that stand for a whole area; distances then run from a center point, not from the visitor.
 const AREA_TYPES=/^(city|town|village|hamlet|municipality|suburb|borough|quarter|neighbourhood|city_district|district|county|state_district|state|region|province|island|country)$/;
 const geoCache=new Map();let nextGeoSlot=0;
+function readRecent(cache,key,life){
+ const entry=cache.get(key);if(!entry)return null;
+ const age=Date.now()-Date.parse(entry.checkedAt);
+ if(!(age>=0&&age<life)){cache.delete(key);return null;}
+ return {...entry,reused:true};
+}
+function coordinate(v){
+ return typeof v==='number'||(typeof v==='string'&&/^[+-]?\d+(?:\.\d+)?$/.test(v.trim()))?Number(v):NaN;
+}
 const ZCTA_URL='https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Current/MapServer/2/query';
 const TIGER_LAYER='https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Current/MapServer/';
 // ZIP codes go to the Census ZIP code areas, not the place search, which can match phantom ZIP codes to unrelated places.
 async function lookupZip(zip){
  const j=await fetchJSON(ZCTA_URL+'?'+qs({where:"ZCTA5='"+zip+"'",outFields:'ZCTA5,INTPTLAT,INTPTLON',returnGeometry:'false',f:'json'}),{timeout:15000});
  if(!j||typeof j!=='object'||j.error||!Array.isArray(j.features))throw new SourceError('the Census ZIP code service did not return a list');
- const a=j.features[0]&&j.features[0].attributes;if(!a)return null;
- const lat=parseFloat(a.INTPTLAT),lon=parseFloat(a.INTPTLON);
+ if(!j.features.length)return null;
+ const a=j.features[0]?.attributes;
+ if(!a||(a.ZCTA5!=null&&String(a.ZCTA5)!==zip))throw new SourceError('the Census ZIP code service returned a different or incomplete area');
+ const lat=coordinate(a.INTPTLAT),lon=coordinate(a.INTPTLON);
  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)throw new SourceError('the Census ZIP code service returned an unusable point');
  return {lat:lat,lon:lon};
 }
@@ -2372,12 +2383,17 @@ const DAY_WORDS={Mo:'Mon',Tu:'Tue',We:'Wed',Th:'Thu',Fr:'Fri',Sa:'Sat',Su:'Sun',
 function friendlyHours(h){const t=clean(h,120);if(/^24\/7$/.test(t))return 'open 24 hours, every day';return t.replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH)\b/g,d=>DAY_WORDS[d]).replace(/\boff\b/g,'closed').replace(/\s*;\s*/g,'; ');}
 async function geocode(text,zip,id){
  const key=zip?'zip:'+zip:'q:'+text.toLowerCase().replace(/\s+/g,' ');
- if(geoCache.has(key))return geoCache.get(key);
+ const cached=readRecent(geoCache,key,6*3600000);if(cached)return cached;
+ const remember=value=>{
+  const entry={value,checkedAt:new Date().toISOString()};
+  if(id===searchRun)geoCache.set(key,entry);
+  return entry;
+ };
  if(zip){
-  const pt=await lookupZip(zip);if(!pt){geoCache.set(key,null);return null;}
+  const pt=await lookupZip(zip);if(!pt)return remember(null);
   const area=await zipArea(pt);
   const out={point:pt,name:'ZIP code '+zip+([area.county,area.state].filter(Boolean).length?', '+[area.county,area.state].filter(Boolean).join(', '):''),isZip:true,isArea:false,zip:zip};
-  geoCache.set(key,out);return out;
+  return remember(out);
  }
  // A slot is reserved only when this search is still current, so superseded searches never delay the live one.
  for(;;){
@@ -2391,8 +2407,9 @@ async function geocode(text,zip,id){
  const j=await fetchJSON(GEOCODER_URL+'?'+qs(p),{timeout:15000});
  if(!Array.isArray(j))throw new SourceError('the response was not a list of places');
  const hit=j[0];let out=null;
+ if(j.length&&!hit)throw new SourceError('the place search returned an unusable location');
  if(hit){
-  const lat=+hit.lat,lon=+hit.lon;
+  const lat=coordinate(hit.lat),lon=coordinate(hit.lon);
   // A match with no usable point is a broken answer, not "no place found".
   if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)throw new SourceError('the place search returned an unusable location');
   {
@@ -2400,8 +2417,7 @@ async function geocode(text,zip,id){
    out={point:{lat:lat,lon:lon},name:clean(String(hit.display_name||'').replace(/^([^,;]*);[^,]*/,'$1'),300)||'an unnamed place',isZip:isZip,isArea:isArea,zip:(isZip&&hit.address&&/^\d{5}$/.test(String(hit.address.postcode||''))?String(hit.address.postcode):null)};
   }
  }
- geoCache.set(key,out);
- return out;
+ return remember(out);
 }
 
 /* ---------- searches ---------- */
@@ -2441,8 +2457,8 @@ async function search(){
  setSrc('geocoder',{state:'loading',text:'Looking up the place...'});
  showPlace('<span class="pb-spin" aria-hidden="true"></span> Looking up that place...');
  publish();
- let res;
- try{res=await geocode(text,zipM?zipM[1]:null,id);}
+ let answer;
+ try{answer=await geocode(text,zipM?zipM[1]:null,id);}
  catch(e){
   if(e===STALE||id!==searchRun)return;
   setSrc('geocoder',{state:'failed',reason:e.message,checkedAt:new Date().toISOString(),text:'Unavailable: '+e.message+'. Nothing else was searched.'});
@@ -2450,12 +2466,13 @@ async function search(){
   endWithoutLocation();return;
  }
  if(id!==searchRun)return;
+ const res=answer.value,originNote=answer.reused?' Reused the earlier place search in this tab.':'';
  if(!res){
-  setSrc('geocoder',{state:'empty',checkedAt:new Date().toISOString(),text:zipM?'The U.S. Census has no ZIP code area for that ZIP code. Nothing else was searched.':'No match found for that text in the United States or its territories. Nothing else was searched.'});
+  setSrc('geocoder',{state:'empty',checkedAt:answer.checkedAt,text:(zipM?'The U.S. Census has no ZIP code area for that ZIP code. Nothing else was searched.':'No match found for that text in the United States or its territories. Nothing else was searched.')+originNote});
   showPlace('<span class="pb-err">'+(zipM?'The U.S. Census has no ZIP code area for '+esc(zipM[1])+'. Check the digits. Some PO box and single-building ZIP codes have no area, so try a city and state instead.':'No place matched "'+esc(text)+'". Try a street address, or a city and state.')+'</span>');
   endWithoutLocation();return;
  }
- setSrc('geocoder',{state:'ok',text:'OK: used the best match. See the "Near" line below the search box.',checkedAt:new Date().toISOString()});
+ setSrc('geocoder',{state:'ok',text:'OK: used the best match. See the "Near" line below the search box.'+originNote,checkedAt:answer.checkedAt});
  let html='Near: <b>'+esc(res.name)+'</b>'+(res.isZip?' (center of the ZIP code area, approximate)':res.isArea?' (center of the area, approximate)':'')+'.';
  if(res.isZip)html+='<br><span class="pb-muted">Distances are measured from the approximate center of '+(res.zip?'ZIP code '+esc(res.zip):'that ZIP code')+'. Enter a street address or use your location for nearer results.</span>';
  if(res.isArea)html+='<br><span class="pb-muted">This is an area, so distances are measured from its approximate center, not from where you are. Enter a street address or use your location for nearer results.</span>';
@@ -2521,19 +2538,19 @@ function announce(){
 const scopeDist=x=>x<0.1?'under 0.1 mi':(Math.floor(x*10)/10).toFixed(1)+' mi';
 
 /* ---------- HRSA health center sites ---------- */
-// The data date is one small call per page view; a success is cached, a failure is retried on the next search.
-const dateCache={ms:null,promise:null};
+// Share a successful date check for six hours in this tab. Retry failed checks on the next search.
+const dateCache={ms:null,promise:null,checked:0};
 async function loadHrsaDate(){
  try{
   const j=await fetchJSON(HRSA_DATE_URL+'?'+qs({f:'json',where:'1=1',outStatistics:JSON.stringify([{statisticType:'max',onStatisticField:'DW_RECORD_CREATE_DT',outStatisticFieldName:'mx'}])}),{timeout:HRSA_DATE_TIMEOUT,track:false});
   if(!j||typeof j!=='object'||j.error)throw new SourceError('the date service reported an error');
   const f=Array.isArray(j.features)?j.features[0]:null,ms=f&&f.attributes?f.attributes.mx:null;
   if(typeof ms!=='number'||!Number.isFinite(ms)||ms<Date.UTC(2015,0,1)||ms>Date.now()+2*86400000)throw new SourceError('the date was missing or not valid');
-  dateCache.ms=ms;return ms;
+  dateCache.checked=Date.now();dateCache.ms=ms;return ms;
  }finally{dateCache.promise=null;}
 }
 function getHrsaDate(){
- if(dateCache.ms!=null)return Promise.resolve(dateCache.ms);
+ if(dateCache.ms!=null&&Date.now()-dateCache.checked<6*3600000)return Promise.resolve(dateCache.ms);
  if(!dateCache.promise)dateCache.promise=loadHrsaDate();
  return dateCache.promise;
 }
@@ -2682,9 +2699,8 @@ function osmTypeLabel(t){
  return base+(spec?': '+spec:'')+' (OpenStreetMap)';
 }
 function osmItem(el,pt){
- if(!el||typeof el!=='object'||!/^(node|way|relation)$/.test(el.type)||!Number.isFinite(+el.id))return null;
- const lat=el.lat!=null?+el.lat:el.center?+el.center.lat:NaN,lon=el.lon!=null?+el.lon:el.center?+el.center.lon:NaN;
- if(!Number.isFinite(lat)||!Number.isFinite(lon))return null;
+ const point=osmPoint(el);if(!point)return null;
+ const {lat,lon}=point;
  const t=el.tags&&typeof el.tags==='object'?el.tags:{},tag=k=>clean(t[k],200),low=k=>tag(k).toLowerCase();
  const pos={lat:lat,lon:lon},dist=haversine(pt,pos);
  const access=low('access'),fee=low('fee'),charge=tag('charge'),cond=tag('fee:conditional'),name=clean(t.name,140);
@@ -2723,10 +2739,24 @@ function osmItem(el,pt){
 }
 // Overpass asks clients to pause 30 seconds after an HTTP error such as 429 or 406, and to cache answers.
 const OVERPASS_PAUSE=30100;let overpassPauseUntil=0;const overpassCache=new Map();
+function osmAnswer(body,r){
+ // A stopped query is useful evidence of some places, but must never satisfy Retry.
+ const stopped=!!(r.remark&&/error/i.test(String(r.remark)));
+ const ts=r.osm3s?.timestamp_osm_base,ms=Date.parse(ts);
+ const valid=typeof ts==='string'&&Number.isFinite(ms)&&ms<=Date.now()&&new Date(ms).toISOString().replace('.000Z','Z')===ts;
+ const answer={elements:r.elements,stopped,base:valid?ts:null,checkedAt:new Date().toISOString()};
+ if(!stopped)overpassCache.set(body,answer);
+ return answer;
+}
+function osmPoint(el){
+ if(!el||!/^(node|way|relation)$/.test(el.type)||!Number.isSafeInteger(+el.id)||+el.id<=0)return null;
+ const p=el.center||el,lat=coordinate(p.lat),lon=coordinate(p.lon);
+ return Math.abs(lat)<=90&&Math.abs(lon)<=180?{lat,lon}:null;
+}
 const overpassRetryText=e=>'The Overpass server did not answer ('+e.message+'); '+(e.status?'pausing 30 seconds as its usage rules ask, then trying once more':'trying once more')+', which can take up to '+Math.round((OVERPASS_TIMEOUTS[1]+(e.status?OVERPASS_PAUSE:0))/1000)+' more seconds...';
 async function overpass(pt,alive,retryNote){
  const body='data='+encodeURIComponent(overpassQuery(pt));
- if(overpassCache.has(body))return overpassCache.get(body);
+ const cached=readRecent(overpassCache,body,15*60000);if(cached)return cached;
  let last=null;
  for(let i=0;i<OVERPASS_TIMEOUTS.length;i++){
   if(i&&alive())retryNote(last);
@@ -2736,8 +2766,9 @@ async function overpass(pt,alive,retryNote){
    const r=await fetchJSON(OVERPASS_URL,{method:'POST',body:body,headers:{'Content-Type':'application/x-www-form-urlencoded'},timeout:OVERPASS_TIMEOUTS[i]});
    if(!r||typeof r!=='object'||!Array.isArray(r.elements))throw new SourceError('the response had no list of places');
    if(r.remark&&/error/i.test(String(r.remark))&&!r.elements.length)throw new SourceError('the server stopped the query');
-   if(r.elements.length&&!r.elements.some(el=>el&&typeof el==='object'&&/^(node|way|relation)$/.test(el.type)&&Number.isFinite(+el.id)&&Number.isFinite(+(el.center?el.center.lat:el.lat))))throw new SourceError('the response had no usable places');
-   overpassCache.set(body,r);return r;
+   if(r.elements.length&&!r.elements.some(osmPoint))throw new SourceError('the response had no usable places');
+   if(!alive())throw STALE;
+   return osmAnswer(body,r);
   }catch(e){last=e;if(e.status)overpassPauseUntil=Date.now()+OVERPASS_PAUSE;if(!alive())throw STALE;}
  }
  throw new SourceError(last.message+' (tried overpass-api.de twice)');
@@ -2757,14 +2788,14 @@ async function runOsm(id){
   if(!alive())return;
   const seen=new Set(),kept=[];let hidden=0,feeYes=0;
   j.elements.forEach(el=>{const it=osmItem(el,exact);if(!it||it.dist>OSM_RADIUS_MI||seen.has(it.key))return;seen.add(it.key);if(it.hiddenAccess){hidden++;return;}if(it.cat==='feeyes'){feeYes++;return;}kept.push(it);});
-  const baseTs=j.osm3s&&typeof j.osm3s.timestamp_osm_base==='string'?j.osm3s.timestamp_osm_base:null;
-  const stopped=!!(j.remark&&/error/i.test(String(j.remark)));
-  const now=new Date().toISOString(),stamp=baseTs?fmtStamp(baseTs):null,dateText=stamp?'Database as of '+stamp+'.':'Database date unavailable.';
+  const baseTs=j.base;
+  const stopped=j.stopped;
+  const stamp=baseTs?fmtStamp(baseTs):null,dateText=(stamp?'Database as of '+stamp+'.':'Database date unavailable.')+(j.reused?' Reused the list checked '+fmtStamp(j.checkedAt)+'.':'');
   const hiddenText=(hidden?' '+hidden+' private or no-access '+plural(hidden,'listing','listings')+' hidden.':'')+(feeYes?' '+feeYes+' '+plural(feeYes,'clinic','clinics')+' tagged fee=yes (charges a fee) not shown in this list.':'');
   kept.sort((a,b)=>a.dist-b.dist);kept.forEach(it=>{it.osmBase=stamp;});items.osm=kept;
   $('src-date-osm').textContent=stamp?'database as of '+stamp:'database date unavailable';
   const nf=kept.filter(it=>it.cat==='free').length,nc=kept.filter(it=>it.cat==='cond').length,nn=kept.filter(it=>it.cat==='name').length;
-  const b={count:kept.length,radiusMi:OSM_RADIUS_MI,nearestMi:kept.length?Math.round(kept[0].dist*100)/100:null,dataDate:baseTs&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(baseTs)?baseTs:null,checkedAt:now,hidden:hidden,feeYes:feeYes,freeCount:nf,conditionalCount:nc,nameCount:nn};
+  const b={count:kept.length,radiusMi:OSM_RADIUS_MI,nearestMi:kept.length?Math.round(kept[0].dist*100)/100:null,dataDate:baseTs,checkedAt:j.checkedAt,hidden:hidden,feeYes:feeYes,freeCount:nf,conditionalCount:nc,nameCount:nn};
   const split=nf+' tagged fee=no, '+nc+' unclear or with conditions, '+nn+' name says free';
   if(stopped)setSrc('osm',Object.assign(b,{state:'partial',retry:true,reason:'the server stopped the query early',text:'Partial: '+kept.length+' listed within '+miles(OSM_RADIUS_MI)+' ('+split+'), but the server stopped the query early, so some may be missing.'+hiddenText+' '+dateText}));
   else if(!kept.length)setSrc('osm',Object.assign(b,{state:'empty',text:'None marked as free in OpenStreetMap within '+miles(OSM_RADIUS_MI)+'. This does not mean none exist.'+hiddenText+' '+dateText}));

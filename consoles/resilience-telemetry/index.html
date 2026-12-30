@@ -4462,7 +4462,8 @@ async function fetchMarketJSON(url,ms=8000,parentSignal,history=false,recheck=fa
   const deadline=new Promise((_,reject)=>{rejectDeadline=reject;timer=setTimeout(()=>{controller.abort();reject(Error('Market request timed out'));},ms);});
   const cancel=()=>{controller.abort();rejectDeadline(Error('Market request superseded'));};
   if(parentSignal){if(parentSignal.aborted)cancel();else parentSignal.addEventListener('abort',cancel,{once:true});}
-  const options=history?{cache:recheck?'no-cache':'default',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer'}:{cache:'no-store'};
+  const options={credentials:'omit',referrerPolicy:'no-referrer',cache:history?(recheck?'no-cache':'default'):'no-store'};
+  if(history)options.redirect='error';
   try{return await Promise.race([(async()=>{if(controller.signal.aborted)throw Error('Market request superseded');return await readMarketJSON(await fetch(url,{signal:controller.signal,...options}),history);})(),deadline]);}
   finally{clearTimeout(timer);controller.abort();if(parentSignal)parentSignal.removeEventListener('abort',cancel);}
 }
@@ -4485,6 +4486,8 @@ function marketCandidate(id,pairs,src,A=STORE[id]){
   if(fresh.length&&fresh[0][0]-last>7)return {status:'gap',changes:0};
   const merged=new Map(A.dayk.map((day,i)=>[day,A.close[i]]));let changes=0;
   for(const [day,close]of pts){if(merged.get(day)!==close)changes++;merged.set(day,close);}
+  // A successful recheck advances checkedAt, not the acquisition time of unchanged rows.
+  if(!changes&&A.src===src&&!A.pendingClose)return {status:'live',changes:0,candidate:{...A}};
   const dayk=[...merged.keys()].sort((a,b)=>a-b),close=dayk.map(day=>merged.get(day)),ret=[0];
   // Subtract logarithms to avoid overflow/underflow in an otherwise finite ratio.
   for(let i=1;i<close.length;i++){const ratio=close[i]/close[i-1];ret.push(Number.isFinite(ratio)&&ratio>0?Math.log(ratio):Math.log(close[i])-Math.log(close[i-1]));}
@@ -4574,16 +4577,19 @@ function dailySource(id){
 function sessionLag(series,calendar,clock=marketWindow()){
   return historyApi.lag(dayToMs(series.vintage)/86400000,clock.through);
 }
+function cachedDaily(id,clock){
+  const prior=STORE[id],age=Date.now()-Date.parse(prior.retrievedAt);
+  // Do not let a file from before the close hide a newly released session.
+  if(prior.src!==dailySource(id)[0]||prior.pendingClose||!(age>=0&&age<3600000)||sessionLag(prior,null,clock)!==0)return null;
+  return {candidate:{...prior},changes:0,status:'live',cached:true};
+}
 async function backupEquity(id,run,calendar){
   const [source,url]=dailySource(id);
   const prior=STORE[id];
   if(!marketCurrent(run))return 'superseded';
-  // Do not let a file from before the close hide a newly released session.
-  const age=Date.now()-Date.parse(prior.retrievedAt);
+  const cached=cachedDaily(id,run?.clock);
+  if(cached)return cached;
   const behind=sessionLag(prior,calendar,run?.clock)>0;
-  if(prior.src===source && age>=0 && age<3600000 && !behind){
-    return {candidate:{...prior},changes:0,status:'live',cached:true};
-  }
   const remaining=run?run.backupDeadline-performance.now():12000;
   if(remaining<=0)throw Error('Backup request window elapsed');
   const body=await fetchMarketJSON(url,Math.min(12000,remaining),run?.controller.signal,true,behind&&prior.src===source);
@@ -4599,7 +4605,7 @@ async function backupEquity(id,run,calendar){
   if(prior!==STORE[id])throw Error('Price history changed');
   // Matching prior observations validate the history without changing its
   // origin. A new published VIX close can replace a provisional value.
-  if(!pairs.length&&base===prior&&prior.src!==source){
+  if(!pairs.length&&base===prior){
     return {candidate:{...prior},changes:0,status:'live',verifiedBy:source};
   }
   if(!pairs.length)pairs.push([dayToMs(base.vintage),base.close.at(-1)]);
@@ -4638,7 +4644,16 @@ async function finishBackups(run){
         if(!marketCurrent(run))return;
         if(!backup?.candidate)continue;
         if(r.id==='VIX'){
-          backup=reconcileVix(backup,primary?.candidate);
+          let tail=primary?.candidate;
+          // The relay can miss its deadline, leaving only a one-session-old
+          // file. Retry once from the checked file, inside the backup budget.
+          // A failed or conflicting retry must not displace that file.
+          if(!tail&&sessionLag(backup.candidate,calendar,run.clock)>0){
+            try{tail=(await equityCandidate('^VIX','VIX',run,backup.candidate)).candidate;}
+            catch{/* Keep the verified daily history and report its actual lag. */}
+            if(!marketCurrent(run))return;
+          }
+          backup=reconcileVix(backup,tail);
           const a=backup.candidate,b=STORE.VIX;
           if(!a||a.vintage<b.vintage){
             if(primary?.candidate&&primary.candidate.vintage>b.vintage){
@@ -4648,6 +4663,7 @@ async function finishBackups(run){
             continue;
           }
           backup.changes=Number(a.dayk.length!==b.dayk.length||a.dayk.some((day,i)=>day!==b.dayk[i]||a.close[i]!==b.close[i]));
+          if(!backup.changes&&a.src===b.src&&a.confirmedLength===b.confirmedLength)backup.candidate=b;
         }else{
           const best=primary?.candidate||STORE[r.id];
           if(backup.candidate.vintage<best.vintage||primary?.candidate&&backup.candidate.vintage===best.vintage&&!best.pendingClose)continue;
@@ -4669,17 +4685,17 @@ async function finishBackups(run){
     r.delayed=r.lag>1;
   }
 }
-async function fetchYahoo(sym,id,run){
-  const p1=Math.floor(dayToMs(STORE[id].vintage-12)/1000),p2=run?.periodEnd??Math.floor(Date.now()/1000);
-  const ms=run?.primaryDeadline?Math.min(9000,run.primaryDeadline-performance.now()):9000;
+async function fetchYahoo(sym,id,run,retryBase){
+  const p1=Math.floor(dayToMs((retryBase||STORE[id]).vintage-12)/1000),p2=run?.periodEnd??Math.floor(Date.now()/1000);
+  const ms=retryBase?Math.min(5000,run.backupDeadline-performance.now()):run?.primaryDeadline?Math.min(9000,run.primaryDeadline-performance.now()):9000;
   if(ms<=0)throw Error('Primary request window elapsed');
   if(EQUITY_PROXY){const base=EQUITY_PROXY.replace(/\/+$/,'');return await fetchMarketJSON(`${base}/?symbol=${encodeURIComponent(sym)}&period1=${p1}&period2=${p2}&range=1mo&interval=1d`,ms,run?.controller.signal);}
   const target=`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?period1=${p1}&period2=${p2}&interval=1d`,envelope=await fetchMarketJSON(`https://api.allorigins.win/get?url=${encodeURIComponent(target)}`,ms,run?.controller.signal);
   if(!envelope||typeof envelope.contents!=='string'||new TextEncoder().encode(envelope.contents).length>MARKET_MAX_BYTES)throw Error('Invalid equity proxy envelope');
   return JSON.parse(envelope.contents);
 }
-async function loadEquity(sym,id=sym,run){try{
-  const data=await fetchYahoo(sym,id,run),results=data?.chart?.result;
+async function equityCandidate(sym,id,run,retryBase){
+  const data=await fetchYahoo(sym,id,run,retryBase),results=data?.chart?.result;
   if(data?.chart?.error||!Array.isArray(results)||results.length!==1)throw Error('Invalid Yahoo result');
   const row=results[0],ts=row.timestamp,quotes=row.indicators?.quote;
   const kind=id==='VIX'?'INDEX':['AAPL','MSFT','NVDA'].includes(id)?'EQUITY':'ETF';
@@ -4689,7 +4705,7 @@ async function loadEquity(sym,id=sym,run){try{
      (id!=='VIX'&&row.meta.exchangeTimezoneName!==undefined&&row.meta.exchangeTimezoneName!=='America/New_York')))throw Error('Unexpected daily market metadata');
   if(row.meta?.symbol!==sym||!Array.isArray(ts)||!Array.isArray(quotes)||quotes.length!==1||!Array.isArray(quotes[0].close)||quotes[0].close.length!==ts.length||ts.length>MARKET_MAX_ROWS)throw Error('Wrong equity identity or daily arrays');
   const pairs=[],seen=new Set();for(let i=0;i<ts.length;i++){const ms=marketNumber(ts[i])*1000,day=dayKeyFromMs(ms);if(!Number.isSafeInteger(ms)||ms<EPOCH0||ms>Date.now()||seen.has(day))throw Error('Invalid or duplicate equity timestamp');seen.add(day);if(quotes[0].close[i]!==null)pairs.push([ms,marketNumber(quotes[0].close[i])]);}
-  const a=STORE[id],suffix=[],source=EQUITY_PROXY?'Yahoo download (worker)':'Yahoo download (proxy)';
+  const a=retryBase||STORE[id],suffix=[],source=EQUITY_PROXY?'Yahoo download (worker)':'Yahoo download (proxy)';
   let pending=false;
   if(pairs.length){
     const {calendar}=await marketValidator();
@@ -4732,9 +4748,11 @@ async function loadEquity(sym,id=sym,run){try{
       suffix.push([ms,price]);last=day;
     }
     if(!joined)throw Error('No overlapping close');
+    // A merged candidate already contains stored observations. Require the
+    // incoming VIX response itself to include the five overlapping closes.
+    if(id==='VIX'&&suffix.length>1&&!a.dayk.slice(-5).every(d=>pairs.some(([ms])=>dayKeyFromMs(ms)===d)))throw Error('Missing VIX overlap');
   }
-  const status=acceptMarketSeries(id,suffix,source,run);
-  const result=run?.results.get(id);
+  const result=marketCandidate(id,suffix,source,a);
   if(result?.candidate){
     if(!result.changes&&(!a.pendingClose||pending))result.candidate=a;
     else{
@@ -4743,7 +4761,14 @@ async function loadEquity(sym,id=sym,run){try{
       if(id==='VIX'&&a.confirmedLength)result.candidate.src='DataHub + Yahoo';
     }
   }
-  marketResult('YahooProxy',id,status,null,run);
+  return result;
+}
+async function loadEquity(sym,id=sym,run){try{
+  const result=await equityCandidate(sym,id,run);
+  if(!marketCurrent(run))return;
+  if(run)run.results.set(id,result);
+  else if(result.candidate){STORE[id]=result.candidate;LIVE_CHANGES+=result.changes;}
+  marketResult('YahooProxy',id,result.status,null,run);
 }catch(error){marketResult('YahooProxy',id,'unavailable',error,run);}}
 async function requestEquities(ids,run){
   try{
@@ -4758,14 +4783,22 @@ async function requestEquities(ids,run){
   // cannot tie up 44 connections or postpone direct files indefinitely.
   run.periodEnd=Math.floor(Date.now()/600000)*600;
   run.primaryDeadline=performance.now()+12500;
-  // Rotate tied histories so a persistently slow relay cannot starve the
-  // last symbols. Give the first cycle to the four single instruments.
-  const order=['VIX','AAPL','MSFT','NVDA',...ids.filter(id=>!['VIX','AAPL','MSFT','NVDA'].includes(id))];
-  const offset=((run.generation-1)*6)%order.length;
+  // The public volatility file can trail by a session. Reserve its relay
+  // request on every refresh, then rotate the other five starting slots.
+  const order=['AAPL','MSFT','NVDA',...ids.filter(id=>!['VIX','AAPL','MSFT','NVDA'].includes(id))];
+  const offset=((run.generation-1)*5)%order.length;
   const queue=order.slice(offset).concat(order.slice(0,offset)).sort((a,b)=>STORE[a].vintage-STORE[b].vintage);
+  if(ids.includes('VIX'))queue.unshift('VIX');
   async function worker(){
     while(queue.length&&marketCurrent(run)){
       const id=queue.shift();
+      // Avoid consuming the relay budget to fetch an already confirmed file.
+      const cached=id!=='VIX'&&cachedDaily(id,run.clock);
+      if(cached){
+        run.results.set(id,cached);
+        marketResult('YahooProxy',id,cached.status,null,run);
+        continue;
+      }
       await loadEquity(id==='VIX'?'^VIX':id,id,run);
     }
   }

@@ -127,13 +127,26 @@ test('market reviews source gaps and natural observation lags before association
  input.scenario=true;input.context='SPY versus TLT · stress';rows=featured(f.evaluate(input));assert.ok(rows.every(a=>a.practice));assert.match(rows.at(-1).title,/practice assumptions/);
  assert.doesNotMatch(rows.map(a=>a.nextStep).join(' '),/\b(buy|sell|exit|liquidate)\b/i);
 });
+function fiscalEnd(year,period){
+ assert.ok(Number.isInteger(period)&&period>=1&&period<=12);
+ const month=(period+8)%12+1;
+ return new Date(Date.UTC(period<=3?year-1:year,month,0)).toISOString().slice(0,10);
+}
+const newest=agency.publicFinance.records.at(-1),status=agency.publicFinance.status;
+const annualEnd=fiscalEnd(newest.fy,newest.lastPeriod),statusEnd=fiscalEnd(status.fy,3*status.q);
 test('USAID finance periods and missing records precede archived service assumptions without mortality conversion',()=>{
- const f=load(),input=publicPayload(f,'usaid-consequence');f.install();let rows=featured(f.evaluate(input));assert.match(rows[0].reason,/2026-08-31/);assert.match(rows[0].reason,/2026-09-30/);assert.match(rows[0].reason,/Different endpoint windows/);assert.match(rows[1].title,/service continuity independently/);assert.ok(rows.every(a=>a.priority==='planned'));
+ const f=load(),input=publicPayload(f,'usaid-consequence');f.install();let rows=featured(f.evaluate(input));
+ assert.ok(rows[0].reason.includes('Annual-resource records are dated '+annualEnd+'; the separate status endpoint is dated '+statusEnd));
+ assert.match(rows[0].reason,/Different endpoint windows/);assert.match(rows[1].title,/service continuity independently/);assert.ok(rows.every(a=>a.priority==='planned'));
+ const staggered=plain(input);
+ for(const field of staggered.evidence.filter(x=>x.id.startsWith('agency-latest-')))field.measuredAt='2026-08-31';
+ staggered.evidence.find(x=>x.id==='agency-status-record').measuredAt='2026-09-30';
+ assert.match(featured(f.evaluate(staggered))[0].reason,/Annual-resource records are dated 2026-08-31; the separate status endpoint is dated 2026-09-30/);
  input.evidence.find(x=>x.id==='agency-latest-outlaysUSD').value=null;input.evidence.find(x=>x.id==='agency-latest-outlaysUSD').quality='missing';rows=featured(f.evaluate(input));assert.equal(rows[0].signal,'data-gap');assert.match(rows[0].title,/missing fiscal fields/);assert.match(rows[1].reason,/none identifies/);assert.doesNotMatch(rows.map(a=>a.nextStep).join(' '),/\b\d+ deaths\b|mortality forecast/i);
 });
 test('USAID absent fields and mixed accounting dates are explicit gaps rather than a single inferred period',()=>{
  const f=load(),input=publicPayload(f,'usaid-consequence');f.install();input.evidence=input.evidence.filter(x=>x.id!=='agency-latest-outlaysUSD');let rows=featured(f.evaluate(input));assert.equal(rows[0].signal,'data-gap');
- input.evidence.find(x=>x.id==='agency-latest-budgetaryResourcesUSD').measuredAt='2026-07-31';rows=featured(f.evaluate(input));assert.match(rows[0].reason,/2026-07-31/);assert.match(rows[0].reason,/2026-08-31/);assert.match(rows[0].reason,/fields themselves have different dates/);
+ input.evidence.find(x=>x.id==='agency-latest-budgetaryResourcesUSD').measuredAt='2026-07-31';rows=featured(f.evaluate(input));assert.ok(rows[0].reason.includes('Annual-resource records are dated 2026-07-31, '+annualEnd));assert.match(rows[0].reason,/fields themselves have different dates/);
 });
 test('market method-review target follows applicable triggered diagnostics without comparing incompatible units',()=>{
  const f=load();f.install();const input=base('resilience-telemetry',[fact('macro-UNRATE',0,{quality:'historical',measuredAt:'2026-09-01'}),fact('scale',2,{basis:'modeled',unit:'components'}),fact('density',.4,{basis:'modeled',unit:'probability mass'})]);

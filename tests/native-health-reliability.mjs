@@ -67,11 +67,32 @@ try{
    window.__mpoxCSV=csv(SNAP.mpox);window.__validMpoxCSV=__mpoxCSV;
    window.__covidAll={...SNAP.covid.all,updated:now-1000,affectedCountries:SNAP.covid.countries.length};window.__covidCountries=SNAP.covid.countries.map(c=>({country:c.n,cases:c.cases,deaths:c.deaths,updated:now-1000}));
    window.__validCovidAll=structuredClone(__covidAll);window.__validCovidCountries=structuredClone(__covidCountries);window.__requestCount=0;window.__failure=null;
-   window.fetch=async url=>{__requestCount++;if(__failure==='hang')return new Promise(()=>{});if(__failure==='http')return {ok:false,status:503};if(String(url)===OWID_CSV)return {ok:true,text:async()=>__mpoxCSV};return {ok:true,json:async()=>structuredClone(String(url)===COVID_ALL?__covidAll:__covidCountries)};};
+   window.__whoFixture=()=>{const codes=new Set(SNAP.mpox.countries.map(c=>c.iso));for(let i=0;codes.size<147;i++)codes.add('Q'+String.fromCharCode(65+Math.floor(i/26),65+i%26));
+    const value=Array.from(codes,(ISO3,i)=>({ISO3,COUNTRY:'Country '+i,DATE:SNAP.mpox.asof,TOTAL_CONF_CASES:i+1,NEW_CONF_CASES:i+1}));
+    return {'@odata.count':value.length,value};};
+   window.fetch=async url=>{__requestCount++;if(__failure==='hang')return new Promise(()=>{});if(__failure==='http')return {ok:false,status:503};if(String(url)===WHO_CASES)return {ok:true,json:async()=>__whoFixture()};if(String(url)===OWID_CSV)return {ok:true,text:async()=>__mpoxCSV};return {ok:true,json:async()=>structuredClone(String(url)===COVID_ALL?__covidAll:__covidCountries)};};
   },now);
   const state=()=>page.evaluate(()=>({snapshot:JSON.stringify(SNAP),status:structuredClone(OUTBREAK_STATUS),source:document.querySelector('#srcchip').textContent}));
   await check('complete valid public responses commit only after validation with distinct source status',async()=>{
    await page.evaluate(()=>refresh());const r=await state();assert.ok(Object.values(r.status).every(s=>s.state==='downloaded'&&s.downloadedAt&&!s.error));assert.match(r.source,/mpox: downloaded.*covid: downloaded/);evidence.push({case:'outbreak valid refresh',status:r.status});
+  });
+  await check('WHO country cases exclude undated changes and reject incomplete, duplicated, regressed or inconsistent reports',async()=>{
+   await page.evaluate(()=>{
+    const data=__whoFixture(),a=data.value[0];
+    const parse=()=>readWHOReports(data,SNAP.who,SNAP.mpox);
+    data.value.push({...a,DATE:null,TOTAL_CONF_CASES:99,NEW_CONF_CASES:98});data['@odata.count']++;
+    const accepted=parse();if(accepted.excluded!==1||accepted.countries.find(x=>x.iso===a.ISO3).cases!==1)throw Error('Undated change counted');
+    const reject=()=>{try{parse()}catch{return}throw Error('Accepted invalid WHO reports')};
+    data['@odata.count']--;reject();data['@odata.count']++;
+    data['@odata.nextLink']='next';reject();delete data['@odata.nextLink'];
+    data.value.push({...a});data['@odata.count']++;reject();data.value.pop();data['@odata.count']--;
+    a.NEW_CONF_CASES=2;reject();a.NEW_CONF_CASES=1;
+    a.DATE='2022-01-01';reject();a.DATE='2099-01-01';reject();
+   });
+   await page.locator('.pdSwitch button').getByText('WHO cases',{exact:true}).click();
+   assert.equal(await page.locator('.pdChart .pdRow').count(),147);
+   await page.locator('.pdSwitch button').getByText('OWID cases',{exact:true}).click();
+   assert.equal(await page.locator('.pdChart .pdRow').count(),await page.evaluate(()=>SNAP.mpox.countries.length));
   });
   const good=await state();
   async function reset(){await page.evaluate(good=>{SNAP=JSON.parse(good.snapshot);window.__mpoxCSV=__validMpoxCSV;window.__covidAll=structuredClone(__validCovidAll);window.__covidCountries=structuredClone(__validCovidCountries);window.__failure=null;},good);}
@@ -109,7 +130,7 @@ try{
    }
   });
   await check('simultaneous Refresh calls share one transaction and cannot race a newer result',async()=>{
-   await reset();const r=await page.evaluate(async()=>{__requestCount=0;const first=refresh(),second=refresh(),same=first===second;await Promise.all([first,second]);return {same,requests:__requestCount};});assert.equal(r.same,true);assert.equal(r.requests,3);
+   await reset();const r=await page.evaluate(async()=>{__requestCount=0;const first=refresh(),second=refresh(),same=first===second;await Promise.all([first,second]);return {same,requests:__requestCount};});assert.equal(r.same,true);assert.equal(r.requests,4);
   });
   await check('HTTP failure retains successful downloads and labels their retained vintage',async()=>{
    await reset();const before=(await state()).snapshot;await page.evaluate(()=>{__failure='http';return refresh();});const r=await state();assert.equal(r.snapshot,before);assert.match(r.source,/unavailable.*retaining download/);assert.ok(Object.values(r.status).every(s=>s.error.includes('HTTP503')||s.error.includes('HTTP 503')));

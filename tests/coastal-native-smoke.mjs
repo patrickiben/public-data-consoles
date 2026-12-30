@@ -140,6 +140,46 @@ try{
   await page.evaluate(()=>CWR.setPage('context'));await page.evaluate(()=>CWR.loadContext('red-tide'));assert.match(await page.locator('#context-result').textContent(),/Offline public sample/);assert.equal(await page.locator('#context-map circle').count(),1);
   await page.route('**/HAB_Current_Web_Layer/**',route=>route.fulfill({status:503,body:'fixture failed retry'}));await page.evaluate(()=>CWR.loadContext('red-tide'));assert.match(await page.locator('#context-result').textContent(),/last successful retrieval/);assert.equal(await page.locator('#context-map circle').count(),1);await page.unroute('**/HAB_Current_Web_Layer/**');await page.evaluate(()=>CWR.loadContext('red-tide'));assert.doesNotMatch(await page.locator('#context-status').textContent(),/HTTP 503/);
   await page.evaluate(()=>CWR.loadContext('power'));assert.match(await page.locator('#context-status').textContent(),/unavailable, not zero outages/);
+  assert.match(await page.locator('#context-result').textContent(),/Record count unknown/);
+  assert.doesNotMatch(await page.locator('#context-result').textContent(),/0 records/);
+  await page.route('https://ornl.opendatasoft.com/**',route=>{
+   const data=new URL(route.request().url()).pathname.endsWith('/records')
+    ? {total_count:1,results:[{name:'Test provider',county:'Pinellas',state:'Florida',metersaffected:2}]}
+    : {metas:{default:{metadata_processed:isoAt(0),data_processed:isoAt(-90)}}};
+   return route.fulfill({json:data});
+  });
+  await page.evaluate(()=>CWR.loadContext('power'));
+  assert.match(await page.locator('#context-status').textContent(),/outside the one-hour window/);
+  assert.doesNotMatch(await page.locator('#context-result').textContent(),/Test provider/);
+  await page.route('**/catalog/datasets/odin-real-time-outages-county',route=>route.fulfill({json:{metas:{default:{data_processed:isoAt(-10)}}}}));
+  await page.evaluate(()=>CWR.loadContext('power'));
+  assert.match(await page.locator('#context-result').textContent(),/Test provider/);
+  let release,notify;
+  const wait=new Promise(resolve=>{release=resolve}),started=new Promise(resolve=>{notify=resolve});
+  let calls=0;
+  await page.route('**/HAB_Current_Web_Layer/**',async route=>{
+   const older=++calls===1;
+   if(older){notify();await wait;}
+   await route.fulfill({json:{features:[{attributes:{LOCATION:older?'Late sample':'Winning sample'},geometry:{x:-82.64,y:27.77}}]}});
+  });
+  const slow=page.evaluate(()=>CWR.loadContext('red-tide'));await started;
+  try{await page.evaluate(()=>CWR.loadContext('red-tide'));}finally{release();}
+  await slow;
+  assert.equal(await page.evaluate(()=>CWR.contextState['red-tide'].features[0].properties.LOCATION),'Winning sample');
+  assert.match(await page.locator('#context-result').textContent(),/Winning sample/);
+  let callsFema=0;
+  await page.route('**/NFHL/MapServer/28/query?*',route=>{
+   if(++callsFema===1)return route.abort('connectionreset');
+   return route.fulfill({json:{features:[{attributes:{FLD_ZONE:'AE'},geometry:{x:-82.64,y:27.77}}]}});
+  });
+  await page.evaluate(()=>CWR.loadContext('layer-6'));
+  assert.equal(callsFema,2);
+  assert.equal(await page.evaluate(()=>CWR.contextState['layer-6'].features.length),1);
+  await page.route('**/NFHL/MapServer/28/query?*',route=>{callsFema++;return route.fulfill({status:429,body:''})});
+  await page.evaluate(()=>CWR.loadContext('layer-6'));
+  assert.equal(callsFema,3);
+  assert.match(await page.locator('#context-status').textContent(),/HTTP 429/);
+  assert.match(await page.locator('#context-result').textContent(),/last successful retrieval/);
   await page.evaluate(()=>CWR.loadContext('beach-sites'));assert.match(await page.locator('#context-status').textContent(),/No key is requested/);
  });
 

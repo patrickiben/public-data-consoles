@@ -1653,6 +1653,7 @@ const CATCOL={0:'#34c98a',1:'#f0b429',2:'#f97316',3:'#ef5350',4:'#b46ff0'};
 CATLAB.unknown='status unavailable';CATCOL.unknown='#7e93ad';
 const sevOf=c=>CAT[c]!=null?CAT[c]:null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const observationTime=stamp=>typeof stamp==='string'&&Number.isFinite(Date.parse(stamp))&&!/^0001-01-01/.test(stamp.trim())?stamp:null;
 const recent=(stamp,hours)=>Number.isFinite(Date.parse(stamp))&&Date.now()-Date.parse(stamp)>=-3600000&&Date.now()-Date.parse(stamp)<=hours*3600000;
 const number=v=>(typeof v!=='number'&&typeof v!=='string')||typeof v==='string'&&!v.trim()||!Number.isFinite(+v)||+v===-9999?null:+v;
 function convertUnit(value,from,to){const units={ft:['length',1],m:['length',3.280839895],cfs:['flow',1],kcfs:['flow',1000],cms:['flow',35.3146667],'m3/s':['flow',35.3146667]};const a=units[String(from).toLowerCase()],b=units[String(to).toLowerCase()];return number(value)!=null&&a&&b&&a[0]===b[0]?number(value)*a[1]/b[1]:null;}
@@ -1661,7 +1662,7 @@ function thresholdLadder(d,unit){const flow=['cfs','kcfs','cms','m3/s'].includes
 function matchedImpacts(n){const observed=recent(n.observedAt,6)?number(n.stage):null,forecast=recent(n.forecastAt,24)&&Date.parse(n.crestTime)>=Date.now()?number(n.crest):null;return (n.impacts||[]).flatMap(row=>{const stage=convertUnit(row.stage,n.impactUnit,n.unit);if(stage==null||typeof row.statement!=='string'||!row.statement.trim())return [];const basis=observed!=null&&observed>=stage?'observed':forecast!=null&&forecast>=stage?'forecast':null;return basis?[{statement:row.statement,threshold:stage,unit:n.unit,basis,validTime:basis==='observed'?n.observedAt:n.crestTime,issuedAt:basis==='forecast'?n.forecastAt:null}]:[];}).sort((a,b)=>b.threshold-a.threshold);}
 const responseState=window.RiverPropagationResponse={context:'St. Louis, MO',nodes:[],checkedAt:null,loading:true};
 let responseRun=0;
-function resetResponse(context){responseState.context=context;responseState.nodes=[];responseState.loading=true;responseState.checkedAt=new Date().toISOString();}
+function resetResponse(context){responseState.context=context;responseState.nodes=[];responseState.loading=true;responseState.checkedAt=null;responseState.focusLid=null;}
 const map=L.map('map',{zoomControl:true}).setView([38.5,-90],7);
 // Standard public OSM tiles need no account or API key. Browser caching and Referer stay intact.
 // Request only the visible viewport; no offline tile download or prefetch.
@@ -1674,7 +1675,7 @@ basemap.on('tileerror',()=>{basemapNotice.textContent='Some basemap tiles are un
 if(/^https?:$/.test(location.protocol))basemap.addTo(map);else if(basemapNotice){basemapNotice.textContent='Map tiles are available over HTTP(S). Data panels and overlays remain usable in this local file.';basemapNotice.style.display='block';}
 let G=L.layerGroup().addTo(map);
 const lg=L.control({position:'bottomright'});lg.onAdd=function(){const d=L.DomUtil.create('div','legend');d.innerHTML='<b>Gauge status</b><br><i style="background:#34c98a"></i>normal<br><i style="background:#f0b429"></i>action<br><i style="background:#f97316"></i>minor<br><i style="background:#ef5350"></i>moderate<br><i style="background:#b46ff0"></i>major<br><span style="color:#9fb6cf">→ arrow = flow direction</span>';return d;};lg.addTo(map);
-$('method').textContent='NOAA upstream/downstream gauge links define the inspected main-stem corridor. Elevated categories identify gauges for review, not causal source attribution. Each forecast peak is taken from its NOAA hydrograph. Time until a peak and differences between forecast peaks are separate quantities; neither is a measured wave travel time or an evacuation deadline. Gauge coverage is limited to this inspected chain.';
+$('method').textContent='The corridor excludes identified tide and inundation sensors. NOAA upstream/downstream gauge links define the inspected main-stem corridor. Elevated categories identify gauges for review, not causal source attribution. Each forecast peak is taken from its NOAA hydrograph. Time until a peak and differences between forecast peaks are separate quantities; neither is a measured wave travel time or an evacuation deadline. Gauge coverage is limited to this inspected chain.';
 $('src').innerHTML='Source: NOAA National Water Prediction Service (api.water.noaa.gov/nwps) — gauge observations, forecasts, flood thresholds and the upstream/downstream stream-network links. Geocoding: Zippopotam.us &amp; OpenStreetMap Nominatim. All public, no key; runs in your browser.';
 
 /* ---- geocode ---- */
@@ -1683,33 +1684,36 @@ async function geocode(qq){const q=qq.trim();if(!q)return null;
  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q='+encodeURIComponent(q),{headers:{'Accept':'application/json'}});const j=await r.json();if(j&&j.length)return {lat:+j[0].lat,lon:+j[0].lon,name:j[0].display_name.split(',').slice(0,2).join(',')};}catch(e){}
  return null;}
 
+// NOAA lists tide heights and above-ground sensors alongside river stages.
+const nonRiver=g=>/\btid(?:e|al)\b|\bNOS station\b|\b(?:MHHW|MLLW|MSL|STND|AGL)\b|\binundation sensor\b/i.test(g?.name||'')||/^HM/i.test(g?.pedts?.observed||'');
+const riverCandidate=g=>typeof g?.lid==='string'&&g.lid.trim()&&Number.isFinite(g.latitude)&&Number.isFinite(g.longitude)&&!nonRiver(g);
 async function nearestGauge(lat,lon){const d=0.6;
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);let j;try{const r=await fetch('https://api.water.noaa.gov/nwps/v1/gauges?srid=EPSG_4326&bbox.xmin='+(lon-d)+'&bbox.xmax='+(lon+d)+'&bbox.ymin='+(lat-d)+'&bbox.ymax='+(lat+d),{signal:controller.signal});if(!r.ok)throw new Error('NOAA lookup HTTP '+r.status);j=await r.json();if(j.error||!Array.isArray(j.gauges))throw new Error('NOAA lookup schema unavailable');}finally{clearTimeout(timer);}
- let best=null,bd=1e9;(j.gauges||[]).forEach(g=>{if(!g.latitude)return;const dd=Math.hypot((g.latitude-lat)*69,(g.longitude-lon)*55);if(dd<bd){bd=dd;best=g;}});
+ const j=await noaaJSON('https://api.water.noaa.gov/nwps/v1/gauges?srid=EPSG_4326&bbox.xmin='+(lon-d)+'&bbox.xmax='+(lon+d)+'&bbox.ymin='+(lat-d)+'&bbox.ymax='+(lat+d));if(!j||!Array.isArray(j.gauges))throw new Error('NOAA gauge lookup unavailable');
+ let best=null,bd=1e9;j.gauges.filter(riverCandidate).forEach(g=>{const dd=Math.hypot((g.latitude-lat)*69,(g.longitude-lon)*55);if(dd<bd){bd=dd;best=g;}});
  return best?best.lid:null;}
 
 const cache={},cacheTime={};
-async function gj(lid){if(cache[lid]&&Date.now()-(cacheTime[lid]||0)<5*60000)return cache[lid];try{const c=new AbortController(),to=setTimeout(()=>c.abort(),8000);let d;try{const r=await fetch(NWPS+lid,{signal:c.signal});if(!r.ok)throw new Error('NOAA metadata HTTP '+r.status);d=await r.json();}finally{clearTimeout(to);}if(!d||d.error||String(d.lid).toLowerCase()!==String(lid).toLowerCase()||!Number.isFinite(d.latitude)||!Number.isFinite(d.longitude))throw new Error('Invalid NOAA gauge metadata');cache[lid]=d;cacheTime[lid]=Date.now();return d;}catch(e){return null;}}
+async function gj(lid){if(cache[lid]&&Date.now()-(cacheTime[lid]||0)<5*60000)return cache[lid];try{const d=await noaaJSON(NWPS+lid,8000);if(!d||d.error||String(d.lid).toLowerCase()!==String(lid).toLowerCase()||!Number.isFinite(d.latitude)||!Number.isFinite(d.longitude))throw new Error('Invalid NOAA gauge metadata');cache[lid]=d;cacheTime[lid]=Date.now();return d;}catch(e){return null;}}
 function node(d){if(!d||!d.latitude)return null;const cats=(d.flood&&d.flood.categories)||{};
  const ob=(d.status&&d.status.observed)||{},fo=(d.status&&d.status.forecast)||{};
  const cr=(d.flood&&d.flood.crests);const crArr=Array.isArray(cr)?cr:(cr&&typeof cr==='object'?Object.values(cr):[]);const crest=crArr.find(c=>c&&typeof c==='object'&&c.value!=null)||{};
  const unit=ob.primaryUnit||d.flood?.stageUnits||null;
  return {lid:d.lid,name:d.name||d.lid,lat:d.latitude,lon:d.longitude,up:d.upstreamLid,dn:d.downstreamLid,
-  stage:number(ob.primary),unit,obs:recent(ob.validTime,6)?ob.floodCategory||null:null,observedAt:ob.validTime||null,fcst:fo.floodCategory||null,
+  stage:recent(ob.validTime,6)&&ob.floodCategory!=='out_of_service'?number(ob.primary):null,unit,obs:recent(ob.validTime,6)&&sevOf(ob.floodCategory)!=null?ob.floodCategory:null,observedAt:observationTime(ob.validTime),fcst:fo.floodCategory||null,
   thr:cats,actionThreshold:thresholdOf(d,unit),thresholds:thresholdLadder(d,unit),impacts:Array.isArray(d.flood?.impacts)?d.flood.impacts:[],impactUnit:d.flood?.stageUnits,
   crest:null,crestTime:null,forecastAt:null,fcstTime:fo.validTime||null};}
 async function attachForecast(n){
  const reportedCategory=n.fcst;n.fcst=null;
- try{const c=new AbortController(),to=setTimeout(()=>c.abort(),8000);let r;try{r=await fetch(NWPS+n.lid+'/stageflow/forecast',{signal:c.signal});if(!r.ok)return;const j=await r.json();const issue=j.issuedTime;
+ try{const j=await noaaJSON(NWPS+n.lid+'/stageflow/forecast',8000);if(!j)return;const issue=j.issuedTime;
   // NWPS uses a year-one timestamp when no forecast has been issued.
   n.forecastAt=typeof issue==='string'&&!/^0001-01-01(?:T|\s|$)/i.test(issue.trim())&&Number.isFinite(Date.parse(issue))?issue:null;
-  if(!n.forecastAt||j.error||!Array.isArray(j.data)||!recent(n.forecastAt,24)){n.fcst=null;return;}const rows=j.data.map(p=>({stage:convertUnit(p.primary,j.primaryUnits||n.unit,n.unit),time:p.validTime})).filter(p=>p.stage!=null&&Number.isFinite(Date.parse(p.time))&&Date.parse(p.time)>=Date.now());if(rows.length){const peak=rows.reduce((a,b)=>b.stage>a.stage?b:a);n.crest=peak.stage;n.crestTime=peak.time;n.forecastRows=rows;n.fcst=reportedCategory;}else n.fcst=null;}finally{clearTimeout(to);}}catch(e){n.fcst=null;}
+  if(!n.forecastAt||j.error||!Array.isArray(j.data)||!recent(n.forecastAt,24)){n.fcst=null;return;}const rows=j.data.map(p=>({stage:convertUnit(p.primary,j.primaryUnits||n.unit,n.unit),time:p.validTime})).filter(p=>p.stage!=null&&Number.isFinite(Date.parse(p.time))&&Date.parse(p.time)>=Date.now());if(rows.length){const peak=rows.reduce((a,b)=>b.stage>a.stage?b:a);n.crest=peak.stage;n.crestTime=peak.time;n.forecastRows=rows;n.fcst=reportedCategory;}else n.fcst=null;}catch(e){n.fcst=null;}
 }
-async function attachObserved(n,previous){const source=NWPS+encodeURIComponent(n.lid)+'/stageflow/observed';try{const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000);let j;try{const r=await fetch(source,{signal:c.signal});if(!r.ok)throw new Error('NOAA observations HTTP '+r.status);j=await r.json();}finally{clearTimeout(timer);}if(j.error||!Array.isArray(j.data)||typeof j.primaryUnits!=='string')throw new Error('Missing observed series or units');const records=j.data.map(p=>({time:p.validTime,value:convertUnit(p.primary,j.primaryUnits,n.unit)})).filter(p=>Number.isFinite(Date.parse(p.time))&&p.value!=null&&Date.parse(p.time)>=Date.now()-8*86400000);if(!records.length||records.some(p=>Date.parse(p.time)>Date.now()))throw new Error('Empty/future observed series');n.history={records,source,unit:n.unit,latestAt:records.map(p=>p.time).sort().at(-1),checkedAt:new Date().toISOString(),retainedAfterFailure:false};}catch(error){n.history=previous?.history&&previous.unit===n.unit?{...previous.history,retainedAfterFailure:true}:null;}}
+async function attachObserved(n,previous){const source=NWPS+encodeURIComponent(n.lid)+'/stageflow/observed';try{const j=await noaaJSON(source);if(!j||j.error||!Array.isArray(j.data)||typeof j.primaryUnits!=='string')throw new Error('Missing observed series or units');const records=j.data.map(p=>({time:p.validTime,value:convertUnit(p.primary,j.primaryUnits,n.unit)})).filter(p=>Number.isFinite(Date.parse(p.time))&&p.value!=null&&Date.parse(p.time)>=Date.now()-8*86400000);if(!records.length||records.some(p=>Date.parse(p.time)>Date.now()))throw new Error('Empty/future observed series');n.history={records,source,unit:n.unit,latestAt:records.map(p=>p.time).sort().at(-1),checkedAt:new Date().toISOString(),retainedAfterFailure:false};}catch(error){n.history=previous?.history&&previous.unit===n.unit?{...previous.history,retainedAfterFailure:true}:null;}}
 
-async function buildChain(startLid){if(!await gj(startLid))return [];
+async function buildChain(startLid){const run=responseRun;if(!riverCandidate(await gj(startLid))||run!==responseRun)return [];
  const walk=async(dir,max)=>{const out=[];let lid=startLid,seen=new Set([startLid]);
-  for(let i=0;i<max;i++){const d=await gj(lid);if(!d)throw new Error('NOAA chain metadata unavailable for '+lid);if(!d[dir])break;if(seen.has(d[dir]))throw new Error('NOAA chain contains a repeated link');const next=await gj(d[dir]);if(!next)throw new Error('NOAA linked gauge unavailable: '+d[dir]);seen.add(d[dir]);out.push(d[dir]);lid=d[dir];}return out;};
+  for(let i=0;i<max;i++){const d=await gj(lid);if(run!==responseRun)return [];if(!d)throw new Error('NOAA chain metadata unavailable for '+lid);if(!d[dir])break;if(seen.has(d[dir]))throw new Error('NOAA chain contains a repeated link');const next=await gj(d[dir]);if(run!==responseRun)return [];if(!next)throw new Error('NOAA linked gauge unavailable: '+d[dir]);if(nonRiver(next))break;seen.add(d[dir]);out.push(d[dir]);lid=d[dir];}return out;};
  const [up,down]=await Promise.all([walk('upstreamLid',6),walk('downstreamLid',9)]);
  const order=[...up.reverse(),startLid,...down];const nodes=[];for(const l of order){const n=node(cache[l]);if(n)nodes.push(n);}
  return nodes;}
@@ -1785,8 +1789,60 @@ function listGauges(message){
  showGauge();
 }
 gaugePick.addEventListener('change',showGauge);
+// Each standalone reader shares a three-request pool across its NOAA lookups,
+// including response bodies. A fresh search never joins a superseded report.
+const noaaQueue=[],noaaPending=new Map(),noaaActive=new Set();
+let pauseUntil=0,delayMs=30000,lastRun=-Infinity,pausedRun=-1;
+function pauseNoaa(retry){
+ pausedRun=responseRun;
+ const now=Date.now(),seconds=retry&&/^\d+$/.test(retry.trim())?Number(retry):NaN;
+ const until=Number.isFinite(seconds)?now+seconds*1000:Date.parse(retry);
+ pauseUntil=Math.max(pauseUntil,Number.isFinite(until)&&until>now&&until<8.64e15?until:now+delayMs);
+ delayMs=Math.min(300000,delayMs*2);
+}
+function pauseNotice(){
+ return Date.now()<pauseUntil?'NOAA requests paused until '+new Date(pauseUntil).toISOString().replace('T',' ').slice(0,19)+' UTC. ':'';
+}
+function drainNoaa(){
+ while(noaaQueue.length&&noaaActive.size<3){
+  const job=noaaQueue.shift();
+  if(job.run!==responseRun||job.run===pausedRun||Date.now()<pauseUntil){job.resolve(null);continue;}
+  requestNoaa(job).then(job.resolve,job.reject);
+ }
+}
+async function requestNoaa(job){
+ const c=new AbortController(),timer=setTimeout(()=>c.abort(),job.ms);
+ noaaActive.add(c);
+ try{
+  const r=await fetch(job.url,{signal:c.signal,headers:{Accept:'application/json'}});
+  if(job.run!==responseRun)return null;
+  if(r.status===429){pauseNoaa(r.headers.get('Retry-After'));return null;}
+  if(!r.ok)return null;
+  const data=await r.json();
+  return job.run===responseRun&&!data?.error?data:null;
+ }catch(error){
+  // An opaque transport failure can hide a rate limit. Do not infer its HTTP status.
+  if(job.run===responseRun&&(error instanceof TypeError||error.name==='AbortError'))pauseNoaa(null);
+  return null;
+ }finally{clearTimeout(timer);noaaActive.delete(c);drainNoaa();}
+}
+function noaaJSON(url,ms=12000){
+ const run=responseRun,key=run+' '+url;
+ if(!noaaPending.has(key)){
+  const promise=new Promise((resolve,reject)=>{noaaQueue.push({url,ms,run,resolve,reject});drainNoaa();});
+  noaaPending.set(key,promise.finally(()=>noaaPending.delete(key)));
+ }
+ return noaaPending.get(key);
+}
+function beginRun(){
+ lastRun=Date.now();
+ const run=++responseRun;
+ for(const c of noaaActive)c.abort();
+ drainNoaa();
+ return run;
+}
 let activeLocation=null,refreshBusy=false;
-async function run(loc){activeLocation={...loc};const previous={...responseState},priorHTML={chain:$('chain').innerHTML,leverage:$('leverage').innerHTML};const runId=++responseRun;resetResponse(loc.name);$('status').innerHTML='<span class="muted"><span class="spin"></span> finding the nearest river gauge…</span>';
+async function run(loc){activeLocation={...loc};const previous={...responseState},priorHTML={chain:$('chain').innerHTML,leverage:$('leverage').innerHTML};const runId=beginRun();resetResponse(loc.name);$('status').innerHTML='<span class="muted"><span class="spin"></span> finding the nearest river gauge…</span>';
  gaugePick.disabled=true;
  gaugeValue.textContent='Checking the corridor near '+loc.name+'…';
  if(previous.context!==loc.name){
@@ -1798,11 +1854,13 @@ async function run(loc){activeLocation={...loc};const previous={...responseState
  let lid;try{lid=await nearestGauge(loc.lat,loc.lon);}catch(e){}if(runId!==responseRun)return;
  if(!lid)throw new Error('No current NOAA gauge lookup available near '+loc.name);
  $('status').innerHTML='<span class="muted"><span class="spin"></span> walking the upstream→downstream chain…</span>';
- const nodes=await buildChain(lid),focusNode=nodes.find(n=>n.lid===lid);await Promise.all([...nodes.map(attachForecast),...(focusNode?[attachObserved(focusNode,previous.nodes?.find(n=>n.lid===lid))]:[])]);if(runId!==responseRun)return;
+ const nodes=await buildChain(lid);if(runId!==responseRun)return;const focusNode=nodes.find(n=>n.lid===lid);await Promise.all([...nodes.map(attachForecast),...(focusNode?[attachObserved(focusNode,previous.nodes?.find(n=>n.lid===lid))]:[])]);if(runId!==responseRun)return;
  if(!nodes.length)throw new Error('Could not trace the NOAA gauge chain');
+ if(runId===pausedRun||Date.now()<pauseUntil)throw new Error('NOAA requests paused');
+ delayMs=30000;responseState.lastRefreshError=null;
  render(nodes,lid,loc.name);
- }catch(error){if(runId!==responseRun)return;const same=previous.context===loc.name&&previous.nodes?.length;if(same){Object.assign(responseState,previous,{loading:false,lastRefreshError:String(error)});$('chain').innerHTML=priorHTML.chain;$('leverage').innerHTML=priorHTML.leverage;}else{responseState.loading=false;responseState.nodes=[];$('chain').textContent='NOAA gauge order is unavailable for this place.';$('leverage').textContent='Ranking requires a verified chain of gauges.';} listGauges('Gauge reports unavailable. Try another town or check NOAA directly.'); $('status').textContent='Refresh unavailable. '+(same?'Last successful '+loc.name+' report retained; its observation and issue times still apply. ':'No current corridor report is available. ')+'Check NOAA directly; missing data is not an all-clear.';}}
-async function refreshSelected(){if(document.hidden||refreshBusy||!activeLocation)return;refreshBusy=true;try{await run({...activeLocation});}finally{refreshBusy=false;}}
+ }catch(error){if(runId!==responseRun)return;const same=previous.context===loc.name&&previous.nodes?.length;if(same){Object.assign(responseState,previous,{loading:false,lastRefreshError:String(error)});$('chain').innerHTML=priorHTML.chain;$('leverage').innerHTML=priorHTML.leverage;}else{responseState.loading=false;responseState.nodes=[];responseState.checkedAt=null;responseState.focus=null;responseState.focusLid=null;$('chain').textContent='NOAA gauge order is unavailable for this place.';$('leverage').textContent='Ranking requires a verified chain of gauges.';} listGauges('Gauge reports unavailable. Try another town or check NOAA directly.'); $('status').textContent='Refresh unavailable. '+pauseNotice()+(same?'Last successful '+loc.name+' report retained; its observation and issue times still apply. ':'No current corridor report is available. ')+'Check NOAA directly; missing data is not an all-clear.';}}
+async function refreshSelected(){if(document.hidden||refreshBusy||responseState.loading||!activeLocation||Date.now()-lastRun<60000||Date.now()<pauseUntil)return;refreshBusy=true;try{await run({...activeLocation});}finally{refreshBusy=false;}}
 setInterval(refreshSelected,5*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSelected();});
 
 let searchRun=0;

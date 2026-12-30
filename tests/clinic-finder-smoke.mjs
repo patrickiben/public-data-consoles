@@ -213,6 +213,10 @@ async function open(options = {}, contextOptions = {}) {
       }, radius);
     }
     if (url.hostname === 'overpass-api.de' || url.hostname === 'maps.mail.ru') {
+      if (opt.partialFirst && !log.sentPartial) {
+        log.sentPartial = true;
+        return json({ remark: 'runtime error: Query timed out', elements: cityOsm().slice(0, 1) });
+      }
       // The page tries overpass-api.de twice; a second try in a row is answered as the fallback attempt.
       const main = !log.overpassRetry;log.overpassRetry = !log.overpassRetry;
       const q = decodeURIComponent((request.postData() || '').replace(/^data=/, '').replace(/\+/g, ' '));
@@ -280,6 +284,37 @@ const CITY_HRSA_ORDER = ['hrsa:1001', 'hrsa:1002', 'hrsa:1004', 'hrsa:1005', 'hr
 const CITY_OSM_ORDER = ['osm:node/9001', 'osm:node/9003', 'osm:way/9002', 'osm:node/9008', 'osm:node/9005'];
 
 try {
+  // An interrupted Overpass reply must never satisfy Retry or replace the complete list in memory.
+  {
+    const t = await open({ partialFirst: true, clock: true }, { viewport: { width: 320, height: 760 } });
+    const { page, log } = t;
+    const query = CITY_QUERY;
+    const calls = () => log.requests.filter(u => u.includes('overpass-api.de')).length;
+    const read = () => page.evaluate(() => window.ClinicResponse.sources.osm);
+    await search(page, query, 1);
+    assert.equal(await state(page, 'osm'), 'partial');
+    assert.equal(calls(), 1);
+    await page.click('#status-osm [data-retry="osm"]');
+    await settled(page, 1);
+    assert.equal(calls(), 2, 'Retry must reach the provider after an interrupted response');
+    const complete = await read();
+    assert.equal(complete.status, 'ok');
+    assert.ok(complete.count > 1);
+    assert.equal(complete.dataDate, '2026-10-30T17:17:16Z');
+    assert.ok(complete.checkedAt);
+    await page.clock.fastForward(60000);
+    await search(page, query, 2);
+    assert.equal(calls(), 2);
+    assert.deepEqual(await read(), complete, 'reading a cached answer cannot advance its check time');
+    assert.match(await text(page, '#status-osm'), /reused/i);
+    await noSideScroll(page, 'cached listing status');
+    await page.clock.fastForward(15 * 60000);
+    await search(page, query, 3);
+    assert.equal(calls(), 3, 'a repeat after the cache window must ask again');
+    assert.notEqual((await read()).checkedAt, complete.checkedAt);
+    assert.doesNotMatch(await text(page, '#status-osm'), /reused/i);
+    await finish(t, 'partial retry, reuse and expiry');
+  }
   // 1. Idle state and the city happy path: two lists nearest first, cost wording, card contents, escaping, map, privacy.
   {
     const t = await open();
