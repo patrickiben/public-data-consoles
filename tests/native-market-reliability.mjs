@@ -27,6 +27,7 @@ async function scenario(name,run){
  await context.route('**/*',async route=>{
   const u=new URL(route.request().url());if(u.origin===origin)return route.continue();
   const json=(body,status=200)=>route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)}).catch(()=>{});
+  if(state.daily&&u.href==='https://pubmarks.github.io/datasets/stocks/AAPL/ohlcv.csv')return route.fulfill({body:state.daily,contentType:'text/plain'});
   if(u.pathname==='/api/v3/depth'){
    state.requests.push({type:'book',symbol:u.searchParams.get('symbol')});if(state.books==='offline')return route.abort();
    const body=structuredClone(state.book),status=state.books==='error'?503:200;
@@ -37,7 +38,9 @@ async function scenario(name,run){
   else if(u.hostname==='api.frankfurter.dev'){type='fx';id='FX';}
   else if(u.hostname==='api.allorigins.win'){type='equity';symbol=decodeURIComponent(new URL(u.searchParams.get('url')).pathname.split('/').at(-1));id=symbol==='^VIX'?'VIX':symbol;}
   else return route.abort();
-  state.requests.push({type,id});if(state.market==='offline')return route.abort();
+  state.requests.push({type,id});
+  if(id==='AAPL'&&state.apple)return json({contents:JSON.stringify({chart:{error:null,result:[state.apple]}})});
+  if(state.market==='offline')return route.abort();
   let body;
   if(type==='fx'){
    const ids=['USDEUR','USDJPY','USDCHF','USDAUD'],day=Math.max(...ids.map(id=>state.baselines[id].last))+1,values={};
@@ -171,6 +174,42 @@ try{
   const saved=await page.evaluate(()=>[JSON.stringify(STORE),JSON.stringify(feedStatus),JSON.stringify(MARKET_STATE.results)]);
   assert.equal(await page.evaluate(()=>{const p=liveRefresh();cancelMarketRefresh();return p;}),false);
   assert.deepEqual(await page.evaluate(()=>[JSON.stringify(STORE),JSON.stringify(feedStatus),JSON.stringify(MARKET_STATE.results)]),saved);
+ });
+ await scenario('closing print waits for New York cutoff, then yields to a daily file and rechecks lagging files',async(page,state)=>{
+  await page.setViewportSize({width:320,height:800});
+  const anchor=await page.evaluate(()=>STORE.AAPL.dayk.slice(-5).map((d,i)=>[msToDateStr(dayToMs(d)),STORE.AAPL.close.at(i-5)]));
+  assert.equal(anchor.at(-1)[0],'2026-10-21');
+  const end=Date.parse('2026-10-22T20:00Z')/1000,start=end-23400;
+  const dates=anchor.map(([d])=>d),values=anchor.map(([,c])=>c);
+  const row={meta:{symbol:'AAPL',currency:'USD',instrumentType:'EQUITY',dataGranularity:'1d',
+    exchangeTimezoneName:'America/New_York',gmtoffset:-14400,currentTradingPeriod:{regular:{start,end}},
+    regularMarketTime:end,regularMarketPrice:344,regularMarketDayHigh:348,regularMarketDayLow:339,regularMarketVolume:900,fulldayPrice:346},
+    timestamp:[...dates.map(d=>Date.parse(d+'T13:30Z')/1000),start],
+    indicators:{quote:[{open:[...values,340],high:[...values,348],low:[...values,339],volume:[1,2,3,4,5,900],close:[...values,null]}]}};
+  const check=async(iso,stamp)=>{
+   row.meta.regularMarketTime=stamp;
+   await page.clock.setSystemTime(new Date(iso));
+   await page.evaluate(()=>liveRefresh());
+   return page.evaluate(()=>[STORE.AAPL.src,STORE.AAPL.close.at(-1),!!STORE.AAPL.pendingClose,MARKET_STATE.results.AAPL.lag]);
+  };
+  state.apple=row;
+  const initial=await check('2026-10-22T20:29Z',end);
+  assert.deepEqual(initial,['Snapshot',values.at(-1),false,0]);
+  assert.deepEqual(await check('2026-10-22T20:31Z',end+1),['Snapshot',values.at(-1),false,1]);
+  assert.deepEqual(await check('2026-10-22T20:32Z',end),['Yahoo download (proxy)',344,true,0]);
+  assert.match(await page.locator('#feeds').textContent(),/Provisional closing prices/);
+  const csv=extra=>'date,open,high,low,close,volume\n'+[...anchor,...extra].map(([d,c])=>[d,c,c,c,c,1000].join(',')).join('\n');
+  state.apple=null;
+  state.daily=csv([]);
+  await check('2026-10-22T20:33Z',end);
+  assert.deepEqual(await page.evaluate(()=>[STORE.AAPL.close.at(-1),STORE.AAPL.pendingClose]),[344,true]);
+  state.daily=csv([['2026-10-22',344.25]]);
+  assert.deepEqual(await check('2026-10-23T20:28Z',end),['Pubmarks',344.25,false,0]);
+  state.daily=csv([['2026-10-22',344.25],['2026-10-23',345]]);
+  assert.deepEqual(await check('2026-10-23T20:32Z',end),['Pubmarks',345,false,0]);
+  assert.equal(await page.evaluate(()=>MARKET_STATE.results.AAPL.cached),false);
+  await check('2026-10-23T20:42Z',end);
+  assert.equal(await page.evaluate(()=>MARKET_STATE.results.AAPL.cached),true);
  });
  console.log('PASS '+count+' actual native market reliability groups');
 }finally{await browser.close();for(const socket of sockets)socket.destroy();await new Promise(resolve=>server.close(resolve));}

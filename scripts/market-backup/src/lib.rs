@@ -40,15 +40,41 @@ fn session(d: NaiveDate) -> bool {
     }
     true
 }
+// Wait 30 minutes from the New York closing bell. This covers the later VIX
+// calculation and leaves time for delayed quotes. Use Eastern time supplied
+// by the browser's timezone database, including daylight saving changes.
+fn close_minute(d: NaiveDate) -> i32 {
+    let early = matches!((d.month(), d.day(), d.weekday()),
+        (11, 23..=29, Weekday::Fri) | (12, 24, _) | (7, 3, _));
+    if early && session(d) { 13 * 60 } else { 16 * 60 }
+}
+
+fn epoch_day(day:i32) -> Option<NaiveDate> {
+    NaiveDate::from_yo_opt(1970,1)?.checked_add_signed(chrono::TimeDelta::days(day.into()))
+}
+
+// Return a ceiling on permissible dates, never a substitute observation.
+// Weekends, holidays and VIX-only dates are handled by the session checks.
+pub fn ceiling(day:i32,minute:i32) -> i32 {
+    let Some(d)=epoch_day(day) else {return -1};
+    if !(2026..=2100).contains(&d.year()) || !(0..1440).contains(&minute) {return -1}
+    if minute<close_minute(d)+30 {day-1} else {day}
+}
+
+pub fn missing(last:i32,through:i32) -> i32 {
+    let Some(span)=through.checked_sub(last) else {return 2};
+    if !(0..=7).contains(&span) || epoch_day(through).is_none() {return 2}
+    (last+1..=through).filter(|&k|epoch_day(k).is_some_and(session)).take(2).count() as i32
+}
+
 // Check each new primary observation against the same calendar as the backup.
 // Inputs are whole days since 1970-01-01. VIX may trade on a stock holiday.
 pub fn daily_step(previous:i32,next:i32,vix:bool)->bool {
     let Some(delta)=next.checked_sub(previous) else {return false};
     if !(1..=7).contains(&delta) {return false}
-    let day=|k:i32|NaiveDate::from_yo_opt(1970,1)?.checked_add_signed(chrono::TimeDelta::days(k.into()));
-    let Some(last)=day(next) else {return false};
+    let Some(last)=epoch_day(next) else {return false};
     if !(2026..=2100).contains(&last.year()) || !weekday(last) || (!vix&&!session(last)) {return false}
-    !(previous+1..next).any(|k|day(k).is_none_or(session))
+    !(previous+1..next).any(|k|epoch_day(k).is_none_or(session))
 }
 
 fn rows(body:&str,id:&str,from:NaiveDate)->Check<Vec<Row>> {
@@ -134,6 +160,52 @@ fn check(id:&str,anchor:&[Row],data:&[Row],today:NaiveDate) -> Check<Vec<(i64,f6
     Ok(output)
 }
 
+// Recover a missing *last* daily field only from the very same regular-session
+// closing print. Require the full previous five-date overlap and check all the
+// intervening dates. A late trade, a generic last price or an index is ineligible.
+fn closing_rows(body:&str,id:&str,from:NaiveDate,through:NaiveDate)->Check<Vec<Row>> {
+    let data:Value=serde_json::from_str(body).map_err(|_|"Invalid price response")?;
+    let meta=&data["meta"];
+    let kind=if matches!(id,"AAPL"|"MSFT"|"NVDA") {"EQUITY"} else {"ETF"};
+    if id=="VIX" || meta["symbol"]!=id || meta["currency"]!="USD" ||
+        meta["instrumentType"]!=kind || meta["dataGranularity"]!="1d" ||
+        meta["exchangeTimezoneName"]!="America/New_York" {
+        return Err("Wrong price source")
+    }
+    let stamps=data["timestamp"].as_array().ok_or("Missing timestamps")?;
+    let n=stamps.len();
+    let q=&data["indicators"]["quote"][0];
+    if !(6..=10000).contains(&n) || data["indicators"]["quote"].as_array().is_none_or(|a|a.len()!=1)
+        || ["open","high","low","close","volume"].iter().any(|k|q[*k].as_array().is_none_or(|a|a.len()!=n))
+        || !q["close"][n-1].is_null() {return Err("Expected a missing final close")}
+    let mut out=Vec::new();
+    for (i,stamp) in stamps.iter().enumerate(){
+        let t=stamp.as_i64().and_then(|s|chrono::DateTime::from_timestamp(s,0)).ok_or("Bad quote time")?;
+        let d=t.date_naive();
+        if d<from {continue}
+        if i+1<n {
+            out.push((d,number(&q["close"][i])?));
+            continue
+        }
+        if !session(d)||d!=through{return Err("Unexpected session for closing print")}
+        // The browser independently checks the time in America/New_York.
+        let hours=match meta["gmtoffset"].as_i64(){Some(-14400)=>4,Some(-18000)=>5,_=>return Err("Invalid offset")};
+        let start=d.and_hms_opt(9+hours,30,0).ok_or("Bad open")?.and_utc().timestamp();
+        let end=start+i64::from(close_minute(d)-570)*60;
+        let regular=&meta["currentTradingPeriod"]["regular"];
+        if t.timestamp()!=start || regular["start"]!=start || regular["end"]!=end ||
+            meta["regularMarketTime"]!=end {return Err("Not a closing print")}
+        let (o,h,l,c)=(number(&q["open"][i])?,number(&q["high"][i])?,
+            number(&q["low"][i])?,number(&meta["regularMarketPrice"])?);
+        if (number(&meta["regularMarketDayHigh"])?-h).abs()>0.005001 ||
+           (number(&meta["regularMarketDayLow"])?-l).abs()>0.005001 ||
+           q["volume"][i].as_u64().is_none_or(|x|x==0) || q["volume"][i]!=meta["regularMarketVolume"] ||
+           o<l || o>h || c<l-0.0001 || c>h+0.0001 {return Err("Closing fields disagree")}
+        out.push((d,c));
+    }
+    Ok(out)
+}
+
 pub fn validate(request:&[u8])->Check<String>{
     if request.len()>LIMIT+4096 {return Err("Oversized history")}
     let text=std::str::from_utf8(request).map_err(|_|"Invalid text")?;
@@ -147,7 +219,19 @@ pub fn validate(request:&[u8])->Check<String>{
         anchor.push((date(item[0].as_str().ok_or("Missing session")?)?,number(&item[1])?));
     }
     let from=anchor.first().ok_or("Empty baseline")?.0;
-    let data=rows(body,id,from)?;
+    let data=if meta["kind"]=="closing-print" {
+        closing_rows(body,id,from,date(meta["through"].as_str().ok_or("Missing session")?)?)?
+    }else{rows(body,id,from)?};
+    if let Some(value)=meta.get("through") {
+        let through=date(value.as_str().ok_or("Missing cutoff")?)?;
+        let newest=data.last().ok_or("Empty history")?.0;
+        if through>today || (today-through).num_days()>1 || newest>through {
+            return Err("Outside completed price window")
+        }
+        if newest.iter_days().skip(1).take_while(|d|*d<=through).filter(|d|session(*d)).take(2).count()>1 {
+            return Err("Backup data out of date")
+        }
+    }
     let pairs=check(id,&anchor,&data,today)?;
     Ok(json!({"pairs":pairs}).to_string())
 }
@@ -161,6 +245,14 @@ mod browser {
 
     #[no_mangle]
     pub extern "C" fn calendar(previous:i32,next:i32,vix:bool)->bool {daily_step(previous,next,vix)}
+    #[no_mangle]
+    pub extern "C" fn through(day:i32,minute:i32)->i32 {ceiling(day,minute)}
+    #[no_mangle]
+    pub extern "C" fn lag(last:i32,through:i32)->i32 {missing(last,through)}
+    #[no_mangle]
+    pub extern "C" fn close_time(day:i32,vix:bool)->i32 {
+        epoch_day(day).map_or(1440,|d|close_minute(d)+if vix {15} else {0})
+    }
     #[no_mangle]
     pub extern "C" fn reserve(size:usize)->*mut u8 {
         if size>LIMIT+4096{return std::ptr::null_mut()}

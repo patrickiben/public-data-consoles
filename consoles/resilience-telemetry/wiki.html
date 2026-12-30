@@ -755,7 +755,7 @@ body .m-primary:hover{background:#48339f}
 </ul>
 
 <h3>Price updates</h3>
-<p>In <strong>Monitor</strong> the console checks the 51 histories on load and every ten minutes. Requests overlap the stored data by a week. The console refuses to join a new price more than seven calendar days after the previous one. Otherwise a change spanning weeks could appear as a single daily return. If an update fails, the affected series keeps its last accepted history, which may include earlier downloads.</p>
+<p>In <strong>Monitor</strong> the console checks all 51 histories on load and every ten minutes. It compares incoming prices with the stored history. A gap of more than seven calendar days would turn a change over several weeks into a single daily return, so the console rejects it. If a check fails, the previous history stays available.</p>
 <ul>
 <li><strong>Binance.US crypto</strong>: daily klines for BTC, ETH and SOL. Only validated data are accepted.</li>
 <li><strong>Frankfurter FX</strong> (api.frankfurter.dev, ECB reference rates): USD against EUR, JPY, CHF and AUD.</li>
@@ -764,8 +764,9 @@ body .m-primary:hover{background:#48339f}
 </ul>
 <p><strong>How the backup works.</strong> A daily file must match five consecutive stored closes at the join, within half a cent or 0.005 index points. The dashboard checks for missing U.S. stock sessions. Fund prices account for share splits and exclude reinvested distributions. VIX can have additional observation dates. The calculation matches markets by date.</p>
 <p><strong>Which VIX close wins?</strong> The dashboard checks DataHub for published Cboe closes, even when Yahoo works. Yahoo can extend that series when the five closing dates and prices at the join agree. The next Cboe release can replace a provisional Yahoo value.</p>
-<p><strong>How recent are the prices?</strong> The dashboard counts full U.S. stock sessions before today in UTC. It checks a backup if Yahoo misses a session. A daily file can lag by one session. If the only available download is older, the dashboard flags the delay. If a check fails, the previous history stays available.</p>
-<p>The browser uses daily files for local calculations and may reuse a recent check for up to an hour. Open <strong>Data sources</strong> to see which providers supplied the histories and how far they extend.</p>
+<p><strong>When does a session count?</strong> The dashboard allows 30 minutes for prices to arrive after the New York close. It checks for the new session at 4:30 p.m. Eastern on regular days and 1:30 p.m. on early closes. If one market is still missing, the network keeps the last date with observations for all 51 markets.</p>
+<p><strong>What does provisional mean?</strong> The dashboard checks same-day Yahoo stock and fund prices against the next daily file. If the last closing price is missing, it can use Yahoo’s regular market price stamped at the exact closing time. The session, trading range, volume and five earlier closes must agree. The daily file can replace this value. After-hours prices and the previous day’s price cannot fill the gap.</p>
+<p>Open <strong>Data sources</strong> to see the providers, observation dates and delays. The browser may reuse a current daily file for up to an hour. A missing session triggers another check at the next refresh. Pubmarks uses Yahoo upstream, so it can help with a relay outage but shares Yahoo’s publication delays.</p>
 <p>If a refresh changes no prices, nothing is recomputed. See <a href="#s12">Monitoring and backtests</a> for the panels that update when prices change.</p>
 
 <h3>Data health indicators</h3>

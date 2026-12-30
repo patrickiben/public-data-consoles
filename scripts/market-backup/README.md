@@ -8,6 +8,12 @@ The Rust library has no network access. It accepts a small metadata header with 
 
 The regular U.S. stock calendar includes early closes as sessions. An exceptional closure can cause a rejected extension. Check the exchange calendar before changing this rule. A later stock split can also make prices incompatible across the join. Keep the retained basis until the historical series has been reviewed. For VIX, a Yahoo observation beyond the published Cboe series is provisional.
 
+## Session timing
+
+The host reads the New York date and minute once per refresh. The Rust module counts a trading day 30 minutes after the closing bell. It applies the [NYSE calendar](https://www.nyse.com/trade/hours-calendars) for holidays and early closes. Check for exceptional closures and calendar changes when updating the snapshot. The ceiling limits eligible dates. The network still requires observations on a common date.
+
+For a missing final stock or fund close, the host can send the original quote response with `kind` set to `closing-print`. Both the New York clock and provider session must agree on the closing time. The validator checks the instrument, currency, daily interval, opening timestamp, high, low, volume, exact regular-market timestamp and five preceding closes. A qualifying price remains provisional until a daily observation replaces it. This path excludes VIX.
+
 ## Rebuild the embedded module
 
 Run from this directory with Rust 1.100.1 and the `wasm32-unknown-unknown` target installed. The lockfile pins all dependencies. The release build uses the following path mappings for the default Cargo home.
