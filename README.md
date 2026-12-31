@@ -50,6 +50,12 @@ that explains its methods.
 
 [Open the Coastal practice lab](https://patrickiben.github.io/public-data-consoles/tutorials/coastal-water-resilience/practice.html) to work through an example alongside the [console](https://patrickiben.github.io/public-data-consoles/consoles/coastal-water-resilience/).
 
+## Experimental composite measures
+
+Each of the 36 consoles has a summary for its own question. Open **Breakdown** to see the inputs, weights and how much the result changes when you remove one measure. Some pages need a location, selection or current report before they can show a number. Compare like reports within a console. Scores have different meanings across pages.
+
+[See all 36 definitions and the spatial CRT methods behind them](response-plans/composites/)
+
 ## Ten-parameter response plans
 
 Every console includes a checklist organized around the same ten numbered research dimensions. The three finder pages (Food Desert Oases, Free Clinic Finder and Free Public Bathroom Finder) serve people looking for a place, so they show the same plan in plain words, without the research names.

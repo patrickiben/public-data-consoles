@@ -19,7 +19,17 @@ try{
  await rejects('truncated response',reply([row('USA',year-1,5)],1,1,2),/truncated/);
  await rejects('all null series',reply([row('USA',year-1,null)]),/empty/);
  await rejects('excessive pagination',reply([row('USA',year-1,5)],1,999,999),/Incomplete/);
- await rejects('future source edition',[{page:1,pages:1,total:1,lastupdated:String(year+1)+'-01-01'},[row('USA',year-1,5)]],/source-update/);
+ // On December 31 the next January 1 is inside the allowed one-day window.
+ const savedNow=Date.now, edition=Date.UTC(year+1,0,1);
+ const boundary=[{page:1,pages:1,total:1,lastupdated:String(year+1)+'-01-01'},[row('USA',year-1,5)]];
+ try {
+   Date.now=()=>edition-86400001;
+   await rejects('source edition beyond one day',boundary,/source-update/);
+   Date.now=()=>edition-86400000;
+   globalThis.fetch=async()=>({ok:true,json:async()=>boundary});
+   const allowed=await W.fetchRows({codes:['USA'],indicator:ind,startYear:2000});
+   assert.equal(allowed.rows[0].value,5);passed++;
+ } finally { Date.now=savedNow; }
  await rejects('impossible source date',[{page:1,pages:1,total:1,lastupdated:'2026-02-30'},[row('USA',year-1,5)]],/source-update/);
  const aggregate={codes:['HIC','LMC'],indicator:ind,aggregateRemap:{XD:'HIC',XN:'LMC'}};
  const feed=rows=>{globalThis.fetch=async()=>({ok:true,json:async()=>reply(rows)});};

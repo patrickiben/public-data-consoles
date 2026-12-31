@@ -1836,6 +1836,244 @@ if(location.hash&&location.hash!=='#console-response'){const dest=document.getEl
 })();
 },{once:true});
 </script>
+<!-- PDC_COMPOSITE_START -->
+<script>
+// Read only the host's existing state. No network, storage or form submission.
+// Health pages build their primary workspace during DOMContentLoaded.
+document.addEventListener('DOMContentLoaded',function(){
+  'use strict';
+  const slug='medical-debt-assistant';
+  const bytes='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';
+  function read(){
+  const section = (label,fields,note) => {
+    const questions = fields.map(k => document.querySelector('.q[data-q="'+k+'"]'));
+    const usable = questions.every(q => q && q.querySelectorAll('.opt.on').length <= 1);
+    return {label,value:usable ? questions.filter(q => q.querySelector('.opt.on')).length : null,
+      min:0,max:fields.length,unit:'of '+fields.length,reverse:false,note};
+  };
+  const rows = [section('Collection history',['who','sold','recent'],'Who contacted you, whether the bill changed hands and when contact began.'),
+    section('Bill details',['itemized','surprise'],'Itemized charges and unexpected billing.'),
+    section('Hospital and credit',['np','credit'],'Hospital status and credit reporting.')];
+  return {title:'Bill review progress',scope:'Current questionnaire · this tab only',
+    meaning:'Higher means you have covered more of the three topics. Each topic counts equally.',
+    limit:'Any answer counts, including uncertainty. Progress says nothing about liability, eligibility or deadlines.',
+    rows,blocked:rows.some(r => r.value === null),message:'The seven questions must be available.',
+    watch:['.pdRead','#plan','.q']};
+}
+  const host=document.createElement('div');
+  host.id='console-composite';
+  const title=document.querySelector('h1');
+  const anchor=slug==='human-trafficking'?document.getElementById('help'):
+    slug==='resilience-telemetry'?document.querySelector('#pagetabs'):
+    slug==='coastal-water-resilience'?document.querySelector('.feedbar'):
+    document.querySelector('.pdFrame > .pdStatus')||title?.closest('header')||document.querySelector('header');
+  if(!anchor)return;
+  anchor.after(host);
+  const view=host.attachShadow({mode:'open'});
+  view.innerHTML=`<style>:host{
+  display:block;grid-column:1/-1;clear:both;min-width:0;
+  margin:14px auto;max-width:1280px;width:calc(100% - 24px);
+  --sheet:#fffefa;--ink:#192238;--muted:#45566a;--line:#c9d4d6;
+  --accent:#006860;--fill:#0c786d;--wash:#edf5f1;--track:#dbe7e2;--rule:#566999;
+  font:400 15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  text-align:left;letter-spacing:normal;color:var(--ink);container-type:inline-size;
+  scroll-margin-top:112px;overflow-wrap:anywhere;isolation:isolate;
+}
+:host([data-night]){
+  --sheet:#172538;--ink:#faf9ff;--muted:#c3d3dc;--line:#445970;--accent:#7de4d1;
+  --fill:#68d5be;--wash:#203648;--track:#365066;--rule:#afbcff;color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+section{background:var(--sheet);border:1px solid var(--line);border-radius:16px;color:var(--ink)}
+summary{padding:17px 20px;display:grid;grid-template-columns:auto minmax(0,1.5fr) minmax(160px,1fr) auto;gap:18px;align-items:center;cursor:pointer;border-radius:15px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:hover .more{text-decoration:underline}
+:focus-visible{outline:3px solid var(--rule);outline-offset:3px}
+.dial{position:relative;display:grid;align-content:center;justify-items:center;inline-size:82px;block-size:82px;line-height:1.1;font-variant-numeric:tabular-nums}
+.dial svg{width:100%;height:100%;position:absolute;inset:0;transform:rotate(-90deg)}
+#score{font-size:23px;letter-spacing:-.04em}
+#outof{font-size:12px;color:var(--muted);margin-top:2px}
+.name{font-size:19px;letter-spacing:-.02em;display:block;line-height:1.25;margin:2px 0 4px}
+.tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);font-weight:750}
+.scope,.hint,small,.note{display:block;color:var(--muted);font-size:14px;line-height:1.45}
+.driver{display:block;font-size:14px;color:var(--ink);font-weight:650;margin-top:4px}
+.more{color:var(--accent);font-weight:650;font-size:14px;display:flex;align-items:center;gap:8px;min-height:44px}
+.more::after{content:"";display:inline-block;border:solid currentColor;border-width:0 2px 2px 0;padding:3px;transform:rotate(45deg);margin:-3px 2px 0 0}
+details[open] .more::after{transform:rotate(225deg);margin-top:3px}
+.inside{border-top:1px solid var(--line);padding:16px 20px 20px}
+ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px;margin:12px 0 16px;padding:0}
+li{min-width:0;background:var(--wash);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:5px}
+li strong{font-size:17px;line-height:1.25}
+li b{color:var(--accent);font-size:15px}
+.track{display:block;height:6px;background:var(--track);border-radius:6px;margin:4px 0;overflow:hidden}
+.track i{height:100%;display:block;border-radius:6px;background:var(--fill)}
+li .omit{border-top:1px solid var(--line);margin-top:4px;padding-top:8px;font-weight:600}
+label{display:flex;align-items:center;gap:8px;font-weight:650;cursor:pointer;min-height:44px}
+input{height:20px;width:20px;accent-color:var(--accent);flex:none}
+.note{margin:7px 0 0}
+a{color:var(--accent);font-weight:600;display:inline-block;padding:11px 0;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.source{display:flex;gap:0 18px;flex-wrap:wrap}
+@container(max-width:840px){
+  summary{grid-template-columns:auto 1fr auto;gap:7px 14px;padding:15px}
+  .dial{grid-row:1/3}.intro{grid-column:2/-1}.detail{grid-column:2}.more{grid-column:3}
+}
+@container(max-width:560px){
+  summary{grid-template-columns:auto minmax(0,1fr);gap:8px 13px;padding:14px 14px 5px}
+  .dial{grid-row:1;inline-size:70px;block-size:70px}#score{font-size:21px}
+  .intro{grid-column:2}.name{font-size:18px}.detail,.more{grid-column:1/-1}
+  .more{margin-top:-6px}.inside{padding:14px}
+}
+@media(forced-colors:active){.track i{background:CanvasText}.dial svg{display:none}}
+@media print{summary{padding:6px}.more,label,.source{display:none}section{break-inside:avoid}:host{margin:0;width:100%}}</style>
+  <section aria-labelledby="name">
+    <details>
+      <summary>
+        <span class="dial">
+          <svg aria-hidden="true" viewBox="0 0 80 80" fill="none" stroke-width="5">
+            <circle cx="40" cy="40" r="36" stroke="var(--track)"/>
+            <circle id="arc" cx="40" cy="40" r="36" stroke="var(--fill)" pathLength="100" stroke-dasharray="0 100"/>
+          </svg>
+          <strong id="score">–</strong><span id="outof">of 100</span>
+        </span>
+        <span class="intro">
+          <span class="tag" id="tag">Experimental composite</span>
+          <strong id="name" class="name">Overall reading</strong>
+          <span class="scope" id="scope"></span>
+        </span>
+        <span class="detail"><span class="hint" id="hint"></span><span class="driver" id="driver"></span></span>
+        <span class="more">Breakdown</span>
+      </summary>
+      <div class="inside">
+        <strong id="limit"></strong>
+        <label hidden><input type="checkbox" id="compare">Try weights based on variation and correlation</label>
+        <div class="note" id="reference" role="status"></div>
+        <ul id="rows"></ul>
+        <p class="note" id="method"></p>
+        <div class="source"><a href="https://github.com/patrickiben/public-data-consoles/tree/main/response-plans/composites" rel="noreferrer">Calculation guide</a>
+        <a href="https://github.com/patrickiben/crt-design-demo#what-changed-in-the-december-2026-rework" rel="noreferrer">Spatial CRT study</a></div>
+      </div>
+    </details>
+  </section>`;
+  const el=id=>view.getElementById(id);
+  function theme(){
+    host.toggleAttribute('data-night',document.documentElement.matches('.dark,.annual-dark,[data-pd=dark],[data-pdc=dark],[data-theme=dark]')||
+      document.body.matches('.dark,[data-theme=dark]'));
+  }
+  const mode=new MutationObserver(theme);
+  for(const node of [document.documentElement,document.body])mode.observe(node,{attributes:true,attributeFilter:['class','data-pd','data-pdc','data-theme']});
+  theme();
+  const fmt=new Intl.NumberFormat('en-US',{maximumFractionDigits:4});
+  const fixed=x=>x.toFixed(1);
+  function calculate(rows,alt){
+    if(!kernel||rows.length<2||rows.length>12||new Set(rows.map(r=>r.label)).size!==rows.length)return null;
+    const data=new Float64Array(kernel.memory.buffer,kernel.buffer(),1034*rows.length);
+    for(let i=0;i<rows.length;i++){
+      const r=rows[i],p=r.peers,base=i*1034;
+      if(!r.label||!Number.isFinite(r.value)||!Number.isFinite(r.weight??1))return null;
+      if(p!=null){
+        if(!Array.isArray(p)||p.length<3||p.length>1024||!p.every(Number.isFinite))return null;
+      }else if(!Number.isFinite(r.min)||!Number.isFinite(r.max))return null;
+      data.set([r.value,r.min,r.max,r.reverse?1:0,r.weight??1,p?.length??0],base);
+      if(p)data.set(p,base+10);
+    }
+    const total=kernel.score(rows.length,alt?1:0);
+    if(!Number.isFinite(total))return null;
+    return {total,items:rows.map((r,i)=>Array.from(data.subarray(i*1034+6,i*1034+10)))};
+  }
+  function item(parent,tag,copy,cls){
+    const e=document.createElement(tag);
+    if(cls)e.className=cls;
+    e.textContent=copy;parent.append(e);return e;
+  }
+  let kernel=null,unavailable=false,queued=false,stamp='',seen='',watched=[];
+  const changes=new MutationObserver(queue);
+  const compare=el('compare');
+  function show(app){
+    const rows=Array.isArray(app.rows)?app.rows:[];
+    const base=app.blocked?null:calculate(rows,false);
+    const other=base&&app.paired===true?calculate(rows,true):null;
+    if(!other)compare.checked=false;
+    const result=compare.checked?other:base;
+    const fingerprint=JSON.stringify([app.title,app.scope,app.message,app.limit,app.meaning,unavailable,!!kernel,compare.checked,base,other,rows.map(r=>[r.label,r.value,r.unit,r.note,r.min,r.max,r.peers?.length,r.reverse])]);
+    if(fingerprint===stamp)return;
+    stamp=fingerprint;
+    el('name').textContent=app.title;
+    el('tag').textContent=compare.checked?'Experimental · alternative weights':'Experimental composite';
+    el('scope').textContent=app.scope||'';
+    el('score').textContent=result?fixed(result.total):'–';
+    el('outof').textContent=result?'of 100':'No score';
+    el('arc').setAttribute('stroke-dasharray',(result?result.total:0)+' 100');
+    el('hint').textContent=result?app.meaning:unavailable?'The calculation needs WebAssembly. The source panels remain available.':
+      !kernel?'Preparing the local calculation.':!app.blocked&&rows.length>=2?'The selected values or comparison group cannot support a score.':app.message||'The full set of comparable inputs is unavailable.';
+    el('limit').textContent=app.limit||'';
+    compare.parentElement.hidden=!other;
+    el('reference').textContent=other?'Default '+fixed(base.total)+' · Alternative '+fixed(other.total)+'. The alternative gives more weight to measures with distinct patterns and greater variation across the same peers.':'';
+    el('driver').textContent='';
+    if(result){
+      const top=result.items.reduce((a,r,i)=>r[2]>result.items[a][2]?i:a,0);
+      const tie=result.items.filter(r=>fixed(r[2])===fixed(result.items[top][2])).length>1;
+      el('driver').textContent=result.total===0?'No component adds points':tie?'Joint leaders · '+fixed(result.items[top][2])+' points each':rows[top].label+' · '+fixed(result.items[top][2])+' points';
+    }
+    const list=el('rows'); list.replaceChildren();list.hidden=!rows.length;
+    rows.forEach((r,i)=>{
+      const li=item(list,'li','');
+      item(li,'strong',r.label);
+      const raw=Number.isFinite(r.value)?fmt.format(r.value)+' '+(r.unit||''):'Missing';
+      const basis=r.peers?'Rank among '+r.peers.length:r.min!=null&&r.max!=null?'Scale '+fmt.format(r.min)+' to '+fmt.format(r.max):'';
+      item(li,'small',raw+(basis?' · '+basis:'')+(r.reverse?' · Lower values add more points':''));
+      if(result){
+        const [points,weight,part,without]=result.items[i];
+        const track=item(li,'span','','track');track.setAttribute('aria-hidden','true');
+        item(track,'i','').style.width=points+'%';
+        item(li,'b',fixed(part)+' points · '+fixed(weight)+'% weight');
+        item(li,'small',fixed(points)+' of 100 before weighting');
+        item(li,'span','Without this measure · '+fixed(without),'omit');
+      }
+      if(r.note)item(li,'small',r.note);
+    });
+    el('method').textContent=(rows.some(r=>r.peers)?'Rank uses the share of other observations below the selected value, counting ties by half. ':'')+
+      'Each measure runs from 0 to 100 after scaling. Weights sum to 100% before rounding. The omission check redistributes the remaining weights proportionally. Missing required inputs stop the score. Compare only the same scope and inputs.';
+  }
+  function update(){
+    queued=false;
+    if(document.hidden)return;
+    try {
+      const app=read();
+      const selectors=app.watch||[];
+      const nodes=selectors.flatMap(q=>Array.from(document.querySelectorAll(q))).filter(n=>!n.contains(host));
+      const key=JSON.stringify(selectors);
+      if(key!==seen||nodes.length!==watched.length||nodes.some((n,i)=>n!==watched[i])){
+        changes.disconnect();seen=key;watched=nodes;
+        nodes.forEach(n=>changes.observe(n,{childList:true,characterData:true,subtree:true}));
+      }
+      show(app);
+    }catch{
+      show({title:'Overall reading',message:'Waiting for the selected records. See the source panels for details.',rows:[]});
+    }
+  }
+  function queue(){
+    if(!queued){queued=true;requestAnimationFrame(update)}
+  }
+  view.querySelector('details').addEventListener('toggle',queue);
+  compare.addEventListener('change',update);
+  for(const type of ['input','change','click','reset','visibilitychange'])document.addEventListener(type,queue,true);
+  window.addEventListener('pageshow',queue);
+  setInterval(queue,60000);
+  queue();
+  async function prepare(){
+    try{
+      const source=Uint8Array.from(atob(bytes),c=>c.charCodeAt(0));
+      const {instance}=await WebAssembly.instantiate(source,{env:{log:Math.log,sqrt:Math.sqrt,cbrt:Math.cbrt}});
+      kernel=instance.exports;
+    }catch{unavailable=true}
+    queue();
+  }
+  requestAnimationFrame(()=>setTimeout(prepare,0));
+},{once:true});
+
+</script>
+<!-- PDC_COMPOSITE_END -->
 <!-- CONSOLE_RESPONSE_ADAPTER_START -->
 <script>
 /* Ordered planning steps from the adapter's PUBLIC payload only.
