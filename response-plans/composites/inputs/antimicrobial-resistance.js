@@ -16,8 +16,9 @@ function read(){
       note:'Urgent tier among the 11 U.S. entries with paired infection and death estimates.'};
   };
   return {title:'Urgent threats in the U.S.',scope:'CDC 2019 report · mostly 2017 estimates',
+    caption:valid ? 'This U.S. comparison stays fixed when you change the global chart.' : '',
     meaning:'Higher means the urgent tier accounts for a larger share of both burdens on average.',
     limit:'The comparison omits incomplete entries and C. difficile. It cannot estimate personal risk or current national totals.',
     rows:[share('infections','Infections'),share('deaths','Deaths')],blocked:!valid,
-    message:'The 11 paired estimates are required.',watch:['#threats']};
+    message:'Reload the U.S. threat list to check all 11 paired estimates.',watch:['#threats']};
 }

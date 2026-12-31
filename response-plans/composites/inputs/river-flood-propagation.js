@@ -11,7 +11,8 @@ function read(){
     return {...base,blocked:true,rows:[],message:'Choose a gauge with a current category and at least one other reporting gauge in the corridor.'};
   }
   const flagged=other.filter(n=>ranks[n.obs]>=2).length;
-  return {...base,scope:s.context+' · '+lid+' · '+valid.length+' of '+list.length+' gauges · checked '+new Date(s.checkedAt).toISOString().slice(0,16).replace('T',' ')+' UTC',rows:[
+  const caption=lid+' · '+selected.obs.replace('_',' ')+' · '+flagged+' of '+other.length+' other reporting gauges at minor flood stage or above. Gauges in the same category can give the same score.';
+  return {...base,caption,scope:s.context+' · '+lid+' · '+valid.length+' of '+list.length+' gauges · checked '+new Date(s.checkedAt).toISOString().slice(0,16).replace('T',' ')+' UTC',rows:[
     {label:'Selected gauge',value:ranks[selected.obs],unit:'level',min:0,max:4,note:lid+' · '+selected.obs.replace('_',' ')+' · 0 for no flooding through 4 for major flooding.'},
     {label:'Other gauges',value:flagged,unit:'of '+other.length+' gauges',min:0,max:other.length,note:flagged+' of '+other.length+' other reporting gauges at minor flood stage or above.'}
   ]};

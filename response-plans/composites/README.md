@@ -4,6 +4,12 @@
 
 Start with the name and date beside the number. A high value can mean widespread strain, better access, or simply a more complete directory. **Compare readings only within the same measure, population, period and reference group.** A score of 80 carries no universal warning level, probability or recommendation. Follow official guidance and consult the underlying sources.
 
+**Read the direction in words.** For exposure, strain, burden and other adverse measures, the arc deepens from ochre to red as the score increases. There are no alert thresholds. Blue describes listed access or a price advantage. Violet marks population structure or the completeness of documentation and contact options. Green measures questionnaire progress. An empty gray dial with **No score** is distinct from a measured **0.0**. Neither state establishes safety.
+
+Use the controls next to the reading to change its inputs. Some open the search, scenario or source panel. A fixed reference stays put when you filter unrelated records. On Coastal, change the water level or planning stations. Two water levels can reach the same stations and give exactly the same result. The site and basin counts show why.
+
+For earthquakes, read the two modeled probabilities separately. The dial averages them on a 0–100 scale. Even a reading of 100 cannot confirm actual losses or assign an alert. The [USGS PAGER alert](https://earthquake.usgs.gov/data/pager/background.php) has its own definitions and remains in the earthquake details.
+
 Open **Breakdown** with a click, Enter or Space. Each row shows the original value, its scale or reference group, its weight, and the points it contributes. **Without this measure** answers a practical question. Would the conclusion depend on one ingredient? It removes that row and divides the remaining points by the remaining weight, keeping the other weights in proportion. A large change calls for a closer look at that input. Rounding happens at display time.
 
 **No score** means the page lacks a required selection, comparable observations, or the local calculation engine. The message explains the next step. A missing observation never earns zero by default. A score may use a dated snapshot, even on a page that also loads live reports. Check the stated period each time. The existing charts, response plans, data and advisories keep their own meanings.
@@ -27,7 +33,7 @@ The [spatial cluster randomized trial study](https://github.com/patrickiben/crt-
 
 ## What each console measures
 
-The console link opens the application. **Inputs** opens the exact selection, unit, date and exclusion rules. All 12 World Bank comparisons use the latest period with complete inputs for the selected country and at least two other countries in the dashboard sample. Changing a chart year alone leaves that comparison fixed. The countries included can vary by period and measure.
+The console link opens the application. **Inputs** opens the exact selection, unit, date and exclusion rules. All 12 World Bank comparisons initially use the latest period with complete inputs for the selected country and at least two other countries in the dashboard sample. By default, changing a chart year alone leaves that comparison fixed. Choose **Chart year** next to the score to follow the slider instead. Missing observations then withhold the score for that year. Road Safety uses the selected year and the two preceding years. The countries included can vary by period and measure.
 
 | Console | What raises the reading | Calculation |
 | --- | --- | --- |
@@ -39,7 +45,7 @@ The console link opens the application. **Inputs** opens the exact selection, un
 | [Hazards Near You](https://patrickiben.github.io/public-data-consoles/consoles/us-local-hazards/) | More flags across active weather alerts, AQI above 100 and recent nearby fire reports. Coverage areas differ. A single event can trigger multiple flags. | [Inputs](inputs/us-local-hazards.js) |
 | [Community Resilience](https://patrickiben.github.io/public-data-consoles/consoles/community-resilience/) | More hazard types with positive annual loss among known entries, greater social vulnerability and lower community resilience. FEMA county tiers use five equally spaced levels. | [Inputs](inputs/community-resilience.js) |
 | [U.S. Grid Strain](https://patrickiben.github.io/public-data-consoles/consoles/us-grid-strain/) | Higher demand relative to recent peak, import share and signed forecast difference among non-aggregate authorities reporting the same hour. | [Inputs](inputs/us-grid-strain.js) |
-| [Global Outbreak & Emerging-Threat Tracker](https://patrickiben.github.io/public-data-consoles/consoles/global-outbreak-tracker/) | Larger cumulative mpox case and death counts in the listed OWID countries on a common date. The WHO case-only view cannot support a paired reading. | [Inputs](inputs/global-outbreak-tracker.js) |
+| [Global Outbreak & Emerging-Threat Tracker](https://patrickiben.github.io/public-data-consoles/consoles/global-outbreak-tracker/) | Larger cumulative mpox case and death counts in the listed OWID countries on a common date. Refreshing WHO data leaves the selected source unchanged. The WHO case-only view cannot support a paired reading. | [Inputs](inputs/global-outbreak-tracker.js) |
 | [NHS Scotland, Hospital Strain](https://patrickiben.github.io/public-data-consoles/consoles/nhs-scotland-strain/) | Four-hour shortfall (40%), waits over 12 hours (20%), bed occupancy (15%) and delayed discharge (25%). Waits overlap. Reports cover different periods and scenarios are labeled. | [Inputs](inputs/nhs-scotland-strain.js) |
 | [USAID Withdrawal, Consequence](https://patrickiben.github.io/public-data-consoles/consoles/usaid-consequence/) | More listed countries with falling obligations and a greater relative decline in the combined amount from FY2024 to FY2025. | [Inputs](inputs/usaid-consequence.js) |
 | [VA Medical Center, Strain](https://patrickiben.github.io/public-data-consoles/consoles/va-strain/) | More strain among the four highest-scoring simulated units. The first carries 55%, the next three 15% each. Training example only. | [Inputs](inputs/va-strain.js) |
@@ -70,7 +76,7 @@ The console link opens the application. **Inputs** opens the exact selection, un
 
 ## Reproduce the calculation
 
-[score.rs](score.rs) implements scaling, weighting and omission checks. [display.js](display.js) reads the selected page through its input adapter, passes numeric rows to the embedded WebAssembly module, and renders the result. The composite runs locally with no new data requests. If WebAssembly is unavailable the panel explains why it cannot calculate a score.
+[score.rs](score.rs) implements scaling, weighting and omission checks. [display.js](display.js) reads the selected page through its input adapter, passes numeric rows to the embedded WebAssembly module, and renders the result. The composite uses the same source controls and runs locally. [Annual comparisons](annual.js) share a country and reporting-period selector. [The builder](embed.rs) assigns each console its own score direction and requires an explicit choice for each new console. If WebAssembly is unavailable the panel explains why it cannot calculate a score.
 
 Run these checks from the repository root with stable Rust. Use the browser setup in the [catalog checks](../../README.md#catalog-checks) for the last line.
 

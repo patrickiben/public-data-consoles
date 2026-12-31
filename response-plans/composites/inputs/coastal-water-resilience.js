@@ -1,3 +1,40 @@
+let coastLevel,coastScope,customLevel;
+function setupControls(parent,refresh){
+  const plan=window.CWR.planning;
+  function field(id,name,choices,apply){
+    const label=document.createElement('label'),select=document.createElement('select');
+    label.htmlFor=id;
+    select.id=id;
+    for(const [value,text] of choices)select.add(new Option(text,value));
+    select.addEventListener('change',()=>{
+      apply(select.value);
+      refresh();
+    });
+    label.append(name,select);
+    parent.append(label);
+    return select;
+  }
+  coastLevel=field('coast-level','Water level (ft MLLW)',[
+    ['ofs','NOAA peak'],...plan.levels.map(n=>[String(n),'Scenario · '+n+' ft'])
+  ],plan.setLevel);
+  coastScope=field('coast-scope','Planning stations',[
+    ['city','City only'],['all','All agencies']
+  ],plan.setScope);
+}
+function syncControls(app){
+  if(!coastLevel||!app.planning)return;
+  const {level,scope}=app.planning;
+  if(customLevel&&customLevel.value!==level){
+    customLevel.remove();
+    customLevel=null;
+  }
+  if(level!=='ofs'&&!customLevel&&!window.CWR.planning.levels.some(n=>String(n)===level)){
+    customLevel=new Option('Custom · '+level+' ft',level);
+    coastLevel.add(customLevel);
+  }
+  if(coastLevel.value!==level)coastLevel.value=level;
+  if(coastScope.value!==scope)coastScope.value=scope;
+}
 function read(){
   const watch=['#cwr-plan-summary','#impact-results','#gauge','.feedbar','#ladder2'];
   const view=window.CWR.scoreInputs(),w=view.water,a=view.analysis,c=a.coverage;
@@ -8,11 +45,20 @@ function read(){
   const frontier=ready && hit.length && hit.length!==all.length ? a.metrics.find(m=>m.n===9)?.value : null;
   const reach=!ready?null:hit.length===0?0:hit.length===all.length?all.length:
     Number.isFinite(frontier)?hit.length+frontier*c.aboveCount:null;
-  const when=selected?'Scenario':w.forecastValidAt?'NOAA peak '+w.forecastValidAt.slice(0,16).replace('T',' ')+' UTC':'NOAA forecast unavailable';
-  return {watch,title:'Coastal exposure',scope:when+' · '+all.length+' stations'+(ready?' · '+w.levelFtMLLW.toFixed(2)+' ft MLLW':''),
-    meaning:'Higher means the water level reaches more station terrain, basin areas or nearby sites.',
-    limit:'A terrain screen cannot establish flooding, pump failure or who loses service. Follow official advisories.',
-    message:'Choose a scenario level in Projected Impact or wait for a usable forecast. Complete terrain, location and basin data are required.',
+  const loading=window.CWR.FEEDS.ofs.state==='loading';
+  const when=selected?'Scenario':w.forecastValidAt?'NOAA peak '+w.forecastValidAt.slice(0,16).replace('T',' ')+' UTC':
+    loading?'Checking NOAA forecast':'NOAA forecast unavailable';
+  const planning={level:selected?String(w.levelFtMLLW):'ofs',scope:window.CWR.planning.scope()};
+  const message=!selected&&!w.forecastValidAt?
+    (loading?'Wait for the forecast or choose a scenario level.':'No usable NOAA peak in the next 48 hours. Choose a scenario level to test station exposure.'):
+    'The score needs terrain, coordinates and basin IDs for every planning station.';
+  const exposure=hit.length?
+    'This level reaches terrain at '+hit.length+' of '+all.length+' stations in '+basins(hit)+' of '+basins(all)+' basins.':
+    'All '+all.length+' stations are above this level. Zero means no station terrain is reached.';
+  return {watch,planning,title:'Coastal exposure',scope:when+' · '+all.length+' stations'+(ready?' · '+window.CWR.planning.precisionFt(w.levelFtMLLW)+' ft MLLW':''),
+    meaning:exposure+' Levels can tie when they reach the same stations.',
+    limit:'These settings also apply to Priorities, Impact and Plan. The Stations map has its own filters. A terrain screen cannot establish flooding, pump failure or who loses service. Follow official advisories.',
+    message,
     blocked:!known,rows:[
       {label:'Station terrain',value:ready?hit.length:null,unit:'of '+all.length+' sites',min:0,max:all.length,weight:1,note:'USGS station terrain at or below the shared water level after conversion to NAVD88.'},
       {label:'Basin coverage',value:known?basins(hit):null,unit:'of '+basins(all)+' basins',min:0,max:basins(all),weight:2,note:'Distinct source basin IDs with a screened station. Each basin counts once regardless of station density.'},

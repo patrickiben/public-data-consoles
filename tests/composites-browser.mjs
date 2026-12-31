@@ -39,6 +39,74 @@ async function checkTotal(panel, alternative) {
   }
 }
 
+// A display can report the right number while implying the opposite meaning.
+// Verify the actual painted value and matching text after changes in both themes.
+const special = new Map([
+  ['global-demographic-transition','context'], ['global-ntds','context'],
+  ['human-trafficking','context'], ['medical-debt-assistant','progress'],
+  ['free-clinic-finder','access'], ['prescription-savings','access'],
+  ['public-bathroom-finder','access']
+]);
+async function verifyMeaning(panel,slug) {
+  const scored = (await panel.locator('#score').textContent()) !== '–';
+  const tone = scored ? special.get(slug) || 'burden' : 'missing';
+  assert.equal(await panel.getAttribute('data-tone'), tone);
+  const direction = panel.locator('#direction');
+  assert.equal(await direction.isVisible(),scored);
+  if (!scored) {
+    assert.equal(await panel.locator('#arc').getAttribute('stroke-dasharray'),'0 100');
+    assert.equal(await panel.locator('#rows .track').count(),0);
+    return;
+  }
+  assert.match(await direction.innerText(),/^Higher score · .+/);
+  const paints = await panel.evaluate(host => {
+    const select = q => host.shadowRoot.querySelector(q);
+    return [getComputedStyle(select('#arc')).stroke,getComputedStyle(select('#score')).color,
+      getComputedStyle(select('#direction')).color,...Array.from(host.shadowRoot.querySelectorAll('.track i'),bar=>getComputedStyle(bar).backgroundColor)];
+  });
+  assert.equal(paints[0],paints[1]);
+  assert.equal(paints[0],paints[2]);
+  if (tone === 'burden') for (const color of paints) {
+    const canvas = await panel.evaluate((host, color) => {
+      const ctx = host.ownerDocument.createElement('canvas').getContext('2d');
+      ctx.fillStyle = color;
+      ctx.fillRect(0,0,1,1);
+      return Array.from(ctx.getImageData(0,0,1,1).data);
+    },color);
+    assert(canvas[0] > canvas[1] && canvas[0] > canvas[2] && canvas[3] === 255,
+      slug + ' has a misleading or invisible adverse indicator ' + color);
+  }
+}
+
+async function earthquakeCases(page,panel) {
+  // Controlled source bins. Lower probability in the smallest band means
+  // more potential loss. They are fixtures, never added to the app.
+  for (const night of [false,true]) {
+    await page.evaluate(night=>document.documentElement.dataset.pd=night?'dark':'light',night);
+    await page.waitForFunction(night=>document.getElementById('console-composite').hasAttribute('data-night')===night,night);
+    let previous;
+    for (const [prob,expected] of [[0.95,'5.0'],[0.5,'50.0'],[0.01,'99.0'],[0,'100.0'],[null,'–'],[1,'0.0']]) {
+      await page.evaluate(p=>{
+        const time=Date.now()-3600000;
+        const event={id:'test-event',properties:{time,place:'Synthetic example'}};
+        const bins=[{min:0,max:1,probability:p},{min:1,max:10,probability:1-p}];
+        const pager={eventId:event.id,updatedAt:new Date(time).toISOString(),fatalityBins:bins,economicBins:bins};
+        window.QuakeResponse={read:()=>({event,pager:p===null?null:pager})};
+        document.getElementById('pager').replaceChildren(document.createTextNode('Test input'));
+      },prob);
+      await page.waitForFunction(x=>document.getElementById('console-composite').shadowRoot.getElementById('score').textContent===x,expected);
+      await verifyMeaning(panel,'quake-consequence');
+      const arc=await panel.locator('#arc').evaluate(x=>getComputedStyle(x).stroke);
+      if (expected!=='–') {
+        assert.match(await panel.locator('#direction').textContent(),/Greater modeled loss/);
+        assert.match(await panel.locator('#driver').textContent(),/At least one fatality/);
+        if (previous) assert.notEqual(previous,arc);
+      }
+      previous=arc;
+    }
+  }
+}
+
 async function check(browser, slug, disabled = false) {
   const page = await browser.newPage({offline: true, serviceWorkers: 'block'});
   const errors = [];
@@ -82,6 +150,7 @@ async function check(browser, slug, disabled = false) {
       assert.deepEqual(await panel.locator('#rows li strong').allTextContents(),
         ['Widespread strain', 'Shared movement', 'Unusual returns']);
     }
+    await verifyMeaning(panel,slug);
     const initial = await panel.locator('#score').textContent();
     if (slug === 'global-ntds') {
       assert.equal(initial, '25.0');
@@ -97,7 +166,12 @@ async function check(browser, slug, disabled = false) {
       assert.equal(await panel.locator('#score').textContent(), initial);
     }
     if (slug === 'coastal-water-resilience') {
-      await page.locator('#plan-water-source').selectOption('selected', {force: true});
+      await panel.locator('#coast-level').selectOption('8');
+      await panel.locator('#score').filter({hasText:/^51\.8$/}).waitFor();
+      await panel.locator('#coast-scope').selectOption('all');
+      await panel.locator('#score').filter({hasText:/^58\.0$/}).waitFor();
+      assert.equal(await page.locator('#plan-water-source').inputValue(),'selected');
+      await verifyMeaning(panel,slug);
       await panel.locator('#scope').filter({hasText: /Scenario · .*ft MLLW/}).waitFor();
     }
     const details = panel.locator('.inside');
@@ -117,6 +191,32 @@ async function check(browser, slug, disabled = false) {
     }
     await summary.press('Enter');
     await details.waitFor({state: 'hidden'});
+    if (slug==='quake-consequence') await earthquakeCases(page,panel);
+    if (slug==='global-outbreak-tracker') {
+      // A second source arrives after the paired series. This must leave
+      // the current selection intact and still allow a deliberate switch.
+      await page.evaluate(()=>{
+        SNAP.who={asof:SNAP.mpox.asof,countries:SNAP.mpox.countries};
+        document.getElementById('mpLead').append(document.createTextNode(' '));
+      });
+      const who = page.locator('.pdSwitch button').nth(2);
+      await who.waitFor({state:'visible'});
+      assert.equal(await who.getAttribute('aria-pressed'),'false');
+      assert.equal(await panel.locator('#score').textContent(),initial);
+      await who.click();
+      await panel.locator('#hint').filter({hasText:/cases only/}).waitFor();
+      await verifyMeaning(panel,slug);
+      await page.locator('.pdSwitch button').first().click();
+      await panel.locator('#score').filter({hasText:/^\d+\.\d$/}).waitFor();
+    }
+    if (!disabled && await panel.locator('#score-period').count()) {
+      await panel.locator('#score-period').selectOption('chart');
+      await panel.locator('#scope').filter({hasText:/chart (year|period)/}).waitFor();
+      await verifyMeaning(panel,slug);
+      await panel.locator('#score-period').selectOption('latest');
+      await panel.locator('#scope').filter({hasText:/latest match/}).waitFor();
+      assert.equal(await panel.locator('#score').textContent(),initial);
+    }
     assert.deepEqual(errors, []);
     console.log(disabled ? 'Wasm disabled' : 'Initial', slug, initial);
     if (slug === 'coastal-water-resilience') console.log('Scenario', slug, await panel.locator('#score').textContent());

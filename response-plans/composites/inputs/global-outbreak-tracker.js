@@ -1,6 +1,6 @@
 function read(){
   const name=document.querySelector('.pdRead h3')?.textContent;
-  const b={title:'Reported mpox burden',scope:name||'Country comparison',watch:['.pdRead','#mpLead'],
+  const b={caption:'Select a country in either OWID list. The score uses both cases and deaths from the same reporting date.',title:'Reported mpox burden',scope:name||'Country comparison',watch:['.pdRead','#mpLead'],
     meaning:'Higher readings combine larger cumulative case and death reports among listed countries on the same date.',
     limit:'Reported totals depend on population and surveillance. They cannot describe current transmission.'};
   const hold=message=>({...b,blocked:true,message,rows:[]});

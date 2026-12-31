@@ -9,7 +9,7 @@ function read(){
   }
   const before=list.reduce((s,x)=>s+x.fy24,0),after=list.reduce((s,x)=>s+x.fy25,0);
   const fewer=list.filter(x=>x.fy25<x.fy24).length;
-  return {...base,rows:[
+  return {...base,caption:'Fixed comparison of '+list.length+' recipients. Country details and partial-year updates do not change the two completed years.',rows:[
     {label:'Countries with a decline',value:fewer,unit:'of '+list.length+' countries',min:0,max:list.length,note:fewer+' of '+list.length+' countries received less in FY2025.'},
     {label:'FY2025 obligations',value:after,unit:'million USD',min:0,max:before,reverse:true,note:'From $'+before.toLocaleString('en-US')+' million to $'+after.toLocaleString('en-US')+' million. Lower retention means a larger decline.'}
   ]};

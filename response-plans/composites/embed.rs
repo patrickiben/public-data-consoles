@@ -24,6 +24,49 @@ fn bind(mut s:String,slug:&str)->String {
     }
     s
 }
+// Higher scores have different meanings. Never infer direction from the name
+// or reuse the status color of an upstream advisory.
+fn interpretation(slug:&str)->(&'static str,&'static str) {
+    match slug {
+        "antimicrobial-resistance"=>("burden","Larger urgent threat share"),
+        "coastal-water-resilience"=>("burden","Wider station exposure"),
+        "community-resilience"=>("burden","Greater community vulnerability"),
+        "food-desert-oases"=>("burden","More food access barriers"),
+        "free-clinic-finder"=>("access","Better listed clinic access"),
+        "global-air-pollution"=>("burden","Greater pollution burden"),
+        "global-cancer"=>("burden","More reported cases and deaths"),
+        "global-demographic-transition"=>("context","Older population and fewer births"),
+        "global-health-atlas"=>("burden","Worse child health indicators"),
+        "global-health-systems"=>("burden","Greater financing pressure"),
+        "global-hiv-tb-malaria"=>("burden","Greater disease burden"),
+        "global-immunization"=>("burden","Larger vaccine coverage gaps"),
+        "global-maternal-child-health"=>("burden","Higher maternal and newborn mortality"),
+        "global-mental-health"=>("burden","Higher suicide mortality"),
+        "global-ncd-burden"=>("burden","More chronic disease risk"),
+        "global-ntds"=>("context","More complete documentation"),
+        "global-nutrition"=>("burden","More undernutrition"),
+        "global-outbreak-tracker"=>("burden","More reported cases and deaths"),
+        "global-road-safety"=>("burden","Higher road death rates"),
+        "global-wash"=>("burden","Larger water and sanitation gaps"),
+        "human-trafficking"=>("context","More contact options listed"),
+        "medical-cost-abroad"=>("burden","More expense or time abroad"),
+        "medical-debt-assistant"=>("progress","More questions answered"),
+        "nhs-scotland-strain"=>("burden","Greater hospital strain"),
+        "prescription-savings"=>("access","Greater generic price advantage"),
+        "public-bathroom-finder"=>("access","Better listed restroom access"),
+        "quake-consequence"=>("burden","Greater modeled loss potential"),
+        "resilience-telemetry"=>("burden","Greater market stress"),
+        "river-flood-network"=>("burden","More network flood activity"),
+        "river-flood-propagation"=>("burden","More corridor flood activity"),
+        "us-grid-strain"=>("burden","Greater grid pressure"),
+        "us-local-hazards"=>("burden","More active hazard signals"),
+        "us-overdose-surveillance"=>("burden","Greater overdose burden"),
+        "us-respiratory-surveillance"=>("burden","Higher wastewater activity"),
+        "usaid-consequence"=>("burden","Larger funding cuts"),
+        "va-strain"=>("burden","Greater simulated strain"),
+        _=>panic!("Missing score interpretation for {slug}"),
+    }
+}
 fn main() {
     let args=env::args().collect::<Vec<_>>();
     if args.len()!=2||!matches!(args[1].as_str(),"--check"|"--write"){exit(64)}
@@ -39,7 +82,11 @@ fn main() {
         let slug=dir.file_name().unwrap().to_str().unwrap();
         assert!(slug.bytes().all(|c|c.is_ascii_lowercase()||c==b'-'||c.is_ascii_digit()));
         let input=load(&format!("inputs/{slug}.js"));
-        let script=once(&once(&shell,"__SLUG__",slug),"__INPUT__",input.trim());
+        let (tone,direction)=interpretation(slug);
+        let script=once(&once(&shell,"__TONE__",tone),"__DIRECTION__",direction);
+        let shared=if input.contains("return readAnnual("){load("annual.js")}else{String::new()};
+        let script=once(&script,"__ANNUAL__",shared.trim());
+        let script=once(&once(&script,"__SLUG__",slug),"__INPUT__",input.trim());
         assert!(!script.to_ascii_lowercase().contains("</script")&&!script.contains('—'),"{slug}");
         let old=fs::read_to_string(&path).unwrap();
         let mut out=bind(old.clone(),slug);

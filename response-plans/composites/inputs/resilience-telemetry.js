@@ -14,10 +14,16 @@ function read(){
     return i>=B_TREND && COMP[id].idx[i]===date ? COMP[id].F[i] : null;
   }):[];
   const available=ready && values.length>0 && values.every(Number.isFinite);
+  const mode=window.ResilienceMarket?.state?.mode;
+  const status=MODE==='backtest'?'Replay uses the last shared session through the selected date.':
+    mode==='checking'?'Checking for newer sessions. The last complete reading stays visible until the refresh finishes.':
+    mode==='unavailable'?'Refresh unavailable. Showing the last complete history.':
+    'The date is the latest session shared by this basket. A delayed series can hold it back.';
   const n=available?values.filter(v=>v>=60).length:null;
   const ar=ready?SYS.rollAR252:null;
   return {watch,title:'Market stress',blocked:!available,
     scope:sim?'Simulation active':(MODE==='backtest'?'Replay':'Historical')+(day?' · '+day:'')+' · '+ids.length+' non-crypto markets',
+    caption:sim?'Choose the observed series to resume scoring.':status+' The detail asset and network filters leave this basket unchanged.',
     meaning:'Higher means stress is more widespread, shared or unusual.',
     limit:'The non-crypto basket can have a later shared date than the full network. This historical reading cannot predict a crash or time a trade.',
     message:sim?'Turn off the simulation to view the observed market score.':'Requires 252 shared returns, comparable history and complete fragility readings on the same day.',

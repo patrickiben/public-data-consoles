@@ -1,6 +1,6 @@
 function read(){
-  const b={watch:['.pdChart'],title:'Estimate documentation',scope:'Eight disease estimates · about 2022–23',
-    meaning:'Higher means more of the listed estimates explain what was counted and when. Filter conditions to change this group.',
+  const b={caption:'Filter the list to change which estimates count. Selecting a row only opens its details.',watch:['.pdChart'],title:'Estimate documentation',scope:'Eight disease estimates · about 2022–23',
+    meaning:'Higher means more of the listed estimates explain what was counted and when.',
     limit:'This describes the source labels. The estimates mix infections, treatment needs and cases and cannot measure a combined burden.'};
   const measures=new Set(['requiring treatment','infected','in endemic areas','new cases / year']);
   const timing=new Set(['at any given time','new cases / year']);
