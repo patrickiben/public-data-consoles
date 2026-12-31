@@ -2472,6 +2472,7 @@ function readAnnual(title,meaning,limit,columns,latestOnly=false){
   }
   const ix=chart?years.findIndex(y=>String(y)===date):years.length-1;
   if(chart&&ix<0)return blocked('Select a year on the comparison chart.');
+  let needsPeers=false;
   for(let end=ix;end>=(chart?ix:0);end--){
     const selected=columns.map(col=>pick(source[iso],col,end));
     if(selected.includes(null)){
@@ -2483,6 +2484,7 @@ function readAnnual(title,meaning,limit,columns,latestOnly=false){
     }
     const matched=COUNTRIES.map(code=>columns.map(col=>pick(source[code],col,end))).filter(row=>!row.includes(null));
     if(matched.length<3){
+      needsPeers=true;
       if(chart)return blocked('Fewer than three countries have complete records for '+date+'. Choose another year or Latest complete.');
       continue;
     }
@@ -2497,7 +2499,18 @@ function readAnnual(title,meaning,limit,columns,latestOnly=false){
     return {title,meaning,limit,rows,paired:true,watch,caption,period,
       scope:name+(chart?' · chart period ':' · latest match ')+period+' · '+matched.length+' countries with complete data'};
   }
-  return blocked('No complete comparison for this country. Each measure needs the same reporting period and at least three countries.');
+  // Only diagnose gaps after exhausting the selected country's reporting periods.
+  if(needsPeers)return blocked('Fewer than three countries have complete data for the same period. Try another country.');
+  if(columns.some(col=>col[5]>0))
+    return blocked('This source has no complete three-year run of road death rates for this country.');
+  const available=columns.map(col=>years.filter((_,i)=>pick(source[iso],col,i)!==null));
+  const absent=columns.filter((_,i)=>!available[i].length).map(col=>col[2]);
+  if(absent.length)return blocked('Missing in every available year · '+absent.join(' · ')+'. Choose another country to compare.');
+  const spans=available.map((dates,i)=>{
+    const period=dates.length===1?dates[0]:dates[0]+'–'+dates.at(-1);
+    return columns[i][2]+' ('+period+')';
+  });
+  return blocked('No common reporting year. '+spans.join(' · ')+'.');
 }
   function read(){
   const title = "Child vaccination gaps";

@@ -216,6 +216,41 @@ async function check(browser, slug, disabled = false) {
       await panel.locator('#score-period').selectOption('latest');
       await panel.locator('#scope').filter({hasText:/latest match/}).waitFor();
       assert.equal(await panel.locator('#score').textContent(),initial);
+      if (slug === 'global-nutrition') {
+        // Controlled local records avoid assuming future World Bank coverage.
+        const country = panel.locator('#score-country');
+        const original = await country.inputValue();
+        const other = await country.evaluate(s => [...s.options].find(o => !o.selected).value);
+        const saved = await page.evaluate(iso => structuredClone(SNAP.cty[iso]),other);
+        await page.evaluate(iso => {
+          const record = SNAP.cty[iso];
+          record.und = SNAP.years.map((_,i) => i === 0 ? 10 : null);
+          record.uw = SNAP.years.map(() => null);
+          delete record.latest?.und;
+          delete record.latest?.uw;
+        },other);
+        await country.selectOption(other);
+        const gap = async pattern => {
+          await panel.locator('#hint').filter({hasText:pattern}).waitFor();
+          assert.match(await panel.locator('.announce').textContent(),pattern);
+          assert.equal(await panel.locator('#score').textContent(),'–');
+          await verifyMeaning(panel,slug);
+        };
+        await gap(/Missing in every available year · Underweight children/);
+        const years = await page.evaluate(iso => {
+          SNAP.cty[iso].uw[1] = 12;
+          document.getElementById('cysel').dispatchEvent(new Event('change',{bubbles:true}));
+          return SNAP.years.slice(0,2);
+        },other);
+        await gap(/No common reporting year/);
+        const hint = await panel.locator('#hint').innerText();
+        assert(hint.includes('Undernourishment (' + years[0] + ')'));
+        assert(hint.includes('Underweight children (' + years[1] + ')'));
+        await page.evaluate(({iso,record}) => { SNAP.cty[iso] = record; },{iso:other,record:saved});
+        await country.selectOption(original);
+        await panel.locator('#scope').filter({hasText:/latest match/}).waitFor();
+        assert.equal(await panel.locator('#score').textContent(),initial);
+      }
     }
     assert.deepEqual(errors, []);
     console.log(disabled ? 'Wasm disabled' : 'Initial', slug, initial);
