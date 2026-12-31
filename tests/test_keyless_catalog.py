@@ -6,6 +6,18 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def check_tile_referrers(case, text):
+    # A page-wide policy or a tile option can suppress the map's Referer.
+    # A privacy setting on a link to a help service affects only that click.
+    for tag in re.findall(r"<meta\b[^>]*>", text, re.I):
+        if re.search(r"""\bname\s*=\s*["']?referrer\b""", tag, re.I):
+            case.assertNotRegex(tag, r"""(?i)\bcontent\s*=\s*["']?no-referrer(?=["'\s/>])""")
+    layers = re.findall(r"\bL\.tileLayer\s*\((.*?)\)\s*(?=[.;]|$)", text, re.S)
+    case.assertEqual(len(layers), len(re.findall(r"\bL\.tileLayer\s*\(", text)))
+    for source in layers + re.findall(r"<img\b[^>]*>", text, re.I):
+        case.assertNotRegex(source, r"""(?i)\breferrerpolicy["']?\s*[:=]\s*["']?no-referrer(?=["'\s/>},]|$)""")
+
+
 class KeylessCatalog(unittest.TestCase):
     def test_no_key_gated_basemap_providers_or_setup_prompts(self):
         forbidden = (
@@ -22,13 +34,31 @@ class KeylessCatalog(unittest.TestCase):
         maps = []
         for page in (ROOT / "consoles").rglob("*.html"):
             text = page.read_text()
-            urls = re.findall(r"L\.tileLayer\(['\"]([^'\"]+)", text)
+            urls = re.findall(r"L\.tileLayer\s*\(\s*['\"]([^'\"]+)", text)
+            self.assertEqual(len(urls), len(re.findall(r"\bL\.tileLayer\s*\(", text)), str(page))
             for url in urls:
                 maps.append(page)
                 self.assertEqual(url, "https://tile.openstreetmap.org/{z}/{x}/{y}.png")
                 self.assertIn("https://www.openstreetmap.org/copyright", text)
-                self.assertNotRegex(text, r'referrer[^>]+no-referrer["\']')
+                self.assertIn("OpenStreetMap", text)
+            if urls:
+                check_tile_referrers(self, text)
         self.assertGreaterEqual(len(maps), 5)
+
+    def test_link_privacy_and_tile_policy_are_independent(self):
+        link = '<a href="https://example.org/" referrerpolicy="no-referrer">Help</a>'
+        layer = "L.tileLayer('tiles', {maxZoom:19});"
+        check_tile_referrers(self, link + layer)
+        check_tile_referrers(self, '<meta name="referrer" content="no-referrer-when-downgrade">' + layer)
+        for changed in (
+            '<meta name="referrer" content="no-referrer">' + layer,
+            "<META CONTENT='no-referrer' NAME='referrer'>" + layer,
+            "L.tileLayer('tiles', {referrerPolicy: 'no-referrer'});",
+            """L.tileLayer('tiles', {"referrerPolicy":"no-referrer"}).addTo(map);""",
+            '<img src="tiles" referrerpolicy="no-referrer">' + layer,
+        ):
+            with self.subTest(source=changed), self.assertRaises(AssertionError):
+                check_tile_referrers(self, link + changed)
 
     def test_air_quality_uses_public_observations_without_credentials(self):
         text = (ROOT / "consoles/us-local-hazards/index.html").read_text()
