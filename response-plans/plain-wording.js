@@ -59,7 +59,7 @@
     [/View impacts and sources/g, 'View data and sources'],
     [/Public records behind this view/g, 'Public records behind this page'],
     [/Evidence, dates and sources/g, 'Sources and dates'],
-    [/Research-informed diagnostics/g, 'The ten parts of this review'],
+    [/Research-informed diagnostics|Ten checks you can use/g, 'The ten parts of this review'],
     [/Directed accounting and method limits/g, 'Method limits'],
     [/Spillover and dependence/g, 'Nearby areas and referrals'],
     [/How this parameter informs the plan/g, 'How this part shapes the plan'],

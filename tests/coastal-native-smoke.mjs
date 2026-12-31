@@ -106,7 +106,7 @@ try{
   await page.evaluate(()=>CWR.setPage('plan'));await page.locator('#plan-data-scope').selectOption('city');
   await page.locator('#plan-water-source').selectOption('selected');await page.evaluate(()=>CWR.setSurge(6,true));
   const plan=await page.evaluate(()=>CWR.exportPlan());assert.equal(plan.dataset,'city');assert.equal(plan.metrics.length,10);for(const id of [7,10])assert.equal(plan.metrics.find(m=>m.metricId===id).status,'unknown');assert.match(plan.metrics.find(m=>m.metricId===1).method,/geographic|Census|basin/i);assert.equal(await page.locator('[data-cwr-metric]').count(),10);
-  await page.locator('#cwr-ten-register summary').click();assert.match(await page.locator('[data-cwr-metric="7"]').textContent(),/probabilistic.*model/i);
+  await page.locator('#cwr-ten-register > summary').click();assert.match(await page.locator('[data-cwr-metric="7"]').textContent(),/probabilistic.*model/i);
   // A deterministic review scene isolates acknowledgment behavior from live terrain availability.
   await page.evaluate(()=>{CWR.publicInventory.stations.forEach(s=>{s.groundElevationFt=4.52;s.elevationVerticalDatum='NAVD88';});CWR.renderPlan();});
   await page.locator('#check input[type=checkbox]').first().check();await page.locator('#plan-data-scope').selectOption('all');assert.deepEqual(await page.evaluate(()=>CWR.exportPlan().acknowledgments),[]);

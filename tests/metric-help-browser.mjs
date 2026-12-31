@@ -218,7 +218,11 @@ try {
     for (let id = 1; id <= 10; id++) {
       const button = page.locator('[data-cwr-metric="' + id + '"] [data-metric-help="' + id + '"]');
       if (id === 1) await button.focus();
-      else await page.keyboard.press('Tab');
+      else {
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(() => document.activeElement.dataset.focus), 'resident-' + (id - 1));
+        await page.keyboard.press('Tab');
+      }
       assert.equal(await page.evaluate(() => document.activeElement.dataset.metricHelp), String(id));
       await shown(page, id, /Real public station planning screen/);
       await close(page);

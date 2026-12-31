@@ -450,6 +450,178 @@ body{background:linear-gradient(112deg,#887de30b,transparent 42%,#00af990b),var(
 @media(max-width:370px){.brand svg{display:none}.brand h1{font-size:14px}.tab,.chip{font-size:11px}.guide svg{display:none}}
 @media print{section.grid[data-page="inventory"]{display:block;overflow:visible}}
 </style>
+<!-- RESIDENT_CHECKS_START -->
+<style>
+/* Reuse the console's own help palette in all themes and standalone copies. */
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check {
+  color:var(--cmh-ink); text-align:left; max-width:72ch; overflow-wrap:anywhere;
+  font:400 16px/1.55 "Avenir Next","Helvetica Neue",system-ui,sans-serif;
+  text-transform:none; letter-spacing:normal; min-width:0
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check > p {
+  margin:0; color:inherit; font:inherit; text-transform:none; letter-spacing:normal
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check > .resident-state {
+  font-size:14px; color:var(--cmh-muted); line-height:1.45
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check > :is(h3,h4) {
+  font:650 18px/1.35 "Avenir Next","Helvetica Neue",system-ui,sans-serif;
+  color:inherit; text-transform:none; letter-spacing:normal; margin:6px 0 8px; padding:0
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check .cmh-term {
+  display:flex; gap:10px; align-items:center; justify-content:space-between; color:inherit
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check .cmh-button {
+  min-width:44px; min-height:44px; width:44px; height:44px; margin:0; font-size:17px
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check > .resident-action {
+  margin:12px 0 4px; padding:10px 14px; border-radius:8px; background:var(--cmh-paper);
+  border-inline-start:4px solid var(--cmh-accent)
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-action strong {
+  display:block; font:inherit; color:var(--cmh-accent); font-weight:700
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check .resident-method {
+  margin:4px 0 0; border:0; background:none; padding:0; min-width:0; color:inherit
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-method > summary {
+  display:list-item; list-style:revert; cursor:pointer; color:var(--cmh-accent);
+  padding:10px 0; min-height:44px; font:inherit; font-weight:650; letter-spacing:normal;
+  text-transform:none; box-sizing:border-box
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check :is(button,summary):focus-visible {
+  outline:3px solid var(--cmh-accent); outline-offset:2px
+}
+@media print {
+  :is(#console-response,#cwr-ten-register,#rs-plan) .resident-check {
+    --cmh-ink:#111; --cmh-paper:#fff; --cmh-muted:#333; --cmh-accent:#222; background:#fff; color:#111; padding:6px
+  }
+  :is(#console-response,#cwr-ten-register,#rs-plan) .resident-check .cmh-button { display:none }
+  :is(#console-response,#cwr-ten-register,#rs-plan) .resident-check > :is(h3,h4,p) { break-after:avoid }
+  :is(#console-response,#cwr-ten-register,#rs-plan) .resident-check > .resident-action { break-inside:avoid; break-after:auto }
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-tools {
+  display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin-block:14px;
+  font:400 15px/1.45 "Avenir Next","Helvetica Neue",system-ui,sans-serif; color:var(--cmh-muted)
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-tools span { flex:1 1 23em }
+:is(#console-response,#cwr-ten-register,#rs-plan) #resident-print {
+  min-height:44px; padding:8px 14px; font:inherit; font-weight:650; cursor:pointer;
+  border:1px solid var(--cmh-accent); border-radius:8px; color:var(--cmh-accent);
+  background:var(--cmh-paper); letter-spacing:normal; text-transform:none
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) #resident-print:hover {
+  color:var(--cmh-on); background:var(--cmh-accent)
+}
+#resident-print:focus-visible { outline:3px solid var(--cmh-accent); outline-offset:3px }
+#resident-handout { display:none }
+@media print {
+  .resident-tools { display:none!important }
+  html[data-resident-print],html[data-resident-print] body {
+    display:block!important; width:auto!important; height:auto!important; padding:0!important;
+    margin:0!important; overflow:visible!important; background:white!important; color:black!important
+  }
+  html[data-resident-print] body > :not(#resident-handout) { display:none!important }
+  html[data-resident-print] #resident-handout { display:block!important; text-align:left }
+  #resident-handout > div + div { break-before:page }
+  #resident-handout > div > div { break-inside:avoid; padding:7pt 0; border-top:1px solid #aaa }
+  #resident-handout :is(h1,h2,p) {
+    font:400 11pt/1.3 Arial,sans-serif!important; margin:0 0 3pt!important; padding:0!important;
+    text-transform:none!important; letter-spacing:normal!important; color:#111!important;
+    -webkit-text-fill-color:#111!important; background:none!important; text-align:left!important
+  }
+  #resident-handout h1 { font-size:16pt!important; font-weight:700!important }
+  #resident-handout h2 { font-size:12pt!important; font-weight:700!important }
+  #resident-handout > div > p { margin-bottom:10pt!important }
+  #resident-handout > div > div > p:last-child { font-weight:700!important }
+}
+</style>
+<script>
+// The host owns the evidence and the current selection. This view never scores it.
+(function (root) {
+  'use strict';
+  const rows = [["Do areas with low stations include a larger share of residents?","This compares the share of drainage areas with a station at or below the chosen water level to their share of residents. It cannot count homes without service.","Look for your neighborhood in local utility notices."],
+["How different are the ground heights at the stations?","The check compares ground heights on either side of the chosen water level. It cannot tell whether a pump or a home will flood.","Look up your own address on the official flood map."],
+["Are low and high stations spaced much the same?","This compares how tightly stations sit within each group. Close dots on the map tell you little about road access.","Check local road notices for the streets your household uses."],
+["How many separate groups of low stations are there?","The map counts groups by linking nearby stations at or below the chosen level. Separate groups can share a flood zone.","Find your county evacuation zone and follow instructions for that zone."],
+["How many stations sit close to the water level?","This counts sites where the ground is within one foot above or below the chosen level. A small change could move a site across the line.","Check the time and height of the latest NOAA forecast peak."],
+["What if the water rose two more feet?","This exercise counts extra stations with ground at or below the higher level. It predicts neither a rise nor actual flooding.","Review your household storm plan and check for current local instructions."],
+["Could problems in different drainage areas be linked?","The map lacks the records needed to tell whether pump problems in different areas tend to happen together.","Check each utility notice for the places it names before sharing it."],
+["What share of stations lie low across several water levels?","This averages the share of stations with ground at or below each level in the test range. It cannot tell how often flooding happens.","Ask your utility how it plans for both smaller and larger storms."],
+["How close are higher stations to low ones?","This checks how many higher sites sit near lower ones over several distances. A short gap cannot show where floodwater will go.","Check the official warning area for both your home and your destination."],
+["Could a pump problem affect service farther away?","The map lacks verified pipe routes and pump readings. It cannot trace a sewer backup to another station.","Report a service problem you observe to the utility with its location and time."]].map(([question, meaning, action], i) =>
+    Object.freeze({ metricId: i + 1, question, meaning, action }));
+  const labels = Object.freeze({
+    unknown: 'More information needed',
+    'not-available': 'More information needed',
+    'not-applicable': 'Does not apply here',
+    review: 'Worth a closer look',
+    triggered: 'Worth a closer look',
+    context: 'For background',
+    clear: 'For background',
+    computed: 'For background'
+  });
+  function check(id, status, mode) {
+    const row = rows[id - 1];
+    if (!row || row.metricId !== id) throw new Error('Unrecognized check');
+    const prefix = mode === 'practice' ? 'Practice only · ' : mode === 'planning' ? 'For planning · ' : '';
+    const message = Object.hasOwn(labels, status) ? labels[status] : labels.unknown;
+    return { ...row, status, reading: prefix + message };
+  }
+  function escape(text) {
+    return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  }
+  function render(row, heading, detail, open) {
+    const id = row.metricId, key = 'resident-' + id;
+    return '<div class="resident-check" data-resident-check="' + id + '">' +
+      '<p class="resident-state"><b>Check ' + id + ' of 10</b> · ' + escape(row.reading) + '</p>' +
+      heading +
+      '<p class="resident-meaning">' + escape(row.meaning) + '</p>' +
+      '<p class="resident-action"><strong>What you can do</strong> <span>' + escape(row.action) + '</span></p>' +
+      '<details class="resident-method" data-keep="' + key + '" data-cr-section="' + key + '"' + (open ? ' open' : '') + '>' +
+      '<summary data-focus="' + key + '">How check ' + id + ' works</summary>' + detail + '</details></div>';
+  }
+  // Print the published wording only. Never copy locations, form answers,
+  // search results, links from live feeds, or transient status into this sheet.
+  const title = document.title.split(/\s+[\u2014|]\s+|: /)[0];
+  function tools() {
+    return '<div class="resident-tools"><button type="button" id="resident-print" data-focus="resident-print">Print 10 checks</button>' +
+      '<span>Questions and steps only. Leaves out your search and current readings.</span></div>';
+  }
+  function clearSheet() {
+    document.documentElement.removeAttribute('data-resident-print');
+    document.getElementById('resident-handout')?.remove();
+  }
+  function add(parent, tag, copy) {
+    const child = document.createElement(tag);
+    child.textContent = copy;
+    parent.append(child);
+    return child;
+  }
+  document.addEventListener('click', event => {
+    if (event.target?.id !== 'resident-print') return;
+    clearSheet();
+    const sheet = add(document.body, 'div', '');
+    sheet.id = 'resident-handout';
+    for (const start of [0, 5]) {
+      const half = add(sheet, 'div', '');
+      add(half, 'h1', title);
+      add(half, 'p', 'Checks ' + (start + 1) + ' to ' + (start + 5) + ' of 10  ·  Planning guide  ·  Follow current official instructions.');
+      for (const row of rows.slice(start, start + 5)) {
+        const card = add(half, 'div', '');
+        add(card, 'h2', row.metricId + '. ' + row.question);
+        add(card, 'p', row.meaning);
+        add(card, 'p', row.action);
+      }
+    }
+    document.documentElement.setAttribute('data-resident-print', '');
+    try { root.print(); } catch (error) { clearSheet(); throw error; }
+  });
+  root.addEventListener('afterprint', clearSheet);
+  root.ResidentChecks = Object.freeze({ slug: 'coastal-water-resilience', check, render, tools });
+})(window);
+</script>
+<!-- RESIDENT_CHECKS_END -->
 <!-- CONSOLE_METRIC_HELP_START -->
 <style>
 /* Metric definitions also appear in the standalone guide and native tools. */
@@ -2082,10 +2254,19 @@ var PUBLIC_ACTIONS=[
 var PUBLIC_PHASES={pre:'Review official household/community preparedness resources and contact channels before a storm',t120:'Review current official forecasts and confirm how local alerts reach your household or community',t72:'Compare current official instructions with your local plan; the selected surge level is a scenario assumption',t48:'Recheck official updates and local arrangements; the scenario ring does not establish real facility protection',t24:'Follow current local authority instructions and access information',land:'Use official alerts and local emergency channels; this console does not establish field-work or evacuation permission',post:'Follow official re-entry and utility service notices; report verified service problems',rec:'Review verified impacts with the utility and responsible authority for recovery planning'};
 var REAL_OPERATOR_PHASES={pre:'Review inventory identities, raster acquisition dates, zone classifications and the public basin crosswalk; reconcile locally held equipment heights and operating contacts',t120:'Check the issue and valid times of official forecasts and confirm responsible utility and emergency-management coordination',t72:'Review the listed real stations against the selected plane and sensitivity bands; compare surveyed equipment elevations and approved local procedures',t48:'Recheck stations near the plane and newly included by the +2 ft sensitivity screen; use approved access and resource plans',t24:'Confirm current utility telemetry and authority instructions before authorizing field activity; historical terrain alone cannot establish access or operability',land:'Use authorized operating systems and official emergency procedures; report verified conditions through established channels',post:'Reconcile field observations with this dated screen; establish actual service interruption, safe access and restoration status from authorized records',rec:'Document verified damage, restoration, service impacts and costs separately from planning geometry; update source discrepancies'};
 function phaseDecision(p){return planTrack==='public'?PUBLIC_PHASES[p.id]:REAL_OPERATOR_PHASES[p.id];}
+function coastalCheck(r,water){
+ return window.ResidentChecks.check(r.n,metricStatus(r),water.waterSource==='selected'?'practice':'planning');
+}
 function nativePlan(){renderFeedClock();var analysis=publicPlanAnalysis(),water=sharedWaterContext(),records=publicScopeRecords(planDataset()),terrainKnown=records.filter(validPublicTerrain).length;
- return {stationPriorities:decisionExport(),scenario:true,track:planTrack,dataset:planDataset(),waterSource:water.waterSource,levelFtMLLW:water.levelFtMLLW,planeFtNAVD88:water.planeFtNAVD88,forecastValidAt:water.forecastValidAt||null,assetsInScope:records.length,terrainKnown:terrainKnown,terrainUnknown:records.length-terrainKnown,stationIds:records.map(function(s){return s.id||s.fid;}),stationResults:analysis?analysis.stationRows:[],coverage:analysis?analysis.coverage:null,forecastExposure:analysis?analysis.forecastExposure:null,projectedImpact:computeProjectedImpact(impactOptions()),publicContextReports:Object.keys(CONTEXT_STATE).map(function(id){var state=CONTEXT_STATE[id];return {sourceId:id,status:state.status,checkedAt:state.checkedAt,dataRetrievedAt:state.dataRetrievedAt,recordCount:state.features?state.features.length:null,note:state.note,error:state.error};}),publicInventoryContext:{capturedAt:PUBLIC_INVENTORY.capturedAt,inventoryFingerprint:IMPACT_CONTEXT.inventoryFingerprint||null,stationCount:PUBLIC_INVENTORY.stations.length,completeness:PUBLIC_INVENTORY.completeness,sources:PUBLIC_INVENTORY.sources,limitations:PUBLIC_INVENTORY.limitations,note:'Real agency-published stations; terrain and geographic diagnostics are planning screens, not operating telemetry.'},zoneModel:realZoneContext(planDataset()),surgeFtMLLW:water.levelFtMLLW,phase:phaseSel,suggestedPhase:phaseSugg,metrics:getPlanMetrics(analysis).map(function(r){return {metricId:r.n,name:r.name,value:r.value,display:r.display,unit:r.unit||null,requiredInputs:r.requiredInputs||null,status:metricStatus(r),condition:r.cond,analyticalMitigation:r.anal,operationalAction:planTrack==='public'?PUBLIC_ACTIONS[r.n-1]:r.oper,threshold:metricCriterion(r),method:r.method||r.anal,evidenceIds:r.evidenceIds||[],phases:PHASES.filter(function(p){return p.dims.indexOf(r.n)>=0;}).map(function(p){return p.label;}),escalateWhen:'Verified local observations and the responsible authority’s procedure determine operational escalation.',authorityUrl:'https://www.weather.gov/tbw/'};}),evidence:Object.keys(FEEDS).map(function(k){return {feed:k,state:FEEDS[k].state,dataTime:FEEDS[k].dataTime};}),acknowledgments:Object.keys(CHECKED).filter(function(k){return CHECKED[k];}),note:'Planning screen from real public station records and explicitly named geographic/terrain proxies; not an outage, damage or hydraulic forecast. Acknowledgments record review, not completed operations.'};}
+ var metrics=getPlanMetrics(analysis);
+ return {...(planTrack==='public'?{publicChecks:metrics.map(function(r){return coastalCheck(r,water);})}:{}),stationPriorities:decisionExport(),scenario:true,track:planTrack,dataset:planDataset(),waterSource:water.waterSource,levelFtMLLW:water.levelFtMLLW,planeFtNAVD88:water.planeFtNAVD88,forecastValidAt:water.forecastValidAt||null,assetsInScope:records.length,terrainKnown:terrainKnown,terrainUnknown:records.length-terrainKnown,stationIds:records.map(function(s){return s.id||s.fid;}),stationResults:analysis?analysis.stationRows:[],coverage:analysis?analysis.coverage:null,forecastExposure:analysis?analysis.forecastExposure:null,projectedImpact:computeProjectedImpact(impactOptions()),publicContextReports:Object.keys(CONTEXT_STATE).map(function(id){var state=CONTEXT_STATE[id];return {sourceId:id,status:state.status,checkedAt:state.checkedAt,dataRetrievedAt:state.dataRetrievedAt,recordCount:state.features?state.features.length:null,note:state.note,error:state.error};}),publicInventoryContext:{capturedAt:PUBLIC_INVENTORY.capturedAt,inventoryFingerprint:IMPACT_CONTEXT.inventoryFingerprint||null,stationCount:PUBLIC_INVENTORY.stations.length,completeness:PUBLIC_INVENTORY.completeness,sources:PUBLIC_INVENTORY.sources,limitations:PUBLIC_INVENTORY.limitations,note:'Real agency-published stations; terrain and geographic diagnostics are planning screens, not operating telemetry.'},zoneModel:realZoneContext(planDataset()),surgeFtMLLW:water.levelFtMLLW,phase:phaseSel,suggestedPhase:phaseSugg,metrics:metrics.map(function(r){return {metricId:r.n,name:r.name,value:r.value,display:r.display,unit:r.unit||null,requiredInputs:r.requiredInputs||null,status:metricStatus(r),condition:r.cond,analyticalMitigation:r.anal,operationalAction:planTrack==='public'?PUBLIC_ACTIONS[r.n-1]:r.oper,threshold:metricCriterion(r),method:r.method||r.anal,evidenceIds:r.evidenceIds||[],phases:PHASES.filter(function(p){return p.dims.indexOf(r.n)>=0;}).map(function(p){return p.label;}),escalateWhen:'Verified local observations and the responsible authority’s procedure determine operational escalation.',authorityUrl:'https://www.weather.gov/tbw/'};}),evidence:Object.keys(FEEDS).map(function(k){return {feed:k,state:FEEDS[k].state,dataTime:FEEDS[k].dataTime};}),acknowledgments:Object.keys(CHECKED).filter(function(k){return CHECKED[k];}),note:'Planning screen from real public station records and explicitly named geographic/terrain proxies; not an outage, damage or hydraulic forecast. Acknowledgments record review, not completed operations.'};}
 
-function planItem(r,id){return '<div class="chk"><input type="checkbox" id="'+id+'" aria-label="'+esc('Acknowledge local planning review: #'+r.n+' '+r.name)+'"'+(CHECKED[id]?' checked':'')+'><span><b>'+metricLabel(r.n,'#'+r.n+' '+r.name,metricHelpContext(r,planDataset()))+'.</b> <label for="'+id+'">'+esc(planTrack==='public'?PUBLIC_ACTIONS[r.n-1]:'Operator SOP review: '+r.oper)+'<br><small>Trigger: '+esc(r.display)+'; '+esc(metricCriterion(r))+'. Analytical review: '+esc(r.anal)+' Escalate only when verified local telemetry and the procedure of the responsible authority justify action. <a href="https://www.weather.gov/tbw/" target="_blank" rel="noopener">Official NWS information</a>. This check acknowledges local planning review.</small></label></span></div>';}
+function planItem(r,id){
+ if(planTrack==='public'){
+  var row=coastalCheck(r,sharedWaterContext());
+  return '<div class="chk"><input type="checkbox" id="'+id+'"'+(CHECKED[id]?' checked':'')+'><span><b>'+metricLabel(r.n,'#'+r.n+' '+row.question,metricHelpContext(r,planDataset()))+'</b> <label for="'+id+'">'+esc(row.action)+'<br><small>'+esc(row.reading)+'. Check this box when you have read the step.</small></label></span></div>';
+ }
+ return '<div class="chk"><input type="checkbox" id="'+id+'" aria-label="'+esc('Acknowledge local planning review: #'+r.n+' '+r.name)+'"'+(CHECKED[id]?' checked':'')+'><span><b>'+metricLabel(r.n,'#'+r.n+' '+r.name,metricHelpContext(r,planDataset()))+'.</b> <label for="'+id+'">'+esc('Operator SOP review: '+r.oper)+'<br><small>Trigger: '+esc(r.display)+'; '+esc(metricCriterion(r))+'. Analytical review: '+esc(r.anal)+' Escalate only when verified local telemetry and the procedure of the responsible authority justify action. <a href="https://www.weather.gov/tbw/" target="_blank" rel="noopener">Official NWS information</a>. This check acknowledges local planning review.</small></label></span></div>';}
 function suggestPhase(){refreshNHCClock();if(!NHCS)return {id:null,why:FEEDS.nhc.state==='loading'?'Waiting for the NHC feed.':'Suggestion unavailable: the NHC feed is unavailable. Pick a phase manually.'};
  if(NHC_PART.fcErr||FEEDS.nhc.retained||Date.now()-FEEDS.nhc.acceptedAt>30*60e3)return {id:null,why:'Suggestion unavailable: current, complete NHC forecast positions are not available. Retained context is not a new advisory; pick a phase manually.'};
  var relevant=NHCS.filter(function(s){return s.pri===0;});if(relevant.some(function(s){return !s.forecastCurrent;}))return {id:null,why:'Suggestion unavailable: a listed Atlantic/East Pacific system has stale, expired or undated forecast coverage. Check NHC and pick a phase manually.'};
@@ -2109,19 +2290,45 @@ function renderPlanViews(timeline){
  if(timeline!==false)preserveMetricHelpFocus('timeline',function(){renderTimeline_(metrics);});
 }
 function renderCheck_(metrics,analysis,water){var register=$('cwr-ten-register'),registerOpen=register&&register.open;if(!metrics.length)return;renderRealPlanSummary(analysis,water);$('cwr-plan-basis').textContent='Modeled · Real Public Station Screen';
+ var reader=planTrack==='public'?window.ResidentChecks:null;
+ var kept=new Set(Array.from($('check').querySelectorAll('.resident-method[open]'),function(el){return el.dataset.keep;}));
+ var focused=register&&register.contains(document.activeElement)?document.activeElement.dataset.focus:null;
  var revision=JSON.stringify({levelBand:$('dp-band').value,scope:planDataset(),water:water.waterSource,level:water.levelFtMLLW,inventory:PUBLIC_INVENTORY.capturedAt,context:IMPACT_CONTEXT.capturedAt,surge:surgeSel,phase:phaseSel,metrics:metrics.map(function(r){return [r.value,r.bad];}),feeds:Object.keys(FEEDS).map(function(k){return [k,FEEDS[k].state,FEEDS[k].dataTime];})});if(revision!==planRevision){revisionChanged=!!planRevision;CHECKED={};planRevision=revision;}
  $('cwr-public-track').setAttribute('aria-pressed',String(planTrack==='public'));$('cwr-operator-track').setAttribute('aria-pressed',String(planTrack==='operator'));
  $('cwr-plan-revision').textContent=(revisionChanged?'Evidence or scenario changed: review acknowledgments reset. ':'')+'Checks record your review, not completed operations.'+(planTrack==='operator'?' Operator steps need utility telemetry and an approved SOP.':'');
  var bad=metrics.filter(function(r){return r.bad;}),badN={};bad.forEach(function(r){badN[r.n]=r;});var acts=0;
  var h='<div class="muted" style="margin-bottom:8px">'+bad.length+' dimensions call for planning review; '+metrics.filter(function(r){return r.bad==null;}).length+' not assessable. Remaining dimensions provide descriptive context, not an operational all-clear.</div>';
- h+='<details id="cwr-ten-register"><summary>All Ten Dimensions: Metric → Condition → Mitigation → Action → Phase</summary>'+metrics.map(function(r){return '<article class="grp" data-cwr-metric="'+r.n+'"><h3>'+metricLabel(r.n,'#'+r.n+' '+r.name,metricHelpContext(r,planDataset()))+' · '+metricStatusLabel(r)+'</h3><p><b>Metric:</b> '+esc(r.display)+'. <b>Condition:</b> '+esc(r.cond)+'</p><p><b>Analytical Mitigation / Required Inputs:</b> '+esc(r.anal)+'</p><p><b>'+ (planTrack==='public'?'Public / local planning action':'Operator SOP review')+':</b> '+esc(planTrack==='public'?PUBLIC_ACTIONS[r.n-1]:r.oper)+'</p><p><b>Phase:</b> '+esc(PHASES.filter(function(p){return p.dims.indexOf(r.n)>=0;}).map(function(p){return p.label;}).join(', ')||'Cross-phase review')+'. Verify current evidence and responsible authority before acting.</p></article>';}).join('')+'</details>';
+ if(reader)h='<p>These checks compare ground heights at pump stations with a water level. Barriers and drainage change where water goes. The map cannot tell if a home will flood or lose service. Follow current warnings and utility notices.</p>';
+ var summary=reader?'Ten checks for your household':'All Ten Dimensions: Metric → Condition → Mitigation → Action → Phase';
+ h+='<details id="cwr-ten-register"><summary>'+summary+'</summary>'+(reader?reader.tools():'')+metrics.map(function(r){
+  var detail='<p><b>Metric:</b> '+esc(r.display)+'. <b>Condition:</b> '+esc(r.cond)+'</p><p><b>Analytical Mitigation / Required Inputs:</b> '+esc(r.anal)+'</p><p><b>'+ (planTrack==='public'?'Public / local planning action':'Operator SOP review')+':</b> '+esc(planTrack==='public'?PUBLIC_ACTIONS[r.n-1]:r.oper)+'</p><p><b>Phase:</b> '+esc(PHASES.filter(function(p){return p.dims.indexOf(r.n)>=0;}).map(function(p){return p.label;}).join(', ')||'Cross-phase review')+'. Verify current evidence and responsible authority before acting.</p>';
+  var title='#'+r.n+' '+r.name,context=metricHelpContext(r,planDataset());
+  var start='<article class="grp" data-cwr-metric="'+r.n+'">';
+  if(reader){
+   var row=coastalCheck(r,water);
+   var heading='<h3>'+metricLabel(r.n,row.question,context)+'</h3>';
+   var method='<h4>'+esc(title)+' · '+esc(metricStatusLabel(r))+'</h4>'+detail;
+   return start+reader.render(row,heading,method,kept.has('resident-'+r.n))+'</article>';
+  }
+  return start+'<h3>'+metricLabel(r.n,title,context)+' · '+metricStatusLabel(r)+'</h3>'+detail+'</article>';
+ }).join('')+'</details>';
  PHASES.forEach(function(p){var items=p.dims.filter(function(d){return badN[d];});acts+=items.length;
   h+='<div class="grp'+(p.id===phaseSel?' cur':'')+'"><h3>'+p.label+(p.id===phaseSugg?' <span class="pill">Suggested</span>':'')+(p.id===phaseSel?' <span class="pill">Selected</span>':'')+'</h3><div class="dec">'+esc(phaseDecision(p))+'.</div>'+
    (items.length?items.map(function(d){var r=badN[d],id='ck-'+planDataset()+'-'+planTrack+'-'+p.id+'-'+d;return planItem(r,id);}).join('')
-   :'<div class="muted">No dimension is flagged for scenario review among '+p.dims.map(function(d){return '#'+d;}).join(', ')+' for this input; unknown dimensions require verification and the phase guidance still applies.</div>')+'</div>';});
+   :reader?'<div class="muted">No extra checks are flagged for this phase. Some information may be missing. Follow local guidance.</div>':'<div class="muted">No dimension is flagged for scenario review among '+p.dims.map(function(d){return '#'+d;}).join(', ')+' for this input; unknown dimensions require verification and the phase guidance still applies.</div>')+'</div>';});
  var mapped={};PHASES.forEach(function(p){p.dims.forEach(function(d){mapped[d]=1;});});var un=bad.filter(function(r){return !mapped[r.n];});
  if(un.length)h+='<div class="grp"><h3>Not Tied to a Timeline Phase</h3><div class="dec">No timeline phase lists these dimensions, so their operational mitigations are collected here.</div>'+un.map(function(r){var id='ck-'+planDataset()+'-'+planTrack+'-any-'+r.n;return planItem(r,id);}).join('')+'</div>';
- var unknown=metrics.filter(function(r){return r.bad==null;});if(unknown.length)h+='<div class="grp"><h3>Verify Missing Evidence</h3><p>These dimensions remain not assessable. Acknowledge a review of the data requirement; this does not establish safe conditions.</p>'+unknown.map(function(r){return planItem(r,'ck-'+planDataset()+'-'+planTrack+'-verify-'+r.n);}).join('')+'</div>';$('check').innerHTML=h;if(registerOpen)$('cwr-ten-register').open=true;}
+ var unknown=metrics.filter(function(r){return r.bad==null;});if(unknown.length)h+=(reader?'<div class="grp"><h3>What to check when information is missing</h3><p>We cannot answer these questions from the available records. Check local notices before making plans.</p>':'<div class="grp"><h3>Verify Missing Evidence</h3><p>These dimensions remain not assessable. Acknowledge a review of the data requirement; this does not establish safe conditions.</p>')+unknown.map(function(r){return planItem(r,'ck-'+planDataset()+'-'+planTrack+'-verify-'+r.n);}).join('')+'</div>';$('check').innerHTML=h;if(registerOpen)$('cwr-ten-register').open=true;
+ if(reader&&focused){var replacement=Array.from($('check').querySelectorAll('summary[data-focus]')).find(function(s){return s.dataset.focus===focused;});if(replacement)replacement.focus({preventScroll:true});}
+}
+var printedRegister=false;
+window.addEventListener('beforeprint',function(){
+ var register=$('cwr-ten-register');
+ if(register&&!register.open&&!register.closest('[hidden]')){printedRegister=true;register.open=true;}
+});
+window.addEventListener('afterprint',function(){
+ var register=$('cwr-ten-register');if(printedRegister&&register)register.open=false;printedRegister=false;
+});
 // Each rationale connects the parameter to a planning decision at this phase.
 var TIMELINE_RELEVANCE={
  "pre": {

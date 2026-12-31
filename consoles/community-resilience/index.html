@@ -252,6 +252,178 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
 #rs-nav a{padding:8px 10px;font-size:13px;font-weight:650;white-space:nowrap}
 .rs-tel{display:inline-block;padding:7px 10px;margin:2px 0;border:1px solid var(--line2);border-radius:8px;font-weight:650}
 </style>
+<!-- RESIDENT_CHECKS_START -->
+<style>
+/* Reuse the console's own help palette in all themes and standalone copies. */
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check {
+  color:var(--cmh-ink); text-align:left; max-width:72ch; overflow-wrap:anywhere;
+  font:400 16px/1.55 "Avenir Next","Helvetica Neue",system-ui,sans-serif;
+  text-transform:none; letter-spacing:normal; min-width:0
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check > p {
+  margin:0; color:inherit; font:inherit; text-transform:none; letter-spacing:normal
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check > .resident-state {
+  font-size:14px; color:var(--cmh-muted); line-height:1.45
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check > :is(h3,h4) {
+  font:650 18px/1.35 "Avenir Next","Helvetica Neue",system-ui,sans-serif;
+  color:inherit; text-transform:none; letter-spacing:normal; margin:6px 0 8px; padding:0
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check .cmh-term {
+  display:flex; gap:10px; align-items:center; justify-content:space-between; color:inherit
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check .cmh-button {
+  min-width:44px; min-height:44px; width:44px; height:44px; margin:0; font-size:17px
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check > .resident-action {
+  margin:12px 0 4px; padding:10px 14px; border-radius:8px; background:var(--cmh-paper);
+  border-inline-start:4px solid var(--cmh-accent)
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-action strong {
+  display:block; font:inherit; color:var(--cmh-accent); font-weight:700
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check .resident-method {
+  margin:4px 0 0; border:0; background:none; padding:0; min-width:0; color:inherit
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-method > summary {
+  display:list-item; list-style:revert; cursor:pointer; color:var(--cmh-accent);
+  padding:10px 0; min-height:44px; font:inherit; font-weight:650; letter-spacing:normal;
+  text-transform:none; box-sizing:border-box
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check :is(button,summary):focus-visible {
+  outline:3px solid var(--cmh-accent); outline-offset:2px
+}
+@media print {
+  :is(#console-response,#cwr-ten-register,#rs-plan) .resident-check {
+    --cmh-ink:#111; --cmh-paper:#fff; --cmh-muted:#333; --cmh-accent:#222; background:#fff; color:#111; padding:6px
+  }
+  :is(#console-response,#cwr-ten-register,#rs-plan) .resident-check .cmh-button { display:none }
+  :is(#console-response,#cwr-ten-register,#rs-plan) .resident-check > :is(h3,h4,p) { break-after:avoid }
+  :is(#console-response,#cwr-ten-register,#rs-plan) .resident-check > .resident-action { break-inside:avoid; break-after:auto }
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-tools {
+  display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin-block:14px;
+  font:400 15px/1.45 "Avenir Next","Helvetica Neue",system-ui,sans-serif; color:var(--cmh-muted)
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-tools span { flex:1 1 23em }
+:is(#console-response,#cwr-ten-register,#rs-plan) #resident-print {
+  min-height:44px; padding:8px 14px; font:inherit; font-weight:650; cursor:pointer;
+  border:1px solid var(--cmh-accent); border-radius:8px; color:var(--cmh-accent);
+  background:var(--cmh-paper); letter-spacing:normal; text-transform:none
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) #resident-print:hover {
+  color:var(--cmh-on); background:var(--cmh-accent)
+}
+#resident-print:focus-visible { outline:3px solid var(--cmh-accent); outline-offset:3px }
+#resident-handout { display:none }
+@media print {
+  .resident-tools { display:none!important }
+  html[data-resident-print],html[data-resident-print] body {
+    display:block!important; width:auto!important; height:auto!important; padding:0!important;
+    margin:0!important; overflow:visible!important; background:white!important; color:black!important
+  }
+  html[data-resident-print] body > :not(#resident-handout) { display:none!important }
+  html[data-resident-print] #resident-handout { display:block!important; text-align:left }
+  #resident-handout > div + div { break-before:page }
+  #resident-handout > div > div { break-inside:avoid; padding:7pt 0; border-top:1px solid #aaa }
+  #resident-handout :is(h1,h2,p) {
+    font:400 11pt/1.3 Arial,sans-serif!important; margin:0 0 3pt!important; padding:0!important;
+    text-transform:none!important; letter-spacing:normal!important; color:#111!important;
+    -webkit-text-fill-color:#111!important; background:none!important; text-align:left!important
+  }
+  #resident-handout h1 { font-size:16pt!important; font-weight:700!important }
+  #resident-handout h2 { font-size:12pt!important; font-weight:700!important }
+  #resident-handout > div > p { margin-bottom:10pt!important }
+  #resident-handout > div > div > p:last-child { font-weight:700!important }
+}
+</style>
+<script>
+// The host owns the evidence and the current selection. This view never scores it.
+(function (root) {
+  'use strict';
+  const rows = [["Do areas with flagged sites include more people than expected?","This compares their share of all areas with their share of residents. It needs local population records and cannot count people who lost service.","Ask local officials which neighborhoods their notice covers."],
+["How far apart are the two groups’ hazard readings?","This compares readings at flagged sites with readings at other sites. Categories alone, like flood zone names, cannot show this gap.","Look for the official hazard map or alert for your address."],
+["Are flagged sites spaced much like the other sites?","This looks at the gap to the nearest site in each group. It cannot tell you how long a trip would take.","Check road conditions on two routes to a place you may need."],
+["How many groups of flagged sites are there?","Nearby sites count as one group, even if a river or highway separates them. These groups cannot tell you where a warning applies.","Check official alerts for your town by name."],
+["How many sites barely make or miss the cutoff?","This counts sites close enough to the chosen cutoff that a small change could shift them between groups.","Check the date on the source map or forecast before relying on a boundary."],
+["What if conditions got one step worse?","The exercise counts how many more sites the test would flag. It cannot say what happens next.","Pick a backup meeting place with your household in case the first closes."],
+["Could two services have problems at the same time?","A list of sites cannot show which services tend to fail together. That would take records of how they work.","Save separate contacts for services you rely on, such as water and power."],
+["What share of sites gets flagged across different hazard levels?","This averages the share of sites that meet the cutoff as the test moves through several levels. It gives no odds for a future event.","Use the guide on Ready.gov to plan for a range of conditions."],
+["How close are other sites to a flagged site?","This looks across several distances to see how many other sites sit nearby. A nearby site may have very different access.","Confirm that your destination is open and check for local closures."],
+["Could trouble at one site interrupt service elsewhere?","This would take verified links between sites and updates on what each can handle. The map alone cannot trace a shutdown.","Ask your provider whether a reported outage affects your address."]].map(([question, meaning, action], i) =>
+    Object.freeze({ metricId: i + 1, question, meaning, action }));
+  const labels = Object.freeze({
+    unknown: 'More information needed',
+    'not-available': 'More information needed',
+    'not-applicable': 'Does not apply here',
+    review: 'Worth a closer look',
+    triggered: 'Worth a closer look',
+    context: 'For background',
+    clear: 'For background',
+    computed: 'For background'
+  });
+  function check(id, status, mode) {
+    const row = rows[id - 1];
+    if (!row || row.metricId !== id) throw new Error('Unrecognized check');
+    const prefix = mode === 'practice' ? 'Practice only · ' : mode === 'planning' ? 'For planning · ' : '';
+    const message = Object.hasOwn(labels, status) ? labels[status] : labels.unknown;
+    return { ...row, status, reading: prefix + message };
+  }
+  function escape(text) {
+    return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  }
+  function render(row, heading, detail, open) {
+    const id = row.metricId, key = 'resident-' + id;
+    return '<div class="resident-check" data-resident-check="' + id + '">' +
+      '<p class="resident-state"><b>Check ' + id + ' of 10</b> · ' + escape(row.reading) + '</p>' +
+      heading +
+      '<p class="resident-meaning">' + escape(row.meaning) + '</p>' +
+      '<p class="resident-action"><strong>What you can do</strong> <span>' + escape(row.action) + '</span></p>' +
+      '<details class="resident-method" data-keep="' + key + '" data-cr-section="' + key + '"' + (open ? ' open' : '') + '>' +
+      '<summary data-focus="' + key + '">How check ' + id + ' works</summary>' + detail + '</details></div>';
+  }
+  // Print the published wording only. Never copy locations, form answers,
+  // search results, links from live feeds, or transient status into this sheet.
+  const title = document.title.split(/\s+[\u2014|]\s+|: /)[0];
+  function tools() {
+    return '<div class="resident-tools"><button type="button" id="resident-print" data-focus="resident-print">Print 10 checks</button>' +
+      '<span>Questions and steps only. Leaves out your search and current readings.</span></div>';
+  }
+  function clearSheet() {
+    document.documentElement.removeAttribute('data-resident-print');
+    document.getElementById('resident-handout')?.remove();
+  }
+  function add(parent, tag, copy) {
+    const child = document.createElement(tag);
+    child.textContent = copy;
+    parent.append(child);
+    return child;
+  }
+  document.addEventListener('click', event => {
+    if (event.target?.id !== 'resident-print') return;
+    clearSheet();
+    const sheet = add(document.body, 'div', '');
+    sheet.id = 'resident-handout';
+    for (const start of [0, 5]) {
+      const half = add(sheet, 'div', '');
+      add(half, 'h1', title);
+      add(half, 'p', 'Checks ' + (start + 1) + ' to ' + (start + 5) + ' of 10  ·  Planning guide  ·  Follow current official instructions.');
+      for (const row of rows.slice(start, start + 5)) {
+        const card = add(half, 'div', '');
+        add(card, 'h2', row.metricId + '. ' + row.question);
+        add(card, 'p', row.meaning);
+        add(card, 'p', row.action);
+      }
+    }
+    document.documentElement.setAttribute('data-resident-print', '');
+    try { root.print(); } catch (error) { clearSheet(); throw error; }
+  });
+  root.addEventListener('afterprint', clearSheet);
+  root.ResidentChecks = Object.freeze({ slug: 'community-resilience', check, render, tools });
+})(window);
+</script>
+<!-- RESIDENT_CHECKS_END -->
 <!-- CONSOLE_METRIC_HELP_START -->
 <style>
 /* Metric definitions also appear in the standalone guide and native tools. */
@@ -555,7 +727,7 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
 
   <section id="rs-plan" class="rs-section" aria-labelledby="rs-plan-title">
     <h2 id="rs-plan-title">Response plan</h2>
-    <p class="rs-lede">What to do here, phase by phase, for the hazards that lead this place: a checklist you can step through, what the data says, and the ten dimensions behind it, each with its source and date.</p>
+    <p class="rs-lede">Start with local alerts and the steps for your situation. Use the ten checks to see what the map can tell you and where to get help.</p>
     <div class="rs-row" role="group" aria-label="Plan audience">
       <button id="rs-track-public" type="button" class="rs-btn" aria-pressed="true">Public / local decision makers</button>
       <button id="rs-track-operator" type="button" class="rs-btn" aria-pressed="false">Professional operators</button>
@@ -563,6 +735,7 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
       <button id="rs-export-text" type="button" class="rs-btn">Export plan (text)</button>
       <button id="rs-print-plan" type="button" class="rs-btn">Print plan</button>
     </div>
+    <p class="rs-muted" data-location-warning>Saved plans can show the small area you searched. Check the file before you share it.</p>
     <div id="rs-plan-body"></div>
   </section>
 
@@ -3529,9 +3702,29 @@ function currentPlan(){
  const metrics=state.diag.status==='done'&&state.diag.result&&!state.diag.result.placeholder?state.diag.result:null;
  return E.buildPlan({place:state.place,ranking:state.ranking,modules:state.modules,results,metrics,track:state.track,now:Date.now()});
 }
+function communityCheck(dm){
+ const row=window.ResidentChecks.check(dm.id,dm.status,'planning');
+ if(dm.status==='computed'&&dm.review)row.reading='For planning · Worth a closer look';
+ return row;
+}
+function dimensionsTitle(fallback){
+ return state.track==='public'?'Ten checks for your household':fallback;
+}
 function dimensionsHtml(dims){
  const help=window.ConsoleMetricHelp;
- return dims.map(dm=>'<div class="rs-dim" data-rs-dimension="'+dm.id+'" data-status="'+esc(dm.status)+'"><h4>'+dm.id+'. '+(help?help.label(dm.id,dm.name,dm.condition):esc(dm.name))+' <span class="rs-muted">('+esc(dm.pillar)+')</span></h4><p>'+esc(dm.condition)+'</p><p><b>How it is used:</b> '+esc(dm.mitigation)+'</p><p><b>Next steps:</b> '+esc(dm.nextSteps)+'</p>'+(dm.phases&&dm.phases.length?'<p><b>Phases:</b> '+esc(dm.phases.map(id=>(E.PLAN_PHASES.find(x=>x.id===id)||{}).label).join(', '))+'</p>':'')+'</div>').join('');
+ const reader=state.track==='public'?window.ResidentChecks:null;
+ const intro=reader?'<p>Use these questions to plan for places and services you rely on. A flagged site meets the cutoff for the hazard you selected. Follow local alerts for what to do now.</p>':'';
+ return intro+(reader?reader.tools():'')+dims.map(dm=>{
+  const title=text=>help?help.label(dm.id,text,dm.condition):esc(text);
+  const start='<div class="rs-dim" data-rs-dimension="'+dm.id+'" data-status="'+esc(dm.status)+'">';
+  const detail='<p>'+esc(dm.condition)+'</p><p><b>How it is used:</b> '+esc(dm.mitigation)+'</p><p><b>Next steps:</b> '+esc(dm.nextSteps)+'</p>'+(dm.phases&&dm.phases.length?'<p><b>Phases:</b> '+esc(dm.phases.map(id=>(E.PLAN_PHASES.find(x=>x.id===id)||{}).label).join(', '))+'</p>':'');
+  if(reader){
+   const row=communityCheck(dm);
+   const method='<h5>'+dm.id+'. '+esc(dm.name)+' ('+esc(dm.pillar)+')</h5>'+detail;
+   return start+reader.render(row,'<h4>'+title(row.question)+'</h4>',method,false)+'</div>';
+  }
+  return start+'<h4>'+dm.id+'. '+title(dm.name)+' <span class="rs-muted">('+esc(dm.pillar)+')</span></h4>'+detail+'</div>';
+ }).join('');
 }
 function renderPlan(getPlan=currentPlan){
  $('rs-track-public').setAttribute('aria-pressed',String(state.track==='public'));
@@ -3541,7 +3734,7 @@ function renderPlan(getPlan=currentPlan){
   // The plan shell renders before any search (and offline): the ten dimensions, each not available until a place is found.
   state.plan=null;
   const shell=E.planDimensions(state.track).map(dm=>Object.assign({},dm,{condition:dm.id===7||dm.id===10?dm.condition:'Not available here: search for a place first; the diagnostics then need a run exposure screen.'}));
-  paint('rs-plan-body',waitingBox()+'<details class="rs-more" data-keep="plan-dims"><summary><b>Ten dimensions</b> (search for a place first)</summary>'+dimensionsHtml(shell)+'</details>');return;
+  paint('rs-plan-body',waitingBox()+'<details class="rs-more" data-keep="plan-dims"><summary><b>'+dimensionsTitle('Ten dimensions')+'</b> (search for a place to see local results)</summary>'+dimensionsHtml(shell)+'</details>');return;
  }
  const plan=state.plan=getPlan(),ph=plan.phase;
  // As on the Coastal plan, a check is a review of this evidence, so new evidence clears the checks. Nothing is saved.
@@ -3567,7 +3760,7 @@ function renderPlan(getPlan=currentPlan){
  const lc=localData(),cfg=localModule(),screened=lc&&cfg?localScreen(localLevel()):null;
  html+='<h3>Assets behind this plan</h3><p class="rs-note">'+(screened?screenLine(screened,cfg,lc)+' ':'')+'See <a href="#rs-lifelines">what these hazards would strain</a>'+(state.place&&state.place.local?' and <a href="#rs-local">local data</a>':'')+'. These are records, not reported failures or live operating condition.</p>';
  const unknown=plan.dimensions.filter(d=>d.status!=='computed');
- html+='<details class="rs-more" data-keep="plan-dims"><summary><b>All ten dimensions: metric, condition, mitigation, action and phase</b> ('+(plan.dimensions.some(d=>d.status==='computed')?esc(plan.dimensions.filter(d=>d.status==='computed').length)+' computed, ':'not run yet, ')+esc(unknown.length)+' still need evidence)</summary>'+dimensionsHtml(plan.dimensions)+'</details>';
+ html+='<details class="rs-more" data-keep="plan-dims"><summary><b>'+dimensionsTitle('All ten dimensions: metric, condition, mitigation, action and phase')+'</b> ('+(plan.dimensions.some(d=>d.status==='computed')?esc(plan.dimensions.filter(d=>d.status==='computed').length)+' computed, ':'not run yet, ')+esc(unknown.length)+' still need evidence)</summary>'+dimensionsHtml(plan.dimensions)+'</details>';
  html+='<details class="rs-more" data-keep="plan-limits"><summary><b>Limits of this plan</b> ('+esc(plan.limitations.length)+'): a long-term average, not a forecast; records, not live condition</summary><ul class="rs-list">'+plan.limitations.map(l=>'<li>'+esc(l)+'</li>').join('')+'</ul></details>';
  paint('rs-plan-body',html);
  updateChecklist();
@@ -3576,6 +3769,7 @@ function exportPlan(){
  const plan=currentPlan();if(!plan)return null;
  const p=state.place;
  return {title:'Community Resilience response plan',exportedAt:new Date().toISOString(),track:state.track,
+  ...(state.track==='public'?{publicChecks:plan.dimensions.map(communityCheck)}:{}),
   place:{label:p.label,county:p.county,state:p.state?p.state.name:null,tract:p.tract?p.tract.geoid:null,localConfiguration:p.local?p.local.id:null},
   ranking:state.ranking&&state.ranking.status==='ok'?{method:state.ranking.method,version:state.ranking.version,dataDate:state.ranking.dataDate,leading:state.ranking.leading.map(c=>HAZARD_NAME[c])}:{status:state.ranking?state.ranking.status:'loading'},
   phase:plan.phase,suggestedPhase:plan.suggestedPhase,checklist:plan.phases,stepNote:plan.stepNote,dimensions:plan.dimensions,actions:plan.actions,limitations:plan.limitations,revision:plan.revision,
@@ -3587,6 +3781,10 @@ function planText(x){
   'Leading hazards: '+(x.ranking.leading?x.ranking.leading.join(', '):'not available'),'','What the data says here now:'];
  x.actions.forEach(a=>L.push('- '+a.text+' [Source: '+(a.source||'not stated')+'; '+(a.dataDate||a.dataDateText||'general guidance')+']'));
  L.push('',x.stepNote?'Checklist by phase. '+x.stepNote:'Checklist by phase:');x.checklist.forEach(ph=>{L.push(ph.label+(ph.suggested?' (the sources point here now)':'')+': '+ph.when);ph.modules.forEach(m=>{m.items.forEach(it=>L.push('  [ ] '+m.name+': '+it.text));L.push('    '+m.basis+': '+[m.authorityName+' '+m.authority].concat(m.also.map(a=>a.source+' '+a.link)).join('; '));});});
+ if(x.publicChecks){
+  L.push('','Ten checks for your household');
+  x.publicChecks.forEach(d=>L.push('',d.metricId+'. '+d.question,d.reading,d.meaning,'What you can do',d.action));
+ }
  L.push('','Ten dimensions:');x.dimensions.forEach(d=>L.push(d.id+'. '+d.name+': '+d.condition,'   Next steps: '+d.nextSteps));
  L.push('','Limits:');x.limitations.forEach(l=>L.push('- '+l));
  L.push('','Revision '+x.revision,x.note);
@@ -3651,6 +3849,16 @@ function updateChecklist(){
 }
 $('rs-plan').addEventListener('change',e=>{const c=e.target.closest('[data-plan-check]');if(!c)return;const id=c.getAttribute('data-plan-check');if(c.checked)state.planChecks.add(id);else state.planChecks.delete(id);updateChecklist();});
 // Printing keeps the plan and leaves the rest of the page out.
+let closedPlanChecks=false;
+window.addEventListener('beforeprint',()=>{
+ const group=$('rs-plan').querySelector('[data-keep="plan-dims"]');
+ if(group&&!group.open){closedPlanChecks=true;group.open=true;}
+});
+window.addEventListener('afterprint',()=>{
+ const group=$('rs-plan').querySelector('[data-keep="plan-dims"]');
+ if(group&&closedPlanChecks)group.open=false;
+ closedPlanChecks=false;
+});
 $('rs-print-plan').addEventListener('click',()=>{const r=document.documentElement,open=[...$('rs-plan').querySelectorAll('details:not([open])')];open.forEach(d=>{d.open=true;});r.classList.add('rs-printing-plan');const done=()=>{r.classList.remove('rs-printing-plan');open.forEach(d=>{d.open=false;});window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);window.print();});
 $('rs-track-public').addEventListener('click',()=>{state.track='public';schedule();});
 $('rs-track-operator').addEventListener('click',()=>{state.track='operator';schedule();});

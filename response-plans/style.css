@@ -150,6 +150,8 @@
 }
 @media print {
   #console-response-shortcut,#console-response .cr-toolbar,#console-response .cr-impact-preview button,#console-response .cr-priority-preview button {display:none!important}
+  /* Finders ordinarily print only their directory. Include the plan when the reader opened it. */
+  #console-response[data-print-plan] {display:block!important}
   #console-response {background:white!important; color:#111!important; max-width:none; border:1px solid #555}
   #console-response * {color:#111!important; box-shadow:none!important}
   #console-response details,#console-response details>* {display:block!important}

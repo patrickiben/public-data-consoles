@@ -140,7 +140,12 @@ async function visitPlan(page,panel,slug) {
   await routes.focus();
   await routes.press('Enter');
   await target.waitFor({state:'visible',timeout:6000});
-  assert(await target.evaluate(t=>t===document.activeElement));
+  // Resolve the current element and inspect focus in one browser turn.
+  // A feed update can replace a previously returned element handle.
+  assert(await page.evaluate(selector => {
+    const liveTarget = document.querySelector(selector);
+    return liveTarget?.isConnected && liveTarget === document.activeElement;
+  }, coastal ? '#c-check h2' : community ? '#rs-plan-title' : '#console-response [data-cr-section="actions"] > summary'));
   const start=plan.locator('[data-public-start]');
   await start.waitFor({state:'visible',timeout:3000});
   assert.equal(await start.count(),1);
@@ -161,7 +166,10 @@ async function visitPlan(page,panel,slug) {
   }
   await panel.getByRole('button',{name:'View all 10 checks',exact:true}).click();
   await group.locator(':scope > summary').waitFor({state:'visible',timeout:6000});
-  assert(await group.evaluate(t=>t.open&&t.querySelector('summary')===document.activeElement));
+  assert(await page.evaluate(selector => {
+    const liveGroup = document.querySelector(selector);
+    return liveGroup?.open && liveGroup.querySelector('summary') === document.activeElement;
+  }, coastal ? '#cwr-ten-register' : community ? '[data-keep="plan-dims"]' : '[data-cr-section="diagnostics"]'));
   for(let i=1;i<=10;i++){
     const check=group.locator('['+attribute+'="'+i+'"]');
     assert.equal(await check.count(),1);

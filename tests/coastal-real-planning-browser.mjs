@@ -244,7 +244,7 @@ try {
       assert.ok(typeof metric.operationalAction === 'string' && metric.operationalAction.length > 0);
     }
     await page.evaluate(() => CWR.setPage('plan'));
-    await page.locator('#cwr-ten-register summary').click();
+    await page.locator('#cwr-ten-register > summary').click();
     assert.equal(await page.locator('[data-cwr-metric]').count(), 10);
     assert.match(await page.locator('[data-cwr-metric="7"]').textContent(), /graph|edges|dependenc/i);
     assert.match(await page.locator('[data-cwr-metric="10"]').textContent(), /graph|edges|flow|mobility/i);

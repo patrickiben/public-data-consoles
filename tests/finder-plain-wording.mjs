@@ -57,7 +57,11 @@ for (const slug of ['food-desert-oases', 'free-clinic-finder', 'public-bathroom-
   const { context, page } = await open('nhs-scotland-strain');
   const { text, help } = await read(page);
   assert.match(text, /Variational Free Energy/, 'other consoles keep their research names');
-  assert.match(text, /Research-informed diagnostics/, 'other consoles keep their labels');
+  assert.match(text, /Ten checks you can use/);
+  await page.locator('#cr-track-operator').click();
+  const operator = await read(page);
+  assert.match(operator.text, /Research-informed diagnostics/, 'other consoles keep their labels');
+  assert.match(operator.text, /Variational Free Energy/);
   assert.ok(help > 0, 'other consoles keep their help');
   await context.close();
   console.log('PASS finder plain wording: other consoles keep their research terms');

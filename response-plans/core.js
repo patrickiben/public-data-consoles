@@ -238,13 +238,21 @@
   function parameterContext(a, link) {
     return link.whyNow + ' ' + link.why + ' Plan step: ' + a.title + '.' + (a.timing ? ' Timing: ' + a.timing : '') + (a.withheld ? ' Unavailable because: ' + withheldExplanation(a) : '');
   }
+  function publicReader(plan) {
+    return track === 'public' && root.ResidentChecks && root.ResidentChecks.slug === plan.slug ? root.ResidentChecks : null;
+  }
+  function publicRow(plan, d) {
+    return publicReader(plan).check(d.metricId, d.status,
+      plan.scenario || d.practice ? 'practice' : d.scope === 'planning' ? 'planning' : '');
+  }
   function actionParameters(plan, a) {
     var links = a.parameterLinks || [];
     if (!links.length) return a.featured ? '<p class="cr-note" data-cr-decision-basis><b>Basis for this step:</b> ' + esc(a.decisionBasis || 'This step follows the selected public record or source check, rather than a ten-parameter score.') + '</p>' : '';
     return '<div class="cr-parameter-links"><h5>Why these parameters inform this step</h5><ul>' + links.map(function (link) {
       var d = plan.diagnostics.find(function (item) { return item.metricId === link.metricId; });
       var status = d.status === 'unknown' ? 'Not assessable' : d.status === 'triggered' ? 'Planning review' : 'Descriptive context';
-      return '<li data-cr-action-metric="' + d.metricId + '"><div>' + metricLabel(d, null, parameterContext(a, link), 'Why at this stage: ' + phaseNames[a.phase]) + ' <span class="cr-badge">' + status + '</span></div><p><b>Why this parameter:</b> ' + esc(link.why) + '</p><p><b>Why at this stage:</b> ' + esc(link.whyNow) + '</p></li>';
+      var hint = publicReader(plan) ? publicRow(plan, d) : null;
+      return '<li data-cr-action-metric="' + d.metricId + '">' + (hint ? '<p class="resident-link"><b>' + esc(hint.question) + '</b> ' + esc(hint.action) + '</p>' : '') + '<div>' + metricLabel(d, null, parameterContext(a, link), 'Why at this stage: ' + phaseNames[a.phase]) + ' <span class="cr-badge">' + status + '</span></div><p><b>Why this parameter:</b> ' + esc(link.why) + '</p><p><b>Why at this stage:</b> ' + esc(link.whyNow) + '</p></li>';
     }).join('') + '</ul></div>';
   }
   function explanatoryActions(actions) {
@@ -340,11 +348,13 @@
         if (printSections) return;
         if (payload) set(payload); // Reconcile clock-based expiry before printing.
         printSections = new Set(Array.from(panel.querySelectorAll('details[open]')).map(function (d) { return d.dataset.crSection; }));
+        if (printSections.has('plan')) panel.dataset.printPlan = 'true';
         panel.querySelectorAll('details').forEach(function (d) { d.open = true; });
       }
       function endPrint() {
         if (!printSections) return;
         panel.querySelectorAll('details').forEach(function (d) { d.open = printSections.has(d.dataset.crSection); });
+        delete panel.dataset.printPlan;
         printSections = null;
       }
       root.addEventListener('beforeprint', beginPrint); root.addEventListener('afterprint', endPrint);
@@ -423,8 +433,11 @@
 // @shared-indented
       var impactRows = plan.impacts.items.concat(plan.impacts.records), availableImpacts = impactRows.filter(function (r) { return r.status === 'available'; }).length;
       h += '<div class="cr-impact-preview"><span>' + availableImpacts + ' available impact/context ' + (availableImpacts === 1 ? 'item' : 'items') + ' · ' + impactRows.filter(function (r) { return r.status === 'unknown'; }).length + ' unavailable.<span class="cr-wide"> Scope: ' + esc(plan.impacts.scope) + '.</span></span><button id="cr-open-impacts" data-cr-open-impact>View impacts and sources</button></div>';
-      h += '<details class="cr-plan-group" data-cr-section="plan"' + (open.has('plan') ? ' open' : '') + '><summary>Response plan and ten-parameter detail</summary><p><b>Selection:</b> ' + esc(plan.context) + '</p>';
+      h += '<details class="cr-plan-group" data-cr-section="plan"' + (open.has('plan') ? ' open' : '') + '><summary>Response plan and ten checks</summary><p><b>Selection:</b> ' + esc(plan.context) + '</p>';
       h += '<div class="cr-toolbar" role="group" aria-label="Response audience"><button id="cr-track-public" data-cr-track="public" aria-pressed="' + (track === 'public') + '">Public / local decision makers</button><button id="cr-track-operator" data-cr-track="operator" aria-pressed="' + (track === 'operator') + '">Professional operators</button><button id="cr-export" data-cr-export>Export local plan</button><button id="cr-print" data-cr-print>Print</button></div>';
+      if (['food-desert-oases','us-local-hazards','river-flood-network','river-flood-propagation','free-clinic-finder','public-bathroom-finder'].includes(plan.slug)) {
+        h += '<p class="cr-note" data-location-warning><b>Before you share a plan</b> Check the text and links for the place you searched. They can reveal your location.</p>';
+      }
 // @end-shared
 // @switch
     }
@@ -508,9 +521,18 @@
     }
 /* @full
 @end */
-    var diagnosticHTML = ['comparison', 'structure', 'spillover'].map(function (pillar) {
+    var reader = publicReader(plan);
+    var reviewTitle = reader ? '3. Ten checks you can use' : '3. Research-informed diagnostics';
+    var groupNames = reader ? { comparison: 'Who and what does this cover?', structure: 'What could change the picture?', spillover: 'What else could be affected?' } :
+      { comparison: 'Comparison and balance', structure: 'Structure and coverage', spillover: 'Spillover and dependence' };
+    var intro = reader ? '<p>Start with the question that fits your situation. Each check suggests a step you can take. Open the details to see the sources and limits. Follow current official instructions even if information here is missing.</p>' : '';
+    if (reader && plan.evidence.some(function (f) { return f.id === 'income-reference'; })) {
+      intro += '<p><b>Which year counts?</b> These checks use the latest country figure here, even if you change the chart year or its comparison. Checks 1 to 3 need at least two countries on each side with a known income group and a latest figure for that year. Check 6 uses published averages that may cover more countries.</p>';
+    }
+    if (reader && plan.slug === 'food-desert-oases') intro += '<p><b>Before sharing</b> A saved plan can identify the small area you searched. Keep it private if that could identify you.</p>';
+    var diagnosticHTML = intro + (reader ? reader.tools() : '') + ['comparison', 'structure', 'spillover'].map(function (pillar) {
       var ds = plan.diagnostics.filter(function (d) { return d.pillar === pillar; });
-      return '<h3>' + ({ comparison: 'Comparison and balance', structure: 'Structure and coverage', spillover: 'Spillover and dependence' })[pillar] + '</h3>' + (ds.length ? ds.map(function (d) {
+      return '<h3>' + groupNames[pillar] + '</h3>' + (ds.length ? ds.map(function (d) {
         var related = plan.actions.filter(function (a) { return a.track === track && a.diagnosticIds.includes(d.id); });
         var contextActions = explanatoryActions(related);
         var helpContext = contextActions.map(function (a) {
@@ -518,11 +540,21 @@
           return link ? (a.selected ? '' : 'Potential step' + actionAvailability(a) + '. ') + parameterContext(a, link) : '';
         }).filter(Boolean).join(' ');
         var supporting = d.evidenceIds.map(function (id) { var f = plan.evidence.find(function (item) { return item.id === id; }); return f ? f.label + ': ' + (f.quality === 'missing' ? 'Unavailable' : text(f.value) + (f.unit ? ' ' + f.unit : '')) + ' [' + f.quality + ', ' + basisNames[f.basis] + ']; observed/reported ' + text(f.measuredAt || 'not supplied') : id + ': unavailable'; }).join('; ');
-        return '<article class="cr-diagnostic cr-' + d.status + '" data-cr-diagnostic="' + esc(d.id) + '"' + (d.metricId ? ' data-cr-metric="' + d.metricId + '"' : '') + '><h4>' + metricLabel(d, null, helpContext) + esc(separator()) + esc(diagnosticAssessment(d)) + '</h4>' + badge('interpretive') + (d.scope === 'planning' ? ' · planning context' : '') + '<p><b>Metric / proxy value:</b> ' + esc(d.status === 'unknown' ? 'Not assessable from the currently applicable evidence.' : (typeof d.value === 'number' && Number.isFinite(d.value)) || typeof d.value === 'string' ? text(d.value) + (d.unit ? ' ' + d.unit : '') : 'No numerical metric supplied; assess the stated domain condition and evidence.') + '</p><p><b>Domain condition / proxy:</b> ' + esc(d.label) + '. ' + esc(d.rule) + ' ' + esc(d.explanation) + (d.reasons.length ? ' ' + esc(d.reasons.join(' ')) : '') + '</p><p><b>Supporting evidence:</b> ' + esc(supporting || 'Unavailable; obtain the named required inputs.') + '</p><p><b>Required inputs:</b> ' + esc(Array.isArray(d.requiredInputs) ? d.requiredInputs.join('; ') : d.requiredInputs) + '</p><p><b>Analytical mitigation:</b> ' + esc(d.analyticalMitigation) + '</p>' + diagnosticActions(d, related) + (track === 'operator' && d.metricId ? '<label>Local assessment (self-reported, never changes machine evidence): <select id="cr-assess-' + d.metricId + '" data-cr-assess="' + d.metricId + '"><option value="">Unassessed</option><option value="review"' + (manualReview.has(d.metricId) ? ' selected' : '') + '>Review needed</option></select></label>' : '') + '</article>';
+        var article = '<article class="cr-diagnostic cr-' + d.status + '" data-cr-diagnostic="' + esc(d.id) + '"' + (d.metricId ? ' data-cr-metric="' + d.metricId + '"' : '') + '>';
+        var assessment = esc(separator()) + esc(diagnosticAssessment(d));
+        var body = badge('interpretive') + (d.scope === 'planning' ? ' · planning context' : '') + '<p><b>Metric / proxy value:</b> ' + esc(d.status === 'unknown' ? 'Not assessable from the currently applicable evidence.' : (typeof d.value === 'number' && Number.isFinite(d.value)) || typeof d.value === 'string' ? text(d.value) + (d.unit ? ' ' + d.unit : '') : 'No numerical metric supplied; assess the stated domain condition and evidence.') + '</p><p><b>Domain condition / proxy:</b> ' + esc(d.label) + '. ' + esc(d.rule) + ' ' + esc(d.explanation) + (d.reasons.length ? ' ' + esc(d.reasons.join(' ')) : '') + '</p><p><b>Supporting evidence:</b> ' + esc(supporting || 'Unavailable; obtain the named required inputs.') + '</p><p><b>Required inputs:</b> ' + esc(Array.isArray(d.requiredInputs) ? d.requiredInputs.join('; ') : d.requiredInputs) + '</p><p><b>Analytical mitigation:</b> ' + esc(d.analyticalMitigation) + '</p>' + diagnosticActions(d, related) + (track === 'operator' && d.metricId ? '<label>Local assessment (self-reported, never changes machine evidence): <select id="cr-assess-' + d.metricId + '" data-cr-assess="' + d.metricId + '"><option value="">Unassessed</option><option value="review"' + (manualReview.has(d.metricId) ? ' selected' : '') + '>Review needed</option></select></label>' : '');
+        if (reader && d.metricId) {
+          var row = publicRow(plan, d);
+          var title = '<h4>' + metricLabel(d, row.question, helpContext) + '</h4>';
+          var name = d.plainLabel || d.canonicalLabel || d.label;
+          var detail = '<h5>#' + d.metricId + ' ' + esc(name) + assessment + '</h5>' + body;
+          return article + reader.render(row, title, detail, open.has('resident-' + d.metricId)) + '</article>';
+        }
+        return article + '<h4>' + metricLabel(d, null, helpContext) + assessment + '</h4>' + body + '</article>';
       }).join('') : '<p class="cr-unknown">Not assessed: applicable inputs are not supplied.</p>');
     }).join('');
 // @switch
-    var diagnosticSection = section('diagnostics', '3. Research-informed diagnostics', diagnosticHTML, 'interpretive');
+    var diagnosticSection = section('diagnostics', reviewTitle, diagnosticHTML, 'interpretive');
     if (swap) {
       // Do not replace the toolbar or the impact filter. Refresh every piece
       // that depends on the audience, including help text and priority changes.
@@ -538,7 +570,7 @@
     }
     h += diagnosticSection;
 /* @full
-    h += section('diagnostics', '3. Research-informed diagnostics', diagnosticHTML, 'interpretive');
+    h += section('diagnostics', reviewTitle, diagnosticHTML, 'interpretive');
 @end */
     var net = plan.network, networkHTML;
     if (!net) networkHTML = '<p class="cr-unknown">Directed network information is unavailable. No source/sink, causal route or restoration gain is inferred.</p>';
@@ -671,8 +703,11 @@
   }
   function exportPlan() {
     if (payload) set(payload); // Reconcile expiry even before the next visible-minute tick.
-    return { exportedAt: new Date().toISOString(), note: 'Local planning review; not a record of completed operations.',
-      track: track, plan: currentPlan(), changesSincePreviousUpdate: changes, acknowledgments: Array.from(acknowledgments) };
+    var plan = currentPlan(), reader = publicReader(plan);
+    var result = { exportedAt: new Date().toISOString(), note: 'Local planning review; not a record of completed operations.',
+      track: track, plan: plan, changesSincePreviousUpdate: changes, acknowledgments: Array.from(acknowledgments) };
+    if (reader) result.publicChecks = plan.diagnostics.filter(function (d) { return d.metricId; }).map(function (d) { return publicRow(plan, d); });
+    return result;
   }
   function download() {
     var blob = new Blob([JSON.stringify(exportPlan(), null, 2)], { type: 'application/json' });

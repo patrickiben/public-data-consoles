@@ -1,0 +1,83 @@
+/* Reuse the console's own help palette in all themes and standalone copies. */
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check {
+  color:var(--cmh-ink); text-align:left; max-width:72ch; overflow-wrap:anywhere;
+  font:400 16px/1.55 "Avenir Next","Helvetica Neue",system-ui,sans-serif;
+  text-transform:none; letter-spacing:normal; min-width:0
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check > p {
+  margin:0; color:inherit; font:inherit; text-transform:none; letter-spacing:normal
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check > .resident-state {
+  font-size:14px; color:var(--cmh-muted); line-height:1.45
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check > :is(h3,h4) {
+  font:650 18px/1.35 "Avenir Next","Helvetica Neue",system-ui,sans-serif;
+  color:inherit; text-transform:none; letter-spacing:normal; margin:6px 0 8px; padding:0
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check .cmh-term {
+  display:flex; gap:10px; align-items:center; justify-content:space-between; color:inherit
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check .cmh-button {
+  min-width:44px; min-height:44px; width:44px; height:44px; margin:0; font-size:17px
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check > .resident-action {
+  margin:12px 0 4px; padding:10px 14px; border-radius:8px; background:var(--cmh-paper);
+  border-inline-start:4px solid var(--cmh-accent)
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-action strong {
+  display:block; font:inherit; color:var(--cmh-accent); font-weight:700
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check .resident-method {
+  margin:4px 0 0; border:0; background:none; padding:0; min-width:0; color:inherit
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-method > summary {
+  display:list-item; list-style:revert; cursor:pointer; color:var(--cmh-accent);
+  padding:10px 0; min-height:44px; font:inherit; font-weight:650; letter-spacing:normal;
+  text-transform:none; box-sizing:border-box
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check :is(button,summary):focus-visible {
+  outline:3px solid var(--cmh-accent); outline-offset:2px
+}
+@media print {
+  :is(#console-response,#cwr-ten-register,#rs-plan) .resident-check {
+    --cmh-ink:#111; --cmh-paper:#fff; --cmh-muted:#333; --cmh-accent:#222; background:#fff; color:#111; padding:6px
+  }
+  :is(#console-response,#cwr-ten-register,#rs-plan) .resident-check .cmh-button { display:none }
+  :is(#console-response,#cwr-ten-register,#rs-plan) .resident-check > :is(h3,h4,p) { break-after:avoid }
+  :is(#console-response,#cwr-ten-register,#rs-plan) .resident-check > .resident-action { break-inside:avoid; break-after:auto }
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-tools {
+  display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center; margin-block:14px;
+  font:400 15px/1.45 "Avenir Next","Helvetica Neue",system-ui,sans-serif; color:var(--cmh-muted)
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-tools span { flex:1 1 23em }
+:is(#console-response,#cwr-ten-register,#rs-plan) #resident-print {
+  min-height:44px; padding:8px 14px; font:inherit; font-weight:650; cursor:pointer;
+  border:1px solid var(--cmh-accent); border-radius:8px; color:var(--cmh-accent);
+  background:var(--cmh-paper); letter-spacing:normal; text-transform:none
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) #resident-print:hover {
+  color:var(--cmh-on); background:var(--cmh-accent)
+}
+#resident-print:focus-visible { outline:3px solid var(--cmh-accent); outline-offset:3px }
+#resident-handout { display:none }
+@media print {
+  .resident-tools { display:none!important }
+  html[data-resident-print],html[data-resident-print] body {
+    display:block!important; width:auto!important; height:auto!important; padding:0!important;
+    margin:0!important; overflow:visible!important; background:white!important; color:black!important
+  }
+  html[data-resident-print] body > :not(#resident-handout) { display:none!important }
+  html[data-resident-print] #resident-handout { display:block!important; text-align:left }
+  #resident-handout > div + div { break-before:page }
+  #resident-handout > div > div { break-inside:avoid; padding:7pt 0; border-top:1px solid #aaa }
+  #resident-handout :is(h1,h2,p) {
+    font:400 11pt/1.3 Arial,sans-serif!important; margin:0 0 3pt!important; padding:0!important;
+    text-transform:none!important; letter-spacing:normal!important; color:#111!important;
+    -webkit-text-fill-color:#111!important; background:none!important; text-align:left!important
+  }
+  #resident-handout h1 { font-size:16pt!important; font-weight:700!important }
+  #resident-handout h2 { font-size:12pt!important; font-weight:700!important }
+  #resident-handout > div > p { margin-bottom:10pt!important }
+  #resident-handout > div > div > p:last-child { font-weight:700!important }
+}

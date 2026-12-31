@@ -290,6 +290,12 @@ try{
   const file=await download,exported=JSON.parse(await readFile(await file.path(),'utf8'));
   assert.match(file.suggestedFilename(),/^community-resilience-plan-12103-public\.json$/);
   assert.equal(exported.dimensions.length,10);
+  assert.equal(exported.publicChecks.length,10);
+  assert.deepEqual(exported.publicChecks.map(c=>[c.metricId,c.status]),exported.dimensions.map(d=>[d.id,d.status]));
+  const noteReady=page.waitForEvent('download');await page.locator('#rs-export-text').click();
+  const note=await readFile(await (await noteReady).path(),'utf8');
+  for(const c of exported.publicChecks)for(const field of ['question','meaning','action','reading'])assert.ok(note.includes(c[field]));
+  assert.doesNotMatch(note,/33701|27\.770|82\.632/);
   assert.deepEqual(exported.dimensions.map(d=>d.id),[1,2,3,4,5,6,7,8,9,10]);
   assert.equal(exported.place.label,'St. Petersburg city, Pinellas County, Florida');
   assert.equal(exported.place.localConfiguration,'st-petersburg-fl');
@@ -562,6 +568,8 @@ try{
   assert.match(await text(page,'#rs-live'),/The place's time zone could not be found \(NWS did not answer\); times are in your device's time zone/,'Arizona has no single state zone, so the page says the zone is unknown');
   const retry=page.locator('#rs-live [data-act="retry"][data-method="nwsAlerts"]');assert.equal(await retry.count(),1,'a failed source offers Try again');
   await retry.click();await settled(page);assert.equal(await page.evaluate(()=>window.CRPage.state.results.nwsAlerts.status),'unavailable','the retry ran again and still shows its status');
+  // The retry request can settle before the scheduled plan repaint.
+  await page.locator('#rs-plan-body .rs-phase.rs-p-unknown').waitFor({state:'visible',timeout:5000});
   const plan=await text(page,'#rs-plan');assert.match(plan,/Phase not set: NWS alerts unavailable/);assert.doesNotMatch(plan,/Phase: Prepare/);
   assert.equal(await page.locator('#rs-plan .rs-phase.rs-p-unknown').count(),1,'neutral badge while alerts are unknown');
   assert.match(await text(page,'#rs-geo'),/population-weighted center of its \d+ 2020 census tracts/);
