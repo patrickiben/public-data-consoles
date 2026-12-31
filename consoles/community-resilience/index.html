@@ -3820,15 +3820,19 @@ function read(){
   const known = hazards.filter(h => h.rating === 'Not Applicable' || (Number.isFinite(h.eal) && h.eal >= 0 && !h.insufficient));
   const positive = known.filter(h => h.rating !== 'Not Applicable' && h.eal > 0);
   const complete = hazards.length === 18 && new Set(hazards.map(h => h.code)).size === 18 && known.length === 18;
+  const gaps = hazards.filter(h => !known.includes(h));
+  const gap = gaps.length === 1 && gaps[0].name ? 'FEMA has incomplete data for '+gaps[0].name.toLowerCase()+' in this county.' :
+    'FEMA data for this county do not cover all 18 hazards.';
+  const localHelp = ' Check local alerts and open the response plan for your area.';
   const message = state?.phase === 'choosing' ? 'Pick one of the suggested places to look up its county.' :
     state?.phase === 'stopped' ? 'The place search stopped. Try a U.S. ZIP code or a city and state.' :
     ['locating','geocoding'].includes(state?.phase) ? 'Looking up the county for this place.' :
-    state?.phase !== 'place' ? 'Choose a place to see county pressures. Try ZIP code 33701.' :
-    !fips ? 'This place has no county match. Try a different ZIP code.' :
+    state?.phase !== 'place' ? 'Choose a place for local alerts and a response plan. Try ZIP code 33701. A score needs complete county data.' :
+    !fips ? 'No county matched this place. Check the location or search by city and state.' :
     state.pending?.nriCounty ? 'Loading county ratings and loss estimates from FEMA.' :
-    !current ? 'No matching FEMA county data came back. Check the source status and retry the search.' :
-    !complete ? 'The county hazard table is incomplete. Try another county.' :
-    'This county lacks a FEMA vulnerability or resilience rating. Try another county.';
+    !current ? 'No matching FEMA county data came back.'+localHelp :
+    !complete ? gap+localHelp :
+    'This county lacks a FEMA vulnerability or resilience rating.'+localHelp;
   return {title:'County resilience pressures',scope:current ? county.name+', '+county.state+' · FEMA '+(rank.version || 'NRI') : 'FEMA county risk data',
     caption:current ? 'Places in the same county share this long-term reading. Live alerts change separately.' : '',
     meaning:'Higher means more kinds of hazard loss, greater social vulnerability or lower resilience.',

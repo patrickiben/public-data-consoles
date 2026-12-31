@@ -238,6 +238,16 @@ try{
   await page.locator('#rs-local [data-rs-local="st-petersburg-fl"][data-status="ok"]').waitFor({timeout:20000});
   await settled(page);
   assert.equal(nominatimCalls(log).length,0,'ZIP searches never call Nominatim');
+  const panel=page.locator('#console-composite');
+  assert.equal(NRI.counties['12103'].TSUN_RISKR,'Insufficient Data');
+  await panel.locator('#hint').filter({hasText:/incomplete data for tsunami/i}).waitFor();
+  assert.equal(await panel.locator('#score').innerText(),'–');
+  assert.match(await panel.locator('#hint').innerText(),/local alerts and open the response plan/i);
+  assert.doesNotMatch(await panel.locator('#hint').innerText(),/another county/i);
+  await panel.locator('#openPlan').click();
+  assert.equal(await page.locator('#rs-track-public').getAttribute('aria-pressed'),'true');
+  assert.match(await page.locator('#rs-plan').innerText(),/Pinellas County/);
+  assert.equal(await page.locator('#rs-plan [data-rs-dimension]').count(),10);
   const all=STATIONS.stations.length,city=scoped('city').length;
   let local=await text(page,'#rs-local');
   assert.ok(local.includes(all+' current records ('+city+' City-owned, '+(all-city)+' private); showing City-owned: '+city),local.slice(0,400));
@@ -360,6 +370,10 @@ try{
   assert.equal(await page.locator('#rs-local [data-rs-local="none"][data-status="not-applicable"]').count(),1);
   assert.ok(await page.locator('#rs-modules [data-rs-module][data-status="leading"]').count()>=1);
   assert.match(await text(page,'#rs-ranking'),/Garfield/);
+  // Fourteen positive hazard estimates out of 18, plus two 25-point pressures.
+  const panel=page.locator('#console-composite');
+  await panel.locator('#score').filter({hasText:'42.6'}).waitFor();
+  assert.doesNotMatch(await panel.locator('#hint').innerText(),/incomplete data/i);
   assert.equal(await page.locator('#rs-lifelines [data-rs-lifeline]').count(),6);
   for(const el of await page.locator('#rs-lifelines [data-rs-lifeline]').all())assert.ok(await el.getAttribute('data-status'));
   for(const id of ['surge','tsunami','volcanic'])assert.equal(await page.locator('#rs-modules [data-rs-module="'+id+'"]').getAttribute('data-status'),'not-applicable',id);
