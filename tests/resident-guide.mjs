@@ -8,6 +8,21 @@ import { chromium } from 'playwright';
 const root = new URL('../', import.meta.url);
 const { consoles } = JSON.parse(await readFile(new URL('response-plans/manifest.json', root)));
 const live = process.env.RESIDENT_LIVE === '1';
+// The release sweep downloads and plays every file. CI checks every name
+// and destination, then exercises playback in each topic.
+const allClips = process.env.RESIDENT_CLIPS === 'all';
+const priority = new Set((await readFile(new URL('response-plans/residents/priority.txt', root), 'utf8'))
+  .trimEnd().split('\n').map(line => line.split('\t')[0]));
+assert.equal(priority.size, 10);
+const keys = slug => [
+  ...(priority.has(slug) ? ['safety'] : []),
+  ...Array.from({ length:10 }, (_, i) => {
+    const id = 'q' + String(i + 1).padStart(2, '0');
+    return [id + '-steps', id];
+  }).flat()
+];
+const track = (slug, key) => 'audio/' + slug + '-' + key + '.mp3';
+const played = new Set();
 // Use the same origin for each page and download. Full Chrome treats local
 // file URLs differently from HTTP, including opening some PDFs in its viewer.
 const prefix = '/public-data-consoles/';
@@ -23,6 +38,7 @@ for (const { slug } of consoles) {
   localFile('consoles/' + slug + '/index.html');
   localFile('resident-guide/' + slug + '.pdf');
   localFile('resident-guide/audio/' + slug + '.mp3');
+  for (const key of keys(slug)) localFile('resident-guide/' + track(slug,key));
 }
 const types = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', mp3: 'audio/mpeg', pdf: 'application/pdf' };
 const server = createServer(async (req, res) => {
@@ -73,6 +89,7 @@ for (const slug of slugs) {
   allowed.add(consoleURL(slug).href);
   allowed.add(pdfURL(slug).href);
   allowed.add(new URL('audio/' + slug + '.mp3', guide).href);
+  for (const key of keys(slug)) allowed.add(new URL(track(slug,key), guide).href);
 }
 const indexBytes = await readFile(new URL('resident-guide/index.html', root));
 const chapters = new Set();
@@ -118,8 +135,146 @@ function landing(section) {
   return '';
 }
 
+async function verifyClips(page, section, slug) {
+  const items = section.locator('.clip');
+  const questions = (await readFile(new URL('response-plans/residents/' + slug + '.tsv', root), 'utf8'))
+    .trimEnd().split('\n').map(line => line.split('\t')[1]);
+  assert.equal(questions.length, 10);
+  assert.equal(await section.locator('article .clip').count(), 20);
+  assert.equal(await items.count(), keys(slug).length);
+  assert.equal(await section.locator('.clip audio').count(), 0);
+  const title = await section.locator('h1').textContent();
+  const expected = keys(slug).map(key => {
+    const n = Number(key.slice(1,3));
+    const q = 'Question ' + n + '. ' + questions[n - 1];
+    const [label, save] = key === 'safety' ? ['safety steps. ' + title, 'Download MP3 for safety steps. ' + title] :
+      key.endsWith('-steps') ? ['steps. ' + q, 'Steps MP3. ' + q] :
+      ['answer ' + n + '. ' + questions[n - 1], 'Answer MP3. ' + q];
+    return ['Play ' + label, save, new URL(track(slug, key), guide).href];
+  });
+  assert.deepEqual(await items.evaluateAll(nodes => nodes.map(item => {
+    const play = item.querySelector('.playClip'), src = item.querySelector('.openClip').href;
+    const card = item.closest('article');
+    const save = [...(card || item.parentElement).querySelectorAll('a[download]')].find(a => a.href === src);
+    if (card && card.querySelector('h2').nextElementSibling !== item.parentElement)
+      throw Error('Player is separated from its question');
+    if (!play.getClientRects().length || play.disabled || !save) throw Error('Missing answer control');
+    return [play.getAttribute('aria-label'), save.getAttribute('aria-label'), save.href];
+  })), expected);
+  const speed = section.getByRole('combobox', { name:'Speed', exact:true });
+  await speed.selectOption('1.25');
+  for (const [i,key] of keys(slug).entries()) {
+    if (!allClips && !['safety','q01-steps','q01'].includes(key)) continue;
+    const clip = items.nth(i);
+    const [playName, saveName, href] = expected[i];
+    const play = clip.getByRole('button', { name:playName, exact:true });
+    const save = section.getByRole('link', { name:saveName, exact:true });
+    const audio = clip.locator('audio');
+    const index = Number(key.slice(1,3)) - 1;
+    const steps = key.endsWith('-steps');
+    if (steps) {
+      await section.locator('.chooser summary').press('Enter');
+      await section.locator('.chooser button').nth(index).press('Enter');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'q-' + slug + '-' + (index + 1));
+      await page.keyboard.press('Tab');
+    } else if (key === 'safety') {
+      assert.equal(await section.locator('.urgent + .quick .clip').count(), 1);
+      await play.focus();
+    } else {
+      await section.locator('article h2').nth(index).focus();
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Tab');
+    }
+    assert(await play.evaluate(el => el === document.activeElement));
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(src => {
+      const p = document.querySelector('.clip audio');
+      return p && p.src === src && !p.paused && p.readyState >= 2 && p.currentTime > 0;
+    }, href);
+    assert(await audio.evaluate(a => a.duration > 1 && a.playbackRate === 1.25 && !a.loop));
+    assert.equal(await page.locator('audio').evaluateAll(list => list.filter(a => !a.paused).length), 1);
+    const command = verb => clip.getByRole('button', {name:playName.replace(/^Play/,verb),exact:true});
+    await command('Pause').press('Space');
+    await command('Resume').waitFor();
+    assert(await audio.evaluate(a => a.paused));
+    await command('Resume').press('Enter');
+    await audio.evaluate(a => { a.currentTime = a.duration / 2; });
+    await command('Restart').press('Enter');
+    await page.waitForFunction(() => {
+      const p = document.querySelector('.clip audio');
+      return p && !p.paused && !p.seeking && p.currentTime < 1;
+    });
+    await audio.evaluate(a => new Promise((resolve,reject) => {
+      const timer = setTimeout(() => reject(new Error('Answer did not stop')), 6000);
+      a.addEventListener('ended', () => { clearTimeout(timer); resolve(true); }, {once:true});
+      a.currentTime = a.duration - 0.08;
+    }));
+    await command('Replay').waitFor();
+    assert.equal(await page.locator('.clip audio').count(), 0);
+    assert(await page.locator('audio').evaluateAll(list => list.every(a => a.paused)));
+    await command('Replay').press('Enter');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.clip audio').count(), 0);
+    if (steps) await section.locator('.offline summary').nth(index).press('Enter');
+    await download(save, new URL(href), await readFile(new URL('resident-guide/' + track(slug,key), root)));
+    assert(!played.has(href));
+    played.add(href);
+  }
+  await section.locator('.goFormats').press('Enter');
+  assert(await section.locator('.formats').evaluate(el => el === document.activeElement));
+  await section.locator('.continuous summary').press('Enter');
+}
+
+// An unavailable recording must leave both actions, the official resource
+// and the other playback path usable. No late response may take over.
+async function verifyInterruption(page, section, slug) {
+  const card = section.locator('article').nth(2);
+  const steps = card.locator('.clip').first();
+  const answer = card.locator('.clip').last();
+  const url = new URL(track(slug, 'q03-steps'), guide).href;
+  const skip = route => route.abort();
+  await page.route(url, skip);
+  await steps.locator('button.playClip').press('Enter');
+  await steps.getByRole('status').filter({hasText:'Audio unavailable'}).waitFor();
+  assert.equal(await card.locator('li:visible').count(), 2);
+  assert.equal(await card.locator(':scope > a[href^="https://"]:visible').count(), 1);
+  await page.unroute(url, skip);
+  await steps.getByRole('button', {name:/^Retry steps/}).press('Enter');
+  await page.waitForFunction(() => document.querySelector('.clip audio')?.currentTime > 0);
+  await answer.locator('button.playClip').press('Enter');
+  await page.waitForFunction(src => {
+    const p = document.querySelector('.clip audio');
+    return p?.src === src && !p.paused && p.currentTime > 0;
+  }, new URL(track(slug,'q03'),guide).href);
+  assert.equal(await section.locator('.clip audio').count(), 1);
+  await section.locator('.chooser summary').press('Enter');
+  await page.waitForFunction(() => !document.querySelector('.clip audio'));
+  await section.locator('.chooser button').nth(1).press('Enter');
+  await section.locator('article').nth(1).locator('button.playClip').first().press('Enter');
+  await page.locator('#toggle').press('Enter');
+  await page.locator('#single').press('Space');
+  await page.locator('#done').press('Enter');
+  await section.locator('.next').press('Enter');
+  assert.equal(await section.locator('.clip audio').count(), 0);
+  await section.locator('.showAll').press('Enter');
+  await section.locator('.playFrom').press('Enter');
+  await page.waitForFunction(() => document.querySelector('.topic:target .listen audio').currentTime > 0);
+  await steps.locator('button.playClip').press('Enter');
+  assert(await section.locator('.listen audio').evaluate(a => a.paused));
+  await section.locator('.playFrom').press('Enter');
+  assert.equal(await section.locator('.clip audio').count(), 0);
+  await section.locator('.continuous summary').press('Enter');
+  await page.waitForFunction(() => document.querySelector('.topic:target .listen audio').paused);
+  await steps.locator('button.playClip').press('Enter');
+  await section.locator('.topicNav a').first().press('Enter');
+  await page.waitForURL(guide.href + '#topics');
+  await page.waitForFunction(() => !document.querySelector('.clip audio'));
+  await page.goBack();
+  await section.waitFor({state:'visible'});
+}
+
 async function verifyAudio(page, section, slug) {
-  const player = section.locator('audio');
+  const player = section.locator('.listen audio');
   const url = new URL('audio/' + slug + '.mp3', guide);
   const recording = await readFile(new URL('resident-guide/audio/' + slug + '.mp3', root));
   const times = (await readFile(new URL('scripts/guide/audio/' + slug + '.txt', root),'utf8')).trim().split(',').map(Number);
@@ -215,7 +370,9 @@ async function verify(page, slug) {
   assert.equal(await section.locator('article:visible').count(), 10);
   assert.equal(await page.locator('#size').inputValue(), '100');
   await download(section.locator('a[download][href$="' + slug + '.pdf"]'), pdf, bytes);
+  await verifyClips(page, section, slug);
   await verifyAudio(page, section, slug);
+  if (slug === 'coastal-water-resilience') await verifyInterruption(page, section, slug);
   const back = section.locator('a[href$="consoles/' + slug + '/index.html"]');
   await checkLink(back, entry);
   await back.click();
@@ -227,7 +384,7 @@ const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || u
 try {
   const context = await browser.newContext({ acceptDownloads: true, serviceWorkers: 'block',
     reducedMotion: 'reduce', viewport: { width: 320, height: 820 } });
-  context.setDefaultTimeout(live ? 30000 : 8000);
+  context.setDefaultTimeout(live ? 30000 : 12000);
   await context.routeWebSocket('**/*', socket => socket.close());
   await context.route(/^https?:/, async route => {
     const request = route.request();
@@ -253,7 +410,7 @@ try {
   await download(home.locator('#topics a[download][href$="resident-guide.pdf"]'), book,
     await readFile(new URL('resident-guide/resident-guide.pdf', root)));
   await home.close();
-  for (const slug of slugs) {
+  async function checkTopic(slug) {
     const page = await context.newPage();
     try {
       await verify(page, slug);
@@ -262,10 +419,34 @@ try {
       throw new Error('Resident guide failed for ' + slug, { cause: error });
     } finally { await page.close(); }
   }
+  // Keep the regular CI run sequential. In a full offline release sweep,
+  // allow up to three isolated pages and finish each batch before the next.
+  const width = allClips && !live ? 3 : 1;
+  for (let i = 0; i < slugs.length; i += width)
+    await Promise.all(slugs.slice(i, i + width).map(checkTopic));
+  if (!live) {
+    const basic = await browser.newContext({ javaScriptEnabled:false, serviceWorkers:'block',
+      viewport:{width:320,height:820} });
+    await basic.route('**/*', r => allowed.has(r.request().url()) ? r.continue() : r.abort());
+    const page = await basic.newPage();
+    await page.goto(guide.href + '#' + slugs[0]);
+    for (const slug of slugs) {
+      await page.goto(guide.href + '#' + slug);
+      const topic = page.locator('section#' + slug);
+      await topic.waitFor({state:'visible'});
+      assert.equal(await topic.locator('article:visible').count(), 10);
+      assert.equal(await topic.locator('.playClip:visible').count(), 0);
+      assert.deepEqual(await topic.locator('.openClip:visible').evaluateAll(a => a.map(l => l.href)),
+        keys(slug).map(key => new URL(track(slug,key),guide).href));
+      assert.equal(await topic.locator('article li:visible').count(), 20);
+    }
+    await basic.close();
+  }
   await context.close();
 } finally {
   await browser.close();
   if (server.listening) server.close();
 }
 assert.equal(chapters.size, 36);
-console.log('PASS 36 guide round trips, 360 visible questions with 73 matching PDF and 36 matching MP3 downloads');
+assert.equal(played.size, allClips ? 730 : 82);
+console.log('PASS 36 guides, 360 questions, 73 PDF downloads, 36 full MP3s and', played.size, 'individual MP3s played and downloaded');

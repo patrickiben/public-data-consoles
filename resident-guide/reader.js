@@ -15,6 +15,8 @@
     if (!current) return;
     const single = byId('single').checked;
     const cards = current.querySelectorAll('article');
+    const playingCard = active?.clip.closest('article');
+    if (focus || (single && playingCard && playingCard !== cards[index])) stopReading();
     cards.forEach((card,i) => { card.hidden = single && index !== i; });
     current.querySelectorAll('.chooser button').forEach((button,i) => {
       if (single && i===index) button.setAttribute('aria-current','step');
@@ -25,12 +27,102 @@
     current.querySelector('.next').disabled = index === cards.length-1;
     if (focus) move(cards[index].querySelector('h2'));
   }
-  function stopReading() {
-    if (!current) return;
-    const player = current.querySelector('audio');
+  // Create one short player on demand. A new selection retires the old
+  // player, including any delayed network responses or rejected play calls.
+  let active = null;
+  function labelClip(clip, verb) {
+    const play = clip.querySelector('.playClip');
+    play.textContent = verb + ' ' + clip.dataset.what;
+    play.setAttribute('aria-label', play.textContent + '. ' + clip.dataset.context);
+  }
+  function releaseClip(verb = 'Play', message = '') {
+    if (!active) return;
+    const { audio, clip, timer, deadline } = active;
+    active = null;
+    clearTimeout(timer);
+    clearTimeout(deadline);
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    audio.remove();
+    labelClip(clip, verb);
+    const restart = clip.querySelector('.restart');
+    if (document.activeElement === restart) clip.querySelector('.playClip').focus({preventScroll:true});
+    restart.hidden = true;
+    clip.querySelector('.clipStatus').textContent = message;
+  }
+  function pauseFull(topic) {
+    const player = topic.querySelector('.listen audio');
     player.onloadedmetadata = null;
     player.pause();
   }
+  function stopReading() {
+    releaseClip();
+    if (current) pauseFull(current);
+  }
+  function playClip(clip, restart) {
+    const topic = clip.closest('.topic');
+    if (topic !== current) return;
+    pauseFull(topic);
+    if (active && active.clip !== clip) releaseClip();
+    if (!active) {
+      const audio = document.createElement('audio');
+      audio.preload = 'none';
+      audio.hidden = true;
+      clip.append(audio);
+      const state = { clip, audio, timer: null };
+      active = state;
+      const update = verb => {
+        if (active !== state) return;
+        clearTimeout(state.timer);
+        clearTimeout(state.deadline);
+        clip.querySelector('.clipStatus').textContent = '';
+        labelClip(clip, verb);
+      };
+      state.fail = () => {
+        if (active !== state) return;
+        const where = clip.closest('article') ? 'The answer is below.' : 'The safety steps are above.';
+        releaseClip('Retry', 'Audio unavailable. ' + where);
+      };
+      audio.addEventListener('playing', () => {
+        if (!audio.paused) update('Pause');
+      });
+      audio.addEventListener('pause', () => {
+        if (audio.paused && !audio.ended) update('Resume');
+      });
+      audio.addEventListener('ended', () => {
+        if (active === state && audio.ended) releaseClip('Replay');
+      });
+      audio.addEventListener('error', state.fail);
+      audio.src = clip.querySelector('.openClip').href;
+    }
+    const state = active;
+    const { audio } = state;
+    if (!restart && !audio.paused) {
+      audio.pause();
+      return;
+    }
+    if (restart) audio.currentTime = 0;
+    audio.defaultPlaybackRate = audio.playbackRate = Number(topic.querySelector('.rate').value);
+    clip.querySelector('.restart').hidden = false;
+    clip.querySelector('.clipStatus').textContent = '';
+    labelClip(clip, 'Pause');
+    clearTimeout(state.timer);
+    clearTimeout(state.deadline);
+    state.deadline = setTimeout(() => {
+      if (active === state && !audio.paused && audio.readyState < 3) state.fail();
+    }, 10000);
+    state.timer = setTimeout(() => {
+      if (active === state && !audio.paused && audio.readyState < 3)
+        clip.querySelector('.clipStatus').textContent = 'Audio is loading. The written steps are on this page.';
+    }, 1800);
+    audio.play().catch(error => {
+      if (error.name !== 'AbortError') state.fail();
+    });
+  }
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.hidden) stopReading();
+  });
   window.addEventListener('pagehide', stopReading);
   function showTopic(jump) {
     stopReading();
@@ -89,6 +181,25 @@
   byId('clear').addEventListener('click',() => { search.value=''; filter(); search.focus(); });
   for (const t of topics) {
     const player = t.querySelector('audio');
+    const full = t.querySelector('.continuous');
+    t.querySelector('.goFormats')?.addEventListener('click', () => {
+      stopReading();
+      move(t.querySelector('.formats'));
+    });
+    full?.addEventListener('toggle', () => {
+      if (!full.open) pauseFull(t);
+    });
+    player.addEventListener('play', () => {
+      if (current !== t || (full && !full.open)) pauseFull(t);
+      else if (!player.paused) releaseClip();
+    });
+    for (const clip of t.querySelectorAll('.clip')) {
+      const play = clip.querySelector('.playClip');
+      play.addEventListener('click', () => playClip(clip, false));
+      clip.querySelector('.restart').addEventListener('click', () => playClip(clip, true));
+      clip.querySelector('.openClip').hidden = true;
+      play.hidden = false;
+    }
     const from = t.querySelector('.from');
     t.querySelectorAll('article h2').forEach((heading, i) => {
       from.options[i + 1].setAttribute('aria-label', heading.textContent);
@@ -107,8 +218,11 @@
     });
     speed.addEventListener('change', () => {
       player.defaultPlaybackRate = player.playbackRate = Number(speed.value);
+      if (active && t.contains(active.clip))
+        active.audio.defaultPlaybackRate = active.audio.playbackRate = Number(speed.value);
     });
     start.addEventListener('click', async () => {
+      releaseClip();
       const seconds = Number(from.value);
       const seek = () => {
         if (current !== t) return;
@@ -120,11 +234,14 @@
       else player.onloadedmetadata = seek;
       try {
         await player.play();
-        if (current !== t) { player.pause(); return; }
+        if (current !== t || player.paused) { player.pause(); return; }
         player.focus({preventScroll:true});
       } catch (error) {
         if (current === t && error.name !== 'AbortError') failed();
       }
+    });
+    t.querySelector('.chooser').addEventListener('toggle', event => {
+      if (event.target.open && current === t) stopReading();
     });
     t.querySelectorAll('.chooser button').forEach((button,i) => button.addEventListener('click',() => {
       t.querySelector('.chooser').open=false;
@@ -146,6 +263,7 @@
       try { window.print(); } finally { root.removeAttribute('data-print'); }
     });
     t.querySelector('.back').addEventListener('click',() => {
+      stopReading();
       scrollTo(0,0);
       toggle.focus({preventScroll:true});
     });

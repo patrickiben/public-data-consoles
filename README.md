@@ -60,7 +60,7 @@ Each of the 36 consoles has a summary for its own question. Open **Breakdown** t
 
 **[Resident guide](https://patrickiben.github.io/public-data-consoles/resident-guide/)** · [Full PDF](https://patrickiben.github.io/public-data-consoles/resident-guide/resident-guide.pdf) · [EPUB](https://patrickiben.github.io/public-data-consoles/resident-guide/resident-guide.epub) · [Plain text](https://patrickiben.github.io/public-data-consoles/resident-guide/resident-guide.txt)
 
-Each console links to its own topic and a three-page PDF. Use **Reading options** to change type, spacing, line length or colors, or read one question at a time. Each topic also offers an audio guide with question navigation, an MP3 download, large print, an ebook and plain text. The recordings use a locally synthesized voice and play only when you choose.
+Each console links to its own topic and a three-page PDF. Use **Reading options** to change type, spacing, line length or colors, or read one question at a time. Jump to a question heading. **Play steps** goes straight to the actions and the resource name. **Play answer** includes the question and explanation. Both stop on their own. Use **Download audio** beneath a question to save either MP3. Where a guide opens with urgent instructions, **Play safety steps** reads just those instructions. You can also listen to the full topic, adjust the speed or use large print, an ebook or plain text. The recordings use a locally synthesized voice and play only when you choose.
 
 Choose **View all 10 checks**, then **Find a question** to go straight to the issue you face.
 Each question explains what the information means, gives two steps and links to a service or a guide.

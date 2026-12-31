@@ -12,6 +12,22 @@ fn read(path:&str)->String{
     assert!(f.is_file()&&!f.is_symlink(),"{path}");
     fs::read_to_string(f).unwrap()
 }
+// Short files begin at the first action. The full answer includes the question
+// and explanation. Neither playback path depends on seeking the long track.
+fn recording(slug:&str,key:&str)->String {
+    let src=format!("audio/{slug}-{key}.mp3");
+    let file=fs::symlink_metadata(format!("{OUT}/{src}")).unwrap();
+    assert!(file.is_file() && file.len()>0);
+    src
+}
+fn clip(src:&str,what:&str,context:&str,style:&str)->String {
+    format!(r#"<div class="clip" data-what="{what}" data-context="{context}">
+<button hidden type="button" class="playClip{style}" aria-label="Play {what}. {context}">Play {what}</button>
+<a class="openClip" href="{src}" aria-label="Listen to {what}. {context}">Listen to {what}</a>
+<button hidden type="button" class="restart" aria-label="Restart {what}. {context}">Restart</button>
+<div role="status" class="clipStatus"></div>
+</div>"#)
+}
 struct Chapter{slug:String, title:String, html:String, text:String, ebook:String}
 fn chapter(group:&str,slug:&str,title:&str,page:usize,first:Option<&str>)->Chapter {
     let heading=esc(title);
@@ -36,24 +52,34 @@ fn chapter(group:&str,slug:&str,title:&str,page:usize,first:Option<&str>)->Chapt
         let note=format!("<p class=\"urgent\"><strong>{}</strong></p>\n",esc(s));
         html.push_str(&note);ebook.push_str(&note);text.push_str(&format!("{s}\n\n"));
     }
+    if first.is_some(){
+        let src=recording(slug,"safety");
+        let safety=clip(&src,"safety steps",&heading," primary");
+        writeln!(html,r#"<div class="row quick">{safety}
+<a download href="{src}" aria-label="Download MP3 for safety steps. {heading}">Download MP3</a></div>"#).unwrap();
+    }
     write!(html,r#"
+<p class="audioHelp enhance" hidden>Play the steps or the full answer under each question. Audio stops after one clip.</p>
+<details class="enhance chooser" hidden><summary>Find a question</summary>"#).unwrap();
+    let formats=format!(r#"<div class="formats" tabindex="-1" role="group" aria-label="Full audio and downloads">
+<details class="continuous"><summary>Listen to all 10 questions · {minutes} min {seconds:02} sec</summary>
 <div class="listen" role="group" aria-label="Audio guide for {heading}">
-<div class="row audioTitle"><strong>Listen · {minutes} min {seconds:02} sec</strong>
-<a href="audio/{slug}.mp3" download>Download MP3</a></div>
+<div class="row audioTitle"><strong>Continuous audio</strong>
+<a href="audio/{slug}.mp3" download>Download full MP3</a></div>
 <audio controls preload="none" aria-label="Listen to {heading}" src="audio/{slug}.mp3"></audio>
 <div class="enhance audioOptions" hidden>
 <label>Start at question<select class="from"><option value="0">Intro</option>{options}</select></label>
-<label>Speed<select class="rate"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
 <button type="button" class="playFrom">Play from here</button>
 </div>
 <p role="status" class="audioStatus"></p>
 </div>
+</details>
 <div class="row actions"><a class="primary" href="{slug}.pdf" download>Download PDF · 3 pages</a>
 <a href="resident-guide.pdf#page={page}">Full PDF · page {page}</a></div>
 <details class="more"><summary>Plain text, ebook and print</summary>
 <div class="row"><a href="{slug}.txt" download>Plain text</a><a href="{slug}.epub" download>Ebook (EPUB)</a><button type="button" class="enhance large" hidden>Print in large type</button></div>
 <p>Use an ebook reader to change the type or listen to the text. Printing includes all ten questions.</p></details>
-<details class="enhance chooser" hidden><summary>Find a question</summary>"#).unwrap();
+</div>"#);
     let mut cards=String::new();
     let raw=read(&format!("{SOURCE}/{slug}.tsv"));
     assert_eq!(raw.lines().count(),10);
@@ -71,14 +97,28 @@ fn chapter(group:&str,slug:&str,title:&str,page:usize,first:Option<&str>)->Chapt
             }
         }
         writeln!(html,r#"<button type="button">{n}. {q1}</button>"#).unwrap();
+        let answer_src=recording(slug,&format!("q{:02}",i+1));
+        let steps_src=recording(slug,&format!("q{:02}-steps",i+1));
+        let player=clip(&answer_src,&format!("answer {n}"),&q1,"");
+        let steps=clip(&steps_src,"steps",&format!("Question {n}. {q1}")," primary");
         writeln!(cards,r#"<article aria-labelledby="q-{slug}-{n}"><h2 tabindex="-1" id="q-{slug}-{n}"><span class="count">Question {n} of 10</span> {q1}</h2>
-{body}<a href="{h}" rel="noreferrer">{l}</a></article>"#).unwrap();
+<div class="row pair">{steps}{player}</div>
+{body}<a href="{h}" rel="noreferrer">{l}</a>
+<details class="offline"><summary>Download audio for question {n}</summary>
+<div class="row"><a download href="{steps_src}" aria-label="Steps MP3. Question {n}. {q1}">Steps MP3</a>
+<a download href="{answer_src}" aria-label="Answer MP3. Question {n}. {q1}">Answer MP3</a></div>
+</details></article>"#).unwrap();
         writeln!(text,"Question {n} of 10. {q}\n{meaning}\n\n1. {step}\n2. {next}\n\n{label}\n{href}\n").unwrap();
         writeln!(ebook,r#"<section><h2>{n}. {q1}</h2>{body}<p><a href="{h}">{l}</a></p></section>"#).unwrap();
     }
     writeln!(html,r##"</details>
+<div class="clipTools row">
+<div class="enhance pace" hidden><label>Speed<select class="rate"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label></div>
+<button hidden type="button" class="enhance goFormats">Full audio and downloads</button>
+</div>
 {cards}<div class="pager row" hidden><button type="button" class="previous">Previous question</button>
 <button type="button" class="next">Next question</button><button type="button" class="showAll">Show all 10</button></div>
+{formats}
 <div class="foot"><a href="#topics">All topics</a><button type="button" class="enhance back" hidden>Back to reading options</button></div>
 </section>"##).unwrap();
     writeln!(text,"Open the console\n{url}\nAll topics\n{SITE}resident-guide/").unwrap();
