@@ -252,7 +252,7 @@
       var d = plan.diagnostics.find(function (item) { return item.metricId === link.metricId; });
       var status = d.status === 'unknown' ? 'Not assessable' : d.status === 'triggered' ? 'Planning review' : 'Descriptive context';
       var hint = publicReader(plan) ? publicRow(plan, d) : null;
-      return '<li data-cr-action-metric="' + d.metricId + '">' + (hint ? '<p class="resident-link"><b>' + esc(hint.question) + '</b> ' + esc(hint.action) + '</p>' : '') + '<div>' + metricLabel(d, null, parameterContext(a, link), 'Why at this stage: ' + phaseNames[a.phase]) + ' <span class="cr-badge">' + status + '</span></div><p><b>Why this parameter:</b> ' + esc(link.why) + '</p><p><b>Why at this stage:</b> ' + esc(link.whyNow) + '</p></li>';
+      return '<li data-cr-action-metric="' + d.metricId + '">' + (hint ? '<p class="resident-link"><b>' + esc(hint.question) + '</b> ' + esc(hint.action) + ' ' + esc(hint.followUp) + ' ' + publicReader(plan).resource(hint) + '</p>' : '') + '<div>' + metricLabel(d, null, parameterContext(a, link), 'Why at this stage: ' + phaseNames[a.phase]) + ' <span class="cr-badge">' + status + '</span></div><p><b>Why this parameter:</b> ' + esc(link.why) + '</p><p><b>Why at this stage:</b> ' + esc(link.whyNow) + '</p></li>';
     }).join('') + '</ul></div>';
   }
   function explanatoryActions(actions) {
@@ -401,10 +401,9 @@
     var previewNode = switching && panel.querySelector('.cr-priority-preview');
     var actionNode = switching && panel.querySelector('[data-cr-section="actions"]');
     var diagnosticNode = switching && panel.querySelector('[data-cr-section="diagnostics"]');
-    var changeNode = switching && panel.querySelector('[data-cr-section="changes"]');
     var featured = selected.filter(function (a) { return a.featured; });
     var swap = switching && actionNode && diagnosticNode &&
-      !!previewNode === !!featured.length && !!changes === !!changeNode;
+      !!previewNode === !!featured.length;
     var h = '', preview = '';
     if (!swap) {
       panel.dataset.rendered = 'true';
@@ -444,22 +443,6 @@
 /* @full
 @end */
     function section(id, title, body, basis) { return '<details data-cr-section="' + id + '"' + (open.has(id) ? ' open' : '') + '><summary>' + title + ' ' + badge(basis) + '</summary>' + body + '</details>'; }
-    if (changes) {
-      var changeHTML = '<p>Compared with the previous evidence revision in this tab at ' + esc(changes.at) + '. Review notes reset when the evidence or selection changes.</p>';
-      if (changes.selectionChanged) changeHTML += '<p>Selection changed. Values from different places or scenarios are not compared.</p>';
-      else {
-        changeHTML += '<ul>' + changes.evidence.map(function (c) { return '<li><b>' + esc(c.label) + ':</b> ' + esc(c.before) + ' → ' + esc(c.after) + '</li>'; }).join('') + '</ul>';
-        var audienceChanges = changes.priorities.filter(function (a) { return a.track === track; });
-        if (audienceChanges.length) changeHTML += '<p><b>Priority changes for this audience:</b></p><ul>' + audienceChanges.map(function (a) { return '<li>' + esc(a.title) + ': ' + esc(a.change) + (a.reason ? '. ' + esc(a.reason) : '') + '</li>'; }).join('') + '</ul>';
-        if (!changes.evidence.length && !audienceChanges.length) changeHTML += '<p>Supporting calculations or applicability changed; review the updated plan below.</p>';
-      }
-// @switch
-      var changeSection = section('changes', 'What changed since the previous update', changeHTML, 'interpretive');
-      if (!swap) h += changeSection;
-/* @full
-      h += section('changes', 'What changed since the previous update', changeHTML, 'interpretive');
-@end */
-    }
     function impactSources(row) {
       return '<ul class="cr-impact-sources">' + row.sources.map(function (s) { return '<li data-cr-source="' + esc(s.id) + '">' + sourceLink(s.source, s.label || s.id) + ' · observed/reported: ' + esc(s.measuredAt || 'not supplied') + ' · ' + esc(s.quality) + (s.checkedAt ? '; checked: ' + esc(s.checkedAt) : '') + '</li>'; }).join('') + '</ul>';
     }
@@ -489,7 +472,7 @@
       actionHTML += '<h3>Prioritized live action checklist</h3><p class="cr-note">Ordered for this selection and audience. Timing is an interpretive review prompt unless attributed to a current official notice. Source periods remain visible; older reports support planning.</p><ol class="cr-priority-list">';
       featured.forEach(function (a) {
         var priorityLabel = a.practice ? 'Practice / planning' : { immediate: 'Current official warning · check now', next: 'Next check', planned: 'Planning review', routine: 'Follow-up' }[a.priority];
-        actionHTML += '<li><article class="cr-action cr-priority" data-cr-action="' + esc(a.id) + '" data-cr-priority="' + esc(a.priority) + '"><div class="cr-priority-head"><span class="cr-priority-number" aria-label="Priority ' + a.position + '">' + a.position + '</span><div><span class="cr-badge">' + esc(priorityLabel) + '</span><h4>' + esc(a.title) + '</h4></div></div><p class="cr-priority-target"><b>Where / record:</b> ' + esc(a.target) + '</p><p><b>Why this is prioritized:</b> ' + esc(a.reason) + '</p><p class="cr-timing"><b>When:</b> ' + esc(a.timing) + '</p><p><b>Next:</b> ' + esc(a.nextStep) + '</p><div class="cr-escalation"><p><b>Escalate if:</b> ' + esc(a.escalateWhen) + '</p><p><b>Escalate to:</b> ' + esc(a.escalateTo) + '</p></div><p><b>Recheck:</b> ' + esc(a.reviewAfter) + '</p>' + (a.validUntil ? '<p class="cr-note">Evidence valid until: ' + esc(a.validUntil) + '</p>' : '') + actionParameters(plan, a) + impactSources(a) + '<p>' + sourceLink(a.authorityUrl, 'Responsible authority / guidance') + '</p><label><input type="checkbox" id="cr-ack-' + esc(a.id) + '" data-cr-ack="' + esc(a.id) + '"' + (acknowledgments.has(a.id) ? ' checked' : '') + '> Reviewed locally for this evidence revision</label></article></li>';
+        actionHTML += '<li><article class="cr-action cr-priority" data-cr-action="' + esc(a.id) + '" data-cr-priority="' + esc(a.priority) + '"><div class="cr-priority-head"><span class="cr-priority-number" aria-label="Priority ' + a.position + '">' + a.position + '</span><div><span class="cr-badge">' + esc(priorityLabel) + '</span><h4>' + esc(a.title) + '</h4></div></div><p class="cr-priority-target"><b>Where / record:</b> ' + esc(a.target) + '</p><p><b>Why this is prioritized:</b> ' + esc(a.reason) + '</p><p class="cr-timing"><b>When:</b> ' + esc(a.timing) + '</p><p><b>Next:</b> ' + esc(a.nextStep) + '</p><div class="cr-escalation"><p><b>Escalate if:</b> ' + esc(a.escalateWhen) + '</p><p><b>Escalate to:</b> ' + esc(a.escalateTo) + '</p></div><p><b>Recheck:</b> ' + esc(a.reviewAfter) + '</p>' + (a.validUntil ? '<p class="cr-note">Evidence valid until: ' + esc(a.validUntil) + '</p>' : '') + actionParameters(plan, a) + impactSources(a) + '<p>' + sourceLink(a.authorityUrl, 'Responsible authority / guidance') + '</p><label><input type="checkbox" id="cr-ack-' + esc(a.id) + '" data-cr-ack="' + esc(a.id) + '"' + (acknowledgments.has(a.id) ? ' checked' : '') + '> I checked this step</label></article></li>';
       });
       actionHTML += '</ol>';
     }
@@ -499,12 +482,12 @@
       followupHTML += '<h3>' + phaseNames[phase] + '</h3>';
       list.forEach(function (a) {
         var linked = a.diagnosticIds.map(function (id) { return plan.diagnostics.find(function (d) { return d.id === id; }); }).filter(Boolean);
-        followupHTML += '<article class="cr-action" data-cr-action="' + esc(a.id) + '"><h4>' + esc(a.title) + (a.practice ? ' <span class="cr-badge">PRACTICE ONLY</span>' : '') + (a.selfReported ? ' <span class="cr-badge">SELF-REPORTED · planning</span>' : '') + '</h4><p><b>Trigger / dimensions:</b> ' + esc(a.when === 'always' ? 'Baseline preparation / review; no incident is implied. ' : '') + (linked.map(function (d) { return esc((d.metricId ? '#' + d.metricId + ' ' : '') + d.label) + esc(separator() + diagnosticAssessment(d) + (d.rule ? ' (' + d.rule + ')' : '')); }).join('; ') || 'Evidence is incomplete; verify before deciding.') + '</p>' + actionParameters(plan, a) + '<p><b>Next:</b> ' + esc(a.nextStep) + '</p><p><b>Escalate / review:</b> ' + esc(a.escalateWhen || 'Use the responsible authority’s current guidance and local procedures.') + '</p><p>' + sourceLink(a.authorityUrl, 'Responsible authority / guidance') + '</p><label><input type="checkbox" id="cr-ack-' + esc(a.id) + '" data-cr-ack="' + esc(a.id) + '"' + (acknowledgments.has(a.id) ? ' checked' : '') + '> Reviewed locally for this evidence revision</label></article>';
+        followupHTML += '<article class="cr-action" data-cr-action="' + esc(a.id) + '"><h4>' + esc(a.title) + (a.practice ? ' <span class="cr-badge">PRACTICE ONLY</span>' : '') + (a.selfReported ? ' <span class="cr-badge">SELF-REPORTED · planning</span>' : '') + '</h4><p><b>Trigger / dimensions:</b> ' + esc(a.when === 'always' ? 'Baseline preparation / review; no incident is implied. ' : '') + (linked.map(function (d) { return esc((d.metricId ? '#' + d.metricId + ' ' : '') + d.label) + esc(separator() + diagnosticAssessment(d) + (d.rule ? ' (' + d.rule + ')' : '')); }).join('; ') || 'Evidence is incomplete; verify before deciding.') + '</p>' + actionParameters(plan, a) + '<p><b>Next:</b> ' + esc(a.nextStep) + '</p><p><b>Escalate / review:</b> ' + esc(a.escalateWhen || 'Use the responsible authority’s current guidance and local procedures.') + '</p><p>' + sourceLink(a.authorityUrl, 'Responsible authority / guidance') + '</p><label><input type="checkbox" id="cr-ack-' + esc(a.id) + '" data-cr-ack="' + esc(a.id) + '"' + (acknowledgments.has(a.id) ? ' checked' : '') + '> I checked this step</label></article>';
       });
     });
     actionHTML += featured.length ? section('followup', 'Dimension-by-dimension follow-up', followupHTML, 'interpretive') : followupHTML;
     if (!selected.length) actionHTML += '<p class="cr-unknown">No supported conditional action is available for this track. Verify missing evidence and consult the responsible authority; this is not an all-clear.</p>';
-    actionHTML += '<p class="cr-note">Checks are temporary local planning notes, not completed operations. Context or evidence changes reset them. Nothing is transmitted or stored by this response layer.</p>';
+    actionHTML += '<p class="cr-note">Check marks stay in this tab. They clear when the information or your selection changes.</p>';
 // @switch
     var actionSection = section('actions', featured.length ? '1. Prioritized response plan' : '1. Condition-dependent response plan', actionHTML, 'interpretive');
     if (!swap) {
@@ -525,12 +508,12 @@
     var reviewTitle = reader ? '3. Ten checks you can use' : '3. Research-informed diagnostics';
     var groupNames = reader ? { comparison: 'Who and what does this cover?', structure: 'What could change the picture?', spillover: 'What else could be affected?' } :
       { comparison: 'Comparison and balance', structure: 'Structure and coverage', spillover: 'Spillover and dependence' };
-    var intro = reader ? '<p>Start with the question that fits your situation. Each check suggests a step you can take. Open the details to see the sources and limits. Follow current official instructions even if information here is missing.</p>' : '';
+    var intro = reader ? '<p>Choose a question for two steps and a resource. Follow current official instructions even if information here is missing.</p>' : '';
     if (reader && plan.evidence.some(function (f) { return f.id === 'income-reference'; })) {
-      intro += '<p><b>Which year counts?</b> These checks use the latest country figure here, even if you change the chart year or its comparison. Checks 1 to 3 need at least two countries on each side with a known income group and a latest figure for that year. Check 6 uses published averages that may cover more countries.</p>';
+      intro += '<p><b>Which year counts?</b> These checks use the latest country figure here, even if you change the chart year or its comparison. Checks 1 to 3 compare countries in your selected country’s income group with the others shown. Each side needs two or more countries with a known income group and a latest figure for that year. Check 6 uses published averages that may cover more countries.</p>';
     }
     if (reader && plan.slug === 'food-desert-oases') intro += '<p><b>Before sharing</b> A saved plan can identify the small area you searched. Keep it private if that could identify you.</p>';
-    var diagnosticHTML = intro + (reader ? reader.tools() : '') + ['comparison', 'structure', 'spillover'].map(function (pillar) {
+    var diagnosticHTML = (reader ? reader.tools(open.has('resident-index')) : '') + intro + ['comparison', 'structure', 'spillover'].map(function (pillar) {
       var ds = plan.diagnostics.filter(function (d) { return d.pillar === pillar; });
       return '<h3>' + groupNames[pillar] + '</h3>' + (ds.length ? ds.map(function (d) {
         var related = plan.actions.filter(function (a) { return a.track === track && a.diagnosticIds.includes(d.id); });
@@ -557,9 +540,8 @@
     var diagnosticSection = section('diagnostics', reviewTitle, diagnosticHTML, 'interpretive');
     if (swap) {
       // Do not replace the toolbar or the impact filter. Refresh every piece
-      // that depends on the audience, including help text and priority changes.
+      // that depends on the audience, including help text and priorities.
       if (previewNode) previewNode.innerHTML = preview;
-      if (changeNode) changeNode.outerHTML = changeSection;
       actionNode.outerHTML = actionSection;
       diagnosticNode.outerHTML = diagnosticSection;
       panel.querySelectorAll('[data-cr-track]').forEach(function (button) {
@@ -704,8 +686,9 @@
   function exportPlan() {
     if (payload) set(payload); // Reconcile expiry even before the next visible-minute tick.
     var plan = currentPlan(), reader = publicReader(plan);
-    var result = { exportedAt: new Date().toISOString(), note: 'Local planning review; not a record of completed operations.',
-      track: track, plan: plan, changesSincePreviousUpdate: changes, acknowledgments: Array.from(acknowledgments) };
+    var result = { exportedAt: new Date().toISOString(), note: 'Use current official instructions. A check mark only means you read the step.',
+      track: track, plan: plan, acknowledgments: Array.from(acknowledgments) };
+    if (track === 'operator') result.changesSincePreviousUpdate = changes;
     if (reader) result.publicChecks = plan.diagnostics.filter(function (d) { return d.metricId; }).map(function (d) { return publicRow(plan, d); });
     return result;
   }

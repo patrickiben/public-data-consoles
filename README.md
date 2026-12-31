@@ -58,7 +58,12 @@ Each of the 36 consoles has a summary for its own question. Open **Breakdown** t
 
 ## Ten-parameter response plans
 
-Every console includes a checklist organized around the same ten numbered research dimensions. The three finder pages (Food Desert Oases, Free Clinic Finder and Free Public Bathroom Finder) serve people looking for a place, so they show the same plan in plain words, without the research names.
+Choose **View all 10 checks**, then **Find a question** to go straight to the issue you face.
+Each question explains what the information means, gives two steps and links to a service or a guide.
+For example, the Coastal plan links to Pinellas County shelter openings and gives a phone number
+for use during emergency activations. **Print 10 checks** keeps the web addresses on paper and
+leaves out your search and current readings.
+
 The **Response plan** shortcut opens the shared checklist; Coastal has its own **Response plan** tab, and Community Resilience builds its own native plan for the searched place: Prepare, Watch, Warning, Impact and Recovery, each with public and operator checklists for the hazards that lead there. Its public steps follow the linked official pages (Ready.gov, the National Weather Service, NOAA, USGS, CDC and Avalanche.org). No emergency manager or clinician has reviewed them yet, and the page says so. Its operator steps are planning prompts written for the page, and the page labels them that way.
 Each dimension shows the domain condition or numerical proxy, required inputs, analytical mitigation
 and practical next steps. Public and professional-operator tracks use the same evidence with different
@@ -79,8 +84,8 @@ reports and elapsed forecast benchmarks are context, not future impact forecasts
 
 Unsupported dimensions are **unknown**, with the inputs needed to assess them. Historical reports
 support planning. A proxy is labeled with its units and limits,
-and is not a validated cross-domain metric. Acknowledgments
-are local planning notes, reset when evidence changes; exports and printing are local browser actions.
+and has no cross-domain validation. Check marks clear when the information or your selection
+changes. Before sharing a full export, check the file for places you searched.
 The checklist labels conditions as **Review**, **Context · condition not met**, or **Unknown**; none is an all-clear.
 See the [field guide](https://patrickiben.github.io/public-data-consoles/response-plans/guide.html) for interpretation and the
 [maintainer contract](response-plans/CONTRACT.md) for adaptation rules. The

@@ -117,7 +117,7 @@ def renderer(slug, source):
     code, sections = re.subn(r"^// @shared-indented\n(.*?)^// @end-shared\n",
                              lambda m: m[1] if partial else re.sub(r"^  ", "", m[1], flags=re.M),
                              code, flags=re.M | re.S)
-    if (choices, sections) != (16, 3) or re.search(r"^(/\* @full|// @switch|@end |// @shared-indented|// @end-shared)", code, re.M):
+    if (choices, sections) != (15, 3) or re.search(r"^(/\* @full|// @switch|@end |// @shared-indented|// @end-shared)", code, re.M):
         raise ValueError("Invalid audience renderer boundaries")
     return code
 

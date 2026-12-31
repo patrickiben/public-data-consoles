@@ -1,0 +1,10 @@
+coastal-water-resilience	Follow local evacuation orders. Check your address and route before leaving. Never drive or walk through floodwater.
+global-mental-health	If you might hurt yourself now, call local emergency services immediately. Tell them where you are. Ask someone you trust to stay with you.
+human-trafficking	In immediate danger in the US, call 911 when safe. If someone monitors your device, use a safer one. Opening links or printing can leave a record.
+nhs-scotland-strain	In Scotland, phone 999 for a life-threatening emergency. For urgent advice, phone NHS 24 on 111. Do not wait to compare hospitals.
+quake-consequence	If shaking starts indoors, drop, cover and hold on. If you use a wheelchair, lock the wheels and protect your head and neck. Stay out of damaged buildings.
+river-flood-network	Follow local flood warnings now. Stay out of floodwater on foot and in vehicles. A gauge reading cannot clear a crossing.
+river-flood-propagation	Follow local evacuation instructions without waiting for a predicted peak. Never drive or walk through floodwater.
+us-overdose-surveillance	Suspect an overdose in the US? Call 911 now and give naloxone if available. Stay with the person until help arrives. Follow the dispatcher’s instructions.
+us-respiratory-surveillance	Get emergency care immediately for trouble breathing. Do not wait for a local report or a routine appointment.
+va-strain	If your life or health is in danger, call 911 or go to the nearest emergency room. Emergency care needs no prior VA approval.

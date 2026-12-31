@@ -478,8 +478,45 @@ body{background:linear-gradient(112deg,#887de30b,transparent 42%,#00af990b),var(
   margin:12px 0 4px; padding:10px 14px; border-radius:8px; background:var(--cmh-paper);
   border-inline-start:4px solid var(--cmh-accent)
 }
-:is(#console-response,#cwr-ten-register,#rs-plan) .resident-action strong {
-  display:block; font:inherit; color:var(--cmh-accent); font-weight:700
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check {
+  scroll-margin-top:6rem
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check > .resident-action {
+  color:var(--cmh-ink); font:inherit; text-align:left
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) :is(.resident-action,.resident-index) ol {
+  list-style:decimal outside; padding:0 0 0 1.45em; margin:0; color:inherit; font:inherit
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) :is(.resident-action,.resident-index) li {
+  display:list-item; margin:0; padding:0 0 0 .25em; font:inherit; color:inherit; text-align:left;
+  list-style:decimal outside; text-transform:none; letter-spacing:normal
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-action li + li { margin-top:9px }
+:is(#console-response,#cwr-ten-register,#rs-plan) :is(.resident-action,.resident-index) li::marker {
+  color:var(--cmh-accent); font-weight:700; font-variant-numeric:tabular-nums
+}
+:is(#console-response,#cwr-ten-register,#rs-plan,#check) a.resident-resource {
+  display:flex; align-items:center; box-sizing:border-box; min-height:44px; max-width:100%;
+  padding:8px 0; margin:4px 0 0; color:var(--cmh-accent); text-decoration:underline;
+  text-underline-offset:.18em; text-decoration-thickness:1px; white-space:normal; overflow-wrap:anywhere;
+  font:650 16px/1.45 "Avenir Next","Helvetica Neue",system-ui,sans-serif; text-transform:none; letter-spacing:normal
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-index {
+  font:400 16px/1.45 "Avenir Next","Helvetica Neue",system-ui,sans-serif; max-width:72ch;
+  border:1px solid var(--cmh-accent); border-radius:8px; padding:0 12px; margin:12px 0;
+  color:var(--cmh-ink); background:var(--cmh-paper); text-align:left; min-width:0; box-sizing:border-box
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-index :is(summary,button) {
+  background:transparent; color:var(--cmh-accent); text-align:left; font:inherit; line-height:1.45;
+  cursor:pointer; font-weight:650; text-transform:none; letter-spacing:normal; border:0; margin:0;
+  box-shadow:none; max-width:100%; padding:10px 0; min-height:44px; box-sizing:border-box;
+  height:auto; overflow-wrap:anywhere; white-space:normal; width:100%
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-index summary { display:list-item; list-style:revert }
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-index button { display:block; text-decoration:underline; text-underline-offset:.16em }
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-index li + li { border-top:1px solid var(--cmh-muted) }
+:is(#console-response,#cwr-ten-register,#rs-plan,#check) :is(.resident-index button,.resident-index summary,.resident-check,.resident-resource):focus-visible {
+  outline:3px solid var(--cmh-accent); outline-offset:2px
 }
 :is(#console-response,#cwr-ten-register,#rs-plan) .resident-check .resident-method {
   margin:4px 0 0; border:0; background:none; padding:0; min-width:0; color:inherit
@@ -516,7 +553,7 @@ body{background:linear-gradient(112deg,#887de30b,transparent 42%,#00af990b),var(
 #resident-print:focus-visible { outline:3px solid var(--cmh-accent); outline-offset:3px }
 #resident-handout { display:none }
 @media print {
-  .resident-tools { display:none!important }
+  .resident-tools,.resident-index { display:none!important }
   html[data-resident-print],html[data-resident-print] body {
     display:block!important; width:auto!important; height:auto!important; padding:0!important;
     margin:0!important; overflow:visible!important; background:white!important; color:black!important
@@ -525,7 +562,7 @@ body{background:linear-gradient(112deg,#887de30b,transparent 42%,#00af990b),var(
   html[data-resident-print] #resident-handout { display:block!important; text-align:left }
   #resident-handout > div + div { break-before:page }
   #resident-handout > div > div { break-inside:avoid; padding:7pt 0; border-top:1px solid #aaa }
-  #resident-handout :is(h1,h2,p) {
+  #resident-handout :is(h1,h2,p,ol,li,a) {
     font:400 11pt/1.3 Arial,sans-serif!important; margin:0 0 3pt!important; padding:0!important;
     text-transform:none!important; letter-spacing:normal!important; color:#111!important;
     -webkit-text-fill-color:#111!important; background:none!important; text-align:left!important
@@ -533,24 +570,43 @@ body{background:linear-gradient(112deg,#887de30b,transparent 42%,#00af990b),var(
   #resident-handout h1 { font-size:16pt!important; font-weight:700!important }
   #resident-handout h2 { font-size:12pt!important; font-weight:700!important }
   #resident-handout > div > p { margin-bottom:10pt!important }
-  #resident-handout > div > div > p:last-child { font-weight:700!important }
+  #resident-handout ol { padding-left:18pt!important; list-style:decimal outside!important }
+  #resident-handout ol li { display:list-item!important; list-style:decimal outside!important }
+  #resident-handout a { display:block!important; font-weight:700!important; text-decoration:underline!important }
+  #resident-handout a::after { content:none!important }
+  #resident-handout > div > div > p:last-child { font-size:10pt!important; overflow-wrap:anywhere!important }
+  :is(#console-response,#cwr-ten-register,#rs-plan) .resident-action a.resident-resource { display:block; min-height:0 }
+  :is(#console-response,#cwr-ten-register,#rs-plan) .resident-action a.resident-resource::after {
+    display:block; content:attr(href); font-size:10pt; font-weight:400; overflow-wrap:anywhere
+  }
+}
+
+:is(#console-response,#cwr-ten-register,#rs-plan) p.resident-first {
+  color:var(--cmh-ink); background:var(--cmh-paper); max-width:68ch; text-align:left;
+  margin:10px 0 14px; padding:12px 14px; border-inline-start:4px solid var(--cmh-accent);
+  font:600 16px/1.5 "Avenir Next","Helvetica Neue",system-ui,sans-serif; overflow-wrap:anywhere
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-first strong { font:inherit; color:inherit }
+@media print {
+  #resident-handout p.resident-priority { font-weight:700!important; break-after:avoid }
 }
 </style>
 <script>
 // The host owns the evidence and the current selection. This view never scores it.
 (function (root) {
   'use strict';
-  const rows = [["Do areas with low stations include a larger share of residents?","This compares the share of drainage areas with a station at or below the chosen water level to their share of residents. It cannot count homes without service.","Look for your neighborhood in local utility notices."],
-["How different are the ground heights at the stations?","The check compares ground heights on either side of the chosen water level. It cannot tell whether a pump or a home will flood.","Look up your own address on the official flood map."],
-["Are low and high stations spaced much the same?","This compares how tightly stations sit within each group. Close dots on the map tell you little about road access.","Check local road notices for the streets your household uses."],
-["How many separate groups of low stations are there?","The map counts groups by linking nearby stations at or below the chosen level. Separate groups can share a flood zone.","Find your county evacuation zone and follow instructions for that zone."],
-["How many stations sit close to the water level?","This counts sites where the ground is within one foot above or below the chosen level. A small change could move a site across the line.","Check the time and height of the latest NOAA forecast peak."],
-["What if the water rose two more feet?","This exercise counts extra stations with ground at or below the higher level. It predicts neither a rise nor actual flooding.","Review your household storm plan and check for current local instructions."],
-["Could problems in different drainage areas be linked?","The map lacks the records needed to tell whether pump problems in different areas tend to happen together.","Check each utility notice for the places it names before sharing it."],
-["What share of stations lie low across several water levels?","This averages the share of stations with ground at or below each level in the test range. It cannot tell how often flooding happens.","Ask your utility how it plans for both smaller and larger storms."],
-["How close are higher stations to low ones?","This checks how many higher sites sit near lower ones over several distances. A short gap cannot show where floodwater will go.","Check the official warning area for both your home and your destination."],
-["Could a pump problem affect service farther away?","The map lacks verified pipe routes and pump readings. It cannot trace a sewer backup to another station.","Report a service problem you observe to the utility with its location and time."]].map(([question, meaning, action], i) =>
-    Object.freeze({ metricId: i + 1, question, meaning, action }));
+  const priority = "Follow local evacuation orders. Check your address and route before leaving. Never drive or walk through floodwater.";
+  const rows = [["How can I get alerts for home and the places my family uses?","A few areas with low pump stations can account for a large share of residents. The count cannot tell which homes those pumps serve.","Add your home and a second place, such as a school or workplace, to Alert Pinellas.","Choose a second way to get alerts, such as a landline call if you miss a text.","Pinellas County alert signup","https://pinellas.gov/alert-pinellas/"],
+["Does a low pump station mean my home could flood?","The check compares ground heights at stations above and below the chosen water level. Your home can sit much higher or lower.","Find your address on the county flood map and write down the flood zone.","Look up your evacuation zone separately. Use that zone when the county issues evacuation orders.","Pinellas County flood and evacuation maps","https://pinellas.gov/floodmaps/"],
+["Which roads and bridges can I use to get home?","Low stations may sit closer together than higher ones or farther apart. Neither pattern tells you whether roads between them are open.","Check county closures for each road and bridge on your route before leaving.","If you are offline during an emergency activation, call the Pinellas County Information Center at 727-464-4333 during announced hours.","Pinellas County emergency road closures","https://pinellas.gov/road-closures/"],
+["Does an evacuation order cover my block?","The map groups nearby low stations. A group of dots can cross an evacuation zone line.","Enter your street address in Know Your Zone. Write down the result for everyone in your household.","Match it to the county’s current order and follow the instructions, including any separate directions for mobile homes.","Pinellas County evacuation zone lookup","https://pinellas.gov/services/find-your-evacuation-zone/"],
+["When should I check the water forecast again?","Stations within one foot of the chosen level can switch groups after a small change. That test cannot predict how much the forecast will change.","Check the latest Tampa Bay forecast and note when any coastal flood notice takes effect and ends.","Check again before travel. Follow active warnings right away, even if the station count stays the same.","National Weather Service Tampa Bay forecasts and warnings","https://www.weather.gov/tbw/"],
+["Where could I go if my first shelter is unavailable?","The two-foot rise is a practice test. It counts extra stations at or below that level and cannot tell you which shelters will open.","Choose two possible shelters and note their addresses and whether they meet your household’s needs.","Confirm a shelter is open. During emergency activation, call the County Information Center at 727-464-4333 during announced hours for help.","Pinellas County shelter locations and opening status","https://pinellas.gov/emergency-information/public-shelters/"],
+["Does a service notice across town also apply here?","The map cannot show which pump stations rely on one another. Neighborhoods beside each other may receive different service notices.","Compare the utility name and streets in the notice with the provider on your bill.","If the boundary is unclear, call that provider and ask whether the instructions cover your address.","Pinellas County official update channels","https://pinellas.gov/stay-informed/"],
+["How can I plan for more than one storm size?","This averages the share of stations on low ground across several water levels. It gives no odds for the next storm.","Write down where you would stay and who could drive if your area had to evacuate.","Arrange a backup ride now. If you need help with transport, check the county’s advance registration options.","Pinellas County household storm planning guide","https://pinellas.gov/make-a-plan/"],
+["Is a nearby place a good backup destination?","This checks how close higher stations sit to lower ones. A short gap cannot tell you where storm water will reach.","Check your host’s evacuation zone as well as your own and ask whether they can take you in.","If their area is also under an order, use another destination outside the ordered area and follow county directions.","Pinellas County evacuation options and transport","https://pinellas.gov/evacuation/"],
+["Who should I tell about a sewer backup?","The map lacks verified pipe routes and live pump readings. It cannot trace a backup to a specific station.","Call the sewer provider on your bill. Give the street, nearest crossing, time and what you noticed from a safe place.","Use the county contact only for county service. If you rent and lack a bill, ask the property manager for the provider.","Pinellas County Utilities sewer issue reporting","https://pinellas.gov/services/report-a-sewer-issue/"]].map(([question, meaning, action, followUp, resourceName, resourceUrl], i) =>
+    Object.freeze({ metricId: i + 1, question, meaning, action, followUp, resourceName, resourceUrl }));
   const labels = Object.freeze({
     unknown: 'More information needed',
     'not-available': 'More information needed',
@@ -571,22 +627,34 @@ body{background:linear-gradient(112deg,#887de30b,transparent 42%,#00af990b),var(
   function escape(text) {
     return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   }
+  function resource(row, primary) {
+    const id = primary ? ' id="resident-resource-' + row.metricId + '" data-focus="resource-' + row.metricId + '"' : '';
+    return '<a class="resident-resource"' + id + ' href="' + escape(row.resourceUrl).replaceAll('"', '&quot;') +
+      '" referrerpolicy="no-referrer" rel="noreferrer noopener">' + escape(row.resourceName) + '</a>';
+  }
   function render(row, heading, detail, open) {
     const id = row.metricId, key = 'resident-' + id;
-    return '<div class="resident-check" data-resident-check="' + id + '">' +
+    return '<div class="resident-check" data-resident-check="' + id + '" id="resident-question-' + id +
+      '" tabindex="-1" role="group" aria-label="' + escape(row.question).replaceAll('"', '&quot;') + '">' +
       '<p class="resident-state"><b>Check ' + id + ' of 10</b> · ' + escape(row.reading) + '</p>' +
       heading +
       '<p class="resident-meaning">' + escape(row.meaning) + '</p>' +
-      '<p class="resident-action"><strong>What you can do</strong> <span>' + escape(row.action) + '</span></p>' +
+      '<div class="resident-action"><ol><li>' + escape(row.action) + '</li><li>' + escape(row.followUp) + '</li></ol>' +
+      resource(row, true) + '</div>' +
       '<details class="resident-method" data-keep="' + key + '" data-cr-section="' + key + '"' + (open ? ' open' : '') + '>' +
       '<summary data-focus="' + key + '">How check ' + id + ' works</summary>' + detail + '</details></div>';
   }
   // Print the published wording only. Never copy locations, form answers,
   // search results, links from live feeds, or transient status into this sheet.
   const title = document.title.split(/\s+[\u2014|]\s+|: /)[0];
-  function tools() {
-    return '<div class="resident-tools"><button type="button" id="resident-print" data-focus="resident-print">Print 10 checks</button>' +
-      '<span>Questions and steps only. Leaves out your search and current readings.</span></div>';
+  function tools(open = false) {
+    const jump = '<details class="resident-index" data-keep="resident-index" data-cr-section="resident-index"' +
+      (open ? ' open' : '') + '><summary data-focus="resident-index">Find a question</summary><ol>' +
+      rows.map(row => '<li><button type="button" id="resident-go-' + row.metricId + '" data-focus="go-' + row.metricId + '" data-resident-go="' + row.metricId +
+        '">' + escape(row.question) + '</button></li>').join('') + '</ol></details>';
+    const first = priority ? '<p class="resident-first"><strong>' + escape(priority) + '</strong></p>' : '';
+    return first + jump + '<div class="resident-tools"><button type="button" id="resident-print" data-focus="resident-print">Print 10 checks</button>' +
+      '<span>Includes steps and web addresses. Leaves out your search and current readings.</span></div>';
   }
   function clearSheet() {
     document.documentElement.removeAttribute('data-resident-print');
@@ -599,26 +667,42 @@ body{background:linear-gradient(112deg,#887de30b,transparent 42%,#00af990b),var(
     return child;
   }
   document.addEventListener('click', event => {
+    const jump = event.target?.closest?.('[data-resident-go]');
+    if (jump) {
+      const card = document.getElementById('resident-question-' + jump.dataset.residentGo);
+      if (card) {
+        jump.closest('details').open = false;
+        card.focus({ preventScroll:true });
+        card.scrollIntoView({ block:'start', behavior:'instant' });
+      }
+      return;
+    }
     if (event.target?.id !== 'resident-print') return;
     clearSheet();
     const sheet = add(document.body, 'div', '');
     sheet.id = 'resident-handout';
-    for (const start of [0, 5]) {
-      const half = add(sheet, 'div', '');
-      add(half, 'h1', title);
-      add(half, 'p', 'Checks ' + (start + 1) + ' to ' + (start + 5) + ' of 10  ·  Planning guide  ·  Follow current official instructions.');
-      for (const row of rows.slice(start, start + 5)) {
-        const card = add(half, 'div', '');
-        add(card, 'h2', row.metricId + '. ' + row.question);
-        add(card, 'p', row.meaning);
-        add(card, 'p', row.action);
-      }
+    const guide = add(sheet, 'div', '');
+    add(guide, 'h1', title);
+    if (priority) add(guide, 'p', priority).className = 'resident-priority';
+    add(guide, 'p', '10 questions, practical steps and resources. Follow current official instructions.');
+    for (const row of rows) {
+      const card = add(guide, 'div', '');
+      add(card, 'h2', row.metricId + '. ' + row.question);
+      add(card, 'p', row.meaning);
+      const steps = add(card, 'ol', '');
+      add(steps, 'li', row.action);
+      add(steps, 'li', row.followUp);
+      const link = add(card, 'a', row.resourceName);
+      link.href = row.resourceUrl;
+      link.referrerPolicy = 'no-referrer';
+      link.rel = 'noreferrer noopener';
+      add(card, 'p', row.resourceUrl);
     }
     document.documentElement.setAttribute('data-resident-print', '');
     try { root.print(); } catch (error) { clearSheet(); throw error; }
   });
   root.addEventListener('afterprint', clearSheet);
-  root.ResidentChecks = Object.freeze({ slug: 'coastal-water-resilience', check, render, tools });
+  root.ResidentChecks = Object.freeze({ slug: 'coastal-water-resilience', check, render, tools, resource });
 })(window);
 </script>
 <!-- RESIDENT_CHECKS_END -->
@@ -2264,7 +2348,7 @@ function nativePlan(){renderFeedClock();var analysis=publicPlanAnalysis(),water=
 function planItem(r,id){
  if(planTrack==='public'){
   var row=coastalCheck(r,sharedWaterContext());
-  return '<div class="chk"><input type="checkbox" id="'+id+'"'+(CHECKED[id]?' checked':'')+'><span><b>'+metricLabel(r.n,'#'+r.n+' '+row.question,metricHelpContext(r,planDataset()))+'</b> <label for="'+id+'">'+esc(row.action)+'<br><small>'+esc(row.reading)+'. Check this box when you have read the step.</small></label></span></div>';
+  return '<div class="chk"><input type="checkbox" id="'+id+'"'+(CHECKED[id]?' checked':'')+'><span><b>'+metricLabel(r.n,'#'+r.n+' '+row.question,metricHelpContext(r,planDataset()))+'</b> <label for="'+id+'">'+esc(row.action)+' '+esc(row.followUp)+'<br><small>'+esc(row.reading)+'. Check this box when you have read both steps.</small></label>'+window.ResidentChecks.resource(row)+'</span></div>';
  }
  return '<div class="chk"><input type="checkbox" id="'+id+'" aria-label="'+esc('Acknowledge local planning review: #'+r.n+' '+r.name)+'"'+(CHECKED[id]?' checked':'')+'><span><b>'+metricLabel(r.n,'#'+r.n+' '+r.name,metricHelpContext(r,planDataset()))+'.</b> <label for="'+id+'">'+esc('Operator SOP review: '+r.oper)+'<br><small>Trigger: '+esc(r.display)+'; '+esc(metricCriterion(r))+'. Analytical review: '+esc(r.anal)+' Escalate only when verified local telemetry and the procedure of the responsible authority justify action. <a href="https://www.weather.gov/tbw/" target="_blank" rel="noopener">Official NWS information</a>. This check acknowledges local planning review.</small></label></span></div>';}
 function suggestPhase(){refreshNHCClock();if(!NHCS)return {id:null,why:FEEDS.nhc.state==='loading'?'Waiting for the NHC feed.':'Suggestion unavailable: the NHC feed is unavailable. Pick a phase manually.'};
@@ -2291,16 +2375,16 @@ function renderPlanViews(timeline){
 }
 function renderCheck_(metrics,analysis,water){var register=$('cwr-ten-register'),registerOpen=register&&register.open;if(!metrics.length)return;renderRealPlanSummary(analysis,water);$('cwr-plan-basis').textContent='Modeled · Real Public Station Screen';
  var reader=planTrack==='public'?window.ResidentChecks:null;
- var kept=new Set(Array.from($('check').querySelectorAll('.resident-method[open]'),function(el){return el.dataset.keep;}));
+ var kept=new Set(Array.from($('check').querySelectorAll('.resident-method[open],.resident-index[open]'),function(el){return el.dataset.keep;}));
  var focused=register&&register.contains(document.activeElement)?document.activeElement.dataset.focus:null;
  var revision=JSON.stringify({levelBand:$('dp-band').value,scope:planDataset(),water:water.waterSource,level:water.levelFtMLLW,inventory:PUBLIC_INVENTORY.capturedAt,context:IMPACT_CONTEXT.capturedAt,surge:surgeSel,phase:phaseSel,metrics:metrics.map(function(r){return [r.value,r.bad];}),feeds:Object.keys(FEEDS).map(function(k){return [k,FEEDS[k].state,FEEDS[k].dataTime];})});if(revision!==planRevision){revisionChanged=!!planRevision;CHECKED={};planRevision=revision;}
  $('cwr-public-track').setAttribute('aria-pressed',String(planTrack==='public'));$('cwr-operator-track').setAttribute('aria-pressed',String(planTrack==='operator'));
- $('cwr-plan-revision').textContent=(revisionChanged?'Evidence or scenario changed: review acknowledgments reset. ':'')+'Checks record your review, not completed operations.'+(planTrack==='operator'?' Operator steps need utility telemetry and an approved SOP.':'');
+ $('cwr-plan-revision').textContent=reader?(revisionChanged?'Your check marks reset because the plan changed.':'Check marks stay in this tab until the plan changes.'):(revisionChanged?'Evidence or scenario changed: review acknowledgments reset. ':'')+'Checks record your review, not completed operations.'+(planTrack==='operator'?' Operator steps need utility telemetry and an approved SOP.':'');
  var bad=metrics.filter(function(r){return r.bad;}),badN={};bad.forEach(function(r){badN[r.n]=r;});var acts=0;
  var h='<div class="muted" style="margin-bottom:8px">'+bad.length+' dimensions call for planning review; '+metrics.filter(function(r){return r.bad==null;}).length+' not assessable. Remaining dimensions provide descriptive context, not an operational all-clear.</div>';
  if(reader)h='<p>These checks compare ground heights at pump stations with a water level. Barriers and drainage change where water goes. The map cannot tell if a home will flood or lose service. Follow current warnings and utility notices.</p>';
  var summary=reader?'Ten checks for your household':'All Ten Dimensions: Metric → Condition → Mitigation → Action → Phase';
- h+='<details id="cwr-ten-register"><summary>'+summary+'</summary>'+(reader?reader.tools():'')+metrics.map(function(r){
+ h+='<details id="cwr-ten-register"><summary>'+summary+'</summary>'+(reader?reader.tools(kept.has('resident-index')):'')+metrics.map(function(r){
   var detail='<p><b>Metric:</b> '+esc(r.display)+'. <b>Condition:</b> '+esc(r.cond)+'</p><p><b>Analytical Mitigation / Required Inputs:</b> '+esc(r.anal)+'</p><p><b>'+ (planTrack==='public'?'Public / local planning action':'Operator SOP review')+':</b> '+esc(planTrack==='public'?PUBLIC_ACTIONS[r.n-1]:r.oper)+'</p><p><b>Phase:</b> '+esc(PHASES.filter(function(p){return p.dims.indexOf(r.n)>=0;}).map(function(p){return p.label;}).join(', ')||'Cross-phase review')+'. Verify current evidence and responsible authority before acting.</p>';
   var title='#'+r.n+' '+r.name,context=metricHelpContext(r,planDataset());
   var start='<article class="grp" data-cwr-metric="'+r.n+'">';
@@ -2319,7 +2403,7 @@ function renderCheck_(metrics,analysis,water){var register=$('cwr-ten-register')
  var mapped={};PHASES.forEach(function(p){p.dims.forEach(function(d){mapped[d]=1;});});var un=bad.filter(function(r){return !mapped[r.n];});
  if(un.length)h+='<div class="grp"><h3>Not Tied to a Timeline Phase</h3><div class="dec">No timeline phase lists these dimensions, so their operational mitigations are collected here.</div>'+un.map(function(r){var id='ck-'+planDataset()+'-'+planTrack+'-any-'+r.n;return planItem(r,id);}).join('')+'</div>';
  var unknown=metrics.filter(function(r){return r.bad==null;});if(unknown.length)h+=(reader?'<div class="grp"><h3>What to check when information is missing</h3><p>We cannot answer these questions from the available records. Check local notices before making plans.</p>':'<div class="grp"><h3>Verify Missing Evidence</h3><p>These dimensions remain not assessable. Acknowledge a review of the data requirement; this does not establish safe conditions.</p>')+unknown.map(function(r){return planItem(r,'ck-'+planDataset()+'-'+planTrack+'-verify-'+r.n);}).join('')+'</div>';$('check').innerHTML=h;if(registerOpen)$('cwr-ten-register').open=true;
- if(reader&&focused){var replacement=Array.from($('check').querySelectorAll('summary[data-focus]')).find(function(s){return s.dataset.focus===focused;});if(replacement)replacement.focus({preventScroll:true});}
+ if(reader&&focused){var replacement=Array.from($('check').querySelectorAll('[data-focus]')).find(function(s){return s.dataset.focus===focused;});if(replacement)replacement.focus({preventScroll:true});}
 }
 var printedRegister=false;
 window.addEventListener('beforeprint',function(){

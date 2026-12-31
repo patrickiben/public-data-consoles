@@ -220,12 +220,11 @@ the first action and a short evidence-gap summary; full place/timing/source info
 the opened plan. Refresh preserves focused disclosures, links and controls by identity. Navigation
 respects reduced-motion preferences.
 
-`changesSincePreviousUpdate` in the local JSON export compares the previous evidence revision in this
-tab, without persistent storage. The matching disclosure names changed values/periods/quality and
-reordered or removed actions, retaining the current action's stated reason. A context/scenario switch
-is reported as a selection change, never a numerical comparison across populations. Check-time-only
-refreshes preserve the previous meaningful change summary and local review notes. This is a descriptive
-change log, not evidence that the checklist improves outcomes; that requires a separate study.
+The resident plan includes the current selection, two practical steps and a named public resource
+for each check. The dedicated handout includes only the static guidance and resource addresses.
+The technical comparison field `changesSincePreviousUpdate` belongs only to the professional JSON
+export. The local comparison may reflect data arriving during page load. A selection change
+prevents comparison across places or scenarios. Neither audience sees the revision log on screen.
 
 `selectionKey` identifies the public geography, indicator, cohort definition or explicit scenario,
 independently of the observation/report date and source availability. Keep it stable across new

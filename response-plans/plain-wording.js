@@ -15,7 +15,6 @@
     [/These are planning prompts, not instructions to dispatch, switch equipment, prescribe, trade or evacuate\. /g, 'These are planning prompts, not official orders or medical advice. '],
     [/Use your organization’s verified telemetry, SOP and decision authority\./g, 'Use your organization’s own data, procedures and decision authority.'],
     [/Ordered for this selection and audience\. Timing is an interpretive review prompt unless attributed to a current official notice\. Source periods remain visible; older reports support planning\./g, 'Ordered for this search and audience. Timing is a suggestion unless an official notice sets it. Each source keeps its date, and older reports are for planning.'],
-    [/Checks are temporary local planning notes, not completed operations\. Context or evidence changes reset them\. Nothing is transmitted or stored by this response layer\./g, 'Check marks are temporary notes in this tab. They reset when the place or data changes, and they are not sent or saved.'],
     [/Observations, official forecasts and historical context retain their own dates and meanings\. A public-data screen alone does not establish an outage, individual harm or completed response\./g, 'Each source keeps its own date and meaning. These lists alone do not show that a place is open, closed or usable.'],
     [/Missing or stale evidence\.( A supported finite value or documented description is unavailable\.)?/g, 'No current data from this source.'],
     [/Directed network information is unavailable\. No source\/sink, causal route or restoration gain is inferred\./g, 'This page does not track how people move between places, so it draws no conclusions about that.'],
@@ -76,7 +75,6 @@
     [/Nearest listed SNAP-authorized store more than (.*?) away in a straight line\./g, 'Test: nearest listed store more than $1 away in a straight line?'],
     [/Basis for this step:/g, 'Where this step comes from:'],
     [/Responsible authority \/ guidance/g, 'Source of this guidance'],
-    [/Reviewed locally for this evidence revision/g, 'I checked this'],
     [/Trigger \/ dimensions:/g, 'What this covers:'],
     [/Baseline preparation \/ review; no incident is implied\./g, 'Routine review; no incident is implied.'],
     [/Baseline review\. /g, ''],
@@ -114,8 +112,6 @@
   ];
   function plain(value) { return WORDS.reduce(function (text, rule) { return text.replace(rule[0], rule[1]); }, value); }
   function apply(panel) {
-    // "What changed" compares evidence revisions, which means nothing to someone looking for a place.
-    var changes = panel.querySelector('[data-cr-section="changes"]'); if (changes) changes.remove();
     panel.querySelectorAll('[data-cr-impact-record] > .cr-note').forEach(function (note) { if (/^Record ID:/.test(note.textContent)) note.remove(); });
     var walker = doc.createTreeWalker(panel, root.NodeFilter.SHOW_TEXT), node;
     // Scope the cache to this render. A new search, clock or locale starts fresh.

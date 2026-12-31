@@ -423,8 +423,45 @@ html body.service :is(.fa-section,.pb-section){background:var(--paper)}
   margin:12px 0 4px; padding:10px 14px; border-radius:8px; background:var(--cmh-paper);
   border-inline-start:4px solid var(--cmh-accent)
 }
-:is(#console-response,#cwr-ten-register,#rs-plan) .resident-action strong {
-  display:block; font:inherit; color:var(--cmh-accent); font-weight:700
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check {
+  scroll-margin-top:6rem
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check > .resident-action {
+  color:var(--cmh-ink); font:inherit; text-align:left
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) :is(.resident-action,.resident-index) ol {
+  list-style:decimal outside; padding:0 0 0 1.45em; margin:0; color:inherit; font:inherit
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) :is(.resident-action,.resident-index) li {
+  display:list-item; margin:0; padding:0 0 0 .25em; font:inherit; color:inherit; text-align:left;
+  list-style:decimal outside; text-transform:none; letter-spacing:normal
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-action li + li { margin-top:9px }
+:is(#console-response,#cwr-ten-register,#rs-plan) :is(.resident-action,.resident-index) li::marker {
+  color:var(--cmh-accent); font-weight:700; font-variant-numeric:tabular-nums
+}
+:is(#console-response,#cwr-ten-register,#rs-plan,#check) a.resident-resource {
+  display:flex; align-items:center; box-sizing:border-box; min-height:44px; max-width:100%;
+  padding:8px 0; margin:4px 0 0; color:var(--cmh-accent); text-decoration:underline;
+  text-underline-offset:.18em; text-decoration-thickness:1px; white-space:normal; overflow-wrap:anywhere;
+  font:650 16px/1.45 "Avenir Next","Helvetica Neue",system-ui,sans-serif; text-transform:none; letter-spacing:normal
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-index {
+  font:400 16px/1.45 "Avenir Next","Helvetica Neue",system-ui,sans-serif; max-width:72ch;
+  border:1px solid var(--cmh-accent); border-radius:8px; padding:0 12px; margin:12px 0;
+  color:var(--cmh-ink); background:var(--cmh-paper); text-align:left; min-width:0; box-sizing:border-box
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-index :is(summary,button) {
+  background:transparent; color:var(--cmh-accent); text-align:left; font:inherit; line-height:1.45;
+  cursor:pointer; font-weight:650; text-transform:none; letter-spacing:normal; border:0; margin:0;
+  box-shadow:none; max-width:100%; padding:10px 0; min-height:44px; box-sizing:border-box;
+  height:auto; overflow-wrap:anywhere; white-space:normal; width:100%
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-index summary { display:list-item; list-style:revert }
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-index button { display:block; text-decoration:underline; text-underline-offset:.16em }
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-index li + li { border-top:1px solid var(--cmh-muted) }
+:is(#console-response,#cwr-ten-register,#rs-plan,#check) :is(.resident-index button,.resident-index summary,.resident-check,.resident-resource):focus-visible {
+  outline:3px solid var(--cmh-accent); outline-offset:2px
 }
 :is(#console-response,#cwr-ten-register,#rs-plan) .resident-check .resident-method {
   margin:4px 0 0; border:0; background:none; padding:0; min-width:0; color:inherit
@@ -461,7 +498,7 @@ html body.service :is(.fa-section,.pb-section){background:var(--paper)}
 #resident-print:focus-visible { outline:3px solid var(--cmh-accent); outline-offset:3px }
 #resident-handout { display:none }
 @media print {
-  .resident-tools { display:none!important }
+  .resident-tools,.resident-index { display:none!important }
   html[data-resident-print],html[data-resident-print] body {
     display:block!important; width:auto!important; height:auto!important; padding:0!important;
     margin:0!important; overflow:visible!important; background:white!important; color:black!important
@@ -470,7 +507,7 @@ html body.service :is(.fa-section,.pb-section){background:var(--paper)}
   html[data-resident-print] #resident-handout { display:block!important; text-align:left }
   #resident-handout > div + div { break-before:page }
   #resident-handout > div > div { break-inside:avoid; padding:7pt 0; border-top:1px solid #aaa }
-  #resident-handout :is(h1,h2,p) {
+  #resident-handout :is(h1,h2,p,ol,li,a) {
     font:400 11pt/1.3 Arial,sans-serif!important; margin:0 0 3pt!important; padding:0!important;
     text-transform:none!important; letter-spacing:normal!important; color:#111!important;
     -webkit-text-fill-color:#111!important; background:none!important; text-align:left!important
@@ -478,24 +515,43 @@ html body.service :is(.fa-section,.pb-section){background:var(--paper)}
   #resident-handout h1 { font-size:16pt!important; font-weight:700!important }
   #resident-handout h2 { font-size:12pt!important; font-weight:700!important }
   #resident-handout > div > p { margin-bottom:10pt!important }
-  #resident-handout > div > div > p:last-child { font-weight:700!important }
+  #resident-handout ol { padding-left:18pt!important; list-style:decimal outside!important }
+  #resident-handout ol li { display:list-item!important; list-style:decimal outside!important }
+  #resident-handout a { display:block!important; font-weight:700!important; text-decoration:underline!important }
+  #resident-handout a::after { content:none!important }
+  #resident-handout > div > div > p:last-child { font-size:10pt!important; overflow-wrap:anywhere!important }
+  :is(#console-response,#cwr-ten-register,#rs-plan) .resident-action a.resident-resource { display:block; min-height:0 }
+  :is(#console-response,#cwr-ten-register,#rs-plan) .resident-action a.resident-resource::after {
+    display:block; content:attr(href); font-size:10pt; font-weight:400; overflow-wrap:anywhere
+  }
+}
+
+:is(#console-response,#cwr-ten-register,#rs-plan) p.resident-first {
+  color:var(--cmh-ink); background:var(--cmh-paper); max-width:68ch; text-align:left;
+  margin:10px 0 14px; padding:12px 14px; border-inline-start:4px solid var(--cmh-accent);
+  font:600 16px/1.5 "Avenir Next","Helvetica Neue",system-ui,sans-serif; overflow-wrap:anywhere
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-first strong { font:inherit; color:inherit }
+@media print {
+  #resident-handout p.resident-priority { font-weight:700!important; break-after:avoid }
 }
 </style>
 <script>
 // The host owns the evidence and the current selection. This view never scores it.
 (function (root) {
   'use strict';
-  const rows = [["Who can use the restroom?","A listing can be inside a business that only lets customers in. The map cannot show everyone the restroom serves.","Ask staff whether anyone can use the restroom and whether a purchase is required."],
-["Which listed restrooms are closer?","Refuge Restrooms and OpenStreetMap draw on different lists. A shorter list can leave out nearby stops.","Compare distances within one list. Ask nearby staff for directions if the map is blank."],
-["Why are there so few listings?","The count depends on the area searched and what volunteers have mapped. An empty list cannot rule out a nearby restroom.","Check the miles covered and ask a library or transit desk about other nearby options."],
-["Could another restroom be just outside this search?","The search covers a limited area. It cannot show how far a gap continues into the next neighborhood.","Ask local staff about options along your route, including just beyond the search area."],
-["When did someone last check the listing?","A date may show the last map edit. It cannot confirm the door is open today.","Call the venue or ask staff whether the restroom is still in service."],
-["Did both lists search as far?","OpenStreetMap may widen its search. Refuge Restrooms limits how many places it returns.","Check the distance and any limit shown for each list. Choose how far you can travel before comparing counts."],
-["Will this restroom meet my needs?","Fees, hours and wheelchair access may be missing. Different listings can supply different details.","Ask about the entrance, fees and features you need at the same restroom before heading there."],
-["What if neither list helps?","Both lists rely on people adding places. A failed lookup gives no answer about what is nearby.","Ask a nearby library, business or transit worker where the public can use a restroom."],
-["Is the nearest restroom easy to reach?","A straight line may cross a fence or miss an entrance. It cannot tell you the walking time.","Check the route to the entrance. Ask staff for a closer option if the route is blocked."],
-["Who can point me to a backup?","The lists cannot confirm that a second place will let you in.","Ask a venue or local information line for another public restroom. Check that the backup is open before making the trip."]].map(([question, meaning, action], i) =>
-    Object.freeze({ metricId: i + 1, question, meaning, action }));
+  const priority = "";
+  const rows = [["Can I use this restroom without buying anything?","A map entry may be inside a business for customers only. A listing with no fee can still have a purchase rule.","Ask staff whether the public can use the restroom without making a purchase and whether you need a key.","If access is limited, ask for the nearest public option or call a nearby library before going.","USA.gov public library finder","https://www.usa.gov/libraries-and-archives"],
+["Which nearby restroom should I try first?","Refuge Restrooms and OpenStreetMap list different places. The first result on a short list may be farther away than a place on the other list.","Compare distances within each list, then check the route to the entrance of your best option from each.","If either list is blank, ask a nearby worker for the closest public restroom you can reach on foot.","OpenStreetMap walking directions","https://www.openstreetmap.org/directions"],
+["Why do so few restrooms show up near me?","Counts depend on how far the search went and what volunteers mapped. A short list can miss public facilities in busy areas.","Check the distance beside each list. Ask a library or transit desk about restrooms inside nearby public buildings.","If you cannot go inside, ask which entrance leads straight to a restroom and whether it is open.","USA.gov find a local library","https://www.usa.gov/libraries-and-archives"],
+["Is there a restroom just beyond the area I searched?","The map stops at the search boundary. A blank edge gives no information about the next block or neighborhood.","Try a nearby public intersection or town along your route without giving your home address.","If you have no internet, ask staff where the next public restroom is in the direction you are going.","Refuge Restrooms location search","https://www.refugerestrooms.org/"],
+["How do I check that a restroom is still open?","The date may show when someone edited a listing. It cannot confirm that the building or restroom is open today.","Call the venue and ask whether the restroom is in service and when the doors close.","If nobody answers, ask nearby staff for a second option before taking a long detour.","Refuge Restrooms alternate listings","https://www.refugerestrooms.org/"],
+["Why does one map show more places than the other?","OpenStreetMap may expand from 3 to 15 miles. Refuge Restrooms can stop at 100 listings. More results can mean a wider search.","Decide how far you can travel and check each list’s distance and result limit.","If both lists reach past your limit, ask a nearby library or station worker for a closer option.","OpenStreetMap nearby streets and landmarks","https://www.openstreetmap.org/"],
+["Will this restroom fit my access needs?","A building may have a ramp but a narrow bathroom door. Fee, entrance and wheelchair details may be missing or refer to different places.","Ask about the same restroom’s step-free route, door width, grab bars, stall space and any fee.","If an elevator is needed, confirm it works. Ask for another accessible restroom on the entrance floor if it does not.","U.S. Access Board restroom accessibility guide","https://www.access-board.gov/ada/guides/chapter-6-toilet-rooms/"],
+["Where can I go now if neither list helps?","A failed search gives no answer. Even two searches that return zero may miss restrooms that local staff know about.","Ask a library, business or transit worker for the closest restroom open to the public right now.","If you have a phone, try a separate restroom finder. Confirm entry rules with the venue before travelling.","Crohn’s and Colitis Foundation restroom finder","https://www.crohnscolitisfoundation.org/patientsandcaregivers/wecantwait"],
+["Is there a walkable route to the nearest restroom?","The distance shown is a straight line. A fence, stairs or a locked gate may put the entrance much farther away.","Check the walking route from your side of the street and identify the entrance, crossings and steps.","If the route is blocked, ask staff for a step-free entrance or a restroom on your side of the barrier.","OpenStreetMap route planner","https://www.openstreetmap.org/directions"],
+["Who can help me find a backup if I’m turned away?","The lists cannot reserve access or confirm a second venue will let you in. A referral still needs a quick check.","Ask the first venue to name another nearby public restroom and point out the entrance.","If there is no lead, try 211 for local services. Confirm hours, cost and access before going farther.","United Way 211 local contacts","https://211.org/about-us/your-local-211"]].map(([question, meaning, action, followUp, resourceName, resourceUrl], i) =>
+    Object.freeze({ metricId: i + 1, question, meaning, action, followUp, resourceName, resourceUrl }));
   const labels = Object.freeze({
     unknown: 'More information needed',
     'not-available': 'More information needed',
@@ -516,22 +572,34 @@ html body.service :is(.fa-section,.pb-section){background:var(--paper)}
   function escape(text) {
     return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   }
+  function resource(row, primary) {
+    const id = primary ? ' id="resident-resource-' + row.metricId + '" data-focus="resource-' + row.metricId + '"' : '';
+    return '<a class="resident-resource"' + id + ' href="' + escape(row.resourceUrl).replaceAll('"', '&quot;') +
+      '" referrerpolicy="no-referrer" rel="noreferrer noopener">' + escape(row.resourceName) + '</a>';
+  }
   function render(row, heading, detail, open) {
     const id = row.metricId, key = 'resident-' + id;
-    return '<div class="resident-check" data-resident-check="' + id + '">' +
+    return '<div class="resident-check" data-resident-check="' + id + '" id="resident-question-' + id +
+      '" tabindex="-1" role="group" aria-label="' + escape(row.question).replaceAll('"', '&quot;') + '">' +
       '<p class="resident-state"><b>Check ' + id + ' of 10</b> · ' + escape(row.reading) + '</p>' +
       heading +
       '<p class="resident-meaning">' + escape(row.meaning) + '</p>' +
-      '<p class="resident-action"><strong>What you can do</strong> <span>' + escape(row.action) + '</span></p>' +
+      '<div class="resident-action"><ol><li>' + escape(row.action) + '</li><li>' + escape(row.followUp) + '</li></ol>' +
+      resource(row, true) + '</div>' +
       '<details class="resident-method" data-keep="' + key + '" data-cr-section="' + key + '"' + (open ? ' open' : '') + '>' +
       '<summary data-focus="' + key + '">How check ' + id + ' works</summary>' + detail + '</details></div>';
   }
   // Print the published wording only. Never copy locations, form answers,
   // search results, links from live feeds, or transient status into this sheet.
   const title = document.title.split(/\s+[\u2014|]\s+|: /)[0];
-  function tools() {
-    return '<div class="resident-tools"><button type="button" id="resident-print" data-focus="resident-print">Print 10 checks</button>' +
-      '<span>Questions and steps only. Leaves out your search and current readings.</span></div>';
+  function tools(open = false) {
+    const jump = '<details class="resident-index" data-keep="resident-index" data-cr-section="resident-index"' +
+      (open ? ' open' : '') + '><summary data-focus="resident-index">Find a question</summary><ol>' +
+      rows.map(row => '<li><button type="button" id="resident-go-' + row.metricId + '" data-focus="go-' + row.metricId + '" data-resident-go="' + row.metricId +
+        '">' + escape(row.question) + '</button></li>').join('') + '</ol></details>';
+    const first = priority ? '<p class="resident-first"><strong>' + escape(priority) + '</strong></p>' : '';
+    return first + jump + '<div class="resident-tools"><button type="button" id="resident-print" data-focus="resident-print">Print 10 checks</button>' +
+      '<span>Includes steps and web addresses. Leaves out your search and current readings.</span></div>';
   }
   function clearSheet() {
     document.documentElement.removeAttribute('data-resident-print');
@@ -544,26 +612,42 @@ html body.service :is(.fa-section,.pb-section){background:var(--paper)}
     return child;
   }
   document.addEventListener('click', event => {
+    const jump = event.target?.closest?.('[data-resident-go]');
+    if (jump) {
+      const card = document.getElementById('resident-question-' + jump.dataset.residentGo);
+      if (card) {
+        jump.closest('details').open = false;
+        card.focus({ preventScroll:true });
+        card.scrollIntoView({ block:'start', behavior:'instant' });
+      }
+      return;
+    }
     if (event.target?.id !== 'resident-print') return;
     clearSheet();
     const sheet = add(document.body, 'div', '');
     sheet.id = 'resident-handout';
-    for (const start of [0, 5]) {
-      const half = add(sheet, 'div', '');
-      add(half, 'h1', title);
-      add(half, 'p', 'Checks ' + (start + 1) + ' to ' + (start + 5) + ' of 10  ·  Planning guide  ·  Follow current official instructions.');
-      for (const row of rows.slice(start, start + 5)) {
-        const card = add(half, 'div', '');
-        add(card, 'h2', row.metricId + '. ' + row.question);
-        add(card, 'p', row.meaning);
-        add(card, 'p', row.action);
-      }
+    const guide = add(sheet, 'div', '');
+    add(guide, 'h1', title);
+    if (priority) add(guide, 'p', priority).className = 'resident-priority';
+    add(guide, 'p', '10 questions, practical steps and resources. Follow current official instructions.');
+    for (const row of rows) {
+      const card = add(guide, 'div', '');
+      add(card, 'h2', row.metricId + '. ' + row.question);
+      add(card, 'p', row.meaning);
+      const steps = add(card, 'ol', '');
+      add(steps, 'li', row.action);
+      add(steps, 'li', row.followUp);
+      const link = add(card, 'a', row.resourceName);
+      link.href = row.resourceUrl;
+      link.referrerPolicy = 'no-referrer';
+      link.rel = 'noreferrer noopener';
+      add(card, 'p', row.resourceUrl);
     }
     document.documentElement.setAttribute('data-resident-print', '');
     try { root.print(); } catch (error) { clearSheet(); throw error; }
   });
   root.addEventListener('afterprint', clearSheet);
-  root.ResidentChecks = Object.freeze({ slug: 'public-bathroom-finder', check, render, tools });
+  root.ResidentChecks = Object.freeze({ slug: 'public-bathroom-finder', check, render, tools, resource });
 })(window);
 </script>
 <!-- RESIDENT_CHECKS_END -->
@@ -989,7 +1073,7 @@ html body.service :is(.fa-section,.pb-section){background:var(--paper)}
       var d = plan.diagnostics.find(function (item) { return item.metricId === link.metricId; });
       var status = d.status === 'unknown' ? 'Not assessable' : d.status === 'triggered' ? 'Planning review' : 'Descriptive context';
       var hint = publicReader(plan) ? publicRow(plan, d) : null;
-      return '<li data-cr-action-metric="' + d.metricId + '">' + (hint ? '<p class="resident-link"><b>' + esc(hint.question) + '</b> ' + esc(hint.action) + '</p>' : '') + '<div>' + metricLabel(d, null, parameterContext(a, link), 'Why at this stage: ' + phaseNames[a.phase]) + ' <span class="cr-badge">' + status + '</span></div><p><b>Why this parameter:</b> ' + esc(link.why) + '</p><p><b>Why at this stage:</b> ' + esc(link.whyNow) + '</p></li>';
+      return '<li data-cr-action-metric="' + d.metricId + '">' + (hint ? '<p class="resident-link"><b>' + esc(hint.question) + '</b> ' + esc(hint.action) + ' ' + esc(hint.followUp) + ' ' + publicReader(plan).resource(hint) + '</p>' : '') + '<div>' + metricLabel(d, null, parameterContext(a, link), 'Why at this stage: ' + phaseNames[a.phase]) + ' <span class="cr-badge">' + status + '</span></div><p><b>Why this parameter:</b> ' + esc(link.why) + '</p><p><b>Why at this stage:</b> ' + esc(link.whyNow) + '</p></li>';
     }).join('') + '</ul></div>';
   }
   function explanatoryActions(actions) {
@@ -1134,17 +1218,6 @@ html body.service :is(.fa-section,.pb-section){background:var(--paper)}
       h += '<p class="cr-note" data-location-warning><b>Before you share a plan</b> Check the text and links for the place you searched. They can reveal your location.</p>';
     }
     function section(id, title, body, basis) { return '<details data-cr-section="' + id + '"' + (open.has(id) ? ' open' : '') + '><summary>' + title + ' ' + badge(basis) + '</summary>' + body + '</details>'; }
-    if (changes) {
-      var changeHTML = '<p>Compared with the previous evidence revision in this tab at ' + esc(changes.at) + '. Review notes reset when the evidence or selection changes.</p>';
-      if (changes.selectionChanged) changeHTML += '<p>Selection changed. Values from different places or scenarios are not compared.</p>';
-      else {
-        changeHTML += '<ul>' + changes.evidence.map(function (c) { return '<li><b>' + esc(c.label) + ':</b> ' + esc(c.before) + ' → ' + esc(c.after) + '</li>'; }).join('') + '</ul>';
-        var audienceChanges = changes.priorities.filter(function (a) { return a.track === track; });
-        if (audienceChanges.length) changeHTML += '<p><b>Priority changes for this audience:</b></p><ul>' + audienceChanges.map(function (a) { return '<li>' + esc(a.title) + ': ' + esc(a.change) + (a.reason ? '. ' + esc(a.reason) : '') + '</li>'; }).join('') + '</ul>';
-        if (!changes.evidence.length && !audienceChanges.length) changeHTML += '<p>Supporting calculations or applicability changed; review the updated plan below.</p>';
-      }
-      h += section('changes', 'What changed since the previous update', changeHTML, 'interpretive');
-    }
     function impactSources(row) {
       return '<ul class="cr-impact-sources">' + row.sources.map(function (s) { return '<li data-cr-source="' + esc(s.id) + '">' + sourceLink(s.source, s.label || s.id) + ' · observed/reported: ' + esc(s.measuredAt || 'not supplied') + ' · ' + esc(s.quality) + (s.checkedAt ? '; checked: ' + esc(s.checkedAt) : '') + '</li>'; }).join('') + '</ul>';
     }
@@ -1164,7 +1237,7 @@ html body.service :is(.fa-section,.pb-section){background:var(--paper)}
       actionHTML += '<h3>Prioritized live action checklist</h3><p class="cr-note">Ordered for this selection and audience. Timing is an interpretive review prompt unless attributed to a current official notice. Source periods remain visible; older reports support planning.</p><ol class="cr-priority-list">';
       featured.forEach(function (a) {
         var priorityLabel = a.practice ? 'Practice / planning' : { immediate: 'Current official warning · check now', next: 'Next check', planned: 'Planning review', routine: 'Follow-up' }[a.priority];
-        actionHTML += '<li><article class="cr-action cr-priority" data-cr-action="' + esc(a.id) + '" data-cr-priority="' + esc(a.priority) + '"><div class="cr-priority-head"><span class="cr-priority-number" aria-label="Priority ' + a.position + '">' + a.position + '</span><div><span class="cr-badge">' + esc(priorityLabel) + '</span><h4>' + esc(a.title) + '</h4></div></div><p class="cr-priority-target"><b>Where / record:</b> ' + esc(a.target) + '</p><p><b>Why this is prioritized:</b> ' + esc(a.reason) + '</p><p class="cr-timing"><b>When:</b> ' + esc(a.timing) + '</p><p><b>Next:</b> ' + esc(a.nextStep) + '</p><div class="cr-escalation"><p><b>Escalate if:</b> ' + esc(a.escalateWhen) + '</p><p><b>Escalate to:</b> ' + esc(a.escalateTo) + '</p></div><p><b>Recheck:</b> ' + esc(a.reviewAfter) + '</p>' + (a.validUntil ? '<p class="cr-note">Evidence valid until: ' + esc(a.validUntil) + '</p>' : '') + actionParameters(plan, a) + impactSources(a) + '<p>' + sourceLink(a.authorityUrl, 'Responsible authority / guidance') + '</p><label><input type="checkbox" id="cr-ack-' + esc(a.id) + '" data-cr-ack="' + esc(a.id) + '"' + (acknowledgments.has(a.id) ? ' checked' : '') + '> Reviewed locally for this evidence revision</label></article></li>';
+        actionHTML += '<li><article class="cr-action cr-priority" data-cr-action="' + esc(a.id) + '" data-cr-priority="' + esc(a.priority) + '"><div class="cr-priority-head"><span class="cr-priority-number" aria-label="Priority ' + a.position + '">' + a.position + '</span><div><span class="cr-badge">' + esc(priorityLabel) + '</span><h4>' + esc(a.title) + '</h4></div></div><p class="cr-priority-target"><b>Where / record:</b> ' + esc(a.target) + '</p><p><b>Why this is prioritized:</b> ' + esc(a.reason) + '</p><p class="cr-timing"><b>When:</b> ' + esc(a.timing) + '</p><p><b>Next:</b> ' + esc(a.nextStep) + '</p><div class="cr-escalation"><p><b>Escalate if:</b> ' + esc(a.escalateWhen) + '</p><p><b>Escalate to:</b> ' + esc(a.escalateTo) + '</p></div><p><b>Recheck:</b> ' + esc(a.reviewAfter) + '</p>' + (a.validUntil ? '<p class="cr-note">Evidence valid until: ' + esc(a.validUntil) + '</p>' : '') + actionParameters(plan, a) + impactSources(a) + '<p>' + sourceLink(a.authorityUrl, 'Responsible authority / guidance') + '</p><label><input type="checkbox" id="cr-ack-' + esc(a.id) + '" data-cr-ack="' + esc(a.id) + '"' + (acknowledgments.has(a.id) ? ' checked' : '') + '> I checked this step</label></article></li>';
       });
       actionHTML += '</ol>';
     }
@@ -1174,12 +1247,12 @@ html body.service :is(.fa-section,.pb-section){background:var(--paper)}
       followupHTML += '<h3>' + phaseNames[phase] + '</h3>';
       list.forEach(function (a) {
         var linked = a.diagnosticIds.map(function (id) { return plan.diagnostics.find(function (d) { return d.id === id; }); }).filter(Boolean);
-        followupHTML += '<article class="cr-action" data-cr-action="' + esc(a.id) + '"><h4>' + esc(a.title) + (a.practice ? ' <span class="cr-badge">PRACTICE ONLY</span>' : '') + (a.selfReported ? ' <span class="cr-badge">SELF-REPORTED · planning</span>' : '') + '</h4><p><b>Trigger / dimensions:</b> ' + esc(a.when === 'always' ? 'Baseline preparation / review; no incident is implied. ' : '') + (linked.map(function (d) { return esc((d.metricId ? '#' + d.metricId + ' ' : '') + d.label) + esc(separator() + diagnosticAssessment(d) + (d.rule ? ' (' + d.rule + ')' : '')); }).join('; ') || 'Evidence is incomplete; verify before deciding.') + '</p>' + actionParameters(plan, a) + '<p><b>Next:</b> ' + esc(a.nextStep) + '</p><p><b>Escalate / review:</b> ' + esc(a.escalateWhen || 'Use the responsible authority’s current guidance and local procedures.') + '</p><p>' + sourceLink(a.authorityUrl, 'Responsible authority / guidance') + '</p><label><input type="checkbox" id="cr-ack-' + esc(a.id) + '" data-cr-ack="' + esc(a.id) + '"' + (acknowledgments.has(a.id) ? ' checked' : '') + '> Reviewed locally for this evidence revision</label></article>';
+        followupHTML += '<article class="cr-action" data-cr-action="' + esc(a.id) + '"><h4>' + esc(a.title) + (a.practice ? ' <span class="cr-badge">PRACTICE ONLY</span>' : '') + (a.selfReported ? ' <span class="cr-badge">SELF-REPORTED · planning</span>' : '') + '</h4><p><b>Trigger / dimensions:</b> ' + esc(a.when === 'always' ? 'Baseline preparation / review; no incident is implied. ' : '') + (linked.map(function (d) { return esc((d.metricId ? '#' + d.metricId + ' ' : '') + d.label) + esc(separator() + diagnosticAssessment(d) + (d.rule ? ' (' + d.rule + ')' : '')); }).join('; ') || 'Evidence is incomplete; verify before deciding.') + '</p>' + actionParameters(plan, a) + '<p><b>Next:</b> ' + esc(a.nextStep) + '</p><p><b>Escalate / review:</b> ' + esc(a.escalateWhen || 'Use the responsible authority’s current guidance and local procedures.') + '</p><p>' + sourceLink(a.authorityUrl, 'Responsible authority / guidance') + '</p><label><input type="checkbox" id="cr-ack-' + esc(a.id) + '" data-cr-ack="' + esc(a.id) + '"' + (acknowledgments.has(a.id) ? ' checked' : '') + '> I checked this step</label></article>';
       });
     });
     actionHTML += featured.length ? section('followup', 'Dimension-by-dimension follow-up', followupHTML, 'interpretive') : followupHTML;
     if (!selected.length) actionHTML += '<p class="cr-unknown">No supported conditional action is available for this track. Verify missing evidence and consult the responsible authority; this is not an all-clear.</p>';
-    actionHTML += '<p class="cr-note">Checks are temporary local planning notes, not completed operations. Context or evidence changes reset them. Nothing is transmitted or stored by this response layer.</p>';
+    actionHTML += '<p class="cr-note">Check marks stay in this tab. They clear when the information or your selection changes.</p>';
     h += section('actions', featured.length ? '1. Prioritized response plan' : '1. Condition-dependent response plan', actionHTML, 'interpretive');
     h += impactSection;
     var evidenceHTML = plan.evidence.length ? '<ul>' + plan.evidence.map(function (f) { return '<li data-cr-evidence="' + esc(f.id) + '"><b>' + esc(f.label || f.id) + ':</b> ' + esc(f.quality === 'missing' ? 'Unavailable' : f.value) + (f.unit ? ' ' + esc(f.unit) : '') + ' ' + badge(f.basis) + ' <span class="cr-quality">' + esc(f.quality) + '</span><br>Observed / reported: ' + esc(f.measuredAt || 'not supplied') + '; checked: ' + esc(f.checkedAt || 'not supplied') + '. ' + sourceLink(f.source) + (f.note ? '<br>' + esc(f.note) : '') + '</li>'; }).join('') + '</ul>' : '<p class="cr-unknown">Evidence unavailable. No current incident status can be inferred.</p>';
@@ -1188,12 +1261,12 @@ html body.service :is(.fa-section,.pb-section){background:var(--paper)}
     var reviewTitle = reader ? '3. Ten checks you can use' : '3. Research-informed diagnostics';
     var groupNames = reader ? { comparison: 'Who and what does this cover?', structure: 'What could change the picture?', spillover: 'What else could be affected?' } :
       { comparison: 'Comparison and balance', structure: 'Structure and coverage', spillover: 'Spillover and dependence' };
-    var intro = reader ? '<p>Start with the question that fits your situation. Each check suggests a step you can take. Open the details to see the sources and limits. Follow current official instructions even if information here is missing.</p>' : '';
+    var intro = reader ? '<p>Choose a question for two steps and a resource. Follow current official instructions even if information here is missing.</p>' : '';
     if (reader && plan.evidence.some(function (f) { return f.id === 'income-reference'; })) {
-      intro += '<p><b>Which year counts?</b> These checks use the latest country figure here, even if you change the chart year or its comparison. Checks 1 to 3 need at least two countries on each side with a known income group and a latest figure for that year. Check 6 uses published averages that may cover more countries.</p>';
+      intro += '<p><b>Which year counts?</b> These checks use the latest country figure here, even if you change the chart year or its comparison. Checks 1 to 3 compare countries in your selected country’s income group with the others shown. Each side needs two or more countries with a known income group and a latest figure for that year. Check 6 uses published averages that may cover more countries.</p>';
     }
     if (reader && plan.slug === 'food-desert-oases') intro += '<p><b>Before sharing</b> A saved plan can identify the small area you searched. Keep it private if that could identify you.</p>';
-    var diagnosticHTML = intro + (reader ? reader.tools() : '') + ['comparison', 'structure', 'spillover'].map(function (pillar) {
+    var diagnosticHTML = (reader ? reader.tools(open.has('resident-index')) : '') + intro + ['comparison', 'structure', 'spillover'].map(function (pillar) {
       var ds = plan.diagnostics.filter(function (d) { return d.pillar === pillar; });
       return '<h3>' + groupNames[pillar] + '</h3>' + (ds.length ? ds.map(function (d) {
         var related = plan.actions.filter(function (a) { return a.track === track && a.diagnosticIds.includes(d.id); });
@@ -1321,8 +1394,9 @@ html body.service :is(.fa-section,.pb-section){background:var(--paper)}
   function exportPlan() {
     if (payload) set(payload); // Reconcile expiry even before the next visible-minute tick.
     var plan = currentPlan(), reader = publicReader(plan);
-    var result = { exportedAt: new Date().toISOString(), note: 'Local planning review; not a record of completed operations.',
-      track: track, plan: plan, changesSincePreviousUpdate: changes, acknowledgments: Array.from(acknowledgments) };
+    var result = { exportedAt: new Date().toISOString(), note: 'Use current official instructions. A check mark only means you read the step.',
+      track: track, plan: plan, acknowledgments: Array.from(acknowledgments) };
+    if (track === 'operator') result.changesSincePreviousUpdate = changes;
     if (reader) result.publicChecks = plan.diagnostics.filter(function (d) { return d.metricId; }).map(function (d) { return publicRow(plan, d); });
     return result;
   }
@@ -3369,7 +3443,6 @@ a{color:var(--accent);font-weight:600;display:inline-block;padding:11px 0;text-d
     [/These are planning prompts, not instructions to dispatch, switch equipment, prescribe, trade or evacuate\. /g, 'These are planning prompts, not official orders or medical advice. '],
     [/Use your organization’s verified telemetry, SOP and decision authority\./g, 'Use your organization’s own data, procedures and decision authority.'],
     [/Ordered for this selection and audience\. Timing is an interpretive review prompt unless attributed to a current official notice\. Source periods remain visible; older reports support planning\./g, 'Ordered for this search and audience. Timing is a suggestion unless an official notice sets it. Each source keeps its date, and older reports are for planning.'],
-    [/Checks are temporary local planning notes, not completed operations\. Context or evidence changes reset them\. Nothing is transmitted or stored by this response layer\./g, 'Check marks are temporary notes in this tab. They reset when the place or data changes, and they are not sent or saved.'],
     [/Observations, official forecasts and historical context retain their own dates and meanings\. A public-data screen alone does not establish an outage, individual harm or completed response\./g, 'Each source keeps its own date and meaning. These lists alone do not show that a place is open, closed or usable.'],
     [/Missing or stale evidence\.( A supported finite value or documented description is unavailable\.)?/g, 'No current data from this source.'],
     [/Directed network information is unavailable\. No source\/sink, causal route or restoration gain is inferred\./g, 'This page does not track how people move between places, so it draws no conclusions about that.'],
@@ -3430,7 +3503,6 @@ a{color:var(--accent);font-weight:600;display:inline-block;padding:11px 0;text-d
     [/Nearest listed SNAP-authorized store more than (.*?) away in a straight line\./g, 'Test: nearest listed store more than $1 away in a straight line?'],
     [/Basis for this step:/g, 'Where this step comes from:'],
     [/Responsible authority \/ guidance/g, 'Source of this guidance'],
-    [/Reviewed locally for this evidence revision/g, 'I checked this'],
     [/Trigger \/ dimensions:/g, 'What this covers:'],
     [/Baseline preparation \/ review; no incident is implied\./g, 'Routine review; no incident is implied.'],
     [/Baseline review\. /g, ''],
@@ -3468,8 +3540,6 @@ a{color:var(--accent);font-weight:600;display:inline-block;padding:11px 0;text-d
   ];
   function plain(value) { return WORDS.reduce(function (text, rule) { return text.replace(rule[0], rule[1]); }, value); }
   function apply(panel) {
-    // "What changed" compares evidence revisions, which means nothing to someone looking for a place.
-    var changes = panel.querySelector('[data-cr-section="changes"]'); if (changes) changes.remove();
     panel.querySelectorAll('[data-cr-impact-record] > .cr-note').forEach(function (note) { if (/^Record ID:/.test(note.textContent)) note.remove(); });
     var walker = doc.createTreeWalker(panel, root.NodeFilter.SHOW_TEXT), node;
     // Scope the cache to this render. A new search, clock or locale starts fresh.

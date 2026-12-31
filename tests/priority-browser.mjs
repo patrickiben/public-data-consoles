@@ -22,7 +22,23 @@ await test('check-only refresh preserves summary and source-link keyboard focus'
  await page.evaluate(()=>{priorityFixture.evidence[0].checkedAt=new Date(Date.now()+2000).toISOString();ConsoleResponse.set(priorityFixture);});
  assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('href')),href);
 });
-await test('change summary explains readings and reordered actions without treating check-only refresh as new evidence',async page=>{
+await test('a delayed reading never adds a revision log to the reader view or its download',async page=>{
+ const checkPublic=async()=>{
+  assert.equal(await page.locator('[data-cr-section="changes"]').count(),0);
+  assert.doesNotMatch(await page.locator('#console-response').textContent(),/review notes reset|previous evidence revision|what changed since/i);
+  assert.equal('changesSincePreviousUpdate' in await page.evaluate(()=>ConsoleResponse.exportPlan()),false);
+ };
+ await page.evaluate(()=>{priorityFixture.evidence[1].value=null;priorityFixture.evidence[1].quality='missing';ConsoleResponse.set(priorityFixture);});
+ await checkPublic();
+ await page.evaluate(()=>{priorityFixture.evidence[1].value=14;priorityFixture.evidence[1].quality='current';ConsoleResponse.set(priorityFixture);});
+ await checkPublic();
+ await page.evaluate(()=>document.getElementById('cr-track-operator').click());
+ assert.equal(await page.locator('[data-cr-section="changes"]').count(),0);
+ await page.evaluate(()=>document.getElementById('cr-track-public').click());
+ await checkPublic();
+});
+await test('operator export explains reordered actions without treating check-only refresh as new evidence',async page=>{
+ await page.evaluate(()=>document.getElementById('cr-track-operator').click());
  await page.evaluate(()=>{priorityFixture.evidence[1].value=15;ConsoleResponse.set(priorityFixture);});
  let changes=(await page.evaluate(()=>ConsoleResponse.exportPlan())).changesSincePreviousUpdate;
  assert.equal(changes.evidence.length,1);assert.equal(changes.evidence[0].id,'B');assert.match(changes.evidence[0].after,/15 ft/);
@@ -47,7 +63,8 @@ await test('identical source URLs retain the focused fact identity after refresh
  await page.evaluate(()=>{priorityFixture.evidence[0].checkedAt=new Date(Date.now()+5000).toISOString();ConsoleResponse.set(priorityFixture);});
  assert.equal(await page.evaluate(()=>document.activeElement.closest('[data-cr-evidence]')?.dataset.crEvidence),'B');
 });
-await test('new reporting period for the same selection produces a data change, while a new location resets comparison',async page=>{
+await test('operator export separates a new reporting period from a new location',async page=>{
+ await page.evaluate(()=>document.getElementById('cr-track-operator').click());
  await page.evaluate(()=>{priorityFixture.selectionKey='corridor-A';priorityFixture.context='Corridor A · report one';ConsoleResponse.set(priorityFixture);priorityFixture.context='Corridor A · report two';priorityFixture.evidence[0].measuredAt=new Date(Date.now()-30000).toISOString();ConsoleResponse.set(priorityFixture);});
  let changes=(await page.evaluate(()=>ConsoleResponse.exportPlan())).changesSincePreviousUpdate;
  assert.equal(changes.selectionChanged,false);assert.equal(changes.evidence[0].id,'A');

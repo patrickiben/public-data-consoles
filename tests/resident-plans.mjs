@@ -14,6 +14,9 @@ assert.equal(slugs.length, 36);
 assert.deepEqual((await readdir(src)).filter(n => n.endsWith('.tsv')).sort(), slugs.map(s => s + '.tsv').sort());
 const script = await readFile(new URL('reader.js', src), 'utf8');
 const css = await readFile(new URL('reader.css', src), 'utf8');
+const notices = new Map((await readFile(new URL('priority.txt', src),'utf8')).trimEnd().split('\n').map(line=>line.split('\t')));
+assert.equal(notices.size,10);
+for(const slug of notices.keys()) assert(slugs.includes(slug));
 const digest = data => createHash('sha256').update(data).digest('hex');
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || undefined });
 const live = process.env.RESIDENT_LIVE === '1';
@@ -24,17 +27,22 @@ function sourceRows(tsv) {
   const rows = tsv.trimEnd().split('\n').map(line => line.split('\t'));
   assert.equal(rows.length, 10);
   for (const [i, row] of rows.entries()) {
-    assert.equal(row.length, 4);
+    assert.equal(row.length, 7);
     assert.equal(row[0], String(i + 1));
     assert.match(row[1], /\?$/);
-    for (const field of row.slice(2)) assert.match(field, /\.$/);
+    for (const field of row.slice(2,5)) assert.match(field, /\.$/);
+    const link = new URL(row[6]);
+    assert.equal(link.protocol, 'https:');
+    assert(!link.username && !link.password && !/utm_/i.test(row[6]));
+    assert.notEqual(row[3],row[4]);
+    assert.doesNotMatch(row.slice(1,5).join(' '), /this would (measure|trace|count)|evidence revision|review notes reset/i);
     for (const [j, field] of row.slice(1).entries()) {
       assert.equal(field, field.trim());
       assert.doesNotMatch(field, /[<>;\r]/);
-      assert(field.split(/\s+/).length <= [15,38,28][j]);
+      assert(field.split(/\s+/).length <= [15,32,24,24,10,1][j]);
     }
   }
-  for (const field of [1,3]) assert.equal(new Set(rows.map(row => row[field])).size, 10);
+  for (const field of [1,3,4]) assert.equal(new Set(rows.map(row => row[field])).size, 10);
   return rows.map(row => row.slice(1));
 }
 
@@ -60,12 +68,12 @@ function layout(mode) {
       if (rect.top < bottom-1) issues.push([n, 'overlap', node.tagName]);
       bottom = rect.bottom;
     }
-    for (const el of card.querySelectorAll(':scope > h3,:scope > h4,.resident-state,.resident-meaning,.resident-action strong,.resident-action span,summary,button')) {
+    for (const el of card.querySelectorAll(':scope > h3,:scope > h4,.resident-state,.resident-meaning,.resident-action li,.resident-resource,summary,button')) {
       const cs = getComputedStyle(el), box = el.getBoundingClientRect();
       if (!box.width || !box.height || el.scrollWidth > el.clientWidth + 2 && cs.display !== 'inline')
         issues.push([n, 'clipped', el.tagName, el.scrollWidth, el.clientWidth]);
-      if (el.matches('button,summary') && (box.width < 44 || box.height < 44)) issues.push([n, 'small target', el.tagName]);
-      if (el.matches('.resident-meaning,.resident-action span') && parseFloat(cs.fontSize) < 16) issues.push([n, 'small type']);
+      if (el.matches('button,summary,a') && (box.width < 44 || box.height < 44)) issues.push([n, 'small target', el.tagName]);
+      if (el.matches('.resident-meaning,.resident-action li,.resident-resource') && parseFloat(cs.fontSize) < 16) issues.push([n, 'small type']);
       let bg = el;
       while (bg && getComputedStyle(bg).backgroundColor === 'rgba(0, 0, 0, 0)') bg = bg.parentElement;
       const ink = luminance(cs.color), paper = bg ? luminance(getComputedStyle(bg).backgroundColor) : 1;
@@ -83,7 +91,7 @@ async function verify(slug) {
   assert(!sites.has(JSON.stringify(rows)));
   sites.add(JSON.stringify(rows));
   const literal = '[' + rows.map(r => JSON.stringify(r)).join(',\n') + ']';
-  const expected = script.replace('__SLUG__', slug).replace('__ROWS__', () => literal);
+  const expected = script.replace('__SLUG__', slug).replace('__PRIORITY__', () => notices.get(slug) || '').replace('__ROWS__', () => literal);
   assert.equal(html.split('<!-- RESIDENT_CHECKS_START -->').length, 2);
   assert(html.includes('<!-- RESIDENT_CHECKS_START -->\n<style>\n' + css + '</style>\n<script>\n' + expected +
     '</script>\n<!-- RESIDENT_CHECKS_END -->'), 'Rebuild resident checks for ' + slug);
@@ -117,7 +125,8 @@ async function verify(slug) {
       return {
         key:owner.crMetric || owner.cwrMetric || owner.rsDimension, id:el.dataset.residentCheck,
         fields:[(heading.querySelector('[data-metric-term] > span') || heading).textContent.trim(),
-          el.querySelector('.resident-meaning').textContent, el.querySelector('.resident-action span').textContent]
+          el.querySelector('.resident-meaning').textContent, ...[...el.querySelectorAll('.resident-action li')].map(step => step.textContent),
+          el.querySelector('a.resident-resource').textContent,el.querySelector('a.resident-resource').getAttribute('href')]
       };
     }));
     assert.equal(shown.length,10);
@@ -147,6 +156,24 @@ async function verify(slug) {
         assert.deepEqual(await page.evaluate(layout,mode),[]);
       }
     }
+    assert.deepEqual(await group.locator('.resident-first').allTextContents(), notices.has(slug) ? [notices.get(slug)] : []);
+    const index = group.locator('.resident-index');
+    await index.locator('summary').press('Enter');
+    assert.deepEqual(await index.locator('button').allTextContents(),rows.map(r => r[0]));
+    const jumps = await index.evaluate(menu => [...menu.querySelectorAll('button')].map((button,i) => {
+      menu.open = true;
+      button.click();
+      return !menu.open && document.activeElement.dataset.residentCheck === String(i+1);
+    }));
+    assert.deepEqual(jumps,Array(10).fill(true));
+    assert.equal(await page.locator('[data-cr-section="changes"]').count(),0);
+    assert.doesNotMatch(await group.textContent(),/previous evidence revision|review notes reset|what changed since the previous update/i);
+    for(const [i, row] of rows.entries()){
+      const link=cards.nth(i).getByRole('link',{name:row[4],exact:true}).first();
+      assert(await link.isVisible());
+      assert.equal(await link.getAttribute('referrerpolicy'),'no-referrer');
+      assert.equal(await link.getAttribute('href'),row[5]);
+    }
     const first = cards.first().locator('summary');
     await first.press('Enter');
     assert(await first.evaluate(s => s.parentElement.open));
@@ -168,10 +195,14 @@ async function verify(slug) {
     const handout = page.locator('#resident-handout');
     assert.equal(await handout.locator('h2:visible').count(),10);
     assert.equal(await cards.locator('.resident-action:visible').count(),0);
-    const printed = await handout.locator(':scope > div > div').evaluateAll(boxes => boxes.map(
-      el => [...el.children].map((v,i) => i===0 ? v.textContent.replace(/^\d+\. /,'') : v.textContent)));
+    const printed = await handout.locator(':scope > div > div').evaluateAll(boxes => boxes.map(el => [
+      el.querySelector('h2').textContent.replace(/^\d+\. /,''),el.querySelector('p').textContent,
+      ...[...el.querySelectorAll('li')].map(li=>li.textContent),el.querySelector('a').textContent,
+      el.querySelector('p:last-child').textContent]));
     assert.deepEqual(printed,rows);
-    assert.equal(await handout.locator('a,input,button,[data-resident-check]').count(),0);
+    assert.deepEqual(await handout.locator('.resident-priority').allTextContents(), notices.has(slug) ? [notices.get(slug)] : []);
+    assert.deepEqual(await handout.locator('a').evaluateAll(links=>links.map(link=>link.getAttribute('href'))),rows.map(r=>r[5]));
+    assert.equal(await handout.locator('input,button,[data-resident-check]').count(),0);
     assert.equal(await handout.locator('h1').first().textContent(),await page.evaluate(() => document.title.split(/\s+[\u2014|]\s+|: /)[0]));
     await page.emulateMedia({media:'screen'});
     await page.waitForFunction(() => !matchMedia('print').matches);
@@ -208,7 +239,8 @@ async function verify(slug) {
       for (const [i, item] of record.publicChecks.entries()) {
         assert.equal(item.metricId, metrics[i].metricId);
         assert.equal(item.status, metrics[i].status);
-        assert.deepEqual([item.question,item.meaning,item.action], rows[i]);
+        assert.deepEqual([item.question,item.meaning,item.action,item.followUp,item.resourceName,item.resourceUrl], rows[i]);
+        assert.equal('changesSincePreviousUpdate' in record,false);
         assert(readings[i].includes(item.reading), JSON.stringify([slug,i+1,readings[i],item.reading]));
         if (item.status === 'unknown') assert.match(item.reading, /More information needed/);
         if (metrics[i].practice || record.plan?.scenario) assert.match(item.reading, /Practice only/);

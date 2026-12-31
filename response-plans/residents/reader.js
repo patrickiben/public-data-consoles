@@ -1,8 +1,9 @@
 // The host owns the evidence and the current selection. This view never scores it.
 (function (root) {
   'use strict';
-  const rows = __ROWS__.map(([question, meaning, action], i) =>
-    Object.freeze({ metricId: i + 1, question, meaning, action }));
+  const priority = "__PRIORITY__";
+  const rows = __ROWS__.map(([question, meaning, action, followUp, resourceName, resourceUrl], i) =>
+    Object.freeze({ metricId: i + 1, question, meaning, action, followUp, resourceName, resourceUrl }));
   const labels = Object.freeze({
     unknown: 'More information needed',
     'not-available': 'More information needed',
@@ -23,22 +24,34 @@
   function escape(text) {
     return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   }
+  function resource(row, primary) {
+    const id = primary ? ' id="resident-resource-' + row.metricId + '" data-focus="resource-' + row.metricId + '"' : '';
+    return '<a class="resident-resource"' + id + ' href="' + escape(row.resourceUrl).replaceAll('"', '&quot;') +
+      '" referrerpolicy="no-referrer" rel="noreferrer noopener">' + escape(row.resourceName) + '</a>';
+  }
   function render(row, heading, detail, open) {
     const id = row.metricId, key = 'resident-' + id;
-    return '<div class="resident-check" data-resident-check="' + id + '">' +
+    return '<div class="resident-check" data-resident-check="' + id + '" id="resident-question-' + id +
+      '" tabindex="-1" role="group" aria-label="' + escape(row.question).replaceAll('"', '&quot;') + '">' +
       '<p class="resident-state"><b>Check ' + id + ' of 10</b> · ' + escape(row.reading) + '</p>' +
       heading +
       '<p class="resident-meaning">' + escape(row.meaning) + '</p>' +
-      '<p class="resident-action"><strong>What you can do</strong> <span>' + escape(row.action) + '</span></p>' +
+      '<div class="resident-action"><ol><li>' + escape(row.action) + '</li><li>' + escape(row.followUp) + '</li></ol>' +
+      resource(row, true) + '</div>' +
       '<details class="resident-method" data-keep="' + key + '" data-cr-section="' + key + '"' + (open ? ' open' : '') + '>' +
       '<summary data-focus="' + key + '">How check ' + id + ' works</summary>' + detail + '</details></div>';
   }
   // Print the published wording only. Never copy locations, form answers,
   // search results, links from live feeds, or transient status into this sheet.
   const title = document.title.split(/\s+[\u2014|]\s+|: /)[0];
-  function tools() {
-    return '<div class="resident-tools"><button type="button" id="resident-print" data-focus="resident-print">Print 10 checks</button>' +
-      '<span>Questions and steps only. Leaves out your search and current readings.</span></div>';
+  function tools(open = false) {
+    const jump = '<details class="resident-index" data-keep="resident-index" data-cr-section="resident-index"' +
+      (open ? ' open' : '') + '><summary data-focus="resident-index">Find a question</summary><ol>' +
+      rows.map(row => '<li><button type="button" id="resident-go-' + row.metricId + '" data-focus="go-' + row.metricId + '" data-resident-go="' + row.metricId +
+        '">' + escape(row.question) + '</button></li>').join('') + '</ol></details>';
+    const first = priority ? '<p class="resident-first"><strong>' + escape(priority) + '</strong></p>' : '';
+    return first + jump + '<div class="resident-tools"><button type="button" id="resident-print" data-focus="resident-print">Print 10 checks</button>' +
+      '<span>Includes steps and web addresses. Leaves out your search and current readings.</span></div>';
   }
   function clearSheet() {
     document.documentElement.removeAttribute('data-resident-print');
@@ -51,24 +64,40 @@
     return child;
   }
   document.addEventListener('click', event => {
+    const jump = event.target?.closest?.('[data-resident-go]');
+    if (jump) {
+      const card = document.getElementById('resident-question-' + jump.dataset.residentGo);
+      if (card) {
+        jump.closest('details').open = false;
+        card.focus({ preventScroll:true });
+        card.scrollIntoView({ block:'start', behavior:'instant' });
+      }
+      return;
+    }
     if (event.target?.id !== 'resident-print') return;
     clearSheet();
     const sheet = add(document.body, 'div', '');
     sheet.id = 'resident-handout';
-    for (const start of [0, 5]) {
-      const half = add(sheet, 'div', '');
-      add(half, 'h1', title);
-      add(half, 'p', 'Checks ' + (start + 1) + ' to ' + (start + 5) + ' of 10  ·  Planning guide  ·  Follow current official instructions.');
-      for (const row of rows.slice(start, start + 5)) {
-        const card = add(half, 'div', '');
-        add(card, 'h2', row.metricId + '. ' + row.question);
-        add(card, 'p', row.meaning);
-        add(card, 'p', row.action);
-      }
+    const guide = add(sheet, 'div', '');
+    add(guide, 'h1', title);
+    if (priority) add(guide, 'p', priority).className = 'resident-priority';
+    add(guide, 'p', '10 questions, practical steps and resources. Follow current official instructions.');
+    for (const row of rows) {
+      const card = add(guide, 'div', '');
+      add(card, 'h2', row.metricId + '. ' + row.question);
+      add(card, 'p', row.meaning);
+      const steps = add(card, 'ol', '');
+      add(steps, 'li', row.action);
+      add(steps, 'li', row.followUp);
+      const link = add(card, 'a', row.resourceName);
+      link.href = row.resourceUrl;
+      link.referrerPolicy = 'no-referrer';
+      link.rel = 'noreferrer noopener';
+      add(card, 'p', row.resourceUrl);
     }
     document.documentElement.setAttribute('data-resident-print', '');
     try { root.print(); } catch (error) { clearSheet(); throw error; }
   });
   root.addEventListener('afterprint', clearSheet);
-  root.ResidentChecks = Object.freeze({ slug: '__SLUG__', check, render, tools });
+  root.ResidentChecks = Object.freeze({ slug: '__SLUG__', check, render, tools, resource });
 })(window);

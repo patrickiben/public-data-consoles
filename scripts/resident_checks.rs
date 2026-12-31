@@ -11,28 +11,46 @@ fn read(path: &Path) -> String {
     fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
 }
 
+fn resource_url(s: &str) -> bool {
+    let Some(rest) = s.strip_prefix("https://") else { return false };
+    let host = rest.split('/').next().unwrap_or_default();
+    host.contains('.') && host.split('.').all(|label| {
+        !label.is_empty() && !label.starts_with('-') && !label.ends_with('-')
+            && label.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+    }) && host.rsplit('.').next().unwrap().bytes().all(|b| b.is_ascii_alphabetic())
+        && rest.bytes().all(|b| b.is_ascii_alphanumeric() || b".-_/~%?=&+#():,".contains(&b))
+        && !s.to_ascii_lowercase().contains("utm_")
+}
+
 fn encode(input: &str) -> Result<String, String> {
     let mut questions = BTreeSet::new();
     let mut actions = BTreeSet::new();
+    let mut followups = BTreeSet::new();
     let mut rows = Vec::new();
     for (i, line) in input.lines().enumerate() {
         let number = i + 1;
         let cols: Vec<_> = line.split('\t').collect();
-        if cols.len() != 4 || cols[0] != number.to_string() || number > 10 {
-            return Err(format!("Expected check {number} with four fields"));
+        if cols.len() != 7 || cols[0] != number.to_string() || number > 10 {
+            return Err(format!("Expected check {number} with two steps and a named resource"));
         }
         let mut fields = Vec::new();
-        for (&s, limit) in cols[1..].iter().zip([15, 38, 28]) {
-            if s.trim() != s || !(3..=limit).contains(&s.split_whitespace().count())
+        for (&s, (min, limit)) in cols[1..6].iter().zip([(3,15), (3,32), (3,24), (3,24), (2,10)]) {
+            if s.trim() != s || !(min..=limit).contains(&s.split_whitespace().count())
                 || s.chars().any(|c| c.is_control() || "<>;\u{2028}\u{2029}".contains(c)) {
                 return Err(format!("Check {number} needs brief plain text"));
             }
             let escaped = s.replace('\\', "\\\\").replace('"', "\\\"");
             fields.push(format!("\"{escaped}\""));
         }
+        if !resource_url(cols[6]) {
+            return Err(format!("Check {number} needs a public HTTPS resource"));
+        }
+        fields.push(format!("\"{}\"", cols[6]));
         if !cols[1].ends_with('?') || !cols[2].ends_with('.') || !cols[3].ends_with('.')
+            || !cols[4].ends_with('.') || cols[3].to_lowercase() == cols[4].to_lowercase()
+            || !followups.insert(cols[4].to_lowercase())
             || !questions.insert(cols[1].to_lowercase()) || !actions.insert(cols[3].to_lowercase()) {
-            return Err(format!("Check {number} needs a distinct question and step with punctuation"));
+            return Err(format!("Check {number} needs a distinct question and two steps with punctuation"));
         }
         rows.push(format!("[{}]", fields.join(",")));
     }
@@ -90,14 +108,24 @@ fn main() {
     let css = read(&dir.join("reader.css"));
     let js = read(&dir.join("reader.js"));
     assert!(!css.to_lowercase().contains("</style") && !js.to_lowercase().contains("</script"));
-    for slot in ["__SLUG__", "__ROWS__"] { assert_eq!(js.matches(slot).count(), 1); }
+    let priority = read(&dir.join("priority.txt"));
+    let mut notices = std::collections::BTreeMap::new();
+    for line in priority.lines() {
+        let (slug, notice) = line.split_once('\t').expect("A console and a priority message");
+        assert!(slugs.contains(slug) && !notice.trim().is_empty() && notice.ends_with('.'));
+        assert!(!notice.contains(['"', '\\', '<', '>', '\u{2028}', '\u{2029}']));
+        assert!(!notice.chars().any(char::is_control) && notice.split_whitespace().count() <= 36);
+        assert!(notices.insert(slug, notice).is_none());
+    }
+    for slot in ["__SLUG__", "__ROWS__", "__PRIORITY__"] { assert_eq!(js.matches(slot).count(), 1); }
     let mut edits = Vec::new();
     let mut sets = BTreeSet::new();
     for slug in &slugs {
         let file = PathBuf::from("consoles").join(slug).join("index.html");
         let rows = encode(&read(&dir.join(format!("{slug}.tsv")))).unwrap_or_else(|e| panic!("{slug}: {e}"));
         assert!(sets.insert(rows.clone()), "Duplicate resident plan at {slug}");
-        let reader = js.replace("__SLUG__", slug).replace("__ROWS__", &rows);
+        let notice = notices.get(slug.as_str()).copied().unwrap_or_default();
+        let reader = js.replace("__SLUG__", slug).replace("__PRIORITY__", notice).replace("__ROWS__", &rows);
         let block = format!("{START}\n<style>\n{css}</style>\n<script>\n{reader}</script>\n{END}");
         let original = read(&file);
         let updated = embed(&original, &block);
@@ -120,11 +148,15 @@ mod tests {
     use super::*;
     #[test]
     fn reject_incomplete_unsafe_duplicate_and_misaligned_copy() {
-        let valid = (1..=10).map(|n| format!("{n}\tIs group {n} included?\tThis covers one group.\tCheck group {n} today.\n")).collect::<String>();
+        let valid = (1..=10).map(|n| format!("{n}\tIs group {n} included?\tThis covers one group.\tCheck group {n} today.\tCall office {n} tomorrow.\tOfficial clinic directory\thttps://example.org/clinic/{n}\n")).collect::<String>();
         assert!(encode(&valid).is_ok());
         for bad in [valid.lines().take(9).collect::<Vec<_>>().join("\n"), valid.replace("5\t", "4\t"),
                     valid.replace("Is group 1 included?", "Is group 2 included?"),
                     valid.replace("group 9 today", "group 2 today"),
+                    valid.replace("Call office 2 tomorrow.", ""), valid.replace("Call office 4 tomorrow.", "Check group 4 today."),
+                    valid.replace("Call office 4 tomorrow.", "Call office 5 tomorrow."),
+                    valid.replace("Official clinic directory", ""), valid.replace("https:", "javascript:"),
+                    valid.replace("example.org", "example.org@elsewhere.org"), valid.replace("/clinic/", "/clinic\"/"),
                     valid.replace("This", "</script>"), valid.replace("today.", ""), valid.replace("?", ".")] {
             assert!(encode(&bad).is_err());
         }

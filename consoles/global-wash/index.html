@@ -555,8 +555,45 @@ body #console-response button[aria-pressed=true]{background:#5944bd;color:white}
   margin:12px 0 4px; padding:10px 14px; border-radius:8px; background:var(--cmh-paper);
   border-inline-start:4px solid var(--cmh-accent)
 }
-:is(#console-response,#cwr-ten-register,#rs-plan) .resident-action strong {
-  display:block; font:inherit; color:var(--cmh-accent); font-weight:700
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check {
+  scroll-margin-top:6rem
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check > .resident-action {
+  color:var(--cmh-ink); font:inherit; text-align:left
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) :is(.resident-action,.resident-index) ol {
+  list-style:decimal outside; padding:0 0 0 1.45em; margin:0; color:inherit; font:inherit
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) :is(.resident-action,.resident-index) li {
+  display:list-item; margin:0; padding:0 0 0 .25em; font:inherit; color:inherit; text-align:left;
+  list-style:decimal outside; text-transform:none; letter-spacing:normal
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-action li + li { margin-top:9px }
+:is(#console-response,#cwr-ten-register,#rs-plan) :is(.resident-action,.resident-index) li::marker {
+  color:var(--cmh-accent); font-weight:700; font-variant-numeric:tabular-nums
+}
+:is(#console-response,#cwr-ten-register,#rs-plan,#check) a.resident-resource {
+  display:flex; align-items:center; box-sizing:border-box; min-height:44px; max-width:100%;
+  padding:8px 0; margin:4px 0 0; color:var(--cmh-accent); text-decoration:underline;
+  text-underline-offset:.18em; text-decoration-thickness:1px; white-space:normal; overflow-wrap:anywhere;
+  font:650 16px/1.45 "Avenir Next","Helvetica Neue",system-ui,sans-serif; text-transform:none; letter-spacing:normal
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-index {
+  font:400 16px/1.45 "Avenir Next","Helvetica Neue",system-ui,sans-serif; max-width:72ch;
+  border:1px solid var(--cmh-accent); border-radius:8px; padding:0 12px; margin:12px 0;
+  color:var(--cmh-ink); background:var(--cmh-paper); text-align:left; min-width:0; box-sizing:border-box
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-index :is(summary,button) {
+  background:transparent; color:var(--cmh-accent); text-align:left; font:inherit; line-height:1.45;
+  cursor:pointer; font-weight:650; text-transform:none; letter-spacing:normal; border:0; margin:0;
+  box-shadow:none; max-width:100%; padding:10px 0; min-height:44px; box-sizing:border-box;
+  height:auto; overflow-wrap:anywhere; white-space:normal; width:100%
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-index summary { display:list-item; list-style:revert }
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-index button { display:block; text-decoration:underline; text-underline-offset:.16em }
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-index li + li { border-top:1px solid var(--cmh-muted) }
+:is(#console-response,#cwr-ten-register,#rs-plan,#check) :is(.resident-index button,.resident-index summary,.resident-check,.resident-resource):focus-visible {
+  outline:3px solid var(--cmh-accent); outline-offset:2px
 }
 :is(#console-response,#cwr-ten-register,#rs-plan) .resident-check .resident-method {
   margin:4px 0 0; border:0; background:none; padding:0; min-width:0; color:inherit
@@ -593,7 +630,7 @@ body #console-response button[aria-pressed=true]{background:#5944bd;color:white}
 #resident-print:focus-visible { outline:3px solid var(--cmh-accent); outline-offset:3px }
 #resident-handout { display:none }
 @media print {
-  .resident-tools { display:none!important }
+  .resident-tools,.resident-index { display:none!important }
   html[data-resident-print],html[data-resident-print] body {
     display:block!important; width:auto!important; height:auto!important; padding:0!important;
     margin:0!important; overflow:visible!important; background:white!important; color:black!important
@@ -602,7 +639,7 @@ body #console-response button[aria-pressed=true]{background:#5944bd;color:white}
   html[data-resident-print] #resident-handout { display:block!important; text-align:left }
   #resident-handout > div + div { break-before:page }
   #resident-handout > div > div { break-inside:avoid; padding:7pt 0; border-top:1px solid #aaa }
-  #resident-handout :is(h1,h2,p) {
+  #resident-handout :is(h1,h2,p,ol,li,a) {
     font:400 11pt/1.3 Arial,sans-serif!important; margin:0 0 3pt!important; padding:0!important;
     text-transform:none!important; letter-spacing:normal!important; color:#111!important;
     -webkit-text-fill-color:#111!important; background:none!important; text-align:left!important
@@ -610,24 +647,43 @@ body #console-response button[aria-pressed=true]{background:#5944bd;color:white}
   #resident-handout h1 { font-size:16pt!important; font-weight:700!important }
   #resident-handout h2 { font-size:12pt!important; font-weight:700!important }
   #resident-handout > div > p { margin-bottom:10pt!important }
-  #resident-handout > div > div > p:last-child { font-weight:700!important }
+  #resident-handout ol { padding-left:18pt!important; list-style:decimal outside!important }
+  #resident-handout ol li { display:list-item!important; list-style:decimal outside!important }
+  #resident-handout a { display:block!important; font-weight:700!important; text-decoration:underline!important }
+  #resident-handout a::after { content:none!important }
+  #resident-handout > div > div > p:last-child { font-size:10pt!important; overflow-wrap:anywhere!important }
+  :is(#console-response,#cwr-ten-register,#rs-plan) .resident-action a.resident-resource { display:block; min-height:0 }
+  :is(#console-response,#cwr-ten-register,#rs-plan) .resident-action a.resident-resource::after {
+    display:block; content:attr(href); font-size:10pt; font-weight:400; overflow-wrap:anywhere
+  }
+}
+
+:is(#console-response,#cwr-ten-register,#rs-plan) p.resident-first {
+  color:var(--cmh-ink); background:var(--cmh-paper); max-width:68ch; text-align:left;
+  margin:10px 0 14px; padding:12px 14px; border-inline-start:4px solid var(--cmh-accent);
+  font:600 16px/1.5 "Avenir Next","Helvetica Neue",system-ui,sans-serif; overflow-wrap:anywhere
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-first strong { font:inherit; color:inherit }
+@media print {
+  #resident-handout p.resident-priority { font-weight:700!important; break-after:avoid }
 }
 </style>
 <script>
 // The host owns the evidence and the current selection. This view never scores it.
 (function (root) {
   'use strict';
-  const rows = [["How many people do the two groups represent?","The check compares all residents in the country’s income group with those in other included countries. It cannot count homes with working taps.","Ask your water provider which streets and homes its service report covers."],
-["How much do water or sanitation figures differ?","This compares the full spread of same-year results across income groups. Small and large countries count equally.","Check whether each report describes basic service or safely managed service before comparing percentages."],
-["How many people share each square kilometer on average?","This compares the two groups by residents per square kilometer. Local pipes and wells may serve very different areas.","Find out which utility or local office covers the water source you use."],
-["Who handles a break in water or sewer service?","Country totals cannot show which water, sewer and handwashing services share a local connection.","Save the official numbers for reporting water outages and sewer faults in your area."],
-["Do the latest water reports cover the same year?","The check compares the national year with the world year. Neither can confirm tap water quality today.","Check your supplier’s current notices for your address and follow any official instructions."],
-["Does the service gap depend on the comparison?","The country’s figure may fall above, below or alongside the world and income group figures for that year. Neither describes every household.","Ask for a local breakdown by service type before quoting a national gap."],
-["Which homes might the water report miss?","Estimates of service coverage may leave gaps for homes using wells or shared facilities. Missing records cannot confirm safe service.","Ask the local water office how it includes private wells and shared taps."],
-["Could homes share the same water problem?","A national total cannot link local test results for germs or chemicals to illness along a water supply.","Request the latest official test report for your supply area and check the sample date."],
-["Where is the nearest usable water point?","Country averages cannot show how far people travel to a working water point or toilet.","Ask your local authority which public sites are open and whether the route is accessible."],
-["Does my water supply cross a town boundary?","The report cannot trace water or waste between towns or tell which supplier sends a warning.","Check your supplier’s name and ask where it posts notices about water received from another area."]].map(([question, meaning, action], i) =>
-    Object.freeze({ metricId: i + 1, question, meaning, action }));
+  const priority = "";
+  const rows = [["Does a high water coverage figure mean my home is connected?","The two country groups count residents. A share of people with water service cannot tell you if a particular home has a working tap.","Ask the water provider which streets it serves and whether your building has its own connection or a shared supply.","If it has no record, ask the building manager or local water office who maintains the supply and handles faults.","WHO and UNICEF drinking water service guide","https://washdata.org/topics/drinking-water"],
+["Does basic water service mean the water is safe to drink?","Countries count equally in this comparison. Basic service describes the source and collection time. It cannot confirm the quality of the water at your tap today.","Ask your supplier for the latest water quality notice covering your address and the date of the last test.","If you use a private well, ask the public health office about local testing and any current instructions.","WHO drinking water guide","https://www.who.int/news-room/fact-sheets/detail/drinking-water"],
+["Who can help if our shared tap is too far away?","Similar numbers of people per square kilometer can hide long walks, queues and homes far from the nearest working tap.","Note how long a round trip takes, including waiting. Ask the local water office where the next working point is.","If the trip is difficult, ask a community worker about delivery or collection help and how to request a closer point.","WHO and UNICEF water access guide","https://washdata.org/topics/drinking-water"],
+["Who should I tell if a broken pipe affects toilets and taps?","National figures cannot tell whether a water outage has also stopped toilets from working or which repair teams need a report.","Report the problem to the utility from a safe place. Give the location, when it started and which services stopped.","Ask whether the sewer team also needs a report. Get a reference number and ask where to find updates.","WHO sanitation and health guide","https://www.who.int/news-room/fact-sheets/detail/sanitation"],
+["How do I know if a water warning is still in force?","Country and world figures may come from different years. Neither tells you when a local warning starts or ends.","Check the issuing authority's latest notice for your street, date and instructions. Look for an explicit update ending the warning.","If you cannot get online, call the supplier or local health office. Follow official instructions until the authority updates them.","WHO drinking water information","https://www.who.int/news-room/fact-sheets/detail/drinking-water"],
+["Can good national sanitation figures hide a lack of working toilets nearby?","A country can look different beside the world figure and beside its income group. Neither comparison checks whether a particular toilet works or is accessible.","Ask the local council which public toilets have working locks, water, lighting and an accessible entrance.","If a site is closed or unusable, report the location and ask which other site is open now.","WHO and UNICEF sanitation service guide","https://washdata.org/topics/sanitation"],
+["What if a school has handwashing points but no soap?","The household figure counts people with a place to wash with soap and water at home. It cannot tell you what the school has today.","Tell the school office which washroom lacks soap or running water and when you noticed it.","Ask where children can wash their hands meanwhile and who will check supplies each day.","WHO and UNICEF school handwashing information","https://washdata.org/topics/schools"],
+["What if several homes notice the same change in their water?","Country totals cannot identify a shared problem in one pipe or establish what caused an illness. Local testing and dates matter.","Report the change to the supplier or health office. Give the time, general area and what changed without sharing neighbors' names.","Ask which supply area was tested and what instructions apply now. For health concerns, contact a qualified local service.","UNICEF water and sanitation information","https://www.unicef.org/water-sanitation-and-hygiene-wash"],
+["How can I get water during an outage if I cannot carry it?","Country averages cannot map open collection points, stairs, queues or which households can receive help at home.","Call the utility's outage line and ask whether it offers accessible pickup, smaller containers or delivery to your area.","If it cannot deliver, ask the local relief office about collection help and confirm when supplies will be available.","IFRC Red Cross and Red Crescent contacts","https://www.ifrc.org/national-societies-directory"],
+["Does a warning from the next town apply to our water too?","Water can travel between towns. A country report cannot trace which pipes feed your home or which supplier issues your warnings.","Find the supplier on your bill or ask the building manager. Call to check whether your address shares the affected supply.","If two notices disagree, ask the local public health office which instructions cover your street and where to get updates.","WHO water supply and health guide","https://www.who.int/news-room/fact-sheets/detail/drinking-water"]].map(([question, meaning, action, followUp, resourceName, resourceUrl], i) =>
+    Object.freeze({ metricId: i + 1, question, meaning, action, followUp, resourceName, resourceUrl }));
   const labels = Object.freeze({
     unknown: 'More information needed',
     'not-available': 'More information needed',
@@ -648,22 +704,34 @@ body #console-response button[aria-pressed=true]{background:#5944bd;color:white}
   function escape(text) {
     return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   }
+  function resource(row, primary) {
+    const id = primary ? ' id="resident-resource-' + row.metricId + '" data-focus="resource-' + row.metricId + '"' : '';
+    return '<a class="resident-resource"' + id + ' href="' + escape(row.resourceUrl).replaceAll('"', '&quot;') +
+      '" referrerpolicy="no-referrer" rel="noreferrer noopener">' + escape(row.resourceName) + '</a>';
+  }
   function render(row, heading, detail, open) {
     const id = row.metricId, key = 'resident-' + id;
-    return '<div class="resident-check" data-resident-check="' + id + '">' +
+    return '<div class="resident-check" data-resident-check="' + id + '" id="resident-question-' + id +
+      '" tabindex="-1" role="group" aria-label="' + escape(row.question).replaceAll('"', '&quot;') + '">' +
       '<p class="resident-state"><b>Check ' + id + ' of 10</b> · ' + escape(row.reading) + '</p>' +
       heading +
       '<p class="resident-meaning">' + escape(row.meaning) + '</p>' +
-      '<p class="resident-action"><strong>What you can do</strong> <span>' + escape(row.action) + '</span></p>' +
+      '<div class="resident-action"><ol><li>' + escape(row.action) + '</li><li>' + escape(row.followUp) + '</li></ol>' +
+      resource(row, true) + '</div>' +
       '<details class="resident-method" data-keep="' + key + '" data-cr-section="' + key + '"' + (open ? ' open' : '') + '>' +
       '<summary data-focus="' + key + '">How check ' + id + ' works</summary>' + detail + '</details></div>';
   }
   // Print the published wording only. Never copy locations, form answers,
   // search results, links from live feeds, or transient status into this sheet.
   const title = document.title.split(/\s+[\u2014|]\s+|: /)[0];
-  function tools() {
-    return '<div class="resident-tools"><button type="button" id="resident-print" data-focus="resident-print">Print 10 checks</button>' +
-      '<span>Questions and steps only. Leaves out your search and current readings.</span></div>';
+  function tools(open = false) {
+    const jump = '<details class="resident-index" data-keep="resident-index" data-cr-section="resident-index"' +
+      (open ? ' open' : '') + '><summary data-focus="resident-index">Find a question</summary><ol>' +
+      rows.map(row => '<li><button type="button" id="resident-go-' + row.metricId + '" data-focus="go-' + row.metricId + '" data-resident-go="' + row.metricId +
+        '">' + escape(row.question) + '</button></li>').join('') + '</ol></details>';
+    const first = priority ? '<p class="resident-first"><strong>' + escape(priority) + '</strong></p>' : '';
+    return first + jump + '<div class="resident-tools"><button type="button" id="resident-print" data-focus="resident-print">Print 10 checks</button>' +
+      '<span>Includes steps and web addresses. Leaves out your search and current readings.</span></div>';
   }
   function clearSheet() {
     document.documentElement.removeAttribute('data-resident-print');
@@ -676,26 +744,42 @@ body #console-response button[aria-pressed=true]{background:#5944bd;color:white}
     return child;
   }
   document.addEventListener('click', event => {
+    const jump = event.target?.closest?.('[data-resident-go]');
+    if (jump) {
+      const card = document.getElementById('resident-question-' + jump.dataset.residentGo);
+      if (card) {
+        jump.closest('details').open = false;
+        card.focus({ preventScroll:true });
+        card.scrollIntoView({ block:'start', behavior:'instant' });
+      }
+      return;
+    }
     if (event.target?.id !== 'resident-print') return;
     clearSheet();
     const sheet = add(document.body, 'div', '');
     sheet.id = 'resident-handout';
-    for (const start of [0, 5]) {
-      const half = add(sheet, 'div', '');
-      add(half, 'h1', title);
-      add(half, 'p', 'Checks ' + (start + 1) + ' to ' + (start + 5) + ' of 10  ·  Planning guide  ·  Follow current official instructions.');
-      for (const row of rows.slice(start, start + 5)) {
-        const card = add(half, 'div', '');
-        add(card, 'h2', row.metricId + '. ' + row.question);
-        add(card, 'p', row.meaning);
-        add(card, 'p', row.action);
-      }
+    const guide = add(sheet, 'div', '');
+    add(guide, 'h1', title);
+    if (priority) add(guide, 'p', priority).className = 'resident-priority';
+    add(guide, 'p', '10 questions, practical steps and resources. Follow current official instructions.');
+    for (const row of rows) {
+      const card = add(guide, 'div', '');
+      add(card, 'h2', row.metricId + '. ' + row.question);
+      add(card, 'p', row.meaning);
+      const steps = add(card, 'ol', '');
+      add(steps, 'li', row.action);
+      add(steps, 'li', row.followUp);
+      const link = add(card, 'a', row.resourceName);
+      link.href = row.resourceUrl;
+      link.referrerPolicy = 'no-referrer';
+      link.rel = 'noreferrer noopener';
+      add(card, 'p', row.resourceUrl);
     }
     document.documentElement.setAttribute('data-resident-print', '');
     try { root.print(); } catch (error) { clearSheet(); throw error; }
   });
   root.addEventListener('afterprint', clearSheet);
-  root.ResidentChecks = Object.freeze({ slug: 'global-wash', check, render, tools });
+  root.ResidentChecks = Object.freeze({ slug: 'global-wash', check, render, tools, resource });
 })(window);
 </script>
 <!-- RESIDENT_CHECKS_END -->
@@ -1121,7 +1205,7 @@ body #console-response button[aria-pressed=true]{background:#5944bd;color:white}
       var d = plan.diagnostics.find(function (item) { return item.metricId === link.metricId; });
       var status = d.status === 'unknown' ? 'Not assessable' : d.status === 'triggered' ? 'Planning review' : 'Descriptive context';
       var hint = publicReader(plan) ? publicRow(plan, d) : null;
-      return '<li data-cr-action-metric="' + d.metricId + '">' + (hint ? '<p class="resident-link"><b>' + esc(hint.question) + '</b> ' + esc(hint.action) + '</p>' : '') + '<div>' + metricLabel(d, null, parameterContext(a, link), 'Why at this stage: ' + phaseNames[a.phase]) + ' <span class="cr-badge">' + status + '</span></div><p><b>Why this parameter:</b> ' + esc(link.why) + '</p><p><b>Why at this stage:</b> ' + esc(link.whyNow) + '</p></li>';
+      return '<li data-cr-action-metric="' + d.metricId + '">' + (hint ? '<p class="resident-link"><b>' + esc(hint.question) + '</b> ' + esc(hint.action) + ' ' + esc(hint.followUp) + ' ' + publicReader(plan).resource(hint) + '</p>' : '') + '<div>' + metricLabel(d, null, parameterContext(a, link), 'Why at this stage: ' + phaseNames[a.phase]) + ' <span class="cr-badge">' + status + '</span></div><p><b>Why this parameter:</b> ' + esc(link.why) + '</p><p><b>Why at this stage:</b> ' + esc(link.whyNow) + '</p></li>';
     }).join('') + '</ul></div>';
   }
   function explanatoryActions(actions) {
@@ -1266,17 +1350,6 @@ body #console-response button[aria-pressed=true]{background:#5944bd;color:white}
       h += '<p class="cr-note" data-location-warning><b>Before you share a plan</b> Check the text and links for the place you searched. They can reveal your location.</p>';
     }
     function section(id, title, body, basis) { return '<details data-cr-section="' + id + '"' + (open.has(id) ? ' open' : '') + '><summary>' + title + ' ' + badge(basis) + '</summary>' + body + '</details>'; }
-    if (changes) {
-      var changeHTML = '<p>Compared with the previous evidence revision in this tab at ' + esc(changes.at) + '. Review notes reset when the evidence or selection changes.</p>';
-      if (changes.selectionChanged) changeHTML += '<p>Selection changed. Values from different places or scenarios are not compared.</p>';
-      else {
-        changeHTML += '<ul>' + changes.evidence.map(function (c) { return '<li><b>' + esc(c.label) + ':</b> ' + esc(c.before) + ' → ' + esc(c.after) + '</li>'; }).join('') + '</ul>';
-        var audienceChanges = changes.priorities.filter(function (a) { return a.track === track; });
-        if (audienceChanges.length) changeHTML += '<p><b>Priority changes for this audience:</b></p><ul>' + audienceChanges.map(function (a) { return '<li>' + esc(a.title) + ': ' + esc(a.change) + (a.reason ? '. ' + esc(a.reason) : '') + '</li>'; }).join('') + '</ul>';
-        if (!changes.evidence.length && !audienceChanges.length) changeHTML += '<p>Supporting calculations or applicability changed; review the updated plan below.</p>';
-      }
-      h += section('changes', 'What changed since the previous update', changeHTML, 'interpretive');
-    }
     function impactSources(row) {
       return '<ul class="cr-impact-sources">' + row.sources.map(function (s) { return '<li data-cr-source="' + esc(s.id) + '">' + sourceLink(s.source, s.label || s.id) + ' · observed/reported: ' + esc(s.measuredAt || 'not supplied') + ' · ' + esc(s.quality) + (s.checkedAt ? '; checked: ' + esc(s.checkedAt) : '') + '</li>'; }).join('') + '</ul>';
     }
@@ -1296,7 +1369,7 @@ body #console-response button[aria-pressed=true]{background:#5944bd;color:white}
       actionHTML += '<h3>Prioritized live action checklist</h3><p class="cr-note">Ordered for this selection and audience. Timing is an interpretive review prompt unless attributed to a current official notice. Source periods remain visible; older reports support planning.</p><ol class="cr-priority-list">';
       featured.forEach(function (a) {
         var priorityLabel = a.practice ? 'Practice / planning' : { immediate: 'Current official warning · check now', next: 'Next check', planned: 'Planning review', routine: 'Follow-up' }[a.priority];
-        actionHTML += '<li><article class="cr-action cr-priority" data-cr-action="' + esc(a.id) + '" data-cr-priority="' + esc(a.priority) + '"><div class="cr-priority-head"><span class="cr-priority-number" aria-label="Priority ' + a.position + '">' + a.position + '</span><div><span class="cr-badge">' + esc(priorityLabel) + '</span><h4>' + esc(a.title) + '</h4></div></div><p class="cr-priority-target"><b>Where / record:</b> ' + esc(a.target) + '</p><p><b>Why this is prioritized:</b> ' + esc(a.reason) + '</p><p class="cr-timing"><b>When:</b> ' + esc(a.timing) + '</p><p><b>Next:</b> ' + esc(a.nextStep) + '</p><div class="cr-escalation"><p><b>Escalate if:</b> ' + esc(a.escalateWhen) + '</p><p><b>Escalate to:</b> ' + esc(a.escalateTo) + '</p></div><p><b>Recheck:</b> ' + esc(a.reviewAfter) + '</p>' + (a.validUntil ? '<p class="cr-note">Evidence valid until: ' + esc(a.validUntil) + '</p>' : '') + actionParameters(plan, a) + impactSources(a) + '<p>' + sourceLink(a.authorityUrl, 'Responsible authority / guidance') + '</p><label><input type="checkbox" id="cr-ack-' + esc(a.id) + '" data-cr-ack="' + esc(a.id) + '"' + (acknowledgments.has(a.id) ? ' checked' : '') + '> Reviewed locally for this evidence revision</label></article></li>';
+        actionHTML += '<li><article class="cr-action cr-priority" data-cr-action="' + esc(a.id) + '" data-cr-priority="' + esc(a.priority) + '"><div class="cr-priority-head"><span class="cr-priority-number" aria-label="Priority ' + a.position + '">' + a.position + '</span><div><span class="cr-badge">' + esc(priorityLabel) + '</span><h4>' + esc(a.title) + '</h4></div></div><p class="cr-priority-target"><b>Where / record:</b> ' + esc(a.target) + '</p><p><b>Why this is prioritized:</b> ' + esc(a.reason) + '</p><p class="cr-timing"><b>When:</b> ' + esc(a.timing) + '</p><p><b>Next:</b> ' + esc(a.nextStep) + '</p><div class="cr-escalation"><p><b>Escalate if:</b> ' + esc(a.escalateWhen) + '</p><p><b>Escalate to:</b> ' + esc(a.escalateTo) + '</p></div><p><b>Recheck:</b> ' + esc(a.reviewAfter) + '</p>' + (a.validUntil ? '<p class="cr-note">Evidence valid until: ' + esc(a.validUntil) + '</p>' : '') + actionParameters(plan, a) + impactSources(a) + '<p>' + sourceLink(a.authorityUrl, 'Responsible authority / guidance') + '</p><label><input type="checkbox" id="cr-ack-' + esc(a.id) + '" data-cr-ack="' + esc(a.id) + '"' + (acknowledgments.has(a.id) ? ' checked' : '') + '> I checked this step</label></article></li>';
       });
       actionHTML += '</ol>';
     }
@@ -1306,12 +1379,12 @@ body #console-response button[aria-pressed=true]{background:#5944bd;color:white}
       followupHTML += '<h3>' + phaseNames[phase] + '</h3>';
       list.forEach(function (a) {
         var linked = a.diagnosticIds.map(function (id) { return plan.diagnostics.find(function (d) { return d.id === id; }); }).filter(Boolean);
-        followupHTML += '<article class="cr-action" data-cr-action="' + esc(a.id) + '"><h4>' + esc(a.title) + (a.practice ? ' <span class="cr-badge">PRACTICE ONLY</span>' : '') + (a.selfReported ? ' <span class="cr-badge">SELF-REPORTED · planning</span>' : '') + '</h4><p><b>Trigger / dimensions:</b> ' + esc(a.when === 'always' ? 'Baseline preparation / review; no incident is implied. ' : '') + (linked.map(function (d) { return esc((d.metricId ? '#' + d.metricId + ' ' : '') + d.label) + esc(separator() + diagnosticAssessment(d) + (d.rule ? ' (' + d.rule + ')' : '')); }).join('; ') || 'Evidence is incomplete; verify before deciding.') + '</p>' + actionParameters(plan, a) + '<p><b>Next:</b> ' + esc(a.nextStep) + '</p><p><b>Escalate / review:</b> ' + esc(a.escalateWhen || 'Use the responsible authority’s current guidance and local procedures.') + '</p><p>' + sourceLink(a.authorityUrl, 'Responsible authority / guidance') + '</p><label><input type="checkbox" id="cr-ack-' + esc(a.id) + '" data-cr-ack="' + esc(a.id) + '"' + (acknowledgments.has(a.id) ? ' checked' : '') + '> Reviewed locally for this evidence revision</label></article>';
+        followupHTML += '<article class="cr-action" data-cr-action="' + esc(a.id) + '"><h4>' + esc(a.title) + (a.practice ? ' <span class="cr-badge">PRACTICE ONLY</span>' : '') + (a.selfReported ? ' <span class="cr-badge">SELF-REPORTED · planning</span>' : '') + '</h4><p><b>Trigger / dimensions:</b> ' + esc(a.when === 'always' ? 'Baseline preparation / review; no incident is implied. ' : '') + (linked.map(function (d) { return esc((d.metricId ? '#' + d.metricId + ' ' : '') + d.label) + esc(separator() + diagnosticAssessment(d) + (d.rule ? ' (' + d.rule + ')' : '')); }).join('; ') || 'Evidence is incomplete; verify before deciding.') + '</p>' + actionParameters(plan, a) + '<p><b>Next:</b> ' + esc(a.nextStep) + '</p><p><b>Escalate / review:</b> ' + esc(a.escalateWhen || 'Use the responsible authority’s current guidance and local procedures.') + '</p><p>' + sourceLink(a.authorityUrl, 'Responsible authority / guidance') + '</p><label><input type="checkbox" id="cr-ack-' + esc(a.id) + '" data-cr-ack="' + esc(a.id) + '"' + (acknowledgments.has(a.id) ? ' checked' : '') + '> I checked this step</label></article>';
       });
     });
     actionHTML += featured.length ? section('followup', 'Dimension-by-dimension follow-up', followupHTML, 'interpretive') : followupHTML;
     if (!selected.length) actionHTML += '<p class="cr-unknown">No supported conditional action is available for this track. Verify missing evidence and consult the responsible authority; this is not an all-clear.</p>';
-    actionHTML += '<p class="cr-note">Checks are temporary local planning notes, not completed operations. Context or evidence changes reset them. Nothing is transmitted or stored by this response layer.</p>';
+    actionHTML += '<p class="cr-note">Check marks stay in this tab. They clear when the information or your selection changes.</p>';
     h += section('actions', featured.length ? '1. Prioritized response plan' : '1. Condition-dependent response plan', actionHTML, 'interpretive');
     h += impactSection;
     var evidenceHTML = plan.evidence.length ? '<ul>' + plan.evidence.map(function (f) { return '<li data-cr-evidence="' + esc(f.id) + '"><b>' + esc(f.label || f.id) + ':</b> ' + esc(f.quality === 'missing' ? 'Unavailable' : f.value) + (f.unit ? ' ' + esc(f.unit) : '') + ' ' + badge(f.basis) + ' <span class="cr-quality">' + esc(f.quality) + '</span><br>Observed / reported: ' + esc(f.measuredAt || 'not supplied') + '; checked: ' + esc(f.checkedAt || 'not supplied') + '. ' + sourceLink(f.source) + (f.note ? '<br>' + esc(f.note) : '') + '</li>'; }).join('') + '</ul>' : '<p class="cr-unknown">Evidence unavailable. No current incident status can be inferred.</p>';
@@ -1320,12 +1393,12 @@ body #console-response button[aria-pressed=true]{background:#5944bd;color:white}
     var reviewTitle = reader ? '3. Ten checks you can use' : '3. Research-informed diagnostics';
     var groupNames = reader ? { comparison: 'Who and what does this cover?', structure: 'What could change the picture?', spillover: 'What else could be affected?' } :
       { comparison: 'Comparison and balance', structure: 'Structure and coverage', spillover: 'Spillover and dependence' };
-    var intro = reader ? '<p>Start with the question that fits your situation. Each check suggests a step you can take. Open the details to see the sources and limits. Follow current official instructions even if information here is missing.</p>' : '';
+    var intro = reader ? '<p>Choose a question for two steps and a resource. Follow current official instructions even if information here is missing.</p>' : '';
     if (reader && plan.evidence.some(function (f) { return f.id === 'income-reference'; })) {
-      intro += '<p><b>Which year counts?</b> These checks use the latest country figure here, even if you change the chart year or its comparison. Checks 1 to 3 need at least two countries on each side with a known income group and a latest figure for that year. Check 6 uses published averages that may cover more countries.</p>';
+      intro += '<p><b>Which year counts?</b> These checks use the latest country figure here, even if you change the chart year or its comparison. Checks 1 to 3 compare countries in your selected country’s income group with the others shown. Each side needs two or more countries with a known income group and a latest figure for that year. Check 6 uses published averages that may cover more countries.</p>';
     }
     if (reader && plan.slug === 'food-desert-oases') intro += '<p><b>Before sharing</b> A saved plan can identify the small area you searched. Keep it private if that could identify you.</p>';
-    var diagnosticHTML = intro + (reader ? reader.tools() : '') + ['comparison', 'structure', 'spillover'].map(function (pillar) {
+    var diagnosticHTML = (reader ? reader.tools(open.has('resident-index')) : '') + intro + ['comparison', 'structure', 'spillover'].map(function (pillar) {
       var ds = plan.diagnostics.filter(function (d) { return d.pillar === pillar; });
       return '<h3>' + groupNames[pillar] + '</h3>' + (ds.length ? ds.map(function (d) {
         var related = plan.actions.filter(function (a) { return a.track === track && a.diagnosticIds.includes(d.id); });
@@ -1453,8 +1526,9 @@ body #console-response button[aria-pressed=true]{background:#5944bd;color:white}
   function exportPlan() {
     if (payload) set(payload); // Reconcile expiry even before the next visible-minute tick.
     var plan = currentPlan(), reader = publicReader(plan);
-    var result = { exportedAt: new Date().toISOString(), note: 'Local planning review; not a record of completed operations.',
-      track: track, plan: plan, changesSincePreviousUpdate: changes, acknowledgments: Array.from(acknowledgments) };
+    var result = { exportedAt: new Date().toISOString(), note: 'Use current official instructions. A check mark only means you read the step.',
+      track: track, plan: plan, acknowledgments: Array.from(acknowledgments) };
+    if (track === 'operator') result.changesSincePreviousUpdate = changes;
     if (reader) result.publicChecks = plan.diagnostics.filter(function (d) { return d.metricId; }).map(function (d) { return publicRow(plan, d); });
     return result;
   }

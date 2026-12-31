@@ -280,8 +280,45 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
   margin:12px 0 4px; padding:10px 14px; border-radius:8px; background:var(--cmh-paper);
   border-inline-start:4px solid var(--cmh-accent)
 }
-:is(#console-response,#cwr-ten-register,#rs-plan) .resident-action strong {
-  display:block; font:inherit; color:var(--cmh-accent); font-weight:700
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check {
+  scroll-margin-top:6rem
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-check > .resident-action {
+  color:var(--cmh-ink); font:inherit; text-align:left
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) :is(.resident-action,.resident-index) ol {
+  list-style:decimal outside; padding:0 0 0 1.45em; margin:0; color:inherit; font:inherit
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) :is(.resident-action,.resident-index) li {
+  display:list-item; margin:0; padding:0 0 0 .25em; font:inherit; color:inherit; text-align:left;
+  list-style:decimal outside; text-transform:none; letter-spacing:normal
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-action li + li { margin-top:9px }
+:is(#console-response,#cwr-ten-register,#rs-plan) :is(.resident-action,.resident-index) li::marker {
+  color:var(--cmh-accent); font-weight:700; font-variant-numeric:tabular-nums
+}
+:is(#console-response,#cwr-ten-register,#rs-plan,#check) a.resident-resource {
+  display:flex; align-items:center; box-sizing:border-box; min-height:44px; max-width:100%;
+  padding:8px 0; margin:4px 0 0; color:var(--cmh-accent); text-decoration:underline;
+  text-underline-offset:.18em; text-decoration-thickness:1px; white-space:normal; overflow-wrap:anywhere;
+  font:650 16px/1.45 "Avenir Next","Helvetica Neue",system-ui,sans-serif; text-transform:none; letter-spacing:normal
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-index {
+  font:400 16px/1.45 "Avenir Next","Helvetica Neue",system-ui,sans-serif; max-width:72ch;
+  border:1px solid var(--cmh-accent); border-radius:8px; padding:0 12px; margin:12px 0;
+  color:var(--cmh-ink); background:var(--cmh-paper); text-align:left; min-width:0; box-sizing:border-box
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-index :is(summary,button) {
+  background:transparent; color:var(--cmh-accent); text-align:left; font:inherit; line-height:1.45;
+  cursor:pointer; font-weight:650; text-transform:none; letter-spacing:normal; border:0; margin:0;
+  box-shadow:none; max-width:100%; padding:10px 0; min-height:44px; box-sizing:border-box;
+  height:auto; overflow-wrap:anywhere; white-space:normal; width:100%
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-index summary { display:list-item; list-style:revert }
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-index button { display:block; text-decoration:underline; text-underline-offset:.16em }
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-index li + li { border-top:1px solid var(--cmh-muted) }
+:is(#console-response,#cwr-ten-register,#rs-plan,#check) :is(.resident-index button,.resident-index summary,.resident-check,.resident-resource):focus-visible {
+  outline:3px solid var(--cmh-accent); outline-offset:2px
 }
 :is(#console-response,#cwr-ten-register,#rs-plan) .resident-check .resident-method {
   margin:4px 0 0; border:0; background:none; padding:0; min-width:0; color:inherit
@@ -318,7 +355,7 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
 #resident-print:focus-visible { outline:3px solid var(--cmh-accent); outline-offset:3px }
 #resident-handout { display:none }
 @media print {
-  .resident-tools { display:none!important }
+  .resident-tools,.resident-index { display:none!important }
   html[data-resident-print],html[data-resident-print] body {
     display:block!important; width:auto!important; height:auto!important; padding:0!important;
     margin:0!important; overflow:visible!important; background:white!important; color:black!important
@@ -327,7 +364,7 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
   html[data-resident-print] #resident-handout { display:block!important; text-align:left }
   #resident-handout > div + div { break-before:page }
   #resident-handout > div > div { break-inside:avoid; padding:7pt 0; border-top:1px solid #aaa }
-  #resident-handout :is(h1,h2,p) {
+  #resident-handout :is(h1,h2,p,ol,li,a) {
     font:400 11pt/1.3 Arial,sans-serif!important; margin:0 0 3pt!important; padding:0!important;
     text-transform:none!important; letter-spacing:normal!important; color:#111!important;
     -webkit-text-fill-color:#111!important; background:none!important; text-align:left!important
@@ -335,24 +372,43 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
   #resident-handout h1 { font-size:16pt!important; font-weight:700!important }
   #resident-handout h2 { font-size:12pt!important; font-weight:700!important }
   #resident-handout > div > p { margin-bottom:10pt!important }
-  #resident-handout > div > div > p:last-child { font-weight:700!important }
+  #resident-handout ol { padding-left:18pt!important; list-style:decimal outside!important }
+  #resident-handout ol li { display:list-item!important; list-style:decimal outside!important }
+  #resident-handout a { display:block!important; font-weight:700!important; text-decoration:underline!important }
+  #resident-handout a::after { content:none!important }
+  #resident-handout > div > div > p:last-child { font-size:10pt!important; overflow-wrap:anywhere!important }
+  :is(#console-response,#cwr-ten-register,#rs-plan) .resident-action a.resident-resource { display:block; min-height:0 }
+  :is(#console-response,#cwr-ten-register,#rs-plan) .resident-action a.resident-resource::after {
+    display:block; content:attr(href); font-size:10pt; font-weight:400; overflow-wrap:anywhere
+  }
+}
+
+:is(#console-response,#cwr-ten-register,#rs-plan) p.resident-first {
+  color:var(--cmh-ink); background:var(--cmh-paper); max-width:68ch; text-align:left;
+  margin:10px 0 14px; padding:12px 14px; border-inline-start:4px solid var(--cmh-accent);
+  font:600 16px/1.5 "Avenir Next","Helvetica Neue",system-ui,sans-serif; overflow-wrap:anywhere
+}
+:is(#console-response,#cwr-ten-register,#rs-plan) .resident-first strong { font:inherit; color:inherit }
+@media print {
+  #resident-handout p.resident-priority { font-weight:700!important; break-after:avoid }
 }
 </style>
 <script>
 // The host owns the evidence and the current selection. This view never scores it.
 (function (root) {
   'use strict';
-  const rows = [["Do areas with flagged sites include more people than expected?","This compares their share of all areas with their share of residents. It needs local population records and cannot count people who lost service.","Ask local officials which neighborhoods their notice covers."],
-["How far apart are the two groups’ hazard readings?","This compares readings at flagged sites with readings at other sites. Categories alone, like flood zone names, cannot show this gap.","Look for the official hazard map or alert for your address."],
-["Are flagged sites spaced much like the other sites?","This looks at the gap to the nearest site in each group. It cannot tell you how long a trip would take.","Check road conditions on two routes to a place you may need."],
-["How many groups of flagged sites are there?","Nearby sites count as one group, even if a river or highway separates them. These groups cannot tell you where a warning applies.","Check official alerts for your town by name."],
-["How many sites barely make or miss the cutoff?","This counts sites close enough to the chosen cutoff that a small change could shift them between groups.","Check the date on the source map or forecast before relying on a boundary."],
-["What if conditions got one step worse?","The exercise counts how many more sites the test would flag. It cannot say what happens next.","Pick a backup meeting place with your household in case the first closes."],
-["Could two services have problems at the same time?","A list of sites cannot show which services tend to fail together. That would take records of how they work.","Save separate contacts for services you rely on, such as water and power."],
-["What share of sites gets flagged across different hazard levels?","This averages the share of sites that meet the cutoff as the test moves through several levels. It gives no odds for a future event.","Use the guide on Ready.gov to plan for a range of conditions."],
-["How close are other sites to a flagged site?","This looks across several distances to see how many other sites sit nearby. A nearby site may have very different access.","Confirm that your destination is open and check for local closures."],
-["Could trouble at one site interrupt service elsewhere?","This would take verified links between sites and updates on what each can handle. The map alone cannot trace a shutdown.","Ask your provider whether a reported outage affects your address."]].map(([question, meaning, action], i) =>
-    Object.freeze({ metricId: i + 1, question, meaning, action }));
+  const priority = "";
+  const rows = [["How can I make sure people on my block get warnings?","The share of residents in areas with flagged sites can differ from the share of areas. Neither figure tells you who received a warning.","Check that your phone can receive emergency alerts. Ask a neighbor how they get warnings.","Agree on a backup call or text for anyone who misses an alert. Pass along the official instructions.","National Weather Service phone alert guide","https://www.weather.gov/wrn/wea"],
+["How do I check the hazard at my own address?","The gap between flagged sites and other sites describes their readings. A nearby bridge or hospital can face different conditions from your home.","Search for your town or ZIP code on the National Weather Service site and check the location shown.","Read any notice for your area. If the search fails, listen to local radio for official updates.","National Weather Service local forecasts and alerts","https://www.weather.gov/"],
+["How can I find another way to a service I need?","The check compares spacing within each group of sites. Two sites close on the map can be a long drive apart.","Look up road closures in your state and mark a second route that avoids the same bridge or crossing.","Call the site before setting out to confirm which entrance is open and whether buses still reach it.","Federal Highway Administration road closures by state","https://highways.dot.gov/traffic-info"],
+["Which local instructions apply if several areas appear on the map?","The map groups sites by distance. One group can span several towns, each with its own notices.","Find the emergency office for your town or county and note the places named in its latest notice.","If your destination is in another town, check its notices too. Save both office numbers on paper.","USA.gov local government directory","https://www.usa.gov/local-governments"],
+["What should I check if a place barely misses the cutoff?","A small change can move a site across the line. A place just outside the group can still be under a warning.","Check the current alert for the site’s town and read the area and ending time.","If the alert changes, share the new instructions and time with anyone relying on the earlier notice.","National Weather Service active alerts","https://www.weather.gov/alerts"],
+["What if our usual meeting place closes?","This exercise counts how many more sites the map would flag if conditions got one step worse. It cannot predict closures.","Choose a second meeting place with your household and agree on one person everyone can contact.","Write both addresses and the contact number on cards. Practice explaining the backup plan without a phone.","American Red Cross household emergency plan","https://www.redcross.org/get-help/how-to-prepare-for-emergencies/make-a-plan.html"],
+["How will I get updates if power and internet both fail?","A site list cannot show which services might fail together. An alert that needs internet access can be hard to reach during a power cut.","Find the NOAA Weather Radio station serving your area and write down its frequency.","Test a battery radio that receives weather broadcasts. If you lack one, agree who can relay official updates by phone.","NOAA Weather Radio station information","https://www.weather.gov/nwr/"],
+["Which local hazards should my household plan for first?","This averages the share of sites flagged over several hazard levels. It does not say how likely a storm or other event is.","Pick one local hazard and read the official steps for before and during that event.","Write down one task for today and one to take when a warning arrives. Repeat for another hazard.","National Weather Service safety guides by hazard","https://www.weather.gov/safety/"],
+["Can I use a shelter close to a flagged site?","This check measures how near other sites sit to flagged ones. Distance cannot tell you whether a shelter is open or reachable.","Find an open shelter and confirm the address, access needs and any pet arrangements with the operator.","If the listing is missing or out of date, ask local emergency staff for another open location.","American Red Cross open shelter finder","https://www.redcross.org/get-help/disaster-relief-and-recovery-services/find-an-open-shelter.html"],
+["Who can confirm whether a shutdown elsewhere affects my service?","A map cannot trace a shutdown from one site to the next without records of how they connect and what is running.","Call your service provider and ask whether your address is affected and where it will post the next update.","If you don’t know the provider, ask your local government which office handles that service on your street.","USA.gov city and county contacts","https://www.usa.gov/local-governments"]].map(([question, meaning, action, followUp, resourceName, resourceUrl], i) =>
+    Object.freeze({ metricId: i + 1, question, meaning, action, followUp, resourceName, resourceUrl }));
   const labels = Object.freeze({
     unknown: 'More information needed',
     'not-available': 'More information needed',
@@ -373,22 +429,34 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
   function escape(text) {
     return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
   }
+  function resource(row, primary) {
+    const id = primary ? ' id="resident-resource-' + row.metricId + '" data-focus="resource-' + row.metricId + '"' : '';
+    return '<a class="resident-resource"' + id + ' href="' + escape(row.resourceUrl).replaceAll('"', '&quot;') +
+      '" referrerpolicy="no-referrer" rel="noreferrer noopener">' + escape(row.resourceName) + '</a>';
+  }
   function render(row, heading, detail, open) {
     const id = row.metricId, key = 'resident-' + id;
-    return '<div class="resident-check" data-resident-check="' + id + '">' +
+    return '<div class="resident-check" data-resident-check="' + id + '" id="resident-question-' + id +
+      '" tabindex="-1" role="group" aria-label="' + escape(row.question).replaceAll('"', '&quot;') + '">' +
       '<p class="resident-state"><b>Check ' + id + ' of 10</b> · ' + escape(row.reading) + '</p>' +
       heading +
       '<p class="resident-meaning">' + escape(row.meaning) + '</p>' +
-      '<p class="resident-action"><strong>What you can do</strong> <span>' + escape(row.action) + '</span></p>' +
+      '<div class="resident-action"><ol><li>' + escape(row.action) + '</li><li>' + escape(row.followUp) + '</li></ol>' +
+      resource(row, true) + '</div>' +
       '<details class="resident-method" data-keep="' + key + '" data-cr-section="' + key + '"' + (open ? ' open' : '') + '>' +
       '<summary data-focus="' + key + '">How check ' + id + ' works</summary>' + detail + '</details></div>';
   }
   // Print the published wording only. Never copy locations, form answers,
   // search results, links from live feeds, or transient status into this sheet.
   const title = document.title.split(/\s+[\u2014|]\s+|: /)[0];
-  function tools() {
-    return '<div class="resident-tools"><button type="button" id="resident-print" data-focus="resident-print">Print 10 checks</button>' +
-      '<span>Questions and steps only. Leaves out your search and current readings.</span></div>';
+  function tools(open = false) {
+    const jump = '<details class="resident-index" data-keep="resident-index" data-cr-section="resident-index"' +
+      (open ? ' open' : '') + '><summary data-focus="resident-index">Find a question</summary><ol>' +
+      rows.map(row => '<li><button type="button" id="resident-go-' + row.metricId + '" data-focus="go-' + row.metricId + '" data-resident-go="' + row.metricId +
+        '">' + escape(row.question) + '</button></li>').join('') + '</ol></details>';
+    const first = priority ? '<p class="resident-first"><strong>' + escape(priority) + '</strong></p>' : '';
+    return first + jump + '<div class="resident-tools"><button type="button" id="resident-print" data-focus="resident-print">Print 10 checks</button>' +
+      '<span>Includes steps and web addresses. Leaves out your search and current readings.</span></div>';
   }
   function clearSheet() {
     document.documentElement.removeAttribute('data-resident-print');
@@ -401,26 +469,42 @@ html .leaflet-container .leaflet-control-attribution{background:var(--panel);col
     return child;
   }
   document.addEventListener('click', event => {
+    const jump = event.target?.closest?.('[data-resident-go]');
+    if (jump) {
+      const card = document.getElementById('resident-question-' + jump.dataset.residentGo);
+      if (card) {
+        jump.closest('details').open = false;
+        card.focus({ preventScroll:true });
+        card.scrollIntoView({ block:'start', behavior:'instant' });
+      }
+      return;
+    }
     if (event.target?.id !== 'resident-print') return;
     clearSheet();
     const sheet = add(document.body, 'div', '');
     sheet.id = 'resident-handout';
-    for (const start of [0, 5]) {
-      const half = add(sheet, 'div', '');
-      add(half, 'h1', title);
-      add(half, 'p', 'Checks ' + (start + 1) + ' to ' + (start + 5) + ' of 10  ·  Planning guide  ·  Follow current official instructions.');
-      for (const row of rows.slice(start, start + 5)) {
-        const card = add(half, 'div', '');
-        add(card, 'h2', row.metricId + '. ' + row.question);
-        add(card, 'p', row.meaning);
-        add(card, 'p', row.action);
-      }
+    const guide = add(sheet, 'div', '');
+    add(guide, 'h1', title);
+    if (priority) add(guide, 'p', priority).className = 'resident-priority';
+    add(guide, 'p', '10 questions, practical steps and resources. Follow current official instructions.');
+    for (const row of rows) {
+      const card = add(guide, 'div', '');
+      add(card, 'h2', row.metricId + '. ' + row.question);
+      add(card, 'p', row.meaning);
+      const steps = add(card, 'ol', '');
+      add(steps, 'li', row.action);
+      add(steps, 'li', row.followUp);
+      const link = add(card, 'a', row.resourceName);
+      link.href = row.resourceUrl;
+      link.referrerPolicy = 'no-referrer';
+      link.rel = 'noreferrer noopener';
+      add(card, 'p', row.resourceUrl);
     }
     document.documentElement.setAttribute('data-resident-print', '');
     try { root.print(); } catch (error) { clearSheet(); throw error; }
   });
   root.addEventListener('afterprint', clearSheet);
-  root.ResidentChecks = Object.freeze({ slug: 'community-resilience', check, render, tools });
+  root.ResidentChecks = Object.freeze({ slug: 'community-resilience', check, render, tools, resource });
 })(window);
 </script>
 <!-- RESIDENT_CHECKS_END -->
@@ -3772,7 +3856,7 @@ function exportPlan(){
   ...(state.track==='public'?{publicChecks:plan.dimensions.map(communityCheck)}:{}),
   place:{label:p.label,county:p.county,state:p.state?p.state.name:null,tract:p.tract?p.tract.geoid:null,localConfiguration:p.local?p.local.id:null},
   ranking:state.ranking&&state.ranking.status==='ok'?{method:state.ranking.method,version:state.ranking.version,dataDate:state.ranking.dataDate,leading:state.ranking.leading.map(c=>HAZARD_NAME[c])}:{status:state.ranking?state.ranking.status:'loading'},
-  phase:plan.phase,suggestedPhase:plan.suggestedPhase,checklist:plan.phases,stepNote:plan.stepNote,dimensions:plan.dimensions,actions:plan.actions,limitations:plan.limitations,revision:plan.revision,
+  phase:plan.phase,suggestedPhase:plan.suggestedPhase,checklist:plan.phases,stepNote:plan.stepNote,dimensions:plan.dimensions,actions:plan.actions,limitations:plan.limitations,...(state.track==='operator'?{revision:plan.revision}:{}),
   sources:Object.keys(state.results).map(k=>{const r=state.results[k];return {id:r.id,title:r.title,status:r.status,dataDate:r.dataDate,dataDateText:r.dataDateText,checkedAt:r.fetchedAt};}),
   note:'Planning context from public data. Not a warning. Confirm before you go. In an emergency, call 911.'};
 }
@@ -3783,11 +3867,12 @@ function planText(x){
  L.push('',x.stepNote?'Checklist by phase. '+x.stepNote:'Checklist by phase:');x.checklist.forEach(ph=>{L.push(ph.label+(ph.suggested?' (the sources point here now)':'')+': '+ph.when);ph.modules.forEach(m=>{m.items.forEach(it=>L.push('  [ ] '+m.name+': '+it.text));L.push('    '+m.basis+': '+[m.authorityName+' '+m.authority].concat(m.also.map(a=>a.source+' '+a.link)).join('; '));});});
  if(x.publicChecks){
   L.push('','Ten checks for your household');
-  x.publicChecks.forEach(d=>L.push('',d.metricId+'. '+d.question,d.reading,d.meaning,'What you can do',d.action));
+  x.publicChecks.forEach(d=>L.push('',d.metricId+'. '+d.question,d.reading,d.meaning,'1. '+d.action,'2. '+d.followUp,d.resourceName,d.resourceUrl));
  }
  L.push('','Ten dimensions:');x.dimensions.forEach(d=>L.push(d.id+'. '+d.name+': '+d.condition,'   Next steps: '+d.nextSteps));
  L.push('','Limits:');x.limitations.forEach(l=>L.push('- '+l));
- L.push('','Revision '+x.revision,x.note);
+ if(x.track==='operator')L.push('','Revision '+x.revision);
+ L.push('',x.note);
  return L.join('\n')+'\n';
 }
 function download(name,type,text){

@@ -294,7 +294,7 @@ try{
   assert.deepEqual(exported.publicChecks.map(c=>[c.metricId,c.status]),exported.dimensions.map(d=>[d.id,d.status]));
   const noteReady=page.waitForEvent('download');await page.locator('#rs-export-text').click();
   const note=await readFile(await (await noteReady).path(),'utf8');
-  for(const c of exported.publicChecks)for(const field of ['question','meaning','action','reading'])assert.ok(note.includes(c[field]));
+  for(const c of exported.publicChecks)for(const field of ['question','meaning','action','reading','followUp','resourceName','resourceUrl'])assert.ok(note.includes(c[field]));
   assert.doesNotMatch(note,/33701|27\.770|82\.632/);
   assert.deepEqual(exported.dimensions.map(d=>d.id),[1,2,3,4,5,6,7,8,9,10]);
   assert.equal(exported.place.label,'St. Petersburg city, Pinellas County, Florida');

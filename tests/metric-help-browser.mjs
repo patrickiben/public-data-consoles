@@ -220,6 +220,8 @@ try {
       if (id === 1) await button.focus();
       else {
         await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(() => document.activeElement.dataset.focus), 'resource-' + (id - 1));
+        await page.keyboard.press('Tab');
         assert.equal(await page.evaluate(() => document.activeElement.dataset.focus), 'resident-' + (id - 1));
         await page.keyboard.press('Tab');
       }
