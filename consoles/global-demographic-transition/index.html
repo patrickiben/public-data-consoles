@@ -2440,7 +2440,7 @@ WorldBankPublicData.installContext({countries:COUNTRIES,getSnapshot:()=>SNAP,set
 document.addEventListener('DOMContentLoaded',function(){
   'use strict';
   const slug='global-demographic-transition';
-  const bytes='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';
+  const bytes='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';
 let scoreCountry, scorePeriod;
 function setupControls(parent,refresh){
   function menu(label,name){
@@ -2481,10 +2481,12 @@ function syncControls(app){
   if(scorePeriod.options[1].text!==label)scorePeriod.options[1].text=label;
 }
 function readAnnual(title,meaning,limit,columns,latestOnly=false){
+  const gap=slug==='global-immunization'||slug==='global-wash';
+  const persistent=slug==='global-road-safety';
   const chart=!latestOnly&&scorePeriod?.value==='chart';
   const date=document.getElementById('annualDate')?.textContent.trim();
   const caption=chart
-    ?'The score follows the chart year and compares all countries with complete records.'
+    ?'The score follows the chart year.'
     :'Choose Chart year to follow the slider. Changing the chart indicator or comparison does not change the score.';
   const watch = ['#annualLegend','#annualAsOf','#annualDate','#srcchip'];
   const iso = document.getElementById('cysel')?.value;
@@ -2522,24 +2524,34 @@ function readAnnual(title,meaning,limit,columns,latestOnly=false){
       continue;
     }
     const matched=COUNTRIES.map(code=>columns.map(col=>pick(source[code],col,end))).filter(row=>!row.includes(null));
-    if(matched.length<3){
+    if(!gap&&matched.length<3){
       needsPeers=true;
       if(chart)return blocked('Fewer than three countries have complete records for '+date+'. Choose another year or Latest complete.');
       continue;
     }
     const rows=columns.map((col,j)=>({
-      label:chart&&col[5]===0?'Period end':col[2],unit:col[3],reverse:col[4],value:selected[j],peers:matched.map(row=>row[j]),
+      label:chart&&col[5]===0?'Period end':col[2],unit:col[3],reverse:col[4],value:selected[j],...(gap?{min:0,max:100}:{peers:matched.map(row=>row[j])}),
       note:'World Bank · '+years[end-(col[5] || 0)]+' · '+bank.indMeta[col[0]].ind
     }));
-    if(rows.some(row=>row.peers.every(value=>value===row.value)))
-      return blocked('One measure has no spread among countries with complete data in '+years[end]+'.');
+    if(!gap&&rows.some(row=>row.peers.every(value=>value===row.value))){
+      if(chart)return blocked('One measure has no spread among countries with complete data in '+years[end]+'.');
+      needsPeers=true;
+      continue;
+    }
     const first=years[end-(columns.at(-1)[5] || 0)];
     const period=first===years[end]?first:first+'–'+years[end];
-    return {title,meaning,limit,rows,paired:true,watch,caption,period,
-      scope:name+(chart?' · chart period ':' · latest match ')+period+' · '+matched.length+' countries with complete data'};
+    const retained=(bank.responseRetainedSeries||[]).filter(r=>r.scope==='country'&&
+      (gap?r.code===iso:COUNTRIES.includes(r.code))&&columns.some(col=>col[0]===r.indicator));
+    const compare=gap?'Mean shortfall from 100% coverage. No country ranking.':
+      'Ranks use '+matched.length+' of '+COUNTRIES.length+' countries. The group can change between periods.';
+    const older=end<years.length-1?' Later years lack a usable comparison.':'';
+    const kept=retained.length?' The source retained earlier records for at least one of these indicators.':'';
+    return {title,meaning,limit,rows,paired:!gap&&!persistent,watch,period,
+      caption:compare+(!chart?older:'')+kept+' '+caption,
+      scope:name+(chart?' · chart period ':' · latest match ')+period+(gap?' · coverage gaps':' · '+matched.length+' countries with complete data')};
   }
   // Only diagnose gaps after exhausting the selected country's reporting periods.
-  if(needsPeers)return blocked('Fewer than three countries have complete data for the same period. Try another country.');
+  if(needsPeers)return blocked('The comparison needs at least three countries with complete records and variation in each measure. Try another country.');
   if(columns.some(col=>col[5]>0))
     return blocked('This source has no complete three-year run of road death rates for this country.');
   const available=columns.map(col=>years.filter((_,i)=>pick(source[iso],col,i)!==null));
@@ -2551,8 +2563,11 @@ function readAnnual(title,meaning,limit,columns,latestOnly=false){
   });
   return blocked('No common reporting year. '+spans.join(' · ')+'.');
 }
-  function read(){
-  const title = "Population ageing";
+  const plainLanguage="A higher number means more older adults, fewer births per woman, or both, compared with other countries. These changes can happen decades apart. The score describes the population without judging it.";
+const publicStep="If you are arranging help for an older relative, check local transport, home support and waiting lists. A national age profile cannot show which services have openings.";
+const nextStep="Check the age and birth figures separately before planning services.";
+function read(){
+  const title = "Age structure and fertility";
   const meaning = "Higher readings combine an older population with fewer births per woman.";
   const limit = "Describes age structure and fertility. It does not measure economic strain.";
   const columns = [["p65","p65","Age 65 and older","%",false],["tfr","tfr","Fertility","births per woman",true]];
@@ -2560,6 +2575,7 @@ function readAnnual(title,meaning,limit,columns,latestOnly=false){
 }
   const host=document.createElement('div');
   host.id='console-composite';
+  host.dataset.tone='missing';
   const title=document.querySelector('h1');
   const anchor=slug==='human-trafficking'?document.getElementById('help'):
     slug==='resilience-telemetry'?document.querySelector('#pagetabs'):
@@ -2581,12 +2597,16 @@ function readAnnual(title,meaning,limit,columns,latestOnly=false){
   --sheet:#172538;--ink:#faf9ff;--muted:#c3d3dc;--line:#445970;--accent:#aacfff;
   --fill:#bdcbd9;--wash:#203648;--track:#365066;--rule:#afbcff;color-scheme:dark;
 }
-/* Continuous hue for adverse readings. No risk bands or all-clear state. */
-:host([data-tone=burden]){--low:#945509;--high:#bc1636;--wash:#fcf4ef}
-:host([data-tone=burden][data-night]){--low:#ffc45e;--high:#ff8590;--wash:#302835}
-:host([data-tone=burden]) :is(section,.track){--fill:var(--high);--fill:color-mix(in srgb,var(--high) var(--amount),var(--low))}
-:host([data-tone=access]){--fill:#126193}
-:host([data-tone=access][data-night]){--fill:#87ccff}
+/* Bands describe position on this scale. Official alerts keep their own colors. */
+:host{--green:#006e41;--yellow:#796000;--orange:#a64300;--red:#bc1636}
+:host([data-night]){--green:#64de9c;--yellow:#ffde53;--orange:#ffa353;--red:#ff8590}
+:host([data-tone=burden]) [data-band="0"],:host([data-tone=access]) [data-band="3"]{--fill:var(--green)}
+:host([data-tone=burden]) [data-band="1"],:host([data-tone=access]) [data-band="2"]{--fill:var(--yellow)}
+:host([data-tone=burden]) [data-band="2"],:host([data-tone=access]) [data-band="1"]{--fill:var(--orange)}
+:host([data-tone=burden]) [data-band="3"],:host([data-tone=access]) [data-band="0"]{--fill:var(--red)}
+:host([data-tone=missing]){--fill:#155da6;--track:#397ac3}
+:host([data-tone=missing][data-night]){--fill:#87ccff;--track:#609fdb}
+:host([data-tone=missing]) #outof{color:var(--fill);font-weight:650}
 :host([data-tone=context]){--fill:#604a9f}
 :host([data-tone=context][data-night]){--fill:#c9b5ff}
 :host([data-tone=progress]){--fill:#006c5e}
@@ -2648,6 +2668,27 @@ a{color:var(--accent);font-weight:600;display:inline-block;padding:11px 0;text-d
   #tools{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
   #tools select{font-size:16px}
 }
+#actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;border-top:1px solid var(--line);padding:14px 20px}
+.inside #actions{border:0;border-bottom:1px solid var(--line);padding:0 0 14px;margin-bottom:15px}
+#actions>div:first-child{flex:1 1 300px;min-width:0;max-width:68ch}
+#step{font-size:15px;line-height:1.5;color:var(--ink);font-weight:550}
+#basis:not(:empty),#planStatus:not(:empty){margin-top:4px}
+.routes{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;max-width:100%}
+.routes button,#math{font:650 15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer;padding:10px 14px;border-radius:9px;min-height:44px;max-width:100%;color:var(--accent);background:var(--sheet);border:1px solid var(--accent)}
+#openPlan{color:var(--sheet);background:var(--accent)}
+.routes button:hover,#math:hover{text-decoration:underline;text-underline-offset:3px}
+.explanation{max-width:72ch;color:var(--ink);line-height:1.55;font-size:16px}
+.explanation p{margin:5px 0 10px}
+#share{font-size:15px;color:var(--muted)}
+#technical{padding-top:16px}
+#math{margin-top:4px}
+@container(max-width:560px){
+  #actions{padding:14px}
+  .routes{display:grid;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))}
+  .routes button{padding:10px 8px}
+  #math{width:100%}
+}
+@media print{.routes,#math{display:none}#actions{padding:8px 0}}
 @media(forced-colors:active){.track i{background:CanvasText}.dial svg{display:none}}
 @media print{summary{padding:6px}.more,label,.source,#tools{display:none}section{break-inside:avoid}:host{margin:0;width:100%}}</style>
   <section aria-labelledby="name">
@@ -2658,7 +2699,7 @@ a{color:var(--accent);font-weight:600;display:inline-block;padding:11px 0;text-d
             <circle cx="40" cy="40" r="36" stroke="var(--track)"/>
             <circle id="arc" cx="40" cy="40" r="36" stroke="var(--fill)" pathLength="100" stroke-dasharray="0 100"/>
           </svg>
-          <strong id="score">–</strong><span id="outof">of 100</span>
+          <strong id="score">–</strong><span id="outof">No score</span>
         </span>
         <span class="intro">
           <span class="tag" id="tag">Experimental composite</span>
@@ -2670,15 +2711,30 @@ a{color:var(--accent);font-weight:600;display:inline-block;padding:11px 0;text-d
         <span class="more">Breakdown</span>
       </summary>
       <div class="inside">
+        <div class="explanation">
+          <strong>In plain language</strong>
+          <p id="plain"></p>
+          <p id="share"></p>
+        </div>
+        <button type="button" id="math" aria-expanded="false" aria-controls="technical">Show calculation details</button>
+        <div id="technical" hidden>
         <strong id="limit"></strong>
-        <label hidden><input type="checkbox" id="compare">Try weights based on variation and correlation</label>
+        <label hidden><input type="checkbox" id="compare">Compare alternative weights</label>
         <div class="note" id="reference" role="status"></div>
         <ul id="rows"></ul>
         <p class="note" id="method"></p>
         <div class="source"><a href="https://github.com/patrickiben/public-data-consoles/tree/main/response-plans/composites" rel="noreferrer">Calculation guide</a>
         <a href="https://github.com/patrickiben/crt-design-demo#what-changed-in-the-december-2026-rework" rel="noreferrer">Spatial CRT study</a></div>
+        </div>
       </div>
     </details>
+    <div id="actions">
+      <div><span id="step"></span><small id="basis"></small><small role="status" id="planStatus"></small></div>
+      <div class="routes">
+        <button type="button" id="openPlan">Open response plan</button>
+        <button type="button" id="openChecks">View all 10 checks</button>
+      </div>
+    </div>
     <div class="context" hidden>
       <div id="tools"></div>
       <span id="caption"></span>
@@ -2686,6 +2742,109 @@ a{color:var(--accent);font-weight:600;display:inline-block;padding:11px 0;text-d
     <span class="announce" role="status" aria-atomic="true"></span>
   </section>`;
   const el=id=>view.getElementById(id);
+  // Keep the current selection, audience and local checklist in the original plan.
+  const outer=view.querySelector('details'), actions=el('actions');
+  el('plain').textContent=plainLanguage;
+  el('step').textContent=nextStep;
+  el('basis').textContent=typeof planNote==='string'?planNote:'';
+  outer.addEventListener('toggle',()=>{
+    if(outer.open)view.querySelector('.inside').prepend(actions);
+    else outer.after(actions);
+  });
+  el('math').addEventListener('click',()=>{
+    const technical=el('technical');
+    technical.hidden=!technical.hidden;
+    el('math').setAttribute('aria-expanded',String(!technical.hidden));
+    el('math').textContent=technical.hidden?'Show calculation details':'Hide calculation details';
+  });
+  // The annual plan follows the chosen indicator, whose latest observation
+  // may differ from the year shared by the score's two or three inputs.
+  if(typeof readAnnual==='function'){
+    const plan=document.getElementById('console-response');
+    const describe=()=>{
+      const context=plan?.querySelector('.cr-context')?.textContent.trim();
+      el('basis').textContent=context?'Plan for '+context+'. The score may use a different year.':
+        'The plan uses the latest report for the selected chart indicator.';
+    };
+    if(plan)new MutationObserver(describe).observe(plan,{childList:true,subtree:true,characterData:true});
+    describe();
+  }
+  const coastal=slug==='coastal-water-resilience', community=slug==='community-resilience';
+  // Several charts and their planning forms have separate selectors. Match
+  // an exact public name only on a deliberate visit. Never use the row index.
+  function focusChoice(apply){
+    const select=document.getElementById('response-public-focus');
+    if(!select||!['global-cancer','global-ntds','antimicrobial-resistance'].includes(slug))return;
+    const name=document.querySelector('.pdRead h3')?.textContent.trim();
+    const matches=Array.from(select.options).filter(o=>o.text.trim()===name);
+    const target=matches.length===1?matches[0]:null;
+    const label=target?.text||select.selectedOptions[0]?.text;
+    const note=(target?'Plan for ':'Separate plan for ')+(label||'the selected record')+'. '+planNote;
+    if(el('basis').textContent!==note)el('basis').textContent=note;
+    if(apply&&target&&!target.selected){
+      select.value=target.value;
+      select.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+  }
+  // Public readers get a first step in the checklist itself. Keep the
+  // existing plan's official warnings, ordering, checks and export intact.
+  const planner=document.getElementById(coastal?'c-check':community?'rs-plan':'console-response');
+  function publicStart(){
+    const selector=coastal?'#cwr-public-track':community?'#rs-track-public':'#cr-track-public';
+    const start=planner.querySelector('[data-public-start]');
+    const anchor=planner.querySelector(coastal?'.ch':community?'#rs-plan-title':'[data-cr-section="actions"] > summary');
+    if(!anchor||planner.querySelector(selector)?.getAttribute('aria-pressed')!=='true'||
+       planner.querySelector('[data-cr-priority="immediate"]')){
+      start?.remove();
+      return;
+    }
+    if(start)return;
+    const note=document.createElement('p');
+    note.dataset.publicStart='';
+    note.style.cssText='border-inline-start:3px solid currentColor;padding-inline-start:12px;max-width:68ch;font-size:16px;line-height:1.5;overflow-wrap:anywhere';
+    item(note,'strong','For the public').style.display='block';
+    note.append(document.createTextNode(publicStep));
+    anchor.after(note);
+  }
+  if(planner){
+    new MutationObserver(publicStart).observe(planner,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed','data-cr-priority']});
+    publicStart();
+  }
+  let pending=0;
+  function openPlan(checks){
+    const attempt=++pending;
+    const status=el('planStatus');
+    status.textContent='';
+    focusChoice(true);
+    if(coastal)document.getElementById('tab-plan')?.click();
+    const end=performance.now()+4000;
+    function visit(){
+      if(attempt!==pending)return;
+      const plan=document.getElementById(coastal?'c-check':community?'rs-plan':'console-response');
+      const panel=plan?.querySelector(coastal?'#cwr-ten-register':community?'[data-keep="plan-dims"]':'[data-cr-section="diagnostics"]');
+      const rows=panel?.querySelectorAll(coastal?'[data-cwr-metric]':community?'[data-rs-dimension]':'[data-cr-metric]');
+      const target=checks?panel?.querySelector('summary'):plan?.querySelector(coastal?'h2':community?'#rs-plan-title':'[data-cr-section="actions"] > summary');
+      if(!target||rows?.length!==10){
+        if(performance.now()<end){
+          status.textContent='Opening the plan…';
+          setTimeout(visit,100);
+        }else status.textContent='The plan could not open. Check the source reports and try again.';
+        return;
+      }
+      for(let p=target.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;
+      if(!target.getClientRects().length){
+        status.textContent='Open the response plan from the page menu to review these checks.';
+        return;
+      }
+      status.textContent='';
+      if(target.tagName!=='SUMMARY')target.tabIndex=-1;
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'center',behavior:'instant'});
+    }
+    visit();
+  }
+  el('openPlan').addEventListener('click',()=>openPlan(false));
+  el('openChecks').addEventListener('click',()=>openPlan(true));
   function theme(){
     host.toggleAttribute('data-night',document.documentElement.matches('.dark,.annual-dark,[data-pd=dark],[data-pdc=dark],[data-theme=dark]')||
       document.body.matches('.dark,[data-theme=dark]'));
@@ -2814,6 +2973,7 @@ a{color:var(--accent);font-weight:600;display:inline-block;padding:11px 0;text-d
   }
   function show(app){
     align(app);
+    focusChoice(false);
     const rows=Array.isArray(app.rows)?app.rows:[];
     const base=app.blocked?null:calculate(rows,false);
     const other=base&&app.paired===true?calculate(rows,true):null;
@@ -2823,7 +2983,9 @@ a{color:var(--accent);font-weight:600;display:inline-block;padding:11px 0;text-d
     if(fingerprint===stamp)return;
     stamp=fingerprint;
     host.dataset.tone=result?'context':'missing';
-    host.style.setProperty('--amount',result?result.total+'%':'0%');
+    const section=view.querySelector('section');
+    if(result)section.dataset.band=kernel.band(Number(fixed(result.total)));
+    else delete section.dataset.band;
     el('direction').hidden=!result;
     caption.textContent=app.caption||'';
     caption.parentElement.hidden=!caption.textContent&&!tools.querySelector(':scope > :not([hidden])');
@@ -2837,7 +2999,9 @@ a{color:var(--accent);font-weight:600;display:inline-block;padding:11px 0;text-d
       !kernel?'Preparing the local calculation.':!app.blocked&&rows.length>=2?'The selected values or comparison group cannot support a score.':app.message||'The full set of comparable inputs is unavailable.';
     el('limit').textContent=app.limit||'';
     compare.parentElement.hidden=!other;
-    el('reference').textContent=other?'Default '+fixed(base.total)+' · Alternative '+fixed(other.total)+'. The alternative gives more weight to measures with distinct patterns and greater variation across the same peers.':'';
+    el('reference').textContent=other?'Default '+fixed(base.total)+' · Alternative '+fixed(other.total)+'. '+
+      (rows.length===2?'With two measures the correlation factor cancels. Spread and concentration determine the relative weights.':
+       'Alternative weights reflect spread, concentration and correlation across these same observations.')+' This sensitivity check cannot establish which weights are best.':'';
     el('driver').textContent='';
     if(result){
       const top=result.items.reduce((a,r,i)=>r[2]>result.items[a][2]?i:a,0);
@@ -2846,6 +3010,19 @@ a{color:var(--accent);font-weight:600;display:inline-block;padding:11px 0;text-d
     }
     if(result&&rows.every(r=>r.above)){
       el('driver').textContent=rows.map((r,i)=>r.above+' · '+fixed(result.items[i][0])+'%').join(' · ');
+    }
+    const share=el('share');
+    if(!result){
+      share.textContent='The plan is still available. Check which information is missing before using it.';
+    }else{
+      const lead=result.items.reduce((a,r,i)=>r[2]>result.items[a][2]?i:a,0);
+      const contribution=result.items[lead][2];
+      const tie=result.items.filter(row=>fixed(row[2])===fixed(contribution)).length>1;
+      const leadText=Number(fixed(contribution))===0?'The inputs add up to '+fixed(result.total)+' points.':
+        tie?'Several measures tie for the largest share at '+fixed(contribution)+' points each.':
+        rows[lead].label+' adds the most, contributing '+fixed(contribution)+' of the '+fixed(result.total)+' points.';
+      const rankText=rows.some(r=>r.peers)?' A rank of 50 means the value is near the middle of the group. A different group can change the rank.':'';
+      share.textContent=(compare.checked?'You are testing different weights. ':'')+leadText+rankText;
     }
     const spoken=app.title+'. '+(app.scope||'')+'. '+(result?
       fixed(result.total)+' of 100. '+el('direction').textContent:'No score. '+el('hint').textContent);
@@ -2861,7 +3038,7 @@ a{color:var(--accent);font-weight:600;display:inline-block;padding:11px 0;text-d
       if(result){
         const [points,weight,part,without]=result.items[i];
         const track=item(li,'span','','track');track.setAttribute('aria-hidden','true');
-        track.style.setProperty('--amount',points+'%');
+        track.dataset.band=kernel.band(Number(fixed(points)));
         item(track,'i','').style.width=points+'%';
         item(li,'b',fixed(part)+' points · '+fixed(weight)+'% weight');
         item(li,'small',fixed(points)+' of 100 before weighting');
@@ -2870,7 +3047,9 @@ a{color:var(--accent);font-weight:600;display:inline-block;padding:11px 0;text-d
       if(r.note)item(li,'small',r.note);
     });
     el('method').textContent=(rows.some(r=>r.peers)?'Rank uses the share of other observations below the selected value, counting ties by half. ':'')+
-      'Each measure runs from 0 to 100 after scaling. Weights sum to 100% before rounding. The omission check redistributes the remaining weights proportionally. Missing required inputs stop the score. Compare only the same scope and inputs.';
+      'Each measure runs from 0 to 100 after scaling. Weights sum to 100% before rounding. The omission check redistributes the remaining weights proportionally. Missing required inputs stop the score. Compare only the same scope and inputs.'+
+      (host.dataset.tone==='burden'?' Green, yellow, orange and red mark scores starting at 0, 25, 50 and 75. These are display bands. A low score cannot rule out local danger. Check official guidance.':
+       host.dataset.tone==='access'?' Red, orange, yellow and green mark scores starting at 0, 25, 50 and 75. Check the listings directly.':'');
   }
   function update(){
     queued=false;

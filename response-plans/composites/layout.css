@@ -11,12 +11,16 @@
   --sheet:#172538;--ink:#faf9ff;--muted:#c3d3dc;--line:#445970;--accent:#aacfff;
   --fill:#bdcbd9;--wash:#203648;--track:#365066;--rule:#afbcff;color-scheme:dark;
 }
-/* Continuous hue for adverse readings. No risk bands or all-clear state. */
-:host([data-tone=burden]){--low:#945509;--high:#bc1636;--wash:#fcf4ef}
-:host([data-tone=burden][data-night]){--low:#ffc45e;--high:#ff8590;--wash:#302835}
-:host([data-tone=burden]) :is(section,.track){--fill:var(--high);--fill:color-mix(in srgb,var(--high) var(--amount),var(--low))}
-:host([data-tone=access]){--fill:#126193}
-:host([data-tone=access][data-night]){--fill:#87ccff}
+/* Bands describe position on this scale. Official alerts keep their own colors. */
+:host{--green:#006e41;--yellow:#796000;--orange:#a64300;--red:#bc1636}
+:host([data-night]){--green:#64de9c;--yellow:#ffde53;--orange:#ffa353;--red:#ff8590}
+:host([data-tone=burden]) [data-band="0"],:host([data-tone=access]) [data-band="3"]{--fill:var(--green)}
+:host([data-tone=burden]) [data-band="1"],:host([data-tone=access]) [data-band="2"]{--fill:var(--yellow)}
+:host([data-tone=burden]) [data-band="2"],:host([data-tone=access]) [data-band="1"]{--fill:var(--orange)}
+:host([data-tone=burden]) [data-band="3"],:host([data-tone=access]) [data-band="0"]{--fill:var(--red)}
+:host([data-tone=missing]){--fill:#155da6;--track:#397ac3}
+:host([data-tone=missing][data-night]){--fill:#87ccff;--track:#609fdb}
+:host([data-tone=missing]) #outof{color:var(--fill);font-weight:650}
 :host([data-tone=context]){--fill:#604a9f}
 :host([data-tone=context][data-night]){--fill:#c9b5ff}
 :host([data-tone=progress]){--fill:#006c5e}
@@ -78,5 +82,26 @@ a{color:var(--accent);font-weight:600;display:inline-block;padding:11px 0;text-d
   #tools{width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
   #tools select{font-size:16px}
 }
+#actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;border-top:1px solid var(--line);padding:14px 20px}
+.inside #actions{border:0;border-bottom:1px solid var(--line);padding:0 0 14px;margin-bottom:15px}
+#actions>div:first-child{flex:1 1 300px;min-width:0;max-width:68ch}
+#step{font-size:15px;line-height:1.5;color:var(--ink);font-weight:550}
+#basis:not(:empty),#planStatus:not(:empty){margin-top:4px}
+.routes{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;max-width:100%}
+.routes button,#math{font:650 15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;cursor:pointer;padding:10px 14px;border-radius:9px;min-height:44px;max-width:100%;color:var(--accent);background:var(--sheet);border:1px solid var(--accent)}
+#openPlan{color:var(--sheet);background:var(--accent)}
+.routes button:hover,#math:hover{text-decoration:underline;text-underline-offset:3px}
+.explanation{max-width:72ch;color:var(--ink);line-height:1.55;font-size:16px}
+.explanation p{margin:5px 0 10px}
+#share{font-size:15px;color:var(--muted)}
+#technical{padding-top:16px}
+#math{margin-top:4px}
+@container(max-width:560px){
+  #actions{padding:14px}
+  .routes{display:grid;width:100%;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr))}
+  .routes button{padding:10px 8px}
+  #math{width:100%}
+}
+@media print{.routes,#math{display:none}#actions{padding:8px 0}}
 @media(forced-colors:active){.track i{background:CanvasText}.dial svg{display:none}}
 @media print{summary{padding:6px}.more,label,.source,#tools{display:none}section{break-inside:avoid}:host{margin:0;width:100%}}

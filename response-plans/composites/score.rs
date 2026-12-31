@@ -115,9 +115,22 @@ pub extern "C" fn score(n:usize,alt:u32)->f64 {
     let data=unsafe{&mut *core::ptr::addr_of_mut!(DATA)};
     evaluate(data,n,alt==1).unwrap_or(f64::NAN)
 }
+// The browser supplies the same one-decimal value as the visible reading.
+// These are equal-width display intervals. They carry no alert semantics.
+#[no_mangle]
+pub extern "C" fn band(displayed:f64)->u32 {
+    if !(0.0..=100.0).contains(&displayed) { return 4 }
+    if displayed<25. {0} else if displayed<50. {1} else if displayed<75. {2} else {3}
+}
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test] fn display_intervals(){
+        for (x,b) in [(0.,0),(1.6,0),(3.6,0),(24.9,0),(25.,1),(49.9,1),(50.,2),
+            (74.9,2),(75.,3),(100.,3),(-1.,4),(101.,4),(f64::NAN,4)] {
+            assert_eq!(band(x),b);
+        }
+    }
     fn sample()->Vec<f64>{
         let mut x=vec![0.;STEP*3];
         for (i,row) in x.chunks_mut(STEP).enumerate(){

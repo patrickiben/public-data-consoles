@@ -1,15 +1,18 @@
+const plainLanguage="The model asks two questions. How likely is at least one death? How likely is at least $1 million in damage? The score averages the two chances. For example, 10% and 30% give 20 points. That does not mean a 20% chance of both.";
+const publicStep="Match the earthquake’s location and time to the event you felt. Check local emergency notices for instructions where you are. Loss estimates cannot tell you if a building is safe.";
+const nextStep="Check the official earthquake report and local safety instructions first. The score cannot tell you if a building is safe.";
 function read(){
   const {event,pager}=window.QuakeResponse?.read()||{},time=event?.properties?.time;
-  const base={title:'Modeled earthquake losses',watch:['#event','#pager','#evsel'],scope:event?.id||'Select an earthquake',
-    meaning:'Higher means more probability above the lowest loss ranges. This index is separate from the official USGS alert.',
-    limit:'A mean of two USGS PAGER model probabilities. It is neither a joint probability nor an official alert. Actual losses may differ.'};
+  const base={title:'Earthquake loss thresholds',watch:['#event','#pager','#evsel'],scope:event?.id||'Select an earthquake',
+    meaning:'Each probability counts half. The score measures how likely losses are to cross two thresholds. Check the separate USGS alert for severity.',
+    limit:'Large and very large losses can give the same reading. This is a mean of two USGS PAGER probabilities. It is neither a joint probability nor an official alert. Actual losses may differ.'};
   const bound=x=>(typeof x==='number'||typeof x==='string'&&x.trim()!=='')&&Number.isFinite(+x)&&+x>=0;
   const complete=bins=>Array.isArray(bins)&&bins.length>1&&bins.every((b,i)=>bound(b?.min)&&bound(b.max)&&+b.max>+b.min&&
       +b.min===(i?+bins[i-1].max:0)&&Number.isFinite(b.probability)&&b.probability>=0&&b.probability<=1)&&
       Math.abs(bins.reduce((s,b)=>s+b.probability,0)-1)<=1e-4;
   const model=Date.parse(pager?.updatedAt);
   if(!event?.id||!Number.isFinite(time)||time>Date.now()||pager?.eventId!==event.id||!(model>=time-3600000&&model<=Date.now())||
-    !complete(pager.fatalityBins)||!complete(pager.economicBins)){
+    !complete(pager.fatalityBins)||!complete(pager.economicBins)||+pager.fatalityBins[0].max!==1||+pager.economicBins[0].max!==1){
     return {...base,blocked:true,rows:[],message:'Select an event with complete PAGER fatality and economic loss estimates.'};
   }
   const fatal=pager.fatalityBins[0],economic=pager.economicBins[0];

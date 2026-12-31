@@ -38,10 +38,12 @@ function syncControls(app){
   if(scorePeriod.options[1].text!==label)scorePeriod.options[1].text=label;
 }
 function readAnnual(title,meaning,limit,columns,latestOnly=false){
+  const gap=slug==='global-immunization'||slug==='global-wash';
+  const persistent=slug==='global-road-safety';
   const chart=!latestOnly&&scorePeriod?.value==='chart';
   const date=document.getElementById('annualDate')?.textContent.trim();
   const caption=chart
-    ?'The score follows the chart year and compares all countries with complete records.'
+    ?'The score follows the chart year.'
     :'Choose Chart year to follow the slider. Changing the chart indicator or comparison does not change the score.';
   const watch = ['#annualLegend','#annualAsOf','#annualDate','#srcchip'];
   const iso = document.getElementById('cysel')?.value;
@@ -79,24 +81,34 @@ function readAnnual(title,meaning,limit,columns,latestOnly=false){
       continue;
     }
     const matched=COUNTRIES.map(code=>columns.map(col=>pick(source[code],col,end))).filter(row=>!row.includes(null));
-    if(matched.length<3){
+    if(!gap&&matched.length<3){
       needsPeers=true;
       if(chart)return blocked('Fewer than three countries have complete records for '+date+'. Choose another year or Latest complete.');
       continue;
     }
     const rows=columns.map((col,j)=>({
-      label:chart&&col[5]===0?'Period end':col[2],unit:col[3],reverse:col[4],value:selected[j],peers:matched.map(row=>row[j]),
+      label:chart&&col[5]===0?'Period end':col[2],unit:col[3],reverse:col[4],value:selected[j],...(gap?{min:0,max:100}:{peers:matched.map(row=>row[j])}),
       note:'World Bank · '+years[end-(col[5] || 0)]+' · '+bank.indMeta[col[0]].ind
     }));
-    if(rows.some(row=>row.peers.every(value=>value===row.value)))
-      return blocked('One measure has no spread among countries with complete data in '+years[end]+'.');
+    if(!gap&&rows.some(row=>row.peers.every(value=>value===row.value))){
+      if(chart)return blocked('One measure has no spread among countries with complete data in '+years[end]+'.');
+      needsPeers=true;
+      continue;
+    }
     const first=years[end-(columns.at(-1)[5] || 0)];
     const period=first===years[end]?first:first+'–'+years[end];
-    return {title,meaning,limit,rows,paired:true,watch,caption,period,
-      scope:name+(chart?' · chart period ':' · latest match ')+period+' · '+matched.length+' countries with complete data'};
+    const retained=(bank.responseRetainedSeries||[]).filter(r=>r.scope==='country'&&
+      (gap?r.code===iso:COUNTRIES.includes(r.code))&&columns.some(col=>col[0]===r.indicator));
+    const compare=gap?'Mean shortfall from 100% coverage. No country ranking.':
+      'Ranks use '+matched.length+' of '+COUNTRIES.length+' countries. The group can change between periods.';
+    const older=end<years.length-1?' Later years lack a usable comparison.':'';
+    const kept=retained.length?' The source retained earlier records for at least one of these indicators.':'';
+    return {title,meaning,limit,rows,paired:!gap&&!persistent,watch,period,
+      caption:compare+(!chart?older:'')+kept+' '+caption,
+      scope:name+(chart?' · chart period ':' · latest match ')+period+(gap?' · coverage gaps':' · '+matched.length+' countries with complete data')};
   }
   // Only diagnose gaps after exhausting the selected country's reporting periods.
-  if(needsPeers)return blocked('Fewer than three countries have complete data for the same period. Try another country.');
+  if(needsPeers)return blocked('The comparison needs at least three countries with complete records and variation in each measure. Try another country.');
   if(columns.some(col=>col[5]>0))
     return blocked('This source has no complete three-year run of road death rates for this country.');
   const available=columns.map(col=>years.filter((_,i)=>pick(source[iso],col,i)!==null));

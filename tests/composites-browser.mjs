@@ -56,6 +56,19 @@ async function verifyMeaning(panel,slug) {
   if (!scored) {
     assert.equal(await panel.locator('#arc').getAttribute('stroke-dasharray'),'0 100');
     assert.equal(await panel.locator('#rows .track').count(),0);
+    const missing = await panel.evaluate(host=>{
+      const root=host.shadowRoot;
+      const style=q=>getComputedStyle(root.querySelector(q));
+      return {night:host.hasAttribute('data-night'),ink:style('#score').color,
+        label:style('#outof').color,ring:style('circle').stroke,stale:root.querySelector('section').hasAttribute('data-band')};
+    });
+    assert.equal(missing.ink,missing.night?'rgb(135, 204, 255)':'rgb(21, 93, 166)');
+    assert.equal(missing.label,missing.ink);
+    assert.equal(missing.ring,missing.night?'rgb(96, 159, 219)':'rgb(57, 122, 195)');
+    assert(!missing.stale);
+    assert.equal(await panel.locator('#outof').textContent(),'No score');
+    assert.equal(await panel.locator('#driver').textContent(),'');
+    assert.match(await panel.locator('.announce').textContent(),/No score/);
     return;
   }
   assert.match(await direction.innerText(),/^Higher score · .+/);
@@ -66,15 +79,21 @@ async function verifyMeaning(panel,slug) {
   });
   assert.equal(paints[0],paints[1]);
   assert.equal(paints[0],paints[2]);
-  if (tone === 'burden') for (const color of paints) {
-    const canvas = await panel.evaluate((host, color) => {
-      const ctx = host.ownerDocument.createElement('canvas').getContext('2d');
-      ctx.fillStyle = color;
-      ctx.fillRect(0,0,1,1);
-      return Array.from(ctx.getImageData(0,0,1,1).data);
-    },color);
-    assert(canvas[0] > canvas[1] && canvas[0] > canvas[2] && canvas[3] === 255,
-      slug + ' has a misleading or invisible adverse indicator ' + color);
+  const night = await panel.evaluate(h=>h.hasAttribute('data-night'));
+  const expected = night
+    ? ['rgb(100, 222, 156)','rgb(255, 222, 83)','rgb(255, 163, 83)','rgb(255, 133, 144)']
+    : ['rgb(0, 110, 65)','rgb(121, 96, 0)','rgb(166, 67, 0)','rgb(188, 22, 54)'];
+  const values = [await panel.locator('#score').innerText(),
+    ...await panel.locator('.track + b + small').allTextContents()];
+  assert.equal(paints.length,values.length+2);
+  for (const [i,reading] of values.entries()) {
+    const v = parseFloat(reading);
+    assert(v>=0 && v<=100);
+    const k = v<25?0:v<50?1:v<75?2:3;
+    const ink = tone==='context' ? (night?'rgb(201, 181, 255)':'rgb(96, 74, 159)') :
+      tone==='progress' ? (night?'rgb(116, 218, 192)':'rgb(0, 108, 94)') :
+      expected[tone==='access'?3-k:k];
+    assert.equal(paints[i?i+2:0],ink,slug+' '+reading+' '+tone+' '+(night?'night':'day'));
   }
 }
 
@@ -85,7 +104,8 @@ async function earthquakeCases(page,panel) {
     await page.evaluate(night=>document.documentElement.dataset.pd=night?'dark':'light',night);
     await page.waitForFunction(night=>document.getElementById('console-composite').hasAttribute('data-night')===night,night);
     let previous;
-    for (const [prob,expected] of [[0.95,'5.0'],[0.5,'50.0'],[0.01,'99.0'],[0,'100.0'],[null,'–'],[1,'0.0']]) {
+    for (const [prob,expected] of [[0.964,'3.6'],[0.75,'25.0'],[0.5,'50.0'],[0.25,'75.0'],
+      [0.501,'49.9'],[0.751,'24.9'],[0.251,'74.9'],[0.01,'99.0'],[null,'–'],[0,'100.0'],[1,'0.0']]) {
       await page.evaluate(p=>{
         const time=Date.now()-3600000;
         const event={id:'test-event',properties:{time,place:'Synthetic example'}};
@@ -98,13 +118,57 @@ async function earthquakeCases(page,panel) {
       await verifyMeaning(panel,'quake-consequence');
       const arc=await panel.locator('#arc').evaluate(x=>getComputedStyle(x).stroke);
       if (expected!=='–') {
-        assert.match(await panel.locator('#direction').textContent(),/Greater modeled loss/);
+        assert.match(await panel.locator('#direction').textContent(),/Higher chance of crossing loss thresholds/);
         assert.match(await panel.locator('#driver').textContent(),/At least one fatality/);
         if (previous) assert.notEqual(previous,arc);
       }
       previous=arc;
     }
   }
+}
+
+// Follow both routes on the real page, including unavailable starts.
+// A matching title can hide an old plan or a collapsed ten-part register.
+async function visitPlan(page,panel,slug) {
+  const coastal=slug==='coastal-water-resilience', community=slug==='community-resilience';
+  const plan=page.locator(coastal?'#c-check':community?'#rs-plan':'#console-response');
+  const target=plan.locator(coastal?'h2':community?'#rs-plan-title':'[data-cr-section="actions"] > summary').first();
+  const group=plan.locator(coastal?'#cwr-ten-register':community?'[data-keep="plan-dims"]':'[data-cr-section="diagnostics"]');
+  const attribute=coastal?'data-cwr-metric':community?'data-rs-dimension':'data-cr-metric';
+  const before=await panel.locator('#score').innerText();
+  const routes=panel.getByRole('button',{name:'Open response plan',exact:true});
+  await routes.focus();
+  await routes.press('Enter');
+  await target.waitFor({state:'visible',timeout:6000});
+  assert(await target.evaluate(t=>t===document.activeElement));
+  const start=plan.locator('[data-public-start]');
+  await start.waitFor({state:'visible',timeout:3000});
+  assert.equal(await start.count(),1);
+  assert.match(await start.innerText(),/^For the public/);
+  const audience = track=>page.locator(coastal?'#cwr-'+track+'-track':community?'#rs-track-'+track:'#cr-track-'+track);
+  await audience('operator').click();
+  await start.waitFor({state:'detached',timeout:3000});
+  await audience('public').click();
+  await start.waitFor({state:'visible',timeout:3000});
+  assert.equal(await start.count(),1);
+  if (!coastal&&!community) {
+    assert.equal(await page.evaluate(()=>ConsoleResponse.exportPlan().plan.slug),slug);
+    assert(await plan.locator('[data-cr-section="actions"][open] [data-cr-priority]').first().isVisible());
+  }
+  if(coastal){
+    assert.equal(await page.locator('#plan-data-scope').inputValue(),await panel.locator('#coast-scope').inputValue());
+    assert.equal(await page.locator('#plan-water-source').inputValue(),'selected');
+  }
+  await panel.getByRole('button',{name:'View all 10 checks',exact:true}).click();
+  await group.locator(':scope > summary').waitFor({state:'visible',timeout:6000});
+  assert(await group.evaluate(t=>t.open&&t.querySelector('summary')===document.activeElement));
+  for(let i=1;i<=10;i++){
+    const check=group.locator('['+attribute+'="'+i+'"]');
+    assert.equal(await check.count(),1);
+    assert(await check.isVisible(),slug+' check '+i);
+  }
+  assert.equal(await panel.locator('#planStatus').innerText(),'');
+  assert.equal(await panel.locator('#score').innerText(),before);
 }
 
 async function check(browser, slug, disabled = false) {
@@ -158,6 +222,14 @@ async function check(browser, slug, disabled = false) {
       await filter.fill('Leishmaniasis');
       await panel.locator('#scope').filter({hasText: /Leishmaniasis/}).waitFor();
       assert.equal(await panel.locator('#score').textContent(), '66.7');
+      const oldLabel = await page.evaluate(()=>{
+        const cell=BURDEN.find(r=>r[0]==='Leishmaniasis'), original=cell[2];
+        cell[2]+=' (2022)';
+        document.querySelector('.pdSearch').dispatchEvent(new Event('change',{bubbles:true}));
+        return original;
+      });
+      await panel.locator('#score').filter({hasText:/^100\.0$/}).waitFor();
+      await page.evaluate(value=>{BURDEN.find(r=>r[0]==='Leishmaniasis')[2]=value},oldLabel);
       await filter.fill('no matching label');
       await panel.locator('#hint').filter({hasText: /Clear the filter/}).waitFor();
       assert.equal(await panel.locator('#score').textContent(), '–');
@@ -166,10 +238,13 @@ async function check(browser, slug, disabled = false) {
       assert.equal(await panel.locator('#score').textContent(), initial);
     }
     if (slug === 'coastal-water-resilience') {
+      await panel.locator('#coast-level').selectOption('3');
+      await panel.locator('#score').filter({hasText:/^1\.6$/}).waitFor();
+      await verifyMeaning(panel,slug);
       await panel.locator('#coast-level').selectOption('8');
-      await panel.locator('#score').filter({hasText:/^51\.8$/}).waitFor();
+      await panel.locator('#score').filter({hasText:/^42\.2$/}).waitFor();
       await panel.locator('#coast-scope').selectOption('all');
-      await panel.locator('#score').filter({hasText:/^58\.0$/}).waitFor();
+      await panel.locator('#score').filter({hasText:/^48\.4$/}).waitFor();
       assert.equal(await page.locator('#plan-water-source').inputValue(),'selected');
       await verifyMeaning(panel,slug);
       await panel.locator('#scope').filter({hasText: /Scenario · .*ft MLLW/}).waitFor();
@@ -178,10 +253,20 @@ async function check(browser, slug, disabled = false) {
     assert(!await details.isVisible());
     await summary.press('Enter');
     await details.waitFor({state: 'visible'});
+    assert(await panel.locator('#plain').isVisible());
+    assert((await panel.locator('#plain').innerText()).length>50);
+    assert((await panel.locator('#step').innerText()).length>15);
+    assert(await panel.locator('#openPlan').isVisible());
+    assert(!await panel.locator('#technical').isVisible());
+    await panel.getByRole('button',{name:'Show calculation details'}).press('Enter');
+    assert(await panel.locator('#technical').isVisible());
     if (!missing || slug === 'coastal-water-resilience') {
       await checkTotal(panel, false);
       const compare = panel.locator('#compare');
-      if (slug.startsWith('global-') && slug !== 'global-ntds') assert(await compare.isVisible());
+      if (slug.startsWith('global-')) {
+        const fixed = ['global-ntds','global-road-safety','global-immunization','global-wash'];
+        assert.equal(await compare.isVisible(),!fixed.includes(slug));
+      }
       if (await compare.isVisible()) {
         await compare.check();
         await checkTotal(panel, true);
@@ -216,6 +301,30 @@ async function check(browser, slug, disabled = false) {
       await panel.locator('#score-period').selectOption('latest');
       await panel.locator('#scope').filter({hasText:/latest match/}).waitFor();
       assert.equal(await panel.locator('#score').textContent(),initial);
+      if(slug==='global-immunization'||slug==='global-wash'){
+        const selected=await panel.locator('#score-country').inputValue();
+        const keys=slug==='global-immunization'?['dtp','mcv']:['s_smdw','s_smss'];
+        await page.evaluate(({keys})=>{
+          for(const iso of COUNTRIES)for(const key of keys)SNAP.cty[iso][key]=SNAP.years.map(()=>99);
+          document.getElementById('cysel').dispatchEvent(new Event('change',{bubbles:true}));
+        },{keys,selected});
+        await panel.locator('#score').filter({hasText:/^1\.0$/}).waitFor();
+        await verifyMeaning(panel,slug);
+        await page.evaluate(({keys,selected})=>{
+          const row=SNAP.cty[selected];
+          row[keys[0]]=SNAP.years.map(()=>null);
+          delete row.latest[keys[0].replace(/^s_/,'')];
+          document.getElementById('cysel').dispatchEvent(new Event('change',{bubbles:true}));
+        },{keys,selected});
+        await panel.locator('#score').filter({hasText:'–'}).waitFor();
+        await verifyMeaning(panel,slug);
+        await page.evaluate(({keys,selected})=>{
+          for(const key of keys)SNAP.cty[selected][key]=SNAP.years.map(()=>100);
+          document.getElementById('cysel').dispatchEvent(new Event('change',{bubbles:true}));
+        },{keys,selected});
+        await panel.locator('#score').filter({hasText:/^0\.0$/}).waitFor();
+        await verifyMeaning(panel,slug);
+      }
       if (slug === 'global-nutrition') {
         // Controlled local records avoid assuming future World Bank coverage.
         const country = panel.locator('#score-country');
@@ -251,6 +360,19 @@ async function check(browser, slug, disabled = false) {
         await panel.locator('#scope').filter({hasText:/latest match/}).waitFor();
         assert.equal(await panel.locator('#score').textContent(),initial);
       }
+    }
+    if (slug==='global-cancer') {
+      await panel.locator('#score-select').selectOption('Breast');
+      await panel.locator('#basis').filter({hasText:/Plan for Breast/}).waitFor();
+    }
+    if (slug==='global-ntds') {
+      await page.locator('.pdSearch').fill('Leishmaniasis');
+      await panel.locator('#basis').filter({hasText:/Plan for Leishmaniasis/}).waitFor();
+    }
+    await visitPlan(page,panel,slug);
+    if(slug==='global-cancer'||slug==='global-ntds'){
+      const focus=await page.evaluate(()=>ConsoleResponse.exportPlan().plan.context);
+      assert(focus.startsWith(slug==='global-cancer'?'Breast':'Leishmaniasis'));
     }
     assert.deepEqual(errors, []);
     console.log(disabled ? 'Wasm disabled' : 'Initial', slug, initial);
