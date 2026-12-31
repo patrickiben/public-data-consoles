@@ -93,6 +93,15 @@ article li{margin-block:.55em;padding-left:.25em}
 article li::marker{color:var(--link);font-weight:700}
 article a{border-top:1px solid var(--rule);padding-top:.7em;width:100%}
 .count{display:block;font-size:1rem;line-height:1.5;font-weight:700;margin-bottom:.38em;color:var(--link)}
+.listen{margin-block:.9rem;border-block:1px solid var(--rule);padding:.5rem 0 1rem}
+.listen audio{display:block;width:100%;min-height:54px;margin:.3rem 0 .8rem}
+.audioTitle{justify-content:space-between}
+.audioOptions{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.5rem .8rem}
+.audioOptions label{flex:1 1 8em;max-width:100%}
+.audioOptions button{flex:1 1 auto}
+.audioStatus:empty{display:none}
+.listen:focus-within{border-color:var(--link)}
+@media print{.listen{display:none!important}}
 .pager{margin-top:1rem}
 .chooser button{display:block;text-align:left;width:100%;margin-block:.4em}
 .chooser [aria-current]{border-left:.3em solid var(--link)}

@@ -25,7 +25,15 @@
     current.querySelector('.next').disabled = index === cards.length-1;
     if (focus) move(cards[index].querySelector('h2'));
   }
+  function stopReading() {
+    if (!current) return;
+    const player = current.querySelector('audio');
+    player.onloadedmetadata = null;
+    player.pause();
+  }
+  window.addEventListener('pagehide', stopReading);
   function showTopic(jump) {
+    stopReading();
     current = topics.find(t => t.id === location.hash.slice(1)) || null;
     directory.hidden = Boolean(current);
     for (const t of topics) t.hidden = current !== t;
@@ -80,6 +88,44 @@
   search.addEventListener('input',filter);
   byId('clear').addEventListener('click',() => { search.value=''; filter(); search.focus(); });
   for (const t of topics) {
+    const player = t.querySelector('audio');
+    const from = t.querySelector('.from');
+    t.querySelectorAll('article h2').forEach((heading, i) => {
+      from.options[i + 1].setAttribute('aria-label', heading.textContent);
+    });
+    const speed = t.querySelector('.rate');
+    const status = t.querySelector('.audioStatus');
+    const start = t.querySelector('.playFrom');
+    const failed = () => {
+      status.textContent = 'Audio could not play. Try Download MP3 or use the written guide below.';
+    };
+    player.addEventListener('error', failed);
+    player.addEventListener('playing', () => { status.textContent = ''; });
+    player.addEventListener('ratechange', () => {
+      if (Array.from(speed.options).some(o => Number(o.value) === player.playbackRate))
+        speed.value = String(player.playbackRate);
+    });
+    speed.addEventListener('change', () => {
+      player.defaultPlaybackRate = player.playbackRate = Number(speed.value);
+    });
+    start.addEventListener('click', async () => {
+      const seconds = Number(from.value);
+      const seek = () => {
+        if (current !== t) return;
+        player.currentTime = seconds;
+        player.playbackRate = Number(speed.value);
+      };
+      player.onloadedmetadata = null;
+      if (player.readyState) seek();
+      else player.onloadedmetadata = seek;
+      try {
+        await player.play();
+        if (current !== t) { player.pause(); return; }
+        player.focus({preventScroll:true});
+      } catch (error) {
+        if (current === t && error.name !== 'AbortError') failed();
+      }
+    });
     t.querySelectorAll('.chooser button').forEach((button,i) => button.addEventListener('click',() => {
       t.querySelector('.chooser').open=false;
       index=i;

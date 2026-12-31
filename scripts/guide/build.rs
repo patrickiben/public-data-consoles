@@ -15,6 +15,17 @@ fn read(path:&str)->String{
 struct Chapter{slug:String, title:String, html:String, text:String, ebook:String}
 fn chapter(group:&str,slug:&str,title:&str,page:usize,first:Option<&str>)->Chapter {
     let heading=esc(title);
+    let audio=read(&format!("scripts/guide/audio/{slug}.txt"));
+    let mut times=audio.trim_end().split(',').map(|s|s.parse::<f64>().unwrap()).collect::<Vec<_>>();
+    let duration=times.pop().unwrap();
+    assert!(times.len()==11&&times[0]==0.0&&times.windows(2).all(|t|t[0]<t[1]));
+    assert!(duration.is_finite()&&duration>times[10]&&duration<3600.0);
+    assert!(fs::metadata(format!("{OUT}/audio/{slug}.mp3")).unwrap().len()>0);
+    let (minutes,seconds)=(duration.round() as u32/60,duration.round() as u32%60);
+    let mut options=String::new();
+    for (number,time) in times.iter().enumerate().skip(1) {
+        write!(options,r#"<option value="{time:.3}">{number}</option>"#).unwrap();
+    }
     let url=format!("{SITE}consoles/{slug}/");
     let mut html=format!(r##"<section class="topic" id="{slug}" aria-labelledby="title-{slug}" tabindex="-1">
 <div class="topicNav"><a href="#topics">All 36 topics</a><a href="../consoles/{slug}/index.html">Open console</a></div>
@@ -26,6 +37,17 @@ fn chapter(group:&str,slug:&str,title:&str,page:usize,first:Option<&str>)->Chapt
         html.push_str(&note);ebook.push_str(&note);text.push_str(&format!("{s}\n\n"));
     }
     write!(html,r#"
+<div class="listen" role="group" aria-label="Audio guide for {heading}">
+<div class="row audioTitle"><strong>Listen · {minutes} min {seconds:02} sec</strong>
+<a href="audio/{slug}.mp3" download>Download MP3</a></div>
+<audio controls preload="none" aria-label="Listen to {heading}" src="audio/{slug}.mp3"></audio>
+<div class="enhance audioOptions" hidden>
+<label>Start at question<select class="from"><option value="0">Intro</option>{options}</select></label>
+<label>Speed<select class="rate"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+<button type="button" class="playFrom">Play from here</button>
+</div>
+<p role="status" class="audioStatus"></p>
+</div>
 <div class="row actions"><a class="primary" href="{slug}.pdf" download>Download PDF · 3 pages</a>
 <a href="resident-guide.pdf#page={page}">Full PDF · page {page}</a></div>
 <details class="more"><summary>Plain text, ebook and print</summary>
