@@ -1,0 +1,97 @@
+Neglected tropical diseases
+Illness and prevention · Public Data Consoles · December 2026
+
+Question 1 of 10. Does this number mean everyone in my village needs treatment?
+Some totals count everyone living in an affected area. Others count people who need care for a particular disease.
+
+1. Find the exact disease name on your local program notice. Ask the health worker which ages and villages the program covers.
+2. If you missed registration or are unsure whether you qualify, ask for the next visit or the clinic that can check your eligibility.
+
+WHO answers about tropical diseases
+https://www.who.int/news-room/questions-and-answers/item/neglected-tropical-diseases
+
+Question 2 of 10. Did the number of people getting sick actually go up?
+A count of new cases over a year differs from a count of everyone living with an illness. One person can appear in both.
+
+1. Match the disease, district and time period on the two reports. Check whether each counts new cases, people affected or visits.
+2. If the figures count different things, ask the district health office for recent new cases before passing on a claim of a rise.
+
+WHO tropical disease data by condition
+https://www.who.int/data/gho/data/themes/neglected-tropical-diseases
+
+Question 3 of 10. Where can I find help if there is no clinic nearby?
+A national estimate can include remote villages without showing how often a health team visits them.
+
+1. Give a community health worker your village name and a nearby landmark. Ask when a visiting team can assess your concern.
+2. If there is no visit planned, ask the nearest health center about transport, a closer collection point or a phone consultation.
+
+Red Cross and Red Crescent country contacts
+https://www.ifrc.org/national-societies-directory
+
+Question 4 of 10. Does the visiting team cover my side of the district border?
+A nearby campaign may serve a different set of villages. A map of disease totals cannot tell where the team stops.
+
+1. Ask the local clinic for the team’s route, meeting place, date and the villages it accepts. Confirm the disease being covered.
+2. If your village is outside the route, ask which district handles it and get a contact or a written referral before traveling.
+
+WHO country pages and contacts
+https://www.who.int/countries
+
+Question 5 of 10. Is the treatment campaign I heard about still running?
+The worldwide estimate of people needing help covers 2024. The individual disease figures lack exact years. Neither tells you when the local team visits.
+
+1. Check the date and district on the announcement. Ask the named health center to confirm the next session and any fees.
+2. If the session ended, ask about catch-up dates or an individual visit. Save the new details with the clinic’s name.
+
+WHO guide to neglected tropical diseases
+https://www.who.int/health-topics/neglected-tropical-diseases
+
+Question 6 of 10. Should I worry about a disease reported elsewhere in my country?
+The places where a disease spreads can vary within a country. A national total cannot tell whether you were exposed.
+
+1. Look up the disease name and how it spreads. Ask the district health team which activities or places matter locally.
+2. If you have a health concern, tell a clinician where you lived or traveled and when you were there. Request an interpreter if needed.
+
+CDC overview of tropical diseases
+https://www.cdc.gov/neglected-tropical-diseases/about/index.html
+
+Question 7 of 10. What if there are no figures for where I live?
+A blank entry can mean reports are missing. A person can still ask for care when their town is absent from the figures.
+
+1. Note the disease, place and last reported year. Ask the local clinic where it sends people for assessment.
+2. If needed, ask the district office for its disease program contact. Do not wait for a chart update to seek care.
+
+WHO tropical disease data by condition
+https://www.who.int/data/gho/data/themes/neglected-tropical-diseases
+
+Question 8 of 10. Do my family and I need the same precautions?
+Different diseases spread in different ways. Sharing a home or living in one region does not establish the same exposure.
+
+1. Check the exact disease name with a health worker. Ask which precautions fit your household’s water use, work or insect exposure.
+2. If supplies are hard to get, ask which local program provides them and what you can do safely while waiting.
+
+WHO guide to neglected tropical diseases
+https://www.who.int/health-topics/neglected-tropical-diseases
+
+Question 9 of 10. Can I get care without making two long trips?
+The number of people who need care says little about travel time, transport costs or whether a clinic has supplies today.
+
+1. Ask the receiving clinic to confirm the service, hours, cost and documents required. Ask whether tests and a review can happen together.
+2. If the trip is unaffordable, ask a local outreach worker about transport support, a visiting team or a closer site taking referrals.
+
+Red Cross and Red Crescent country contacts
+https://www.ifrc.org/national-societies-directory
+
+Question 10 of 10. What should I take when another district is handling my care?
+Disease reports do not follow patients between districts. A nearby clinic may still need a referral before it can see you.
+
+1. Request a referral with the service needed, recent results and a contact for your current clinic. Keep your own copy private.
+2. Before leaving, confirm the receiving office has your referral. Ask who will share results with your home clinic and when to follow up.
+
+WHO advice on referrals and records
+https://www.who.int/campaigns/world-patient-safety-day/2026/calls-to-action-and-key-messages
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/global-ntds/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

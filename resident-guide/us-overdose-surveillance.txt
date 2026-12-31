@@ -1,0 +1,99 @@
+Overdose response and treatment
+Care and immediate support · Public Data Consoles · December 2026
+
+Suspect an overdose in the US? Call 911 now and give naloxone if available. Stay with the person until help arrives. Follow the dispatcher’s instructions.
+
+Question 1 of 10. Where can I check whether prevention services reach my community?
+National death estimates can hide differences by age and place. They cannot tell you how many people have access to support.
+
+1. Ask your health department for recent overdose figures by area and age, plus a list of local prevention programs.
+2. If a small group is missing, ask which larger area includes it. Treat a blank as unknown.
+
+USA.gov state health department contacts
+https://www.usa.gov/state-health
+
+Question 2 of 10. Does a big change between reports mean deaths jumped this month?
+This compares six monthly estimates with the six before them. Each covers a full year, so consecutive estimates share eleven months.
+
+1. Check the ending month on the CDC chart and describe each figure as a yearly estimate.
+2. For a local update, ask your health department for recent reports covering single months. Keep overlapping totals separate.
+
+CDC monthly updates on yearly overdose deaths
+https://www.cdc.gov/nchs/nvss/vsrr/drug-overdose-data.htm
+
+Question 3 of 10. How do I find help in a small town?
+National figures cannot show how many prevention or treatment programs serve each area. A town without a listing may share services with nearby towns.
+
+1. Use the federal treatment finder to search your ZIP code and a nearby town.
+2. Without internet, call SAMHSA at 1-800-662-4357 for treatment referrals. Ask which programs take new patients and whether they offer transport.
+
+SAMHSA treatment finder by location
+https://findtreatment.gov/
+
+Question 4 of 10. Can a local prevention program help me get an appointment?
+Death reports cannot show whether a local program can connect you with another service that has openings.
+
+1. Ask the program to help you call a provider and find out whether they’re taking new patients.
+2. If the first place is full, ask for another contact and write down whom to call next.
+
+SAMHSA guide to making an appointment
+https://www.samhsa.gov/find-support/health-care-or-support/how-to-set-up-an-appointment
+
+Question 5 of 10. How do I check a claim that overdose deaths rose?
+The check compares two years ending in the same month a year apart. The CDC can revise both estimates as reports arrive.
+
+1. Match the drug group, location and ending month. Use the figures labeled predicted for both years.
+2. When sharing the change, include both dates and say the counts may change. Leave out any claim about today’s risk.
+
+CDC yearly overdose comparisons and reporting notes
+https://www.cdc.gov/nchs/nvss/vsrr/drug-overdose-data.htm
+
+Question 6 of 10. Does my area follow the national trend?
+State comparisons cover all drugs together or synthetic opioids excluding methadone. New York City is reported separately from the rest of New York.
+
+1. Find your area and check whether its count rose, fell or stayed level for those same dates.
+2. If your area is missing, ask the state health office for the matching drug group and periods.
+
+CDC overdose estimates by reporting area
+https://www.cdc.gov/nchs/nvss/vsrr/drug-overdose-data.htm
+
+Question 7 of 10. Which death count should I quote if two figures differ?
+The reported count reflects records received. The predicted count adjusts for late reports about past deaths and cannot forecast future deaths.
+
+1. Copy the label, ending month and update date along with the number you quote.
+2. If the two dates differ, keep the numbers separate. The difference cannot tell you how many reports are missing.
+
+CDC explanation of delayed overdose reports
+https://www.cdc.gov/nchs/nvss/vsrr/drug-overdose-data.htm
+
+Question 8 of 10. Can I tell whether nearby overdoses share a drug source?
+Deaths can involve more than one drug. National figures leave out overdoses people survived and cannot trace a local drug supply.
+
+1. Check your health department’s recent alerts for the exact place, date and substance mentioned.
+2. If someone shares an undated warning, ask for the original notice before passing it on. Keep drug totals separate.
+
+USA.gov public health office directory
+https://www.usa.gov/state-health
+
+Question 9 of 10. What if the nearest support program is too far away?
+The reports give no travel times, hours or openings. A nearby program may be hard to reach without a car.
+
+1. Call a program and ask about closer locations, phone visits or help with transportation.
+2. For nonemergency treatment referrals, call SAMHSA at 1-800-662-4357. Ask which programs near your ZIP code offer remote appointments.
+
+SAMHSA National Helpline for local referrals
+https://www.samhsa.gov/find-help/helplines/national-helpline
+
+Question 10 of 10. Can I use a program across the county line?
+National counts cannot show where referrals go or whether a program accepts residents of another county.
+
+1. Ask the receiving program whether it serves your county, requires a referral or charges a fee.
+2. If cost or location blocks access, ask for a lower-cost program that accepts residents of your county.
+
+SAMHSA free and low-cost treatment options
+https://www.samhsa.gov/find-support/how-to-pay-for-treatment/free-or-low-cost-treatment
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/us-overdose-surveillance/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

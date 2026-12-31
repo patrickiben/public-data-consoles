@@ -1,0 +1,97 @@
+Free and low-cost clinics
+Everyday needs and costs · Public Data Consoles · December 2026
+
+Question 1 of 10. Can I use this clinic if I’m a new patient?
+Some sites serve specific groups, such as students. A nearby listing cannot confirm who may book a visit or whether the clinic takes new patients.
+
+1. Call and ask whether the clinic sees people your age, takes new patients and offers the service you need.
+2. If it cannot see you, ask for a nearby clinic with fewer restrictions and its phone number.
+
+HRSA health center finder
+https://findahealthcenter.hrsa.gov/
+
+Question 2 of 10. Which clinic is closest for the kind of visit I need?
+The health center list and volunteer map cover different types of clinics. Straight-line distance can miss a longer route by road.
+
+1. Compare places within one list. Call the closest branch to confirm the service is available at that address.
+2. If that service runs only at another branch, get its address and check the route before booking.
+
+National Association of Free and Charitable Clinics finder
+https://nafcclinics.org/find-clinic/
+
+Question 3 of 10. Where else can I look if few clinics appear?
+A short list can reflect the search distance or missing map entries. A failed search gives no count of local clinics.
+
+1. Call 211 with your ZIP code and ask for free or low-cost care within your travel range.
+2. Ask for two phone numbers so you have a second choice if the first clinic is full.
+
+United Way 211 low-cost health services
+https://211.org/get-help/healthcare-expenses
+
+Question 4 of 10. Can a clinic across town or in another county see me?
+The search stops at a set distance. Clinic service areas can cross county lines or stop short of them.
+
+1. Search the next town in the health center directory and ask a branch whether it serves your ZIP code.
+2. If it has a residency rule, ask which site covers your neighborhood and whether you need proof of address.
+
+HRSA search by town or ZIP code
+https://findahealthcenter.hrsa.gov/
+
+Question 5 of 10. How can I check whether a clinic moved or closed?
+The health center date may come from a related file. A volunteer’s edit may cover just one building. Neither confirms today’s hours.
+
+1. Call the clinic’s main number to confirm the street address, entrance and last check-in time.
+2. If the number no longer works, look up the clinic by name or ask 211 for a current contact.
+
+HRSA health center contact directory
+https://findahealthcenter.hrsa.gov/
+
+Question 6 of 10. How do I avoid booking a clinic too far away?
+The health center search can expand from 10 to 100 miles when it finds few regular sites. The volunteer map searches 15 miles.
+
+1. Check how many miles each list covers and how long the round trip would take.
+2. If every trip is too long, call 211 about a closer provider or help getting to an appointment.
+
+United Way 211 medical transportation help
+https://211.org/get-help/healthcare-expenses
+
+Question 7 of 10. What will I pay if I have no insurance?
+A health center can base fees on income. A lower fee can still leave a bill, and separate tests may cost extra.
+
+1. Ask for the visit fee, any separate charges and the papers you need to request a lower price.
+2. If you lack pay slips, ask what other proof they accept and whether someone can help you apply.
+
+HealthCare.gov community health center costs
+https://www.healthcare.gov/community-health-centers/
+
+Question 8 of 10. Could there be a free clinic missing from both lists?
+Some free clinics operate outside the federal program. Volunteers may leave prices blank, and a clinic’s name cannot confirm care is free.
+
+1. Search the free clinic directory by town or ZIP code and ask what the clinic charges for your visit.
+2. Without internet, ask a local library or 211 for the clinic number. Check whether you need an appointment.
+
+National Association of Free and Charitable Clinics directory
+https://nafcclinics.org/find-clinic/
+
+Question 9 of 10. Where do I meet a mobile clinic or get a ride?
+The nearest dot may mark a mobile clinic’s base. The van can see patients at another address on a set day.
+
+1. Ask the clinic for the next stop, arrival time and a landmark near the entrance.
+2. If that stop is hard to reach, ask about rides, another stop or visits by phone.
+
+United Way 211 appointment travel options
+https://211.org/get-help/healthcare-expenses
+
+Question 10 of 10. How do I make sure another clinic can take my referral?
+A directory lists places. It cannot send records, book the next visit or confirm that a second clinic accepts the referral.
+
+1. Ask the first clinic for the receiving office’s name and number, and who will send the referral.
+2. Call that office to confirm receipt, cost and appointment details. Request an interpreter if you need one.
+
+HRSA find the receiving health center
+https://findahealthcenter.hrsa.gov/
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/free-clinic-finder/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

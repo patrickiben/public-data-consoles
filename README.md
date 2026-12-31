@@ -58,6 +58,10 @@ Each of the 36 consoles has a summary for its own question. Open **Breakdown** t
 
 ## Ten-parameter response plans
 
+**[Resident guide](https://patrickiben.github.io/public-data-consoles/resident-guide/)** · [Full PDF](https://patrickiben.github.io/public-data-consoles/resident-guide/resident-guide.pdf) · [EPUB](https://patrickiben.github.io/public-data-consoles/resident-guide/resident-guide.epub) · [Plain text](https://patrickiben.github.io/public-data-consoles/resident-guide/resident-guide.txt)
+
+Each console links to its own topic and a three-page PDF. Use **Reading options** to change type, spacing, line length or colors, or read one question at a time. Each topic also offers large print, an ebook and plain text.
+
 Choose **View all 10 checks**, then **Find a question** to go straight to the issue you face.
 Each question explains what the information means, gives two steps and links to a service or a guide.
 For example, the Coastal plan links to Pinellas County shelter openings and gives a phone number

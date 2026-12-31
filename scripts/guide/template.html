@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Find practical steps and places to get help across 36 topics. Read at your own pace or download a guide to keep offline.">
+<title>Resident guide | Public Data Consoles</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="reader.css">
+<script defer src="reader.js"></script>
+</head>
+<body>
+<a class="skip" href="#reading">Skip to the guide</a>
+<header class="bar">
+<a href="../index.html" class="brand"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M2 4q5-2 10 1 5-3 10-1v16q-5-2-10 1-5-3-10-1zM12 5v16" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"/></svg>Public Data Consoles</a>
+<button id="toggle" hidden type="button" aria-controls="options" aria-expanded="false">Reading options</button>
+</header>
+<form id="options" hidden aria-label="Reading options" autocomplete="off">
+<div class="options">
+<label>Text size<select id="size"><option value="100">100%</option><option value="125">125%</option><option value="150">150%</option><option value="200">200%</option></select></label>
+<label>Spacing<select id="space"><option value="regular">Regular</option><option value="wide">Wider</option></select></label>
+<label>Typeface<select id="face"><option value="normal">Standard</option><option value="simple">Arial</option><option value="serif">Serif</option></select></label>
+<label>Colors<select id="colors"><option value="auto">Auto</option><option value="paper">Cream</option><option value="light">Light</option><option value="dark">Dark</option><option value="contrast">Contrast</option></select></label>
+</div>
+<div class="row"><label class="tick"><input type="checkbox" id="narrow">Shorter lines</label><label class="tick"><input type="checkbox" id="single">One question at a time</label></div>
+<div class="row"><button type="button" id="reset">Reset options</button><button type="button" id="done">Done</button></div>
+</form>
+<main id="reading" tabindex="-1">
+<div id="topics" tabindex="-1">
+<div class="intro">
+<div><h1>Resident guide</h1><p>Choose a topic for practical steps, places to get help and a three-page guide to keep offline.</p></div>
+<div class="downloads"><a class="primary" download href="resident-guide.pdf">Download full PDF · 109 pages</a>
+<div class="row"><a download href="resident-guide.epub">Full ebook (EPUB)</a><a download href="resident-guide.txt">Full plain text</a></div></div>
+</div>
+<p class="urgent">In immediate danger, contact local emergency services as soon as it is safe. Follow current official instructions. This guide contains no live alerts or service availability.</p>
+<div class="search" hidden><label for="term">Find a topic or question</label><div class="row"><input type="search" id="term" autocomplete="off" spellcheck="false" placeholder="Try a word like shelter"><button id="clear" type="button">Clear</button></div><span id="match" role="status"></span></div>
+<nav class="groups" aria-label="Guide topics">
+@DIRECTORY@
+</nav>
+<p>Use the ebook with a reading app to change the layout or listen with text-to-speech. The plain text works with a text editor or braille display. Downloads can leave a record on your device.</p>
+<a href="../response-plans/guide.html">How the console checks work</a>
+</div>
+@TOPICS@
+</main>
+</body>
+</html>

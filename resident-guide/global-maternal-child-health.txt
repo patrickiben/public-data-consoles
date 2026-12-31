@@ -1,0 +1,97 @@
+Pregnancy, newborns and children
+Family and community health · Public Data Consoles · December 2026
+
+Question 1 of 10. Does this figure cover pregnant people, newborns or older children?
+The comparison counts all residents. Two groups with similar populations may have very different numbers of pregnancies, births or young children.
+
+1. Check which stage of pregnancy or age the report covers. Ask a midwife which local service handles your question.
+2. If you have a concern now, contact the maternity or child health team directly instead of waiting for another report.
+
+UNICEF pregnancy guide for families
+https://www.unicef.org/parenting/pregnancy-milestones
+
+Question 2 of 10. Do two different figures mean one place offers better maternity care?
+The comparison gives each country equal weight. A first pregnancy visit and having a trained worker at birth describe different parts of care.
+
+1. Ask the maternity office what care it offers during pregnancy, at birth and after going home.
+2. For any service elsewhere, get the location, who books it and what fees to expect before planning the trip.
+
+UNFPA guide to maternal health services
+https://www.unfpa.org/maternal-health
+
+Question 3 of 10. How can I find pregnancy care if the hospital is far away?
+Country groups can have similar numbers of residents per square kilometer but very different distances between families and maternity services.
+
+1. Ask a community health worker where the nearest maternity team sees patients and when it visits your area.
+2. If the journey is difficult, request a local appointment or ask which visits can be arranged closer to home.
+
+IPPF member organizations by country
+https://www.ippf.org/about-us/member-associations
+
+Question 4 of 10. Who arranges the first check after we bring our baby home?
+A national figure cannot confirm whether the maternity team has contacted a local clinic about the parent or baby.
+
+1. Before leaving, ask who will check each of you, where and when. Get a number for questions between visits.
+2. If an expected call does not come, contact the maternity unit and ask it to confirm the arrangements.
+
+WHO guide to care after childbirth
+https://www.who.int/news/item/30-03-2022-who-urges-quality-care-for-women-and-newborns-in-critical-first-weeks-after-childbirth
+
+Question 5 of 10. Is the maternity unit still open at night?
+Country and world reports can cover different years. Neither date confirms which entrance is open or which team is on duty tonight.
+
+1. While planning, call the unit to confirm its current overnight number, entrance and arrangements if the unit is full.
+2. Save the details on paper as well as your phone. For immediate danger, call local emergency services.
+
+WHO maternal care information
+https://www.who.int/health-topics/maternal-health
+
+Question 6 of 10. Can a good country result hide problems at a local maternity unit?
+The country's figure may look different beside the world and beside countries with similar incomes. Neither comparison explains how one unit treats families.
+
+1. Ask the unit about privacy, language support and whether a person you choose can come with you.
+2. If arrangements are unclear, ask to speak with the lead midwife or patient support team before your planned visit.
+
+WHO patient safety rights charter
+https://www.who.int/publications/i/item/9789240093249
+
+Question 7 of 10. How can I register a birth that happened outside a hospital?
+Reports may estimate births missing from official records. An estimate cannot show that an individual birth has been registered.
+
+1. Ask the local birth registration office which documents or witnesses it accepts for births outside a hospital.
+2. If paperwork is missing, ask a community worker to help you contact the registrar and check the next step.
+
+UNICEF birth registration information
+https://www.unicef.org/stories/birth-registration
+
+Question 8 of 10. What if travel costs keep us from making follow-up visits?
+National figures cannot show which families missed visits because of travel costs or what happened to them afterward.
+
+1. Tell the clinic which trip you cannot make. Ask about transport help, a visiting nurse or appointments on the same day.
+2. If those options are unavailable, ask a local relief group about family transport and confirm arrangements with the clinic.
+
+IFRC Red Cross and Red Crescent contacts
+https://www.ifrc.org/national-societies-directory
+
+Question 9 of 10. Where should we go if the usual child health clinic is closed?
+The figures cannot map travel time to an open service or tell which sites see newborns and which see older children.
+
+1. Ask your child's clinic for its after-hours contact and the nearest service for your child's age.
+2. Keep the address and a backup route handy. If a child is in immediate danger, call local emergency services.
+
+UNICEF child health information
+https://www.unicef.org/parenting/health
+
+Question 10 of 10. Who will update us if a parent or baby moves to another hospital?
+National reports cannot follow a transfer or tell you which team takes over in another district.
+
+1. Ask for the receiving unit's name, main phone number and the person who will coordinate updates.
+2. Agree on who can receive private information. Ask the sending team how the next team will confirm that records arrived.
+
+WHO advice for patients and families
+https://www.who.int/campaigns/world-patient-safety-day/2023/practical-advice-for-stakeholders
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/global-maternal-child-health/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

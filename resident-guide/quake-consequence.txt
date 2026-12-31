@@ -1,0 +1,99 @@
+After an earthquake
+Emergencies and local hazards · Public Data Consoles · December 2026
+
+If shaking starts indoors, drop, cover and hold on. If you use a wheelchair, lock the wheels and protect your head and neck. Stay out of damaged buildings.
+
+Question 1 of 10. Who should I check on first after the shaking stops?
+A country’s share of people exposed can change when we count only stronger shaking. The map cannot tell who is hurt.
+
+1. Once you are safe, text someone who lives alone or needs help moving. Ask where they are and whether they need help.
+2. If someone reports immediate danger, contact local emergency services with their location. Stay clear of damaged buildings.
+
+CDC safety after an earthquake
+https://www.cdc.gov/earthquakes/safety/stay-safe-after-an-earthquake.html
+
+Question 2 of 10. Can I still get care if the power is out?
+Hospitals and utilities can feel different levels of shaking. A dot on this map cannot confirm a clinic has power or is taking patients.
+
+1. For urgent danger, call local emergency services. For a scheduled visit, call the clinic before leaving and name the service you need.
+2. If it is closed, ask which clinic is taking its patients. In the US, call 211 for help locating services.
+
+United Way 211 local help in the US
+https://www.211.org/
+
+Question 3 of 10. What if my neighborhood has no services on the map?
+The map covers some clinics, hospitals and utilities. It leaves out shelters and cannot confirm which services are open.
+
+1. Use the country directory to find your local Red Cross or Red Crescent. Ask which help point serves your neighborhood today.
+2. If you cannot get online, listen to local radio for an announced location and opening time. Confirm access before traveling.
+
+Red Cross and Red Crescent country contacts
+https://www.ifrc.org/national-societies-directory
+
+Question 4 of 10. Where can I go if I cannot get home?
+Nearby buildings can face different road closures. Dots clustered on a map cannot show a passable route or an open shelter.
+
+1. Check the local shelter list and road closures together. Confirm space, wheelchair access and any pet arrangements before you leave.
+2. If your route is blocked, follow official detours. Ask local emergency management for an accessible pickup point instead of crossing debris.
+
+American Red Cross open shelters in the US
+https://www.redcross.org/get-help/disaster-relief-and-recovery-services/find-an-open-shelter.html
+
+Question 5 of 10. Is it safe to go back inside if my building looks fine?
+A small change in the shaking estimate can move a building off the highlighted list. Hidden damage can still make entry dangerous.
+
+1. Stay out of damaged buildings until authorities clear them. Check the entrance for posted restrictions from a safe distance.
+2. If you cannot confirm entry is allowed, contact the local building department or shelter desk for a safe place to wait.
+
+CDC safety after an earthquake
+https://www.cdc.gov/earthquakes/safety/stay-safe-after-an-earthquake.html
+
+Question 6 of 10. Does a shorter list mean fewer buildings were damaged?
+A stricter test leaves some sites off the list even though the shaking was the same. The test cannot replace a building inspection.
+
+1. Check the event time and location against the quake you felt. Use local closure notices for the specific building or road.
+2. If shaking starts again indoors, drop, cover and hold on. If you use a wheelchair, lock the wheels and protect your head and neck.
+
+CDC earthquake safety during shaking
+https://www.cdc.gov/earthquakes/safety/stay-safe-during-an-earthquake.html
+
+Question 7 of 10. The lights are back. Can I use the tap water?
+Power and water systems can fail and recover at different times. The map cannot tell whether a water warning has ended.
+
+1. Find your water supplier on a bill. Check your street against its latest drinking water notice and follow the instructions for that notice.
+2. If the notice is unclear, ask the supplier about drinking, cooking and washing separately. Boiling cannot remove every hazard.
+
+CDC guide to drinking water notices
+https://www.cdc.gov/water-emergency/about/drinking-water-advisories-an-overview.html
+
+Question 8 of 10. Does a low exposure estimate mean I can wait near the coast?
+The estimate gives stronger shaking more weight. It cannot tell whether a tsunami is coming or how quickly water could arrive.
+
+1. Protect yourself during shaking. At the water’s edge, move to high ground or inland as soon as you can safely move.
+2. In low coastal areas, do the same after strong or long shaking without waiting for an alert. Wait for official clearance before returning.
+
+National Weather Service tsunami safety
+https://www.weather.gov/safety/tsunami-during
+
+Question 9 of 10. My home has power. What if a service I need loses it?
+A power failure elsewhere can interrupt a pharmacy, lift or medical supply delivery even when your own lights stay on.
+
+1. Call the supplier with your next delivery time. Ask where to collect supplies if the usual site closes and who can deliver instead.
+2. If essential medical equipment loses power and you are in immediate danger, call local emergency services. Tell them which device stopped.
+
+Red Cross power outage guide
+https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/power-outage.html
+
+Question 10 of 10. How can I find out which streets still have service?
+Your building and the next block can use different lines. The shaking map cannot tell which line supplies either address.
+
+1. Find the outage number on your bill. Report the nearest intersection, what stopped working and when. Ask for a reference number.
+2. If the utility has no update, check local emergency notices for water pickup, charging points or shelter. Confirm the address before traveling.
+
+US state emergency offices on USA.gov
+https://www.usa.gov/state-emergency-management
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/quake-consequence/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

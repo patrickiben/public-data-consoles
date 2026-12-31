@@ -1,0 +1,97 @@
+Electricity and power outages
+Environment and livelihoods · Public Data Consoles · December 2026
+
+Question 1 of 10. Does a busy grid region mean lots of homes lost power?
+This compares how much power regions used in the same hour. A big factory and many homes can use similar amounts.
+
+1. Find your region on the federal grid monitor and note the hour beside its demand figure.
+2. For outages, check your provider’s customer report for your address. Ask how many customers have lost service in your area.
+
+US Energy Information Administration hourly grid monitor
+https://www.eia.gov/electricity/gridmonitor/
+
+Question 2 of 10. Did power use rise or fall in my region between reports?
+This compares two days of hourly demand. The overview shows the largest difference it can measure, which may come from another region.
+
+1. Find your own region’s demand chart and compare the two dates at the same hour.
+2. If a day is missing, check the report date again later. Use local utility notices for decisions today.
+
+EIA regional electricity demand charts
+https://www.eia.gov/electricity/gridmonitor/
+
+Question 3 of 10. Which company should I call about power at my address?
+A dot on the grid map stands for a region. It cannot tell which company maintains the wires on your street.
+
+1. Find the outage number on your electric bill and save it under your service address.
+2. If someone else pays the bill, ask them for the number. Avoid callback numbers in unexpected messages.
+
+Federal Trade Commission utility contact and scam guidance
+https://consumer.ftc.gov/articles/scammers-pretend-be-your-utility-company
+
+Question 4 of 10. Can the power map tell when my street will reconnect?
+Power exchanged between regions cannot show which local lines are out, which ones still work or when repairs will finish.
+
+1. Report an outage to your own utility. Give your service address and the time you first noticed it.
+2. Save the report number and ask when to check back. Listen to local radio if phone updates stop.
+
+Energy Department outage update guide
+https://www.energy.gov/ceser/staying-informed
+
+Question 5 of 10. Does a missed forecast mean a power cut is coming?
+This compares actual use with a prediction made the day before for that same hour. A difference alone cannot predict outages.
+
+1. Check that the dates and hours match before sharing a claim that power use exceeded the forecast.
+2. Look for an official notice from your utility naming the area and time of any planned cut.
+
+EIA guide to power demand and forecasts
+https://www.eia.gov/electricity/930-content/about.html
+
+Question 6 of 10. Does a record day mean the grid has run out of power?
+This compares the latest use with peaks over one, three or seven days when available. None of those peaks tells how much power remains available.
+
+1. Check which days the comparison includes. Label any figure you share with that period and region.
+2. If a post claims a shortage, look for an operator notice that states what customers should do.
+
+EIA hourly power reports and history
+https://www.eia.gov/electricity/gridmonitor/
+
+Question 7 of 10. Should I rely on a neighbor’s outage notice?
+Grid reports cannot tell whether two utilities share equipment or whether a problem in one region affects the next.
+
+1. Check the sender, company name, service area and time on any notice someone forwards.
+2. Call the number on your bill to verify an unexpected shutoff message. Never pay through an unsolicited link.
+
+FTC guide to checking utility messages
+https://consumer.ftc.gov/articles/scammers-pretend-be-your-utility-company
+
+Question 8 of 10. What should I prepare if demand stays high?
+One busy hour cannot tell how services would hold up through several days of heavy use.
+
+1. List the essentials that need electricity at home. For powered medical devices, ask the supplier how long backup power will last.
+2. Arrange an accessible place with power and a ride there before an outage. Keep the address and numbers on paper.
+
+American Red Cross power outage checklist
+https://www.redcross.org/get-help/how-to-prepare-for-emergencies/types-of-emergencies/power-outage.html
+
+Question 9 of 10. How can I get a warning for my own street?
+A home near a busy power line may use a different line. Regional totals cannot tell which homes face an outage.
+
+1. Ask your utility how to sign up for outage alerts tied to your service address.
+2. If text alerts are unavailable, ask about phone updates and write down the outage line where everyone can find it.
+
+Energy Department ways to get outage updates
+https://www.energy.gov/ceser/staying-informed
+
+Question 10 of 10. Should I cut back on power when my region imports it?
+This checks whether a region received more electricity than it sent out that hour. Routine imports alone do not mean a shortage.
+
+1. Check your utility’s current notices for an actual request to reduce use and the hours it covers.
+2. If an appeal names a different region, ask your utility whether your service area is included.
+
+EIA explanation of power exchanged between regions
+https://www.eia.gov/electricity/930-content/about.html
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/us-grid-strain/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

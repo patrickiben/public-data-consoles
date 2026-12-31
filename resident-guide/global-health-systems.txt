@@ -1,0 +1,97 @@
+Health services and coverage
+Family and community health · Public Data Consoles · December 2026
+
+Question 1 of 10. Does the number of hospital beds tell me if I can get one?
+The two country groups count residents of all ages. Beds per person cannot tell you which beds have staff or who can use them.
+
+1. For a planned stay, ask the hospital which unit will admit you and who confirms the date.
+2. If the unit is full, ask the booking team about other sites and how it will tell you about changes.
+
+WHO guide to health service quality
+https://www.who.int/news-room/fact-sheets/detail/quality-health-services
+
+Question 2 of 10. Why might I still get a bill where health spending is high?
+Each country counts once when comparing spending across income groups. Money spent by a health system can include payments families make themselves.
+
+1. Ask for a written estimate that separates the visit, tests, supplies and the part you must pay.
+2. Ask the payment office which costs it covers and whether help is available before you agree to a planned visit.
+
+WHO guide to paying for health care
+https://www.who.int/health-topics/health-financing
+
+Question 3 of 10. Can I find a nurse or midwife closer to home?
+Similar numbers of residents per square kilometer across country groups can hide towns where most staff work in one hospital.
+
+1. Call the district health office and ask which days a nurse or midwife sees people near your home.
+2. If no clinic is nearby, request the next mobile clinic date and ask whether you need to reserve a place.
+
+WHO guide to health workers
+https://www.who.int/health-topics/health-workforce
+
+Question 4 of 10. What if the hospital says it never received my clinic's request?
+Counting beds and workers cannot tell you whether two offices share records or whether a referral reached the right team.
+
+1. Ask the clinic for the date sent, the receiving department and a reference number if available.
+2. Call the hospital's official number to confirm receipt. If anything is missing, ask the two offices to arrange a secure transfer.
+
+WHO practical advice for patients
+https://www.who.int/campaigns/world-patient-safety-day/2023/practical-advice-for-stakeholders
+
+Question 5 of 10. How do I check that a listed service still runs?
+The newest country and world reports can cover different years. Even matching dates cannot confirm today's staff, fees or hours.
+
+1. Use the facility's official phone number to confirm that the exact service runs on your planned day.
+2. If nobody answers, ask the local health office for a current schedule or a second location before paying for travel.
+
+WHO country office directory
+https://www.who.int/countries
+
+Question 6 of 10. Does spending more than similar countries mean I will get better care?
+A country can spend more than its income group and less than the world figure. Neither comparison measures what happens during your visit.
+
+1. Ask the service who will explain your options, answer questions and follow up after the visit.
+2. If the answers conflict, ask the patient support office for a written plan in a language you understand.
+
+WHO patient safety rights charter
+https://www.who.int/publications/i/item/9789240093249
+
+Question 7 of 10. Does the clinic have someone trained to provide the service I need?
+Reports may count beds without staff or workers who split time between sites. An estimate cannot confirm an open appointment.
+
+1. Ask for the next time a trained worker is available for the service you need, including any walk-in hours.
+2. If the wait changes, request a call about cancellations and ask which nearby service also accepts new patients.
+
+WHO guide to primary care
+https://www.who.int/news-room/fact-sheets/detail/primary-health-care
+
+Question 8 of 10. What can I do if I cannot afford the next visit?
+National spending figures cannot tell how often fees lead families to miss care or what financial help you can get.
+
+1. Tell the clinic cost is a barrier. Ask for the name of the person who handles reduced fees or payment plans.
+2. Request the application, documents needed and decision date. If you cannot apply online, ask for a paper form or in-person help.
+
+WHO guide to health coverage
+https://www.who.int/health-topics/universal-health-coverage
+
+Question 9 of 10. How do I arrange a visit if I need an accessible ride?
+The report cannot show the full trip from your door to a staffed clinic, including steps, lifts and the return journey.
+
+1. Ask the clinic for an accessible entrance, drop-off point and likely finish time before booking a ride.
+2. If transport is unavailable, ask about a closer site, a community driver or a visit by phone.
+
+WHO information on disability and access
+https://www.who.int/news-room/fact-sheets/detail/disability-and-health
+
+Question 10 of 10. Will the same payment rules apply at a hospital in another district?
+Country totals cannot track money or referrals between districts. A referral alone may leave payment questions open.
+
+1. Ask the receiving hospital and the office paying for care whether you need written approval before a planned visit.
+2. Get the answer in writing. If the offices disagree, request a joint call and keep the reference numbers.
+
+WHO guide to paying for health care
+https://www.who.int/health-topics/health-financing
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/global-health-systems/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

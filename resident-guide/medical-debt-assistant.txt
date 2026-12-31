@@ -1,0 +1,97 @@
+Medical bills and debt
+Everyday needs and costs · Public Data Consoles · December 2026
+
+Question 1 of 10. Is this a bill, an insurance statement or a collection notice?
+A provider lists charges, an insurer explains coverage and a collector may ask for payment. This guide cannot check which document you received.
+
+1. Look at the sender, service date and whether the document asks for payment. Keep account details private.
+2. If the sender is unfamiliar, contact the provider through its official number to ask who handles billing.
+
+CMS guide to reading a medical bill
+https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/get-help/guides-resources/how-read-your-bill
+
+Question 2 of 10. Was I charged twice or billed for care I never received?
+One visit can lead to separate bills from a hospital and a clinician. Similar dates or names alone cannot tell you whether a charge repeats.
+
+1. Ask for a bill listing each service, provider, date and price. Compare those lines with your records.
+2. Mark any mismatch and ask the billing office to explain it in writing or send a corrected bill.
+
+CMS medical bill error checklist
+https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/get-help/guides-resources/check-your-bill-errors
+
+Question 3 of 10. Where can I ask for a lower hospital bill?
+A hospital may offer financial help based on income or other rules. A directory cannot decide whether you qualify.
+
+1. Call the hospital’s main number and ask for financial assistance or charity care. Request an interpreter if needed.
+2. Ask for a paper application, the due date and a list of documents. Ask what to do if something is missing.
+
+CMS hospital financial assistance guide
+https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/get-help/guides-resources/apply-financial-assistance
+
+Question 4 of 10. Who do I call if the balance looks wrong?
+The provider can check charges. Your insurer can explain what it covered. A collector may have a separate record of the balance.
+
+1. Call the provider’s published number about charges or the number on your insurance card about coverage.
+2. If a collector contacted you, verify its name and mailing address independently before sharing any account information.
+
+Consumer Financial Protection Bureau collector contact guide
+https://www.consumerfinance.gov/ask-cfpb/what-should-i-do-when-a-debt-collector-contacts-me-en-1695/
+
+Question 5 of 10. What should I do first if a notice has a deadline?
+The dates on your papers matter. This guide cannot calculate a deadline or extend the time to respond to a court.
+
+1. Find the reply date, court name and instructions on the original papers. If you received court papers, seek legal help promptly.
+2. Respond by the deadline on court papers even if you are disputing the bill. Keep copies and proof of filing.
+
+CFPB guide to a debt collection lawsuit
+https://www.consumerfinance.gov/ask-cfpb/what-should-i-do-if-im-sued-by-a-debt-collector-or-creditor-en-334/
+
+Question 6 of 10. How do I check which rules cover my bill?
+The federal process for some bills above a written estimate has limits. A difference of $400 alone cannot tell you whether you qualify.
+
+1. Find the written estimate, first bill and insurance details privately. Check the full federal rules and dates for that provider.
+2. If the federal process does not fit, ask your state consumer office or legal aid about local options.
+
+CMS medical bill dispute eligibility
+https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/get-help/dispute-bill
+
+Question 7 of 10. How did the office calculate what I still owe?
+A sample bill cannot show whether your insurer paid, a discount went through or your own payments reached the right account.
+
+1. Ask for a written balance showing the original charges, discounts, insurance payments and your payments separately.
+2. Compare the dates with your receipts. Ask for a review of missing credits and a written answer.
+
+CMS guide to checking medical charges
+https://www.cms.gov/initiatives/your-patient-rights/medical-bill-rights/get-help/guides-resources/check-your-bill-errors
+
+Question 8 of 10. Which sample letter fits the notice in front of me?
+A request for proof from a collector serves a different purpose than a hospital aid application. A sample letter cannot answer court papers.
+
+1. Check the recipient and purpose against the consumer bureau’s samples. Remove statements that do not match your records.
+2. Keep a copy and proof of delivery. If you received court papers, get legal help promptly about the required response.
+
+Consumer Financial Protection Bureau sample collection letters
+https://www.consumerfinance.gov/ask-cfpb/what-should-i-do-when-a-debt-collector-contacts-me-en-1695/
+
+Question 9 of 10. What if nobody replies or a court date is near?
+A billing review or a complaint cannot guarantee more time to answer a lawsuit. Waiting for a callback could leave you short of time.
+
+1. Contact local legal aid promptly about court papers or deadlines. Mention the earliest date first and ask about free help.
+2. Respond by the deadline on court papers. If legal aid is full, ask the court about filing instructions and its self-help desk.
+
+Legal Services Corporation local legal aid finder
+https://www.lsc.gov/about-lsc/what-legal-aid/i-need-legal-help
+
+Question 10 of 10. How can I send proof without exposing private details?
+A bill can reveal health and account information. This public checklist cannot send your records or confirm who has received them.
+
+1. Verify the office independently and ask which pages it needs and whether it offers a secure upload or mailing address.
+2. Send only the requested records through the verified channel. Keep your originals and ask for confirmation of receipt.
+
+Consumer Financial Protection Bureau collector identity checks
+https://www.consumerfinance.gov/ask-cfpb/what-should-i-do-when-a-debt-collector-contacts-me-en-1695/
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/medical-debt-assistant/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

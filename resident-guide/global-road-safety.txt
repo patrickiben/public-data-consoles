@@ -1,0 +1,97 @@
+Road safety and reporting hazards
+Environment and livelihoods · Public Data Consoles · December 2026
+
+Question 1 of 10. Does a road death rate tell me how risky my commute is?
+Both country groups count residents. That leaves out how often people travel, how far they go and whether they walk, cycle or drive.
+
+1. Ask your road authority for recent safety information on the route and the way you travel.
+2. If it only publishes totals, request a review of the specific junction, crossing or bus stop that concerns you.
+
+WHO guide to road traffic risks
+https://www.who.int/news-room/fact-sheets/detail/road-traffic-injuries
+
+Question 2 of 10. Why do two reports give such different figures for road deaths?
+Each country counts equally. One figure counts road deaths per 100,000 people. The other shows the share of all deaths caused by any injury.
+
+1. Look for “road traffic” in the report. Match the year and unit before comparing two places.
+2. Before repeating a claim about your town, ask the road office for its local crash report and the dates covered.
+
+WHO road safety country profiles
+https://www.who.int/teams/social-determinants-of-health/safety-and-mobility/global-status-report-on-road-safety-2023
+
+Question 3 of 10. How can I choose a walking route to school?
+People per square kilometer tells you little about the traffic outside a school. Two nearby roads can have very different crossings.
+
+1. Ask the school which routes have footpaths, supervised crossings or walking groups at arrival and closing times.
+2. Try the route together in advance. If a crossing is blocked, ask the school to identify an alternative.
+
+UNICEF road safety tips for families
+https://www.unicef.org/parenting/safety/road-safety-tips
+
+Question 4 of 10. Who should I call if a crash blocks the road?
+National figures cannot show which road crews and emergency teams are responding or whether they know an entrance is blocked.
+
+1. For immediate danger or injury, contact local emergency services from a safe place. Give the road, direction and nearest landmark.
+2. For a blockage without immediate danger, call the road authority’s traffic line. Give the nearest junction and direction of travel.
+
+IFRC first aid resources and training
+https://www.ifrc.org/our-work/health-and-care/first-aid
+
+Question 5 of 10. How do I find out whether a road is open today?
+The latest country and world reports can cover different years. Even matching dates say nothing about today's closures, flooding or repairs.
+
+1. Check the road authority's latest notice for the road number, direction, time and any official detour before leaving.
+2. Without internet, call the local transport office or listen to road bulletins. Follow posted closures if older directions disagree.
+
+WMO official severe weather warnings
+https://severeweather.wmo.int/
+
+Question 6 of 10. Does a good national ranking make this road a good choice?
+A country can look better beside the world figure and worse beside countries with similar incomes. Neither comparison rates a specific road.
+
+1. Check whether a local road safety review covers your stretch and the way you use it.
+2. If no review is available, ask the transport office about known hazards and current route advice before your trip.
+
+iRAP road assessments and country contacts
+https://irap.org/where-we-work/browse-by-country/
+
+Question 7 of 10. Can I report a dangerous crossing even if nobody was hurt?
+Police and hospital records can miss close calls. A blank crash record cannot show whether people have trouble crossing.
+
+1. Use the road authority's nonurgent reporting line. Describe the crossing, time and problem without naming people or entering traffic.
+2. Ask for a reference number and a reply date. Keep a copy to follow up if the problem continues.
+
+WHO road safety information
+https://www.who.int/health-topics/road-safety
+
+Question 8 of 10. How do I ask for a safer crossing near a bus stop?
+The figures cannot link crashes at one stop to traffic speed, blocked views or the distance to a crossing.
+
+1. Ask the road office to inspect the stop at the time people board. Explain what makes the crossing difficult.
+2. Invite the bus operator or school to support the request. Ask when residents can see the findings.
+
+iRAP road safety program contacts
+https://irap.org/where-we-work/browse-by-country/
+
+Question 9 of 10. How can I prepare for an emergency on a remote road?
+Country figures cannot tell you how long help will take or where phone coverage ends. Emergency number directories can be out of date.
+
+1. Before leaving, confirm the emergency number with local authorities and save the route and key landmarks offline.
+2. Tell someone your route and expected arrival. Ask a local travel office where to reach help if phone coverage ends.
+
+ITU emergency number directory by country
+https://www.itu.int/net/itu-t/inrdb/e129_important_numbers.aspx
+
+Question 10 of 10. Where do I report a damaged road that crosses district lines?
+Country totals cannot trace traffic or responsibility across district boundaries. The nearest town may share the road with another authority.
+
+1. For a nonurgent problem, give the road office the route number, direction and nearest junction. Ask which team maintains that stretch.
+2. If another district handles it, request the correct contact and check that the report arrived there.
+
+FIA national motoring club directory
+https://www.fia.com/members
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/global-road-safety/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

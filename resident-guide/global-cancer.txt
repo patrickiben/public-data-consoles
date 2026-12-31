@@ -1,0 +1,97 @@
+Cancer care and appointments
+Illness and prevention · Public Data Consoles · December 2026
+
+Question 1 of 10. Does this cancer figure include people my age?
+A country total includes people of different ages. A common cancer overall may be uncommon in your age group.
+
+1. Check the year, cancer type and age range on the fact sheet. An all-ages total cannot answer for your age group.
+2. If you want to know about screening, bring your age and family history to a clinician and ask which guidance applies to you.
+
+Global Cancer Observatory country fact sheets
+https://gco.iarc.who.int/today/en/fact-sheets-populations
+
+Question 2 of 10. Can these numbers tell me how long a person might live?
+People who died in one year may have been diagnosed years earlier. Dividing deaths by new cases cannot tell you an individual’s outlook.
+
+1. Ask the care team how the exact cancer type, stage and treatment options affect the outlook. Say how much detail you want.
+2. If a percentage is hard to picture, ask how many out of 100 similar people it describes and over how many years.
+
+National Cancer Institute guide to survival figures
+https://www.cancer.gov/about-cancer/diagnosis-staging/prognosis
+
+Question 3 of 10. How do I find the right place for a test?
+A high case count does not tell you where a specific scan, examination or biopsy is offered.
+
+1. Ask the referring clinic for the exact test name, whether a referral is required and where the test is available.
+2. Call the site before traveling. If it cannot do the test, ask for another site and have the referral redirected.
+
+National Cancer Institute guide to finding care
+https://www.cancer.gov/about-cancer/managing-care/finding-cancer-care
+
+Question 4 of 10. What if the cancer center never calls me back?
+A referral can be delayed between offices. The map cannot confirm an appointment or tell you which records arrived.
+
+1. Call the receiving office with the referral date. Ask whether it has the referral, test reports and images needed to schedule you.
+2. If anything is missing, give the referring clinic the receiving office’s secure contact details. Agree who will call you back and when.
+
+National Cancer Institute questions for your appointment
+https://www.cancer.gov/about-cancer/diagnosis-staging/questions
+
+Question 5 of 10. What can I do about a long wait for an appointment?
+The 2022 figures are estimates. They cannot show this week’s waiting list or how quickly you need care.
+
+1. Tell your referring clinician the first available date. Ask whether that timing is appropriate for your situation.
+2. If you need an earlier review, ask about another center or a cancellation list. Ask whom to contact if symptoms change.
+
+US National Cancer Institute information service
+https://www.cancer.gov/contact
+
+Question 6 of 10. Why does my local report differ from the country total?
+A cancer registry may cover only part of a country. It may also count a different mix of ages or years.
+
+1. Find the registry’s coverage area and years. Match the cancer type, age group and size of population before comparing rates.
+2. If your town is missing, request the nearest published regional figure from the registry. Keep the region’s name with the number.
+
+Global Cancer Observatory data sources by country
+https://gco.iarc.who.int/today/en/data-sources-methods
+
+Question 7 of 10. Does an estimated case count mean I have cancer?
+Researchers fill gaps in records to estimate how many people were diagnosed. Only your own medical evaluation can answer a personal concern.
+
+1. Write down your concern, when it began and any previous tests. Bring that list to a clinician.
+2. If you are waiting on a test, ask who will explain the result and what to do if you hear nothing by then.
+
+National Cancer Institute questions for your appointment
+https://www.cancer.gov/about-cancer/diagnosis-staging/questions
+
+Question 8 of 10. Several neighbors have cancer. Where can we raise a concern?
+A cluster of diagnoses can have several explanations. Totals alone cannot identify a cause or show that people shared an exposure.
+
+1. Contact your local public health department. Describe the area, approximate years and types of cancer without posting anyone’s medical details.
+2. Ask which office investigates unusual patterns and how to submit information privately. Request a contact for follow-up.
+
+National Cancer Institute guide to cancer clusters
+https://www.cancer.gov/about-cancer/causes-prevention/risk/substances/cancer-clusters-fact-sheet
+
+Question 9 of 10. How do I get to treatment if I cannot drive?
+Distance on a map leaves out repeated visits, travel costs and whether someone needs to come home with you.
+
+1. Give the clinic social worker your visit dates, pickup area and accessibility needs. Ask how far ahead to book a ride.
+2. If no ride is available, ask about travel assistance or a closer treatment site. Confirm the trip home before the visit.
+
+American Cancer Society rides in the US
+https://www.cancer.org/support-programs-and-services/road-to-recovery.html
+
+Question 10 of 10. How do I keep two care teams in touch?
+A transfer to a new hospital can leave records or follow-up appointments split between offices.
+
+1. Ask for a written treatment summary, medicine list, upcoming test dates and a named contact at each center.
+2. Have the new team confirm it received the records. If the plans differ, ask the two teams to agree on one written schedule.
+
+National Cancer Institute guide to finding care
+https://www.cancer.gov/about-cancer/managing-care/finding-cancer-care
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/global-cancer/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

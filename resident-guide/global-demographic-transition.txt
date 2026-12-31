@@ -1,0 +1,97 @@
+Childcare and support for older adults
+Family and community health · Public Data Consoles · December 2026
+
+Question 1 of 10. Does a growing population mean we need more childcare or home visits?
+The two groups count residents of every age. Places with similar totals can have very different numbers of young children and older adults.
+
+1. Ask the council how many children or older people live in the area your service covers.
+2. Ask the service how many are waiting and whether people without internet can join the list by phone.
+
+UNFPA population by country and age
+https://www.unfpa.org/data/world-population-dashboard
+
+Question 2 of 10. Does an older population mean more people need daily help?
+Each country counts equally when comparing age patterns across income groups. Age alone cannot tell you who needs help with meals, shopping or travel.
+
+1. Ask a community center which daily tasks residents request help with and whether support depends on age or need.
+2. If a relative wants help, ask them which task matters most before requesting a visit.
+
+WHO guide to ageing and health
+https://www.who.int/news-room/fact-sheets/detail/ageing-and-health
+
+Question 3 of 10. How can I reach a community center without a car?
+People per square kilometer is an average across each country group. It can hide villages with a long walk to the nearest bus.
+
+1. Call the center for the nearest stop, walking distance and last return bus after the activity.
+2. If the trip is too long, ask whether a neighborhood group runs a shared ride or a closer meeting.
+
+WHO directory of age-friendly communities
+https://extranet.who.int/agefriendlyworld/network/
+
+Question 4 of 10. Who can arrange help at home after a hospital visit?
+Country age figures cannot show whether hospital staff and local care workers share a plan for the first days at home.
+
+1. Ask the hospital team who will contact the home support service and when to expect a call.
+2. Get a name and phone number before leaving. If arrangements fall through, ask an older people's group about local support.
+
+HelpAge network of local organizations
+https://www.helpage.org/global-network/
+
+Question 5 of 10. Can my child still get a childcare place this month?
+National and world figures can cover different years. Neither date tells you whether local places have opened since the last report.
+
+1. Ask the provider how long new applicants wait now, when it last checked and how to apply.
+2. If places are full, request the next review date and the name of a nearby service taking inquiries.
+
+UNICEF guide to child care
+https://www.unicef.org/parenting/child-care
+
+Question 6 of 10. Does our town need different services from the country as a whole?
+Comparing the country with the world or its income group can change how unusual its age mix looks. Neither comparison describes your town.
+
+1. Ask the council for a local breakdown by age and a list of services residents have requested.
+2. Take one unmet need to a community meeting. Ask who can consider it and when residents can expect a reply.
+
+WHO age-friendly community network
+https://extranet.who.int/agefriendlyworld/network/
+
+Question 7 of 10. What if our household moved after the last census?
+Population estimates may miss recent moves, shared homes or people without a fixed address. A low count can hide demand for services.
+
+1. Ask the local registration office how to update your household details and what proof it accepts.
+2. If you lack a permanent address, ask a community worker how to apply for services without one.
+
+WHO guidance on health for people moving
+https://www.who.int/health-topics/refugee-and-migrant-health
+
+Question 8 of 10. Does travel time keep older neighbors from getting help?
+Country figures cannot tell whether a long trip stops someone from using a meal service or attending an appointment.
+
+1. Ask the person privately which part of the trip is hard, such as steps, cost or the return journey.
+2. With permission, ask a local group about rides, a home visit or a phone appointment.
+
+HelpAge community organization directory
+https://www.helpage.org/global-network/
+
+Question 9 of 10. Can I use the service with a wheelchair or walking aid?
+A national figure cannot map steps, steep paths or age rules between your door and a service desk.
+
+1. Call ahead and ask which entrance has a level route, working lift, seating and accessible toilet.
+2. If the route is blocked, request a ground floor meeting or ask about another site before booking transport.
+
+WHO guide to disability and access
+https://www.who.int/news-room/fact-sheets/detail/disability-and-health
+
+Question 10 of 10. Will my parent's home support continue after a move?
+A change in population does not show whether another district accepts an existing request for care or requires a new assessment.
+
+1. With your parent's agreement, ask the new office which services transfer and when a fresh application is needed.
+2. Confirm the first visit with the new team. Ask both offices how to cover any gap between dates.
+
+HelpAge contacts by country
+https://www.helpage.org/global-network/
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/global-demographic-transition/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

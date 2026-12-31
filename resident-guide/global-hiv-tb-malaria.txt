@@ -1,0 +1,97 @@
+HIV, tuberculosis and malaria
+Illness and prevention · Public Data Consoles · December 2026
+
+Question 1 of 10. Does this infection figure describe people my age?
+Resident totals include all ages. HIV figures may count one age range, while a malaria rate may cover only people living where infection is possible.
+
+1. Find the disease, age range and place beside the figure. Check whether it counts residents or people at risk.
+2. For help with a personal concern, ask a clinic privately which service sees people your age and how to book.
+
+WHO answers to common HIV questions
+https://www.who.int/news-room/questions-and-answers/item/hiv-aids
+
+Question 2 of 10. Does a higher HIV number mean more people recently got HIV?
+The same-year comparison counts each country once. A count of people living with HIV includes earlier infections and can differ from the number of new infections.
+
+1. Look for the words “new infections” and check which year and ages the report covers.
+2. If a local post leaves those out, ask the health office for the original report before passing it on.
+
+UNAIDS country reports and contacts
+https://www.unaids.org/en/regionscountries/countries
+
+Question 3 of 10. Where can I ask about a test outside a large town?
+Two country groups may have similar numbers of people per square kilometer. A remote area may still have few testing sites.
+
+1. Ask your nearest health post where to get the specific test, what it costs and whether you need an appointment.
+2. If travel is hard, ask which nearby clinics collect samples or when a visiting team next stops in your area.
+
+WHO guide to tuberculosis testing
+https://www.who.int/news-room/fact-sheets/detail/tuberculosis
+
+Question 4 of 10. How can I get my results without others seeing them?
+Country reports cannot show how a testing site contacts you or which clinic handles follow-up.
+
+1. Before testing, agree on a private contact method. Tell staff if you share a phone or cannot receive messages safely.
+2. Ask when to expect results and how to reach the testing team directly if you hear nothing.
+
+IPPF local sexual health organizations
+https://www.ippf.org/about-us/member-associations
+
+Question 5 of 10. Does this report tell me about malaria where I am going?
+A gap between the latest country and world reports says little about current conditions along a specific route.
+
+1. Share your destination, travel dates and planned stops with a travel health service. Ask about current local guidance before leaving.
+2. If there is no travel clinic, ask your local health center who provides advice for that destination.
+
+WHO malaria information for travelers
+https://www.who.int/news-room/fact-sheets/detail/malaria
+
+Question 6 of 10. Can a low country rate rule out HIV exposure for me?
+A rate can fall below the world figure and above the country's income group figure in the same year. Neither answers a personal question about exposure.
+
+1. If you may have been exposed to HIV, contact a health service now. Ask to speak privately and say when it happened.
+2. If the clinic is closed, contact an urgent care service right away. Ask about medicine that can prevent HIV after exposure.
+
+WHO guidance after possible HIV exposure
+https://www.who.int/publications/i/item/9789240095137
+
+Question 7 of 10. Does a blank tuberculosis report mean there were no cases?
+Places with limited testing may miss infections. Some reports estimate missed cases, while a blank leaves the number unknown.
+
+1. Check whether the report lists confirmed cases or an estimate. Look for the dates and areas included.
+2. If you have questions about contact with someone who has tuberculosis, ask a health worker privately about next steps.
+
+WHO tuberculosis questions and facts
+https://www.who.int/news-room/fact-sheets/detail/tuberculosis
+
+Question 8 of 10. How do I find out if a prevention program reaches my household?
+The share of children using treated bed nets cannot show who had contact with mosquitoes or which homes received supplies.
+
+1. Ask a local malaria worker whether your neighborhood is covered, who can collect a net and where collection takes place.
+2. If you missed a visit, ask the nearest clinic about a later pickup or another distribution point.
+
+WHO malaria prevention guide
+https://www.who.int/news-room/fact-sheets/detail/malaria
+
+Question 9 of 10. Can I use a testing service away from my neighborhood?
+Country totals cannot show which sites take visitors, what tests they offer or how many trips you will need.
+
+1. Call the site privately to check opening hours, cost, identification rules and whether you need to return for results.
+2. If the site is unsuitable, request another location. Confirm its details before arranging the trip.
+
+IPPF directory of member organizations
+https://www.ippf.org/about-us/member-associations
+
+Question 10 of 10. How can I keep in touch with a care team after crossing a border?
+A country report cannot trace referrals between programs. The next clinic may have different requirements for a first visit.
+
+1. Ask your current team for a referral, a private copy of your records and a named contact at the destination.
+2. Confirm the first visit directly. If displaced without records, contact a local support office about ways to continue care.
+
+UNHCR help by country for displaced people
+https://help.unhcr.org/
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/global-hiv-tb-malaria/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

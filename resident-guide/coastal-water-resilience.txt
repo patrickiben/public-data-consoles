@@ -1,0 +1,99 @@
+Coastal flooding in Pinellas County
+Emergencies and local hazards · Public Data Consoles · December 2026
+
+Follow local evacuation orders. Check your address and route before leaving. Never drive or walk through floodwater.
+
+Question 1 of 10. How can I get alerts for home and the places my family uses?
+A few areas with low pump stations can account for a large share of residents. The count cannot tell which homes those pumps serve.
+
+1. Add your home and a second place, such as a school or workplace, to Alert Pinellas.
+2. Choose a second way to get alerts, such as a landline call if you miss a text.
+
+Pinellas County alert signup
+https://pinellas.gov/alert-pinellas/
+
+Question 2 of 10. Does a low pump station mean my home could flood?
+The check compares ground heights at stations above and below the chosen water level. Your home can sit much higher or lower.
+
+1. Find your address on the county flood map and write down the flood zone.
+2. Look up your evacuation zone separately. Use that zone when the county issues evacuation orders.
+
+Pinellas County flood and evacuation maps
+https://pinellas.gov/floodmaps/
+
+Question 3 of 10. Which roads and bridges can I use to get home?
+Low stations may sit closer together than higher ones or farther apart. Neither pattern tells you whether roads between them are open.
+
+1. Check county closures for each road and bridge on your route before leaving.
+2. If you are offline during an emergency activation, call the Pinellas County Information Center at 727-464-4333 during announced hours.
+
+Pinellas County emergency road closures
+https://pinellas.gov/road-closures/
+
+Question 4 of 10. Does an evacuation order cover my block?
+The map groups nearby low stations. A group of dots can cross an evacuation zone line.
+
+1. Enter your street address in Know Your Zone. Write down the result for everyone in your household.
+2. Match it to the county’s current order and follow the instructions, including any separate directions for mobile homes.
+
+Pinellas County evacuation zone lookup
+https://pinellas.gov/services/find-your-evacuation-zone/
+
+Question 5 of 10. When should I check the water forecast again?
+Stations within one foot of the chosen level can switch groups after a small change. That test cannot predict how much the forecast will change.
+
+1. Check the latest Tampa Bay forecast and note when any coastal flood notice takes effect and ends.
+2. Check again before travel. Follow active warnings right away, even if the station count stays the same.
+
+National Weather Service Tampa Bay forecasts and warnings
+https://www.weather.gov/tbw/
+
+Question 6 of 10. Where could I go if my first shelter is unavailable?
+The two-foot rise is a practice test. It counts extra stations at or below that level and cannot tell you which shelters will open.
+
+1. Choose two possible shelters and note their addresses and whether they meet your household’s needs.
+2. Confirm a shelter is open. During emergency activation, call the County Information Center at 727-464-4333 during announced hours for help.
+
+Pinellas County shelter locations and opening status
+https://pinellas.gov/emergency-information/public-shelters/
+
+Question 7 of 10. Does a service notice across town also apply here?
+The map cannot show which pump stations rely on one another. Neighborhoods beside each other may receive different service notices.
+
+1. Compare the utility name and streets in the notice with the provider on your bill.
+2. If the boundary is unclear, call that provider and ask whether the instructions cover your address.
+
+Pinellas County official update channels
+https://pinellas.gov/stay-informed/
+
+Question 8 of 10. How can I plan for more than one storm size?
+This averages the share of stations on low ground across several water levels. It gives no odds for the next storm.
+
+1. Write down where you would stay and who could drive if your area had to evacuate.
+2. Arrange a backup ride now. If you need help with transport, check the county’s advance registration options.
+
+Pinellas County household storm planning guide
+https://pinellas.gov/make-a-plan/
+
+Question 9 of 10. Is a nearby place a good backup destination?
+This checks how close higher stations sit to lower ones. A short gap cannot tell you where storm water will reach.
+
+1. Check your host’s evacuation zone as well as your own and ask whether they can take you in.
+2. If their area is also under an order, use another destination outside the ordered area and follow county directions.
+
+Pinellas County evacuation options and transport
+https://pinellas.gov/evacuation/
+
+Question 10 of 10. Who should I tell about a sewer backup?
+The map lacks verified pipe routes and live pump readings. It cannot trace a backup to a specific station.
+
+1. Call the sewer provider on your bill. Give the street, nearest crossing, time and what you noticed from a safe place.
+2. Use the county contact only for county service. If you rent and lack a bill, ask the property manager for the provider.
+
+Pinellas County Utilities sewer issue reporting
+https://pinellas.gov/services/report-a-sewer-issue/
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/coastal-water-resilience/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

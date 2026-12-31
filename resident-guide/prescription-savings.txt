@@ -1,0 +1,97 @@
+Paying for prescriptions
+Everyday needs and costs · Public Data Consoles · December 2026
+
+Question 1 of 10. Why is my pharmacy quote higher than the price here?
+The federal survey estimates what pharmacies pay for medicines. Your price at the counter can include other costs and depends on your coverage.
+
+1. Ask the pharmacist for your total for one fill and how many tablets or other units that covers.
+2. If you see a price per unit, ask how many units are in the pack before comparing figures.
+
+Medicaid pharmacy price survey
+https://www.medicaid.gov/medicaid/prescription-drugs/retail-price-survey
+
+Question 2 of 10. Do both quotes cover the same medicine and amount?
+Similar names can hide a different strength, form or package size. A search result cannot tell you whether a cheaper product would work for you.
+
+1. Read the strength, form and amount from your label to a pharmacist in private. Ask them to check both quotes.
+2. If a product differs, get a matching quote and ask your pharmacist or prescriber before any switch.
+
+FDA generic medicine questions
+https://www.fda.gov/drugs/generic-drugs/generic-drugs-questions-answers
+
+Question 3 of 10. Where can I get help paying for a prescription?
+A national price list cannot show local assistance, available funds or which pharmacies take part.
+
+1. Call 211 and ask for prescription help in your ZIP code, including programs for people without insurance.
+2. If one program has closed, ask your pharmacist whether the manufacturer offers help and how to contact it directly.
+
+United Way 211 prescription assistance
+https://211.org/get-help/healthcare-expenses
+
+Question 4 of 10. Who can explain why the pharmacy charged more this time?
+The pharmacy can check the amount and product billed. The insurer can explain what it paid and why your share changed.
+
+1. Ask the pharmacy whether it used your current insurance and which charge changed from the last fill.
+2. Call the number on your plan card for a coverage decision. Without insurance, ask the pharmacy to explain the cash price.
+
+HealthCare.gov prescription coverage questions
+https://www.healthcare.gov/using-marketplace-coverage/prescription-medications/
+
+Question 5 of 10. Can I rely on last month’s price for this refill?
+The federal file has a release date. A pharmacy quote has its own dates, and a discount may expire before your next refill.
+
+1. Ask the pharmacy to repeat the quote for your planned pickup day and say when any offer ends.
+2. If the price changed, ask for the new total in writing and compare another pharmacy before making plans.
+
+MedlinePlus ways to lower medicine costs
+https://medlineplus.gov/ency/patientinstructions/000863.htm
+
+Question 6 of 10. Will a discount work at the pharmacy I can reach?
+Insurance networks and discount programs have separate rules. A participating chain may have branches with different prices or terms.
+
+1. Give the program the exact branch address and ask whether your insurance affects eligibility or use of the offer.
+2. Confirm acceptance with the branch. For Medicare questions, call 1-877-839-2675 to reach a local insurance counselor.
+
+SHIP local Medicare counseling
+https://www.shiphelp.org/
+
+Question 7 of 10. What would I actually pay for a full refill?
+The survey leaves out your coverage, the pharmacy’s fees and any delivery charge. A low price per tablet can still mean a large bill.
+
+1. Request the final price for the full quantity, including fees, and ask how many days it covers.
+2. If the total is unaffordable, ask about assistance. Medicare members can also check whether they qualify for Extra Help.
+
+Medicare help with drug costs
+https://www.medicare.gov/basics/costs/help/drug-costs
+
+Question 8 of 10. How do I compare a cash price with an insurance price?
+What a pharmacy pays, what you pay in cash and what you pay through insurance are three different figures.
+
+1. Ask for same-day quotes for the same amount, with and without insurance if you have it.
+2. Check whether a discount replaces insurance and whether payments count towards your plan’s yearly costs. Compare the final totals.
+
+MedlinePlus prescription savings options
+https://medlineplus.gov/ency/patientinstructions/000863.htm
+
+Question 9 of 10. Who can help if I cannot afford my next refill?
+A low public price cannot keep a prescription going or identify a safe replacement. Processing a request for help can take time.
+
+1. Contact your pharmacist or prescriber promptly. Say how much medicine you have left and what the pharmacy quoted.
+2. Ask about help available before the next refill. Check with your pharmacist or prescriber before changing or stopping medicine.
+
+FDA questions for your pharmacist
+https://www.fda.gov/consumers/consumer-updates/fda-pharmacists-help-you-use-medicines-safely
+
+Question 10 of 10. How do I apply for help without exposing my prescription details?
+This plan cannot apply for a discount or verify a website. An unfamiliar seller may request sensitive information before you know who receives it.
+
+1. Ask your pharmacist to confirm the program’s official contact. Find out what documents it needs and how to send them securely.
+2. If an online pharmacy seems unfamiliar, check its state licence or ask a local pharmacist before sharing payment or prescription details.
+
+FDA online pharmacy safety checks
+https://www.fda.gov/consumers/consumer-updates/how-buy-medicines-safely-online-pharmacy
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/prescription-savings/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

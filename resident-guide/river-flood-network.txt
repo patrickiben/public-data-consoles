@@ -1,0 +1,99 @@
+River levels and crossings
+Emergencies and local hazards · Public Data Consoles · December 2026
+
+Follow local flood warnings now. Stay out of floodwater on foot and in vehicles. A gauge reading cannot clear a crossing.
+
+Question 1 of 10. Which stream should I listen for in a flood warning?
+More gauges on one branch means more places to measure the river. It tells you little about how many people live nearby.
+
+1. Write down the names of the stream near your home, the main river it joins and your county.
+2. Listen for those names in official warnings. Follow instructions for your location even if another branch has more alerts.
+
+National Weather Service active warnings
+https://www.weather.gov/alerts
+
+Question 2 of 10. Is the river near me rising or falling?
+The check compares two days of hourly readings at one gauge. A large difference can mean a rise or a fall.
+
+1. Find the gauge nearest your stretch on NOAA’s map. Read the latest measured points in time order.
+2. If those points are missing or old, check local warnings directly. Keep future forecast points separate from measurements.
+
+NOAA river readings and forecasts
+https://water.noaa.gov/
+
+Question 3 of 10. What if the creek by my home has no gauge?
+Upstream branches have different numbers of gauges. A blank stretch leaves the water level there unknown.
+
+1. Search the USGS water map for the creek by name or find it near your town.
+2. If there’s no recent reading, ask your county where it posts creek and low crossing closures.
+
+USGS guide to finding stream readings
+https://www.usgs.gov/faqs/where-can-i-get-real-time-and-historical-streamflow-information
+
+Question 4 of 10. Which river crossings should I check before a trip?
+The check groups high readings on branches that connect downstream. Separate groups do not show where water covers a road.
+
+1. Mark every stream your route crosses, including smaller branches. Check each bridge against state road closures.
+2. If water covers a crossing, turn around. Never drive around a barrier or through floodwater.
+
+Federal Highway Administration road closure directory
+https://highways.dot.gov/traffic-info
+
+Question 5 of 10. Do repeated high readings mean a flood warning is in effect?
+This shows how many of the last 24 hourly readings reached the gauge’s action level. The count cannot tell how long flooding lasted.
+
+1. Look for a current warning for your town and read what it asks you to do.
+2. Follow the warning immediately. If you lose internet access, listen to local radio for changes.
+
+National Weather Service flood watches and warnings
+https://www.weather.gov/safety/flood-watch-warning
+
+Question 6 of 10. Should I check farther upstream than this map shows?
+The search stops at a set distance. A gauge near that limit can appear first even when high water extends farther upstream.
+
+1. Use the USGS map to follow the same river farther upstream. Note the towns beside the next gauges.
+2. Check the time on each report and look for local alerts where readings stop.
+
+USGS stream map and station guide
+https://www.usgs.gov/faqs/where-can-i-get-real-time-and-historical-streamflow-information
+
+Question 7 of 10. Whose flood notices should I follow across a county line?
+Two counties can share the same river. The river map cannot tell whether their emergency offices share alerts.
+
+1. Look up the emergency offices for both counties. Save their alert pages and phone numbers.
+2. Before a trip, check both sets of notices for your crossing and follow posted closures.
+
+USA.gov county and city contacts
+https://www.usa.gov/local-governments
+
+Question 8 of 10. What could a high reading mean for nearby streets?
+This averages 24 hourly readings on a scale from local action level to major flooding. A brief peak can be easy to miss.
+
+1. Open the NOAA gauge report and compare the latest reading with any street or landmark descriptions for that gauge.
+2. Confirm actual closures with local officials. These descriptions explain possible effects and cannot confirm damage.
+
+NOAA river gauge reports and local impacts
+https://water.noaa.gov/
+
+Question 9 of 10. How can I check a building near the river?
+The farthest high reading upstream cannot draw the edge of flooding. Water depth at a building can differ from the gauge reading.
+
+1. Look up the building on the official flood map and note its zone for planning.
+2. For conditions now, check local warnings for that street. An unmapped address gives no assurance of safety.
+
+FEMA FloodSmart flood zones and maps
+https://www.floodsmart.gov/flood-zones-and-maps
+
+Question 10 of 10. Can an upstream reading tell me how long I have?
+This finds the first high gauges along the branches it could trace. It gives no arrival time for water downstream.
+
+1. Follow current local warnings without waiting for an upstream peak. Check the notice for your own town.
+2. If the map goes blank, use local radio or television for instructions and changes to evacuation orders.
+
+National Weather Service guidance during floods
+https://www.weather.gov/safety/flood-during
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/river-flood-network/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

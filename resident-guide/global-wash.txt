@@ -1,0 +1,97 @@
+Water, sanitation and hygiene
+Environment and livelihoods · Public Data Consoles · December 2026
+
+Question 1 of 10. Does a high water coverage figure mean my home is connected?
+The two country groups count residents. A share of people with water service cannot tell you if a particular home has a working tap.
+
+1. Ask the water provider which streets it serves and whether your building has its own connection or a shared supply.
+2. If it has no record, ask the building manager or local water office who maintains the supply and handles faults.
+
+WHO and UNICEF drinking water service guide
+https://washdata.org/topics/drinking-water
+
+Question 2 of 10. Does basic water service mean the water is safe to drink?
+Countries count equally in this comparison. Basic service describes the source and collection time. It cannot confirm the quality of the water at your tap today.
+
+1. Ask your supplier for the latest water quality notice covering your address and the date of the last test.
+2. If you use a private well, ask the public health office about local testing and any current instructions.
+
+WHO drinking water guide
+https://www.who.int/news-room/fact-sheets/detail/drinking-water
+
+Question 3 of 10. Who can help if our shared tap is too far away?
+Similar numbers of people per square kilometer can hide long walks, queues and homes far from the nearest working tap.
+
+1. Note how long a round trip takes, including waiting. Ask the local water office where the next working point is.
+2. If the trip is difficult, ask a community worker about delivery or collection help and how to request a closer point.
+
+WHO and UNICEF water access guide
+https://washdata.org/topics/drinking-water
+
+Question 4 of 10. Who should I tell if a broken pipe affects toilets and taps?
+National figures cannot tell whether a water outage has also stopped toilets from working or which repair teams need a report.
+
+1. Report the problem to the utility from a safe place. Give the location, when it started and which services stopped.
+2. Ask whether the sewer team also needs a report. Get a reference number and ask where to find updates.
+
+WHO sanitation and health guide
+https://www.who.int/news-room/fact-sheets/detail/sanitation
+
+Question 5 of 10. How do I know if a water warning is still in force?
+Country and world figures may come from different years. Neither tells you when a local warning starts or ends.
+
+1. Check the issuing authority's latest notice for your street, date and instructions. Look for an explicit update ending the warning.
+2. If you cannot get online, call the supplier or local health office. Follow official instructions until the authority updates them.
+
+WHO drinking water information
+https://www.who.int/news-room/fact-sheets/detail/drinking-water
+
+Question 6 of 10. Can good national sanitation figures hide a lack of working toilets nearby?
+A country can look different beside the world figure and beside its income group. Neither comparison checks whether a particular toilet works or is accessible.
+
+1. Ask the local council which public toilets have working locks, water, lighting and an accessible entrance.
+2. If a site is closed or unusable, report the location and ask which other site is open now.
+
+WHO and UNICEF sanitation service guide
+https://washdata.org/topics/sanitation
+
+Question 7 of 10. What if a school has handwashing points but no soap?
+The household figure counts people with a place to wash with soap and water at home. It cannot tell you what the school has today.
+
+1. Tell the school office which washroom lacks soap or running water and when you noticed it.
+2. Ask where children can wash their hands meanwhile and who will check supplies each day.
+
+WHO and UNICEF school handwashing information
+https://washdata.org/topics/schools
+
+Question 8 of 10. What if several homes notice the same change in their water?
+Country totals cannot identify a shared problem in one pipe or establish what caused an illness. Local testing and dates matter.
+
+1. Report the change to the supplier or health office. Give the time, general area and what changed without sharing neighbors' names.
+2. Ask which supply area was tested and what instructions apply now. For health concerns, contact a qualified local service.
+
+UNICEF water and sanitation information
+https://www.unicef.org/water-sanitation-and-hygiene-wash
+
+Question 9 of 10. How can I get water during an outage if I cannot carry it?
+Country averages cannot map open collection points, stairs, queues or which households can receive help at home.
+
+1. Call the utility's outage line and ask whether it offers accessible pickup, smaller containers or delivery to your area.
+2. If it cannot deliver, ask the local relief office about collection help and confirm when supplies will be available.
+
+IFRC Red Cross and Red Crescent contacts
+https://www.ifrc.org/national-societies-directory
+
+Question 10 of 10. Does a warning from the next town apply to our water too?
+Water can travel between towns. A country report cannot trace which pipes feed your home or which supplier issues your warnings.
+
+1. Find the supplier on your bill or ask the building manager. Call to check whether your address shares the affected supply.
+2. If two notices disagree, ask the local public health office which instructions cover your street and where to get updates.
+
+WHO water supply and health guide
+https://www.who.int/news-room/fact-sheets/detail/drinking-water
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/global-wash/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

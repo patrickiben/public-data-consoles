@@ -1,0 +1,97 @@
+Changes in aid programs
+Environment and livelihoods · Public Data Consoles · December 2026
+
+Question 1 of 10. Will my family still be able to use this program?
+Money promised to a country does not tell how many people a program serves or whether your household is enrolled.
+
+1. Find the program name on your appointment slip or registration card. Ask the provider if your next visit or collection is still scheduled.
+2. If enrollment has closed, ask about a waiting list or another provider. Displaced families can check country-specific help through UNHCR.
+
+UNHCR help by country for displaced people
+https://help.unhcr.org/
+
+Question 2 of 10. Does a drop in funding mean my assistance was cut?
+This check compares amounts committed to selected countries in fiscal years 2024 and 2025. The country bars cover different years.
+
+1. Find the implementing organization and award dates. Ask the local office which services the award pays for and when that period ends.
+2. Before changing plans, get the provider’s effective date and any new eligibility rules. A budget change alone cannot confirm a benefit cut.
+
+USAspending award search
+https://www.usaspending.gov/search
+
+Question 3 of 10. Where can I pick up food if my usual site is closed?
+Country funding totals leave out collection points, hours and supplies. A national program may have several local partners.
+
+1. Use the country office listing to identify the food program. Confirm the collection day, pickup point and what identification you need.
+2. If you cannot make the trip, ask whether another person can collect for you or whether a nearer distribution is planned.
+
+World Food Programme country offices
+https://www.wfp.org/countries
+
+Question 4 of 10. Can another clinic accept me if mine stops providing care?
+A nearby clinic may have different hours, fees and referral rules. The figures here cannot confirm it has room.
+
+1. Ask your current clinic for a named alternative and a written referral. Contact the receiving service to confirm an appointment and costs.
+2. If it is full, ask a local aid office for another option. Keep medical and registration details out of public messages.
+
+Red Cross and Red Crescent country contacts
+https://www.ifrc.org/national-societies-directory
+
+Question 5 of 10. Is the apparent funding gap just a partial year?
+The bars compare all of fiscal 2024 with a partial fiscal 2026 report dated June 19. The separate agency report can cover later months.
+
+1. Compare the same months for the same country and program. Check whether the number describes a commitment or a payment.
+2. If matching months are missing, label the shorter period when sharing the figures. Ask the service office separately about your next scheduled pickup.
+
+US foreign assistance by country and year
+https://foreignassistance.gov/
+
+Question 6 of 10. Could my child’s program have another source of support?
+The recipient bars cover selected countries and one agency. Your local program may have several funders.
+
+1. Ask the school or clinic which organization currently provides the service and whether its enrollment process changed. Get a contact for that organization.
+2. If the program has moved, ask whether records transfer or you need to register again. Check the country office for local partners.
+
+UNICEF country offices and local programs
+https://www.unicef.org/where-we-work
+
+Question 7 of 10. Has replacement funding actually reached my program?
+A new pledge can appear before money arrives. Funding announced for a country may go to another project.
+
+1. Look up the recipient and project name. Ask the service office whether the payment has arrived and which activities have restarted.
+2. If funds are still pending, ask for the next confirmed service date and a backup provider. Keep both contacts with your appointment details.
+
+UN humanitarian funding tracker
+https://fts.unocha.org/
+
+Question 8 of 10. Is the predicted loss of care already happening locally?
+A projection describes what could happen under certain assumptions. It cannot confirm that a clinic stopped visits or ran out of supplies.
+
+1. Look for a dated local service update. Check which facility and service it names, then confirm your own appointment directly.
+2. If a report describes only a possible closure, ask when the next decision is due and how existing patients will hear about it.
+
+ReliefWeb updates by country
+https://reliefweb.int/countries
+
+Question 9 of 10. What if I cannot afford a trip to the replacement site?
+The chart cannot show where the nearest alternative operates, whether it has stock or what the journey costs.
+
+1. Call before traveling. Ask about same-day supplies, fees, travel support, wheelchair access and the last time people can register.
+2. If the trip is impossible, ask about mobile visits, delivery or authorized pickup by a neighbor. Confirm any paperwork needed beforehand.
+
+Red Cross and Red Crescent country contacts
+https://www.ifrc.org/national-societies-directory
+
+Question 10 of 10. Who can help if I lose access after a program changes?
+A closure and a funding change can happen together for different reasons. Your next step depends on which organization now runs the service.
+
+1. Keep a copy of the notice. Ask for the reason, start date, review process and a private channel to raise a concern.
+2. If the office has closed, contact a recognized aid service for a referral. Share identification only through a verified channel.
+
+UNHCR help by country for displaced people
+https://help.unhcr.org/
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/usaid-consequence/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

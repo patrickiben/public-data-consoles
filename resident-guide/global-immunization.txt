@@ -1,0 +1,97 @@
+Vaccines and records
+Illness and prevention · Public Data Consoles · December 2026
+
+Question 1 of 10. Which children does this vaccination figure count?
+Both groups count residents of all ages. The vaccine figure may cover only newborns or children in a particular age range.
+
+1. Find the vaccine name, dose and ages in the report. Compare them with the headings on your child's vaccination card.
+2. Ask a nurse to explain any abbreviations and show you where the next appointment is recorded.
+
+UNICEF answers to parents' vaccine questions
+https://www.unicef.org/parenting/health/parents-frequently-asked-questions-vaccines
+
+Question 2 of 10. Why do two vaccination reports give different percentages?
+Every country gets equal weight in the comparison. Counting a first dose, several doses or protection at birth can give different results.
+
+1. Check whether both figures describe the same vaccine, dose, age range and year.
+2. If one report just says “vaccinated,” ask the program which doses count before sharing the percentage.
+
+WHO guide to vaccination coverage
+https://www.who.int/news-room/fact-sheets/detail/immunization-coverage
+
+Question 3 of 10. How can families far from town find a vaccination day?
+Similar numbers of people per square kilometer can hide big gaps between villages and vaccination sites.
+
+1. Ask a local health worker for the next visiting team's date, meeting point and age groups served.
+2. If the visit is unconfirmed, get the nearest clinic's number and check its schedule before spending money on transport.
+
+UNICEF country programs and contacts
+https://www.unicef.org/where-we-work
+
+Question 4 of 10. Can another clinic check what my child has already received?
+National reports cannot tell you whether clinics share records. A new clinic may need information from the previous one.
+
+1. Ask your previous clinic for a dated copy of the vaccination record, including vaccine names and doses.
+2. Call the new clinic to ask which copies it accepts and how to send the record securely.
+
+WHO guide to vaccination and records
+https://www.who.int/news-room/questions-and-answers/item/vaccines-and-immunization-what-is-vaccination
+
+Question 5 of 10. Can I rely on an old notice about a vaccine clinic?
+The latest country and world reports can come from different years. Neither confirms a clinic's current dates or supplies.
+
+1. Contact the clinic before leaving. Ask whether the session is running, which vaccines are available and what to bring.
+2. If it was canceled, ask for the next date and a phone number to confirm it without internet.
+
+WHO country vaccination information
+https://immunizationdata.who.int/
+
+Question 6 of 10. Does a high national vaccination rate tell me my child is covered?
+A country's rate can look high beside the world figure and lower beside countries with similar incomes. Neither tells you which doses your child received.
+
+1. Take your child's card to a vaccination service and ask staff to check it against the current local schedule.
+2. If a visit was missed, ask the team how to arrange the next appointment and write down the date.
+
+UNICEF childhood vaccination guide
+https://www.unicef.org/parenting/health/parents-frequently-asked-questions-vaccines
+
+Question 7 of 10. What if a dose is missing from the card?
+Surveys and clinic reports can miss people or count them twice. A national estimate cannot fill in a blank on a personal record.
+
+1. Contact the clinic that gave the dose and ask it to check its register for that visit.
+2. If the record is lost, tell the current vaccination team what you know. Ask how it handles uncertain dates.
+
+WHO vaccination questions and answers
+https://www.who.int/news-room/questions-and-answers/item/vaccines-and-immunization-what-is-vaccination
+
+Question 8 of 10. Does a low rate mean there is an outbreak at school?
+A yearly vaccination rate cannot tell you whether your child was exposed. Local outbreaks may never appear in international notices.
+
+1. Check current notices from the school and local health authority for the disease, dates and places involved.
+2. For a specific concern, call the designated health contact for instructions. Keep children's names out of group messages.
+
+WHO international outbreak notices
+https://www.who.int/emergencies/disease-outbreak-news
+
+Question 9 of 10. Where can I go if the usual clinic hours do not work?
+Country figures cannot show evening sessions, appointment rules or whether a site accepts children from outside the area.
+
+1. Ask the vaccination office which nearby sites offer walk-in, weekend or after-school sessions for your child's age.
+2. Confirm the last arrival time, cost and permission rules if another adult will take your child.
+
+IFRC Red Cross and Red Crescent directory
+https://www.ifrc.org/national-societies-directory
+
+Question 10 of 10. What should I do about vaccination records after moving countries?
+Schedules and vaccine names can differ. Reports cannot tell which office will accept a previous record or arrange follow-up.
+
+1. Bring any dated records to a local clinic. Ask who can explain the new schedule in your language.
+2. If you moved without documents, ask a community health worker where to register and how to request help replacing records.
+
+UNHCR help for displaced families
+https://help.unhcr.org/
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/global-immunization/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

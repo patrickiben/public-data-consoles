@@ -1,0 +1,97 @@
+Groceries and meal programs
+Everyday needs and costs · Public Data Consoles · December 2026
+
+Question 1 of 10. Can I ask for food help if my area isn’t marked?
+The income label describes a whole neighborhood. Each pantry has its own rules, and a household can need help in any neighborhood.
+
+1. Call 211 and ask which pantries serve your ZIP code and what to bring.
+2. If you lack proof of address, ask what else they accept or where to get a meal today.
+
+United Way 211 food programs
+https://211.org/get-help/food-programs-food-benefits
+
+Question 2 of 10. Which nearby place can give me groceries today?
+A store sells food. A food bank may send supplies to other places, while a pantry hands out groceries. Distances on different lists cover different areas.
+
+1. Ask the nearest food bank for a pantry or meal site open today.
+2. Confirm the pickup address before leaving. If you have no way to cook, ask for ready-to-eat food.
+
+Feeding America food bank finder
+https://www.feedingamerica.org/find-your-local-foodbank
+
+Question 3 of 10. Where can I use my SNAP food benefits now?
+The map flags neighborhoods with low income and many residents far from a store accepting SNAP in June 2025. Stores can change.
+
+1. Call the closest listed store and ask whether it takes SNAP today and has the food you need.
+2. If the list is blank, call 211 for local food options or contact your state SNAP office.
+
+USA.gov state SNAP contacts
+https://www.usa.gov/food-stamps
+
+Question 4 of 10. Can I pick up food across the neighborhood line?
+The map checks one census area at a time. A nearby pantry may cover more than one neighborhood or have a smaller service area.
+
+1. Give the pantry your ZIP code and ask whether you can collect food there.
+2. If you live outside its area, ask for the closest pickup site that serves your side of the boundary.
+
+Feeding America local pantry contacts
+https://www.feedingamerica.org/find-your-local-foodbank
+
+Question 5 of 10. Did a store really open near me since the older map?
+The 2019 map counted larger grocery stores. The 2025 map also counts small stores accepting SNAP. A new dot alone cannot tell you when a store opened.
+
+1. Call the store for today’s address, hours and available groceries before changing your usual route.
+2. If it closed, ask a food bank about a nearby market or food pickup day.
+
+Feeding America grocery help
+https://www.feedingamerica.org/need-help-find-food
+
+Question 6 of 10. How can I find food closer than the stores shown?
+The search expands when it finds few stores. A long list can include places well beyond a walk or bus ride.
+
+1. Pick a landmark you can reach and ask a food bank when a mobile pantry stops nearby.
+2. Confirm the date and last pickup time. If you miss the truck, ask for its next stop.
+
+Feeding America mobile pantry guide
+https://www.feedingamerica.org/our-work/hunger-relief-programs/mobile-food-pantry-program
+
+Question 7 of 10. Can I afford the food and the trip home?
+A location on the map says little about prices, bus fares or how much you can carry home before the last bus.
+
+1. Ask for prices on your main items and check the return fare and last bus time.
+2. If the total is too high, call 211 for a free grocery pickup on your route.
+
+United Way 211 grocery assistance
+https://211.org/get-help/food-programs-food-benefits
+
+Question 8 of 10. Where can I get a meal if no pantry appears?
+Volunteers may miss pantries. A failed search leaves nearby choices unknown, even if you see no results.
+
+1. Call 1-866-348-6479 for English or 1-877-842-6273 for Spanish on weekdays from 8 a.m. to 8 p.m. Eastern.
+2. Outside those hours, try 211 and ask for a meal site open now near your ZIP code.
+
+USA.gov emergency food contacts
+https://www.usa.gov/emergency-food-assistance
+
+Question 9 of 10. Can I reach the closest SNAP store without a car?
+The check compares rounded straight-line distance with 1 mile in cities or 10 miles in rural areas. A failed or partial search leaves the distance unknown.
+
+1. Check the actual route from your starting point, including sidewalks, bus stops and the store entrance.
+2. If the trip is too far, ask about pickup or delivery fees. SNAP cannot pay delivery fees.
+
+United Way 211 nearby food options
+https://211.org/get-help/food-programs-food-benefits
+
+Question 10 of 10. Can someone else collect groceries for me?
+A listing cannot reserve a box or tell you who may collect it. Rules can differ even between pantries supplied by the same food bank.
+
+1. Ask the pantry whether someone else can pick up your food and what permission they need.
+2. If pickup requires you to be there, ask the food bank about home delivery or a closer pickup point.
+
+Feeding America food assistance programs
+https://www.feedingamerica.org/our-work/hunger-relief-programs
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/food-desert-oases/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

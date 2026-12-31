@@ -1,0 +1,99 @@
+Respiratory illness in the US
+Care and immediate support · Public Data Consoles · December 2026
+
+Get emergency care immediately for trouble breathing. Do not wait for a local report or a routine appointment.
+
+Question 1 of 10. Are emergency visits changing for people in my age group?
+The national share of emergency visits can hide differences by age. It cannot tell your own chance of infection.
+
+1. Choose the virus on the CDC age chart and find the line for the age group you want.
+2. Check the week. For a local comparison, ask your health department which ages and hospitals its report includes.
+
+CDC respiratory illness trends by age
+https://www.cdc.gov/respiratory-viruses/data/most-impacted.html
+
+Question 2 of 10. Does a big difference mean emergency visits went up?
+This compares the share of visits linked to one virus over two groups of four weeks. The gap alone gives no direction.
+
+1. Find the CDC emergency visit chart for that virus and read the eight weekly points in date order.
+2. If a week is missing, leave it blank. Check the latest update before describing a rise or fall.
+
+CDC emergency visit trends by virus
+https://www.cdc.gov/respiratory-viruses/data/activity-levels.html
+
+Question 3 of 10. Does a local wastewater report include my neighborhood?
+The number of test sites cannot show how many homes they serve. A nearby testing site may collect water from other neighborhoods.
+
+1. Ask your local water or health department which neighborhoods send wastewater to the reporting site.
+2. If yours is outside that area, ask where to find a local respiratory illness report.
+
+CDC guide to wastewater monitoring
+https://www.cdc.gov/wastewater/about/
+
+Question 4 of 10. Who can connect me to a local clinic?
+National reports cannot show which public health offices and clinics work together or whether a clinic is taking new patients.
+
+1. For trouble breathing, seek emergency care immediately. For routine care, call a nearby health center and ask whether it accepts new patients.
+2. If it’s full, ask for another nearby center and whether you need a referral before booking.
+
+HRSA community health center directory and services
+https://www.hrsa.gov/get-health-care
+
+Question 5 of 10. How do I check whether emergency visits rose over four weeks?
+This compares the share of emergency visits linked to the virus in two weeks exactly four weeks apart. A national increase cannot confirm a local outbreak.
+
+1. Find the latest week on the virus chart. Compare its percentage with the one four weeks earlier.
+2. Check your local report for the same dates. Keep percentages of visits separate from numbers of people.
+
+CDC weekly respiratory illness charts
+https://www.cdc.gov/respiratory-viruses/data/activity-levels.html
+
+Question 6 of 10. Does my state’s wastewater trend match the national one?
+This compares four-week changes in site ratings. Each site counts equally here, so a change in reporting sites can shift the average.
+
+1. Check both weeks for your state and the same virus. For flu, wastewater monitoring here covers influenza A.
+2. If the figures differ from CDC’s, check how many sites reported. This page averages ratings and CDC uses its own method.
+
+CDC wastewater reports by state and territory
+https://www.cdc.gov/wastewater/respiratory-viruses/state.html
+
+Question 7 of 10. Can I trust a sudden dip in the latest week?
+Reports can arrive late. The chart cannot tell how much a missing report would change the latest figure.
+
+1. Note the week, update date and any warning that figures are still coming in.
+2. On the next release, check the same week again. Use the revised value if it changed.
+
+CDC respiratory reporting dates and updates
+https://www.cdc.gov/respiratory-viruses/data/index.html
+
+Question 8 of 10. What can these reports tell me about exposure at home?
+Emergency visits, hospital stays and wastewater readings cover different groups and dates. Combining them cannot tell who in a household was exposed.
+
+1. Check CDC prevention guidance for the virus you selected and choose a step your household can use.
+2. If you need a paper copy, ask your health department for its current respiratory illness guide in your language.
+
+CDC respiratory illness prevention guide
+https://www.cdc.gov/respiratory-viruses/prevention/index.html
+
+Question 9 of 10. How do I find a clinic I can reach?
+National visit figures cannot tell which clinics serve your address, when they open or how long the trip takes.
+
+1. Seek emergency care immediately for trouble breathing. For a routine visit, call the health center to confirm its hours and accessible entrance.
+2. If the trip is difficult, ask about a closer site, a phone visit or transportation help.
+
+HRSA health center finder
+https://findahealthcenter.hrsa.gov/
+
+Question 10 of 10. What should I check before visiting another community?
+Similar trends in two places cannot trace who traveled between them or where anyone caught a virus.
+
+1. Compare reports for home and destination using the same virus, week and type of report.
+2. Ask the place you plan to visit about current visitor rules. Check again before you leave if plans change.
+
+CDC state and national respiratory updates
+https://www.cdc.gov/respiratory-viruses/data/index.html
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/us-respiratory-surveillance/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

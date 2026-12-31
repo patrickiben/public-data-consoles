@@ -1,0 +1,97 @@
+Local warnings in the US
+Emergencies and local hazards · Public Data Consoles · December 2026
+
+Question 1 of 10. Who in my household needs to hear this alert?
+A weather alert for one spot and an air report for a wider area cannot tell you who received the message.
+
+1. Read the places and groups named in the notice. Include anyone away at school or work in those places.
+2. Call someone who may miss phone alerts. Read the official instructions and ending time aloud.
+
+National Weather Service emergency phone alerts
+https://www.weather.gov/wrn/wea
+
+Question 2 of 10. Which instructions should I follow when the numbers disagree?
+Weather warnings, air readings and flood zones use different scales. The biggest number does not always mean the most urgent problem.
+
+1. Read the instructions and timing in any active warning for your location first.
+2. Use the safety guide for each hazard separately. Ask local officials about any instructions that seem to conflict.
+
+National Weather Service safety guides
+https://www.weather.gov/safety/
+
+Question 3 of 10. Does the air reading cover my neighborhood?
+AirNow can show a nearby reporting area when you search a ZIP code. A weather alert may cover a different area.
+
+1. Search AirNow for your ZIP code and check the place name, pollutant and time above the reading.
+2. If the town differs, check the map for a closer monitor. Keep the area name when sharing the reading.
+
+AirNow location and air map guide
+https://www.airnow.gov/how-to-use-this-site/
+
+Question 4 of 10. How do I check my home’s flood zone?
+FEMA maps describe long-term flood risk. They cannot tell you whether water is rising now.
+
+1. Find your address on the official flood map and write down the zone and map date.
+2. If the address is missing, ask your town’s flood office for help. Follow current flood warnings regardless of zone.
+
+FEMA FloodSmart flood map lookup
+https://www.floodsmart.gov/flood-zones-and-maps
+
+Question 5 of 10. Is the weather alert I received still in effect?
+The check looks for missing start and end times. An old message can stay on a phone after officials change it.
+
+1. Open the latest warning for your town. Check when it was issued, when it ends and what to do.
+2. If a time is missing, follow current official instructions and listen to local radio for updates.
+
+National Weather Service active alert list
+https://www.weather.gov/alerts
+
+Question 6 of 10. Will the same warning apply at my destination?
+One address search cannot tell you whether a warning covers the whole county or a nearby town.
+
+1. Look up your starting point and destination separately. Compare the places and times listed in each warning.
+2. If your route crosses another county, check that county too before you leave.
+
+National Weather Service location search
+https://www.weather.gov/
+
+Question 7 of 10. Whom can I ask about conflicting local notices?
+Weather, fire and air reports come from different agencies. The reports alone cannot tell you how local officials have combined their advice.
+
+1. Find your local emergency office and save its public information number. Note who issued each message and when.
+2. Ask which notice applies to your street and where to hear any changes. Follow active emergency instructions without waiting.
+
+USA.gov emergency management contacts by state
+https://www.usa.gov/state-emergency-management
+
+Question 8 of 10. How can I tell whether poor air has lasted several days?
+One recent air reading and a long-term hazard map cannot show your total exposure over time.
+
+1. Check AirNow for the same place and pollutant across dates. Mark which values are observations and which are forecasts.
+2. If days are missing, leave them blank. Ask your local air agency where to find earlier readings.
+
+AirNow guide to readings and forecasts
+https://www.airnow.gov/how-to-use-this-site/
+
+Question 9 of 10. Does a nearby fire report mean my school or shelter must close?
+A fire location and smoke map cannot tell you where an evacuation order ends or whether a building is open.
+
+1. Check the official evacuation area and contact the school or shelter about access before setting out.
+2. Ask where to go if the site closes. Use local emergency instructions for routes and the smoke map for air conditions.
+
+AirNow wildfire and smoke information
+https://www.airnow.gov/wildfires/
+
+Question 10 of 10. What do I check before an outdoor event during a weather alert?
+This checks for an active alert alongside an air quality index above 100. The overlap cannot tell you whether one caused the other.
+
+1. Follow the weather instructions for the venue. Read AirNow’s activity guidance for the reported pollutant and groups attending.
+2. Ask the organizer about an indoor option or a new time and how they will announce changes.
+
+AirNow guide to activities by air quality
+https://www.airnow.gov/aqi/aqi-basics/using-air-quality-index/
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/us-local-hazards/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

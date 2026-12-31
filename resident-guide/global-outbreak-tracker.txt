@@ -1,0 +1,97 @@
+Outbreaks and possible exposure
+Illness and prevention · Public Data Consoles · December 2026
+
+Question 1 of 10. Does a big total mean people around me are sick now?
+A running total includes older cases. Larger countries and places that test more people can report higher counts.
+
+1. Look for the disease name, town and dates in the most recent health department update. Check whether it reports new cases.
+2. If there is no local count, check the latest public notice for instructions. A quiet chart gives no clearance after a possible exposure.
+
+WHO outbreak notices by country and disease
+https://www.who.int/emergencies/disease-outbreak-news
+
+Question 2 of 10. Why is one country’s mpox report older than another’s?
+The groups on the chart may have different reporting dates. A country label for a virus type cannot identify the type in any one person.
+
+1. Find the last reporting date for the country that matters to you. Use the latest health guidance for your plans.
+2. If you may have had close contact with someone with mpox, contact a health service promptly. Ask what to do before visiting.
+
+WHO mpox symptoms and prevention
+https://www.who.int/news-room/fact-sheets/detail/mpox
+
+Question 3 of 10. Where do I go if testing is hard to find?
+Few recorded cases can mean few opportunities for testing. A national total cannot tell you which clinic can see you today.
+
+1. Call a local clinic first. Name the illness, when contact may have happened and any symptoms. Ask how to be seen safely.
+2. If it cannot help, request a testing or public health contact and ask about language support, transport and fees before going.
+
+Red Cross and Red Crescent country contacts
+https://www.ifrc.org/national-societies-directory
+
+Question 4 of 10. Does an outbreak across the border affect my trip?
+Reports on opposite sides of a border can describe separate events. The country count does not locate an exposure.
+
+1. Read the official notice for your destination and travel dates. Note which districts, settings and activities it names.
+2. If plans include an affected area, ask a travel health service how the guidance applies to your itinerary and who to contact there.
+
+WHO outbreak notices by country and disease
+https://www.who.int/emergencies/disease-outbreak-news
+
+Question 5 of 10. Are the measles reports comparing the same weeks?
+A count from part of a year can look smaller than a full year. A report may also arrive after the week it describes.
+
+1. Match the same weeks of each year. If either report lacks an end date, avoid drawing conclusions about a trend.
+2. If a school or clinic sends an exposure notice, act on that notice right away. A national report may lag behind it.
+
+CDC measles cases and outbreaks in the US
+https://www.cdc.gov/measles/data-research/index.html
+
+Question 6 of 10. My town has issued an alert. Does a low national count change it?
+A local outbreak can affect a school, clinic or neighborhood even when the national total is small.
+
+1. Read the local notice for the disease, place, date and time. Compare those details with your own visit or attendance.
+2. For possible measles contact, call a healthcare provider immediately, even if you feel well. Call before going in so staff can plan safely.
+
+CDC steps after possible measles exposure
+https://www.cdc.gov/measles/if-sick-exposed/
+
+Question 7 of 10. Are two headlines about the same outbreak?
+A revised report can add older cases or count the same people differently. Two headlines may draw on the same announcement.
+
+1. Find the original agency notice. Compare locations, dates of illness and whether the count includes suspected cases or only confirmed ones.
+2. If a newer release corrects the earlier count, share its link and date. Keep the totals separate when you cannot tell who overlaps.
+
+WHO outbreak notices by country and disease
+https://www.who.int/emergencies/disease-outbreak-news
+
+Question 8 of 10. I may have been around someone with measles. What should I do?
+The chart cannot establish contact or tell whether you are protected. The time since possible exposure matters.
+
+1. Call a healthcare provider immediately. Give the date, time and location of the contact and mention any symptoms. Call before visiting.
+2. If you cannot reach your usual clinic, call the local health department. Have vaccination records ready if available, without delaying the call.
+
+CDC steps after a possible measles exposure
+https://www.cdc.gov/measles/if-sick-exposed/
+
+Question 9 of 10. How do I know if an exposure notice includes me?
+A national map cannot identify an individual building or a safe distance. Local notices may name a specific room, route or time.
+
+1. Compare the named location and time window with your calendar or travel record. Follow the instructions from the issuing agency.
+2. If your visit only partly overlaps, give the listed health team your arrival and departure times. Ask which instructions apply to you.
+
+WHO outbreak notices by country and disease
+https://www.who.int/emergencies/disease-outbreak-news
+
+Question 10 of 10. How do I warn someone without spreading a rumor?
+Country labels and similar symptoms cannot tell who infected whom. Naming a person can expose them to harm.
+
+1. Share the official notice with its date, affected location and contact details. Leave out names, photos and guesses about the source.
+2. If you have information about close contact, speak privately with a health worker. Ask how to notify others while protecting everyone’s privacy.
+
+WHO mpox symptoms and prevention
+https://www.who.int/news-room/fact-sheets/detail/mpox
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/global-outbreak-tracker/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

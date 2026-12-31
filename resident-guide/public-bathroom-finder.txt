@@ -1,0 +1,97 @@
+Accessible restrooms
+Everyday needs and costs · Public Data Consoles · December 2026
+
+Question 1 of 10. Can I use this restroom without buying anything?
+A map entry may be inside a business for customers only. A listing with no fee can still have a purchase rule.
+
+1. Ask staff whether the public can use the restroom without making a purchase and whether you need a key.
+2. If access is limited, ask for the nearest public option or call a nearby library before going.
+
+USA.gov public library finder
+https://www.usa.gov/libraries-and-archives
+
+Question 2 of 10. Which nearby restroom should I try first?
+Refuge Restrooms and OpenStreetMap list different places. The first result on a short list may be farther away than a place on the other list.
+
+1. Compare distances within each list, then check the route to the entrance of your best option from each.
+2. If either list is blank, ask a nearby worker for the closest public restroom you can reach on foot.
+
+OpenStreetMap walking directions
+https://www.openstreetmap.org/directions
+
+Question 3 of 10. Why do so few restrooms show up near me?
+Counts depend on how far the search went and what volunteers mapped. A short list can miss public facilities in busy areas.
+
+1. Check the distance beside each list. Ask a library or transit desk about restrooms inside nearby public buildings.
+2. If you cannot go inside, ask which entrance leads straight to a restroom and whether it is open.
+
+USA.gov find a local library
+https://www.usa.gov/libraries-and-archives
+
+Question 4 of 10. Is there a restroom just beyond the area I searched?
+The map stops at the search boundary. A blank edge gives no information about the next block or neighborhood.
+
+1. Try a nearby public intersection or town along your route without giving your home address.
+2. If you have no internet, ask staff where the next public restroom is in the direction you are going.
+
+Refuge Restrooms location search
+https://www.refugerestrooms.org/
+
+Question 5 of 10. How do I check that a restroom is still open?
+The date may show when someone edited a listing. It cannot confirm that the building or restroom is open today.
+
+1. Call the venue and ask whether the restroom is in service and when the doors close.
+2. If nobody answers, ask nearby staff for a second option before taking a long detour.
+
+Refuge Restrooms alternate listings
+https://www.refugerestrooms.org/
+
+Question 6 of 10. Why does one map show more places than the other?
+OpenStreetMap may expand from 3 to 15 miles. Refuge Restrooms can stop at 100 listings. More results can mean a wider search.
+
+1. Decide how far you can travel and check each list’s distance and result limit.
+2. If both lists reach past your limit, ask a nearby library or station worker for a closer option.
+
+OpenStreetMap nearby streets and landmarks
+https://www.openstreetmap.org/
+
+Question 7 of 10. Will this restroom fit my access needs?
+A building may have a ramp but a narrow bathroom door. Fee, entrance and wheelchair details may be missing or refer to different places.
+
+1. Ask about the same restroom’s step-free route, door width, grab bars, stall space and any fee.
+2. If an elevator is needed, confirm it works. Ask for another accessible restroom on the entrance floor if it does not.
+
+U.S. Access Board restroom accessibility guide
+https://www.access-board.gov/ada/guides/chapter-6-toilet-rooms/
+
+Question 8 of 10. Where can I go now if neither list helps?
+A failed search gives no answer. Even two searches that return zero may miss restrooms that local staff know about.
+
+1. Ask a library, business or transit worker for the closest restroom open to the public right now.
+2. If you have a phone, try a separate restroom finder. Confirm entry rules with the venue before travelling.
+
+Crohn’s and Colitis Foundation restroom finder
+https://www.crohnscolitisfoundation.org/patientsandcaregivers/wecantwait
+
+Question 9 of 10. Is there a walkable route to the nearest restroom?
+The distance shown is a straight line. A fence, stairs or a locked gate may put the entrance much farther away.
+
+1. Check the walking route from your side of the street and identify the entrance, crossings and steps.
+2. If the route is blocked, ask staff for a step-free entrance or a restroom on your side of the barrier.
+
+OpenStreetMap route planner
+https://www.openstreetmap.org/directions
+
+Question 10 of 10. Who can help me find a backup if I’m turned away?
+The lists cannot reserve access or confirm a second venue will let you in. A referral still needs a quick check.
+
+1. Ask the first venue to name another nearby public restroom and point out the entrance.
+2. If there is no lead, try 211 for local services. Confirm hours, cost and access before going farther.
+
+United Way 211 local contacts
+https://211.org/about-us/your-local-211
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/public-bathroom-finder/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

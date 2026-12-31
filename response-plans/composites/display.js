@@ -62,6 +62,10 @@ __ANNUAL__
         <button type="button" id="openChecks">View all 10 checks</button>
       </div>
     </div>
+    <nav class="guide-links" aria-label="Resident guide">
+      <a id="guideSection" href="../../resident-guide/index.html#${slug}" rel="noreferrer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M2 4q5-2 10 1 5-3 10-1v16q-5-2-10 1-5-3-10-1zM12 5v16" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"/></svg>Read resident guide</a>
+      <a id="guideDownload" href="../../resident-guide/${slug}.pdf" download="${slug}.pdf" rel="noreferrer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>Download PDF · 3 pages</a>
+    </nav>
     <div class="context" hidden>
       <div id="tools"></div>
       <span id="caption"></span>

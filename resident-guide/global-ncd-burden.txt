@@ -1,0 +1,97 @@
+Long-term health conditions
+Family and community health · Public Data Consoles · December 2026
+
+Question 1 of 10. Does this diabetes or tobacco figure cover people my age?
+The two country groups include people of all ages. Here the diabetes estimate covers ages 20 to 79 and the tobacco figure covers ages 15 and older.
+
+1. Check which ages the local program serves before signing up for a screening or support group.
+2. If your age falls outside its rules, ask a health worker which service you can contact instead.
+
+World Bank diabetes rates by country
+https://data.worldbank.org/indicator/SH.STA.DIAB.ZS
+
+Question 2 of 10. Can a high national rate tell me my chance of getting sick?
+Each country counts once in the same-year comparison. The number who use tobacco and the number living with diabetes answer different questions about different people.
+
+1. Write down the concern behind the number, such as a family history or a change you have noticed.
+2. Bring that question to a health worker and ask what it means for you and where to find support.
+
+WHO guide to long-term health conditions
+https://www.who.int/news-room/fact-sheets/detail/noncommunicable-diseases
+
+Question 3 of 10. How can I get regular diabetes support outside a city?
+A similar number of people per square kilometer across two country groups can hide long gaps between clinics in rural areas.
+
+1. Contact a diabetes association in your country and ask about local support groups, visiting clinics or meetings by phone.
+2. If your area has no listing, ask the nearest health center which worker covers your community and when they visit.
+
+International Diabetes Federation member directory
+https://idf.org/our-network/regions-and-members/
+
+Question 4 of 10. Who keeps track of my care when I see several clinics?
+A country average cannot show whether a regular clinic, specialist and rehabilitation service share updates after each visit.
+
+1. Ask which team coordinates your care and how each clinic sends results back to that team.
+2. Keep a private list of planned visits. If two sets of instructions conflict, ask the teams to clear it up together.
+
+WHO advice for patients and caregivers
+https://www.who.int/campaigns/world-patient-safety-day/2023/practical-advice-for-stakeholders
+
+Question 5 of 10. Can an old survey tell me whether tobacco use is falling here?
+The latest national and world figures can cover different years. A gap in dates cannot tell you what changed in your town.
+
+1. Ask the local health office for two surveys of the same ages and products taken in different years.
+2. If you want help quitting, ask about services open now. You can request support even without local survey figures.
+
+WHO tools and support for quitting tobacco
+https://www.who.int/campaigns/world-no-tobacco-day/2021/quitting-toolkit
+
+Question 6 of 10. Does a lower drinking figure mean I have less to worry about?
+Average alcohol use can fall below the world figure and above the country's income group figure. Neither comparison tells you about your own health.
+
+1. If drinking concerns you, ask a health worker for a private conversation about how it affects your life.
+2. If you prefer support outside your usual clinic, ask for a confidential service and check fees before booking.
+
+WHO guide to alcohol and health
+https://www.who.int/news-room/fact-sheets/detail/alcohol
+
+Question 7 of 10. What if I use tobacco without smoking cigarettes?
+Surveys can count different products. A question about smoking alone can miss people who chew tobacco or use other forms.
+
+1. Check which products the report includes. Ask a local support service whether it helps people who use your product.
+2. If the first service only covers cigarettes, ask a pharmacist or clinic where to find help for other tobacco use.
+
+WHO guide to tobacco products
+https://www.who.int/news-room/fact-sheets/detail/tobacco
+
+Question 8 of 10. Can these figures explain why someone in my family became ill?
+These totals cannot follow the same people over time or link one person's illness to tobacco, alcohol or another cause.
+
+1. Ask your relative what kind of help they want. Avoid guessing what caused their illness.
+2. With permission, help them list questions for their next visit or find a support group for their condition.
+
+WHO guide to long-term illness
+https://www.who.int/health-topics/noncommunicable-diseases
+
+Question 9 of 10. What if I cannot keep making the trip for follow-up care?
+National figures cannot show the fare, travel time or time off work that repeated visits cost a household.
+
+1. Tell the clinic which part of the trip is difficult. Ask about closer sites or combining appointments on one day.
+2. If travel still looks difficult, ask the care team whether a phone visit or local community service could help.
+
+WHO guide to rehabilitation services
+https://www.who.int/news-room/fact-sheets/detail/rehabilitation
+
+Question 10 of 10. How do I avoid losing follow-up care when I move?
+National counts cannot show whether a clinic in another area accepts new patients or has received earlier test results.
+
+1. Before moving, ask the new clinic about registration, waiting times and the records it needs.
+2. Agree with both offices who sends the records securely and who follows up on any results still due.
+
+WHO patient safety rights charter
+https://www.who.int/publications/i/item/9789240093249
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/global-ncd-burden/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

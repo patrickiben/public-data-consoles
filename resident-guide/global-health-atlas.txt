@@ -1,0 +1,97 @@
+Local care and referrals
+Family and community health · Public Data Consoles · December 2026
+
+Question 1 of 10. Does this health figure apply to someone my age?
+The country groups count all residents. A figure about babies, children or mothers may describe a much smaller group.
+
+1. Find the age range and who was counted next to the figure. Ask a health worker if the wording is unclear.
+2. For a service you need, ask the clinic which ages it sees and where other people can go.
+
+WHO health profiles by country
+https://data.who.int/countries
+
+Question 2 of 10. Why does one comparison make health care look much better than another?
+Large and small countries count equally when comparing the same measure across income groups. A country can have many doctors and still miss children who need vaccines.
+
+1. Pick the service you need. Ask the local health center how many people it reaches and which areas it serves.
+2. If it gives only a national figure, request the local clinic schedule and ask who can book a visit.
+
+WHO guide to primary health care
+https://www.who.int/news-room/fact-sheets/detail/primary-health-care
+
+Question 3 of 10. How can I find a clinic if my area has few doctors?
+Country groups with similar numbers of people per square kilometer can have very different distances between homes and clinics.
+
+1. Ask a local pharmacy or community health worker for the closest clinic taking new patients from your area.
+2. Before traveling, confirm opening times and fees. If the clinic is full, ask about visiting teams or phone appointments.
+
+IFRC directory of national relief organizations
+https://www.ifrc.org/national-societies-directory
+
+Question 4 of 10. Who books the next appointment after my clinic refers me?
+A national health report cannot tell you whether a specialist has received your referral or expects you to call.
+
+1. Ask the clinic which office should receive the request, who books the visit and when to follow up.
+2. If there is no reply by then, call that office and ask the clinic to resend anything missing securely.
+
+WHO practical advice for patients and families
+https://www.who.int/campaigns/world-patient-safety-day/2023/practical-advice-for-stakeholders
+
+Question 5 of 10. How do I find out if a health warning still applies?
+The country and world figures can come from different years. A recent download can still contain old figures that miss a local outbreak.
+
+1. Check the date, disease and area named in the latest notice from your local health authority.
+2. If you cannot get online, call a clinic for current instructions. A missing international notice cannot rule out a local warning.
+
+WHO international outbreak notices
+https://www.who.int/emergencies/disease-outbreak-news
+
+Question 6 of 10. Can a good national result hide gaps in our neighborhood?
+The same country may look different beside the world and beside countries with similar incomes. Neither comparison tells you which communities lack a service.
+
+1. Ask the health office for local figures on one service, such as childhood vaccination, for the same year and ages.
+2. If it has no neighborhood figures, ask which streets the next visiting team will cover and how to request a stop.
+
+UNICEF guide to gaps in vaccination
+https://data.unicef.org/topic/child-health/immunization/
+
+Question 7 of 10. What if my child's birth or clinic visit is missing from the records?
+National estimates may fill gaps in records. They cannot confirm whether a particular birth or visit was recorded.
+
+1. Contact the birth registration office for a birth record or the clinic for a visit record. Ask how to request a copy.
+2. If an entry is missing, ask which papers they accept to correct it. Share documents only through a verified private channel.
+
+UNICEF guide to birth registration
+https://www.unicef.org/stories/birth-registration
+
+Question 8 of 10. What can I do if costs or language keep me from getting care?
+Country figures cannot show which families missed appointments because they could not pay, travel or speak with staff in their language.
+
+1. Tell the booking office what makes the visit difficult. Ask about lower fees, travel help or an interpreter.
+2. If staff cannot help, request the patient support desk or ask a community group to help you make the call.
+
+WHO patient safety rights charter
+https://www.who.int/publications/i/item/9789240093249
+
+Question 9 of 10. Which clinic will see me if I live near a district boundary?
+A national average cannot show where a clinic's service area ends or whether you can get home after a late visit.
+
+1. Give the clinic your neighborhood and ask whether it serves the area and what proof of address it accepts.
+2. If it sends you elsewhere, get the new clinic's phone number and confirm the next available time before arranging travel.
+
+WHO explanation of primary health care
+https://www.who.int/health-topics/primary-health-care
+
+Question 10 of 10. How can I keep my care going when I move abroad?
+Country reports cannot tell you whether the new service accepts records or referrals from your previous clinic.
+
+1. Request a short visit summary and ask the next clinic about translation, registration and secure delivery.
+2. If you had to leave without papers, ask a local support office which clinics can help while you replace them.
+
+UNHCR country help for displaced people
+https://help.unhcr.org/
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/global-health-atlas/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

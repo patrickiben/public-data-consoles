@@ -1,0 +1,97 @@
+Neighborhood emergency planning
+Emergencies and local hazards · Public Data Consoles · December 2026
+
+Question 1 of 10. How can I make sure people on my block get warnings?
+The share of residents in areas with flagged sites can differ from the share of areas. Neither figure tells you who received a warning.
+
+1. Check that your phone can receive emergency alerts. Ask a neighbor how they get warnings.
+2. Agree on a backup call or text for anyone who misses an alert. Pass along the official instructions.
+
+National Weather Service phone alert guide
+https://www.weather.gov/wrn/wea
+
+Question 2 of 10. How do I check the hazard at my own address?
+The gap between flagged sites and other sites describes their readings. A nearby bridge or hospital can face different conditions from your home.
+
+1. Search for your town or ZIP code on the National Weather Service site and check the location shown.
+2. Read any notice for your area. If the search fails, listen to local radio for official updates.
+
+National Weather Service local forecasts and alerts
+https://www.weather.gov/
+
+Question 3 of 10. How can I find another way to a service I need?
+The check compares spacing within each group of sites. Two sites close on the map can be a long drive apart.
+
+1. Look up road closures in your state and mark a second route that avoids the same bridge or crossing.
+2. Call the site before setting out to confirm which entrance is open and whether buses still reach it.
+
+Federal Highway Administration road closures by state
+https://highways.dot.gov/traffic-info
+
+Question 4 of 10. Which local instructions apply if several areas appear on the map?
+The map groups sites by distance. One group can span several towns, each with its own notices.
+
+1. Find the emergency office for your town or county and note the places named in its latest notice.
+2. If your destination is in another town, check its notices too. Save both office numbers on paper.
+
+USA.gov local government directory
+https://www.usa.gov/local-governments
+
+Question 5 of 10. What should I check if a place barely misses the cutoff?
+A small change can move a site across the line. A place just outside the group can still be under a warning.
+
+1. Check the current alert for the site’s town and read the area and ending time.
+2. If the alert changes, share the new instructions and time with anyone relying on the earlier notice.
+
+National Weather Service active alerts
+https://www.weather.gov/alerts
+
+Question 6 of 10. What if our usual meeting place closes?
+This exercise counts how many more sites the map would flag if conditions got one step worse. It cannot predict closures.
+
+1. Choose a second meeting place with your household and agree on one person everyone can contact.
+2. Write both addresses and the contact number on cards. Practice explaining the backup plan without a phone.
+
+American Red Cross household emergency plan
+https://www.redcross.org/get-help/how-to-prepare-for-emergencies/make-a-plan.html
+
+Question 7 of 10. How will I get updates if power and internet both fail?
+A site list cannot show which services might fail together. An alert that needs internet access can be hard to reach during a power cut.
+
+1. Find the NOAA Weather Radio station serving your area and write down its frequency.
+2. Test a battery radio that receives weather broadcasts. If you lack one, agree who can relay official updates by phone.
+
+NOAA Weather Radio station information
+https://www.weather.gov/nwr/
+
+Question 8 of 10. Which local hazards should my household plan for first?
+This averages the share of sites flagged over several hazard levels. It does not say how likely a storm or other event is.
+
+1. Pick one local hazard and read the official steps for before and during that event.
+2. Write down one task for today and one to take when a warning arrives. Repeat for another hazard.
+
+National Weather Service safety guides by hazard
+https://www.weather.gov/safety/
+
+Question 9 of 10. Can I use a shelter close to a flagged site?
+This check measures how near other sites sit to flagged ones. Distance cannot tell you whether a shelter is open or reachable.
+
+1. Find an open shelter and confirm the address, access needs and any pet arrangements with the operator.
+2. If the listing is missing or out of date, ask local emergency staff for another open location.
+
+American Red Cross open shelter finder
+https://www.redcross.org/get-help/disaster-relief-and-recovery-services/find-an-open-shelter.html
+
+Question 10 of 10. Who can confirm whether a shutdown elsewhere affects my service?
+A map cannot trace a shutdown from one site to the next without records of how they connect and what is running.
+
+1. Call your service provider and ask whether your address is affected and where it will post the next update.
+2. If you don’t know the provider, ask your local government which office handles that service on your street.
+
+USA.gov city and county contacts
+https://www.usa.gov/local-governments
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/community-resilience/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/

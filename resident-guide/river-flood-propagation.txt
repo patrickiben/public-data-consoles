@@ -1,0 +1,99 @@
+Rising water along a river
+Emergencies and local hazards · Public Data Consoles · December 2026
+
+Follow local evacuation instructions without waiting for a predicted peak. Never drive or walk through floodwater.
+
+Question 1 of 10. Who should I include in my river flood plan?
+The order of gauges along a river cannot tell how many people live near each stretch or depend on a crossing.
+
+1. List the places your household uses on both banks, including schools, work and day care.
+2. Pick a contact everyone can reach if a crossing closes. Give each person the number on paper.
+
+National Weather Service household flood planning
+https://www.weather.gov/safety/flood-before
+
+Question 2 of 10. Did conditions at our usual gauge change since yesterday?
+This compares 24 hourly readings with the previous 24 at the same gauge. The difference alone gives no direction.
+
+1. Find your gauge by river and town. Compare the measured readings about a day apart, using the same units.
+2. If either day is missing, check the latest local alert before drawing a conclusion from another town’s gauge.
+
+NOAA map of river gauge readings
+https://water.noaa.gov/
+
+Question 3 of 10. How do I check a smaller stream along my route?
+This chain follows the main river. It can miss smaller streams and places between gauges, even when every listed gauge has a reading.
+
+1. Locate the stream on the USGS map and check for a dated reading near the crossing.
+2. For a stream with no gauge, ask the road department about the crossing by road name and nearest town.
+
+USGS local stream monitoring guide
+https://www.usgs.gov/faqs/where-can-i-get-real-time-and-historical-streamflow-information
+
+Question 4 of 10. Can I use the road between two stretches with high water?
+The check groups high readings at neighboring gauges with known river links. A gap between groups cannot confirm a dry road.
+
+1. Check the route with the state road agency and look up closures at both ends.
+2. Obey barriers. If water covers the road, turn around and use only an open route.
+
+National Weather Service flooded road safety
+https://www.weather.gov/safety/flood-turn-around-dont-drown
+
+Question 5 of 10. Should I wait for the forecast peak before acting?
+The latest reading and the forecast can put the same gauge in different flood categories. A projected peak gives no safe waiting time.
+
+1. Follow active warnings and evacuation orders now. Check that the notice covers your location.
+2. For later updates, note when the forecast was issued and when the peak is expected. Keep the times separate.
+
+National Weather Service flood warning guide
+https://www.weather.gov/safety/flood-watch-warning
+
+Question 6 of 10. What should I check beyond the last gauge shown?
+The display covers only part of one river. Adding another stretch or updating the forecast can change the picture.
+
+1. Find your destination on the NOAA river map and look for a gauge on that stretch.
+2. If a forecast is missing, check warnings for your destination. The last upstream forecast covers only that site.
+
+NOAA river map and forecasts
+https://water.noaa.gov/
+
+Question 7 of 10. How can I follow updates for towns on both banks?
+The gauges show river order. They cannot tell you which towns share warning systems or who announces bridge closures.
+
+1. Find the local government on each bank and write down where each posts emergency updates.
+2. Ask each office which agency reports closures for your bridge and how to hear updates without internet access.
+
+USA.gov local government lookup
+https://www.usa.gov/local-governments
+
+Question 8 of 10. Does a low daily average mean the river is safe now?
+This averages 24 hourly readings between the gauge’s action and major flood levels. Recent high water can get lost in the average.
+
+1. Read the latest measured value and time at your gauge. Check local officials’ updates for current conditions.
+2. After a flood, wait for official permission to return even if the gauge reading has fallen.
+
+National Weather Service guidance after a flood
+https://www.weather.gov/safety/flood-after
+
+Question 9 of 10. How do I check a road beside the river?
+Gauge order cannot tell you where floodwater ends or how close it is to a particular road.
+
+1. Check your state’s road report for the route number and nearest town. Look for detours and closures.
+2. If a local street is missing, ask the town’s road office. Never enter a flooded section.
+
+Federal Highway Administration state road reports
+https://highways.dot.gov/traffic-info
+
+Question 10 of 10. Which gauge should I follow when neighboring reports differ?
+One gauge may reach its local action level while the next stays below its own. The difference cannot tell how fast water travels.
+
+1. Match each gauge to its town and time. Read the warning for your location even if another gauge looks low.
+2. If readings conflict or stop updating, follow local instructions on radio or television without waiting for the gauges to agree.
+
+National Weather Service local forecasts and warnings
+https://www.weather.gov/
+
+Open the console
+https://patrickiben.github.io/public-data-consoles/consoles/river-flood-propagation/
+All topics
+https://patrickiben.github.io/public-data-consoles/resident-guide/
